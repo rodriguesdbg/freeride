@@ -1,0 +1,47 @@
+name: Paketprüfung
+
+# Prüft nur die ausgelieferten Dateien. Die Quelltests laufen dort, wo entwickelt wird.
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    name: Ausgelieferte Dateien
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: "24"
+          package-manager-cache: false
+
+      - name: Prüfsumme, Dateiliste und Skriptsyntax prüfen
+        run: |
+          node --check sw.js
+          node <<'JS'
+          const assert = require('node:assert/strict'), fs = require('node:fs'), vm = require('node:vm');
+          const html = fs.readFileSync('index.html'), worker = fs.readFileSync('sw.js', 'utf8');
+          const stamp = worker.match(/const SHELL_SHA256 = '([a-f0-9]{64})';/)?.[1];
+          assert.equal(stamp, require('node:crypto').createHash('sha256').update(html).digest('hex'),
+            'Prüfsumme in sw.js passt nicht zur index.html');
+          const assets = vm.runInNewContext(worker.match(/\bASSETS\s*=\s*(\[[^\]]*\])/)[1]);
+          const icons = JSON.parse(fs.readFileSync('manifest.webmanifest', 'utf8')).icons.map(icon => icon.src);
+          for (const file of [...assets, ...icons].filter(name => name !== './'))
+            assert.ok(fs.statSync(file).size > 0, `${file} fehlt oder ist leer`);
+          const scripts = [...html.toString().matchAll(/<script(?![^>]*\bsrc=)([^>]*)>([\s\S]*?)<\/script>/g)]
+            .filter(([, attributes]) => !/\btype=/.test(attributes));
+          assert.ok(scripts.length, 'Kein eingebettetes Skript gefunden');
+          scripts.forEach(([, , code]) => new vm.Script(code, {filename: 'index.html'}));
+          console.log(`${worker.match(/freeride-[\d.]+/)[0]}: ${assets.length} Dateien, ${scripts.length} Skripte geprüft`);
+          JS
