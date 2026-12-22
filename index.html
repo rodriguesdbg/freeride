@@ -9093,8 +9093,8 @@ const last = efforts.at(-1), first = efforts.find(e => e?.heartEnd), heart = las
 return strained || heart !== null && first !== last && heart - first.heartEnd >= LIMITS.heartCreep || reserve !== null && reserve <= LIMITS.reserve;
 }
 const held = ({held, early, late}, level) => Math.min(level ? held / Math.min(1, level) : 1, early && late !== null ? late / Math.min(1, early) : 1);
-function lighter(efforts, {left, eased = 0, ...signs}) {
-const last = efforts.at(-1), level = efforts.slice(0, -1).reduce((most, e) => Math.max(most, e?.held ?? 0), 0) || null;
+function lighter(efforts, {left, eased = 0, free = false, ...signs}) {
+const effort = efforts.at(-1), last = free && effort ? {...effort, tiring: 0, stalls: 0} : effort, level = efforts.slice(0, -1).reduce((most, e) => Math.max(most, e?.held ?? 0), 0) || null;
 if (left < 1 || verdict(last, {second: backed(efforts, signs), level}) !== 'hard') return null;
 if (eased >= LIMITS.most) return {kind: 'home', reason: 'spent'};
 const far = held(last, level) < LIMITS.far || last.stalls > 1;
@@ -9122,12 +9122,12 @@ inside: 120, rest: 60, lasting: 30,
 before: 8,
 more: 90, short: 40, most: 600,
 });
-function ask({workout, rows, elapsed, seen, may, day, model = null, watts = 0, easing = false, asked = -Infinity}) {
+function ask({workout, rows, elapsed, seen, may, day, model = null, watts = 0, easing = false, free = false, asked = -Infinity}) {
 const t = Math.floor(elapsed), units = C.units(workout), past = units.filter(u => u.start + u.seconds <= t), last = past.at(-1), eased = C.eased(workout);
 const key = u => u.start + '/' + u.seconds, fresh = !!last && !seen.has(key(last));
 const since = u => Math.max(u.start, ...(workout.changes ?? []).filter(c => (c[1] === 'ease' || c[1] === 'plan') && c[0] < u.start + u.seconds).map(c => c[0]));
 for (const u of past) if (!seen.has(key(u))) seen.set(key(u), u.share < LIMITS.sprint ? read(rows, u, since(u)) : null);
-const end = last ? last.start + last.seconds : 0, ahead = units[past.length], state = {eased, strained: day.strained, reserve: model ? model.balance / model.wPrime : null}, efforts = past.map(u => seen.get(key(u)));
+const end = last ? last.start + last.seconds : 0, ahead = units[past.length], state = {eased, free, strained: day.strained, reserve: model ? model.balance / model.wPrime : null}, efforts = past.map(u => seen.get(key(u)));
 if (fresh && t - end <= WHEN.late) {
 const offer = may.lighter ? lighter(efforts, {left: units.length - past.length, ...state}) : null;
 const calm = ahead ? ahead.start - end : Infinity, from = t + (calm >= WHEN.rest && last.seconds >= 120 ? WHEN.note : 3);
@@ -9141,7 +9141,7 @@ return {kind: 'more', value: effort, seconds: next.duration - workout.duration, 
 }
 return null;
 }
-if (!may.lighter || easing || !ahead || ahead.share >= LIMITS.sprint || asked >= ahead.start && since(ahead) < asked || t < since(ahead) + WHEN.inside || ahead.start + ahead.seconds - t < WHEN.rest || t % 5) return null;
+if (!may.lighter || free || easing || !ahead || ahead.share >= LIMITS.sprint || asked >= ahead.start && since(ahead) < asked || t < since(ahead) + WHEN.inside || ahead.start + ahead.seconds - t < WHEN.rest || t % 5) return null;
 const look = before => lighter([...efforts, read(rows, {...ahead, seconds: t - before - ahead.start}, since(ahead))], {left: 1, ...state});
 const offer = look(0), lasting = offer?.stalled || offer && look(WHEN.lasting / 2) && look(WHEN.lasting);
 return lasting && offer.kind === 'ease' ? {...offer, inside: true, from: t, until: Math.min(t + WHEN.short, ahead.start + ahead.seconds)} : null;
@@ -10950,7 +10950,7 @@ else if(state.offer.key!==undefined&&state.offer.key!==frAdaptKey())state.offer=
 else return;
 }
 const offer=frRideSense.ask({workout,rows,elapsed,seen:state.seen,day:state.day,asked:state.asked,watts,
-may:{lighter:!state.no.has('lighter'),further:!state.no.has('further')&&+$('intensity').value>=workout.plan.intensity},easing:frRideState().share<1||frRideState().easing!==null,
+may:{lighter:!state.no.has('lighter'),further:!state.no.has('further')&&+$('intensity').value>=workout.plan.intensity},easing:frRideState().share<1||frRideState().easing!==null,free:frSolo,
 model:reserve?{balance:reserve.share*frLiveModel.wPrime,cp:frLiveModel.cp,wPrime:frLiveModel.wPrime}:null});
 if(!offer)return;
 state.asked=elapsed;
@@ -20718,7 +20718,7 @@ const FR_CHANGES_OPEN=8000;
 let frChangesTimer=0,frAnswerSaid='';
 function frAdaptWords(offer){
 const efforts=frRideChange.units(workout).filter(u=>u.start>elapsed).length,minutes=frUiDuration(Math.abs(offer.seconds??0));
-const why=offer.note||(offer.reason==='cadence'?frLang('Dein Tritt wird langsamer.\n','Your pedalling is slowing down.\n'):'');
+const why=offer.note||(offer.reason==='cadence'?frLang('Dein Tritt wird langsamer.\n','Your pedalling is slowing down.\n'):offer.reason==='power'?frLang('Deine Leistung lässt nach.\n','Your power is fading.\n'):'');
 if(offer.kind==='more')return [frLang(`Da ist noch Luft.\nNoch ein Intervall, ${minutes} länger?`,`There is room for more.\nOne more interval, ${minutes} longer?`),frLang('Noch eins','One more'),frLang('Wie geplant','As planned')];
 if(offer.kind==='home')return [frLang('Genug für heute?\nJetzt locker ausfahren?','Enough for today?\nCool down now?'),frLang('Ausfahren','Cool down'),frLang('Weiter wie jetzt','Go on as now')];
 const less=offer.value+'\u00a0%';
