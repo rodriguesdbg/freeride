@@ -156,8 +156,6 @@ dialog{margin:auto 0 0;width:100vw;border-radius:20px 20px 0 0;max-height:90dvh}
 .ask p{margin-top:var(--s2)}
 .ask-act{display:grid;grid-template-columns:1fr 1fr;gap:var(--s2);margin-top:var(--s5)}
 .ask-act button{min-height:52px}
-.availability{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:clamp(4px,1.8vw,var(--s2));margin-block:var(--s3)}
-.availability input{padding-inline:2px;text-align:center}
 @media(max-width:640px){
 .dialog-act{flex-wrap:wrap}.dialog-act .primary{flex:1}
 .dialog-act .quiet{order:1;flex:1 0 100%;min-height:44px;margin:-6px 0 -10px}
@@ -176,6 +174,13 @@ input,textarea{padding-inline:10px}
 .app-nav button:hover:not(:disabled){background:none;opacity:1}
 .app-nav [aria-current]{opacity:1;font-weight:600}
 #openSettings{justify-self:end;margin-right:-11px}
+#openSettings g{transition:transform .32s var(--ease);transform-origin:11px 7px}
+#openSettings g+g{transform-origin:11px 15px}
+#openSettings :is(circle,.gap){transition:opacity .2s}
+#openSettings .gap,#openSettings[aria-current] circle{opacity:0}
+#openSettings[aria-current] .gap{opacity:1}
+#openSettings[aria-current] g{transform:translateY(4px) rotate(45deg)}
+#openSettings[aria-current] g+g{transform:translateY(-4px) rotate(-45deg)}
 body[data-workspace=today] .app-header{color:var(--i)}
 main{display:block}
 main>[data-view]:not(.on){display:none!important}
@@ -358,22 +363,24 @@ label.plan-goal svg{display:inline-block;width:.62em;height:.62em;margin-left:.2
 .plan-goal select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:1rem}
 .plan-goal:has(select:focus-visible){outline:2px solid var(--i);outline-offset:3px;border-radius:4px}
 .plan-sheet .sheet-read{margin-top:0}
-.plan-sheet .sheet-hill{height:calc(100% - 128px);touch-action:none;cursor:ns-resize;user-select:none;-webkit-user-select:none}
+.plan-sheet .sheet-hill{height:calc(100% - var(--head,128px));touch-action:none;cursor:ns-resize;user-select:none;-webkit-user-select:none}
 .plan-sheet .hill-done{display:none}
 .plan-sheet .season-view .hill-done{display:inline}
-.plan-days{position:absolute;inset:0;display:grid;grid-template-columns:repeat(7,1fr);align-items:end;pointer-events:none}
-.plan-days i{margin-inline:1px;background:var(--m);transition:height .28s var(--ease),background-color .28s}
-.plan-days i.race{background:var(--ink)}
-.plan-need{border-top-style:dashed;opacity:.6}
+.week-days{position:absolute;inset:0;display:grid;grid-template-columns:repeat(7,1fr);align-items:end;pointer-events:none}
+.week-days i{margin-inline:1px;background:var(--m);transition:height .28s var(--ease),background-color .28s}
+.week-days i.race{background:var(--ink)}
+.week-need{border-top-style:dashed;opacity:.6}
 .plan-sheet .sheet-scroll{padding-top:var(--s3)}
-.plan-sheet .availability{margin:0 calc(-1*var(--s5));gap:0}
-.plan-day-time{position:relative;display:grid;justify-items:stretch;width:calc(100% - 6px);max-width:72px;margin-inline:auto}
-.plan-day-time label{display:block;margin-bottom:4px;text-align:center;font-size:.8125rem;color:var(--ink-2)}
-.plan-day-time .icon{width:100%;min-height:34px;height:34px;padding:0;background:var(--surface);color:var(--ink-2);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-.plan-day-time label+.icon{border-radius:var(--r-s) var(--r-s) 0 0}.plan-day-time .icon:last-child{border-radius:0 0 var(--r-s) var(--r-s)}
-.plan-day-time svg{width:16px;height:16px;rotate:-90deg}.plan-day-time .icon:last-child svg{rotate:90deg}
-.plan-day-time input{width:100%;min-height:34px;height:34px;padding:0;border-radius:0;text-align:center;font-weight:560;font-feature-settings:'tnum';color:var(--ink)}
-.plan-day-time input.none{color:var(--ink-3)}
+.week-times{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));margin:0 calc(-1*var(--s5));gap:0}
+.week-time{position:relative;display:grid;justify-items:stretch;width:calc(100% - 6px);max-width:72px;margin-inline:auto}
+.week-time label{display:block;margin-bottom:4px;text-align:center;font-size:.8125rem;color:var(--ink-2)}
+.week-time .icon{width:100%;min-height:34px;height:34px;padding:0;background:var(--surface);color:var(--ink-2);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.week-time label+.icon{border-radius:var(--r-s) var(--r-s) 0 0}.week-time .icon:last-child{border-radius:0 0 var(--r-s) var(--r-s)}
+.week-time svg{width:16px;height:16px;rotate:-90deg}.week-time .icon:last-child svg{rotate:90deg}
+.week-time input{width:100%;min-height:34px;height:34px;padding:0;border-radius:0;text-align:center;font-weight:560;font-feature-settings:'tnum';color:var(--ink)}
+.week-time input.none{color:var(--ink-3)}
+.week-time .icon:disabled{opacity:1}.week-time .icon:disabled svg{opacity:.3}
+.week-time.over .icon{visibility:hidden}.week-time.over input{background:none;opacity:1}.week-time.over label{color:var(--ink-3)}
 .plan-sheet .season-view{margin:0}
 #planLong:not(:empty){margin-top:var(--s3)}
 .plan-events .list-row strong{font-weight:inherit}
@@ -404,11 +411,9 @@ label.plan-goal svg{display:inline-block;width:.62em;height:.62em;margin-left:.2
 .coach-days.changes li>i{align-self:start;margin-top:.45em}
 .coach-days.changes b{font-weight:560}
 .coach-days.changes small{display:block;color:var(--ink-2);margin-top:2px}
-.coach-feel{display:flex;margin:var(--s2) 0 var(--s4)}
+.coach-feel{display:flex;margin-top:var(--s2)}
 .coach-feel button{flex:1;padding-inline:4px}
-#frAdaptiveDialog>.coach-preview{margin-top:var(--s4)}
-#frWeekStatus:not(:empty){margin-top:var(--s4)}
-#plannerStatus:not(:empty){margin-bottom:var(--s3);font-size:.9375rem}
+:is(#frWeekStatus,#plannerStatus):not(:empty){margin-bottom:var(--s3);font-size:.9375rem}
 #eventDialog :is(.wide,label:has(+[hidden])){grid-column:1/-1}
 #transferSection>*{max-width:720px}
 #transferSection>h2{font-size:clamp(2.15rem,1.7rem + 2vw,3.25rem);letter-spacing:-.04em;line-height:1.02;margin-bottom:clamp(20px,2.6vw,36px)}
@@ -460,6 +465,15 @@ label.plan-goal svg{display:inline-block;width:.62em;height:.62em;margin-left:.2
 .kind-head p{color:var(--ink-2);margin-top:4px}
 .kind-head button{flex:none}
 .tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(10px,1.5vw,20px)}
+.lengths{margin-bottom:clamp(28px,3vw,44px)}
+.lengths h2{font-size:1rem;font-weight:560;letter-spacing:-.01em;margin-bottom:12px}
+.hidden-by-time{display:flex;flex-wrap:wrap;align-items:center;gap:4px var(--s4);margin-top:var(--s5);color:var(--ink-2)}
+.hidden-by-time button{background:none;padding:0;color:var(--ink);font-weight:560}
+.kinds-row select.on{color:var(--ink);font-weight:560}
+.versions{display:grid;gap:10px}
+.version{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px var(--s4)}
+.version .seg button{min-width:58px;font-feature-settings:'tnum'}
+@media(max-width:640px){.version .seg button{min-width:50px;padding-inline:8px}}
 .tile{position:relative;display:block;aspect-ratio:1.22;padding:0;overflow:hidden;text-align:left;background:var(--t);color:var(--i);border-radius:var(--r-s);font-weight:440;content-visibility:auto;contain-intrinsic-size:auto 220px}
 .tile:hover:not(:disabled){background:var(--t)}
 .tile .hill-mark{position:absolute;inset:auto 0 0;height:44%}
@@ -478,10 +492,13 @@ label.plan-goal svg{display:inline-block;width:.62em;height:.62em;margin-left:.2
 .rows .steps-bar span{width:9px;height:calc(var(--fill)*30px);background:var(--line)}
 .rows .steps-bar .done{background:var(--ink)}
 @media(max-width:1259px){.kinds{mask-image:linear-gradient(90deg,#000 calc(100% - 24px),transparent);padding-right:24px}}
-@media(max-width:1000px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:1000px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}.slim{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(min-width:761px){.courses{grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(8px,1vw,14px)}.courses .tile{aspect-ratio:1.1}}
 @media(min-width:761px) and (max-width:1000px){.kind .tile:nth-child(4){display:none}}
 @media(max-width:760px){
 .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+.slim{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.slim .tile{aspect-ratio:1.06}
 .kind .tiles{display:flex;overflow-x:auto;scroll-snap-type:x proximity;margin-inline:calc(var(--gutter)*-1);padding-inline:var(--gutter);scroll-padding-inline:var(--gutter);scrollbar-width:none}
 .kind .tiles::-webkit-scrollbar{display:none}
 .kind .tile{flex:0 0 43vw;scroll-snap-align:start}
@@ -980,7 +997,7 @@ input[type=checkbox]:checked::before{background:HighlightText}
 <button id="catalogTile" class="nav-link" data-workspace-link="catalog" type="button">Workouts</button>
 <button id="navHistory" class="nav-link" data-workspace-link="history" type="button">Form</button>
 </nav>
-<button id="openSettings" class="icon" type="button" data-label="Einstellungen|Settings"><svg class="ic" viewBox="0 0 22 22" aria-hidden="true"><path d="M3 7h9M17 7h2M3 15h2M10 15h9"/><circle cx="14.5" cy="7" r="2.5"/><circle cx="7.5" cy="15" r="2.5"/></svg></button>
+<button id="openSettings" class="icon" type="button" data-label="Einstellungen|Settings"><svg class="ic" viewBox="0 0 22 22" aria-hidden="true"><g><path d="M3 7h9M17 7h2"/><path class="gap" d="M12 7h5"/><circle cx="14.5" cy="7" r="2.5"/></g><g><path d="M3 15h2M10 15h9"/><path class="gap" d="M5 15h5"/><circle cx="7.5" cy="15" r="2.5"/></g></svg></button>
 </header>
 <div id="rideStopWarning" role="alert"></div>
 <div class="toasts"><p id="stateStatus" class="toast" role="status"></p><p id="status" class="toast global-status" role="status"></p><div id="toast" class="toast" role="status" data-fr-localized></div></div>
@@ -1248,7 +1265,7 @@ input[type=checkbox]:checked::before{background:HighlightText}
 <div id="planField" class="field sheet-field" data-tone="0"><button type="button" class="icon sheet-close" data-close="plannerDialog" data-label="Schließen|Close">×</button><h2 autofocus tabindex="-1" id="plannerTitle" class="field-date" data-t="Trainingsplan|Training plan"></h2>
 <label id="planGoalLabel" class="plan-goal"><span id="planGoalText" aria-hidden="true"></span><select id="planGoal" data-label="Worauf trainierst du hin?|What are you working towards?"><option value="balanced" data-t="Rundum stärker werden|Get stronger all round"></option><option value="base" data-t="Ausdauer aufbauen|Build endurance"></option><option value="ftp" data-t="Schwelle anheben|Raise my threshold"></option><option value="vo2" data-t="VO₂max verbessern|Improve VO₂max"></option><option value="durability" data-t="Lange Ausfahrten schaffen|Handle long rides"></option></select></label><p id="planAim" class="plan-goal" hidden></p>
 <p id="planRead" class="sheet-read" role="status"></p><div id="planShape" class="sheet-hill"></div></div>
-<div class="sheet-scroll"><div id="availability" class="availability" role="group" data-label="Zeit je Wochentag, in Stunden|Time per weekday, in hours"></div>
+<div class="sheet-scroll"><div id="availability" role="group" data-label="Zeit je Wochentag, in Stunden|Time per weekday, in hours"></div>
 <p id="planSource" class="muted" hidden></p>
 <div><div id="planAhead" class="season-view" hidden></div><p id="planLong" class="muted"></p></div>
 <div class="edit-lines">
@@ -1261,14 +1278,14 @@ input[type=checkbox]:checked::before{background:HighlightText}
 <label id="planTestLabel" class="check"><input id="planTest" type="checkbox"><span id="planTestText"></span></label></div>
 <div id="planPreview" class="coach-preview"></div></div>
 <div class="sheet-foot"><p id="plannerStatus" class="muted" role="status"></p><button id="applyPlan" class="primary" type="button" disabled><span data-t="Plan übernehmen|Apply plan"></span><span id="planUntil"></span></button><div class="links"><button id="saveAvailability" class="quiet" type="button" data-t="Nur Einstellungen speichern|Save settings only"></button></div></div></dialog>
-<dialog id="frAdaptiveDialog" aria-labelledby="frAdaptiveTitle" data-fr-localized>
-<div class="dialogHead"><h2 autofocus tabindex="-1" id="frAdaptiveTitle" data-t="Woche anpassen|Adjust the week"></h2><button type="button" data-close="frAdaptiveDialog" data-label="Schließen|Close">×</button></div>
-<p id="frFeelTitle" data-t="Wie fühlst du dich heute?|How do you feel today?"></p>
-<div id="frFeel" class="seg coach-feel" role="group" aria-labelledby="frFeelTitle"></div>
-<label><span data-t="Zeit heute|Time today"></span><select id="frTodayCap"></select></label>
-<div id="frAdaptiveResult" class="coach-preview" aria-live="polite"></div>
-<p id="frWeekStatus" class="muted" role="status"></p>
-<div class="dialog-act"><button id="frApplyWeek" class="primary" type="button" disabled data-t="Übernehmen|Apply"></button></div></dialog>
+<dialog id="frAdaptiveDialog" class="sheet plan-sheet" aria-labelledby="frAdaptiveTitle" data-fr-localized>
+<div id="weekField" class="field sheet-field" data-tone="0"><button type="button" class="icon sheet-close" data-close="frAdaptiveDialog" data-label="Schließen|Close">×</button><h2 autofocus tabindex="-1" id="frAdaptiveTitle" class="field-date" data-t="Woche anpassen|Adjust the week"></h2>
+<p id="weekResult" class="plan-goal"></p><p id="weekRead" class="sheet-read" role="status"></p><div id="weekShape" class="sheet-hill"></div></div>
+<div class="sheet-scroll"><div id="weekTimes" role="group" data-label="Zeit je Tag, nur diese Woche|Time per day, this week only"></div>
+<div><p id="frFeelTitle" data-t="Wie fühlst du dich heute?|How do you feel today?"></p>
+<div id="frFeel" class="seg coach-feel" role="group" aria-labelledby="frFeelTitle"></div></div>
+<div id="frAdaptiveResult" class="coach-preview" aria-live="polite"></div></div>
+<div class="sheet-foot"><p id="frWeekStatus" class="muted" role="status"></p><button id="frApplyWeek" class="primary" type="button" disabled data-t="Übernehmen|Apply"></button></div></dialog>
 <dialog id="devicesDialog" aria-labelledby="devicesTitle">
 <div class="dialogHead" data-fr-localized><h2 autofocus tabindex="-1" id="devicesTitle" data-t="Geräte|Devices"></h2><button type="button" data-close="devicesDialog" data-label="Schließen|Close">×</button></div>
 <p id="devicesMessage" class="lead" role="status"></p>
@@ -2405,9 +2422,10 @@ const FR_BLUEFY_STORE='https://apps.apple.com/app/id1492822055';
 function frBrowserFacts(nav,win){
 const ua=nav.userAgent||'';
 const appleMobile=/iPad|iPhone|iPod/.test(ua)||(nav.platform==='MacIntel'&&nav.maxTouchPoints>1);
+const android=/Android/.test(ua)||nav.userAgentData?.platform==='Android'||/X11; Linux/.test(ua)&&nav.maxTouchPoints>0;
 const safari=/Safari\//.test(ua)&&!/Chrome|Chromium|CriOS|FxiOS|EdgiOS|Edg\/|OPR|OPiOS|OPT\/|DuckDuckGo|Ddg|GSA|Android/.test(ua);
 return {
-appleMobile, safari, android:/Android/.test(ua),
+appleMobile, safari, android,
 secure:!!win.isSecureContext,
 api:typeof nav.bluetooth?.requestDevice==='function',
 url:win.location?.href?.split(/[?#]/)[0]||''
@@ -2831,6 +2849,49 @@ state.read=samples.length;
 return state;
 }
 if(typeof module!=='undefined'&&module.exports)module.exports={frRecordedPowerColumns};
+const FR_CLOCK_WORKER=`let beat=0;
+onmessage=({data:on})=>{
+ clearInterval(beat);
+ beat=on?setInterval(()=>postMessage(0),1000):0;
+};`;
+const frClock={jobs:[],worker:undefined,on:false,at:-Infinity};
+const frEverySecond=job=>{frClock.jobs.push(job)};
+function frClockBeat(){
+for(const job of frClock.jobs)try{job()}catch(e){reportError(e)}
+}
+function frClockWanted(){
+if(!document.hidden||!(active||autoPaused||startingRide||paused||frTrainerLoaded))return false;
+const {appleMobile,android}=frBrowserFacts(navigator,window);
+return !appleMobile&&!android;
+}
+function frClockStart(){
+try{
+const url=URL.createObjectURL(new Blob([FR_CLOCK_WORKER],{type:'text/javascript'}));
+frClock.worker=new Worker(url);
+setTimeout(()=>URL.revokeObjectURL(url),10000);
+frClock.worker.onerror=e=>{e.preventDefault();frClock.worker?.terminate();Object.assign(frClock,{worker:null,on:false,at:-Infinity})};
+frClock.worker.onmessage=()=>{
+if(!frClock.on)return;
+frClock.at=performance.now();
+frClockBeat();
+frClockSync();
+};
+}catch{frClock.worker=null}
+}
+function frClockSync(){
+const on=frClockWanted();
+if(on===frClock.on)return;
+if(on&&frClock.worker===undefined)frClockStart();
+if(!frClock.worker)return;
+frClock.on=on;
+frClock.at=-Infinity;
+frClock.worker.postMessage(on);
+}
+setInterval(()=>{
+frClockSync();
+if(performance.now()-frClock.at>1500)frClockBeat();
+},1000);
+document.addEventListener('visibilitychange',()=>frClockSync());
 const FR_SOURCE_ORDER={power:['pedals','trainer'],cadence:['pedals','csc','trainer'],hr:['heart','trainer'],speed:['trainer','csc','pedals']};
 const FR_SOURCE_BACK=3000;
 function frSourcePick(key,candidates,choice=null){
@@ -4690,13 +4751,14 @@ ticking=true;
 try{
 if(autoPaused&&!busy&&!active)frTickAutoPause(performance.now());
 if(active&&!busy)await frTickRide();
-if(!document.hidden&&performance.now()-paintAt>=250){
+if(performance.now()-paintAt>=(document.hidden?950:250)){
 paintAt=performance.now();
-render();
+if(!document.hidden)render();
+else if(active||autoPaused)frNotifyRideState();
 }
 }finally{ticking=false}
 }
-setInterval(tick,1000);
+frEverySecond(()=>void tick());
 const frWakeWanted=()=>(active||autoPaused||frTrainerLoaded&&frLink('trainer').state==='reconnecting')&&$('keepAwake').checked;
 let frDimBlocked=false;
 function frBlockDim(blocked){
@@ -4704,14 +4766,16 @@ const bluetooth=navigator.bluetooth;
 if(frDimBlocked===blocked||typeof bluetooth?.setScreenDimEnabled!=='function')return;
 try{Promise.resolve(bluetooth.setScreenDimEnabled(!blocked)).catch(()=>{});frDimBlocked=blocked;}catch{}
 }
+const frWakePage=()=>document.hidden?frFloat?.pip:window;
 async function requestWake(){
-if(!frWakeWanted()||document.hidden)return;
+const page=frWakePage();
+if(!frWakeWanted()||!page)return;
 frBlockDim(true);
-if(wakePending||!navigator.wakeLock||wake&&!wake.released)return;
+if(wakePending||!page.navigator.wakeLock||wake&&!wake.released)return;
 wakePending=true;
 frWakeTriedAt=performance.now();
 try{
-const lock=await navigator.wakeLock.request('screen');
+const lock=await page.navigator.wakeLock.request('screen');
 if(!frWakeWanted()){
 await lock.release();
 return;
@@ -4720,7 +4784,7 @@ wake=lock;
 lock.addEventListener('release',()=>{
 if(wake===lock)wake=null;
 renderExtras();
-if(frWakeWanted()&&!document.hidden)setTimeout(()=>void requestWake(),2000);
+if(frWakeWanted()&&frWakePage())setTimeout(()=>void requestWake(),2000);
 });
 }catch{}finally{
 wakePending=false;
@@ -7992,12 +8056,12 @@ render();
 return frRunHoldRequest();
 });
 }
-setInterval(()=>{
+frEverySecond(()=>{
 const now=performance.now(), gap=now-lastWatch;
 lastWatch=now;
 frLinksCheck();
 if(!demo&&(active||autoPaused)&&(gap>5000||!packetAt||now-packetAt>5000))safetyTrip('Messpakete oder Ausführung unterbrochen.');
-},1000);
+});
 const frRiding=()=>!demo&&(active||autoPaused||startingRide);
 function frPageHidden(){
 saveCurrent();
@@ -8007,14 +8071,14 @@ if(DeviceManager.appleMobile()){
 frReliefAhead();
 return safetyTrip('FreeRide nicht mehr sichtbar. Training pausiert.');
 }
-if(/Android/.test(navigator.userAgent||''))frHiddenTimer=setTimeout(()=>{
+if(frBrowserFacts(navigator,window).android)frHiddenTimer=setTimeout(()=>{
 if(document.hidden&&frRiding())safetyTrip(frLang('FreeRide war zu lange im Hintergrund. Training pausiert.','FreeRide was in the background for too long. Ride paused.'));
 },FR_HIDDEN_GRACE);
 }
 function frPageVisible(){
 clearTimeout(frHiddenTimer);
 if(frWakeWanted())frDimBlocked=false;
-if(!demo&&(active||autoPaused)&&performance.now()-lastTick>5000)safetyTrip('Ausführungslücke erkannt.');
+if(!demo&&(active||autoPaused)&&performance.now()-lastWatch>5000)safetyTrip('Ausführungslücke erkannt.');
 frLinksWake();
 render();
 void requestWake();
@@ -8398,103 +8462,103 @@ const FR_METHOD_TEXT = {
 recovery: {
 aim: ['Locker bewegen, fast ohne zusätzliche Belastung.', 'Easy movement with almost no extra load.'],
 ride: ['Fahr so leicht, dass du dabei mühelos reden kannst. Abkürzen ist jederzeit in Ordnung.', 'Ride so easily that talking takes no effort. Cutting it short is always fine.'],
-known: ['Dass aktive Erholung auf Dauer schneller wirkt als ein freier Tag, ist nicht belegt.', 'It is not established that active recovery works faster in the long run than a day off.'],
+known: ['Viele empfinden leichte Bewegung als wohltuender als Stillsitzen. Ein freier Tag ist eine ebenso gute Wahl.', 'Many riders find easy movement more soothing than sitting still. A day off is just as good a choice.'],
 refs: ['cool', 'period'],
 },
 steady: {
 aim: ['Ausdauer aufbauen, mit viel ruhiger Zeit im Sattel.', 'Build endurance with plenty of steady time in the saddle.'],
 ride: ['Tritt gleichmäßig und so, dass du in ganzen Sätzen sprechen kannst. Fällt dir das schwer, senke die Intensität.', 'Pedal evenly and stay able to speak in full sentences. If that gets difficult, lower the intensity.'],
-known: ['Regelmäßiges Ausdauertraining kann Mitochondrien und Kapillaren in den Muskeln vermehren. Prozente der FTP treffen deine persönliche aerobe Schwelle nur ungefähr.', 'Regular endurance training can increase mitochondria and capillaries in the muscles. Percentages of FTP only approximate your personal aerobic threshold.'],
+known: ['Ruhiges Ausdauertraining vermehrt Mitochondrien und Kapillaren in den Muskeln. Die Wattzahl ist ein Richtwert, dein Gefühl entscheidet.', 'Steady endurance training increases mitochondria and capillaries in the muscles. The watts are a guide, your feeling decides.'],
 refs: ['mito', 'period'],
 },
 progressive: {
 aim: ['Ausdauer, die zum Ende hin etwas fordernder wird.', 'Endurance that asks a little more towards the end.'],
 ride: ['Halte dich am Anfang zurück. Der letzte Abschnitt bleibt kontrolliert und wird kein Endspurt.', 'Hold back at the start. The last section stays controlled and does not become a sprint finish.'],
-known: ['Dass diese Form mehr bringt als gleichmäßiges Fahren, ist nicht belegt.', 'There is no evidence that this shape works better than steady riding.'],
+known: ['Du sammelst ruhige Ausdauer und übst, dir die Kraft bis zum Schluss einzuteilen.', 'You collect steady endurance and practise saving strength for the end.'],
 refs: ['mito', 'variable'],
 },
 rolling: {
 aim: ['Ausdauer mit Wechseln wie auf welligem Gelände.', 'Endurance with changes as on rolling terrain.'],
 ride: ['Nimm die Wechsel ruhig mit. Fühlt es sich hart an, senke die Intensität.', 'Take the changes calmly. If it feels hard, lower the intensity.'],
-known: ['Wechselnde Leistung kann bei gleichem Durchschnitt mehr anstrengen. Ein allgemeiner Vorteil für die Ausdauer ist nicht belegt.', 'Varying power can be more taxing at the same average. A general advantage for endurance is not established.'],
+known: ['Wechselnde Leistung fordert bei gleichem Durchschnitt etwas mehr, so wie draußen auf welligen Straßen. Für die Ausdauer zählt vor allem die Zeit im Sattel.', 'Varying power asks a little more at the same average, just as rolling roads do. For endurance, time in the saddle counts most.'],
 refs: ['variable', 'mito'],
 },
 dynamic: {
 aim: ['Ausdauer mit häufigen, gut kontrollierten Wechseln.', 'Endurance with frequent, well controlled changes.'],
 ride: ['Bleib bei jedem Wechsel locker. Steigt die Anstrengung, nimm Leistung heraus.', 'Stay relaxed through every change. If the effort rises, take off some power.'],
-known: ['Das ist abwechslungsreicher als gleichmäßiges Fahren, aber nicht automatisch wirksamer.', 'This is more varied than steady riding, but not automatically more effective.'],
+known: ['Die Wechsel machen lange Fahrten kurzweiliger, und du übst, nach jedem Antritt wieder locker zu werden. Für die Ausdauer zählt vor allem die Zeit im Sattel.', 'The changes make long rides more entertaining, and you practise relaxing again after every surge. For endurance, time in the saddle counts most.'],
 refs: ['variable', 'mito'],
 },
 cadence: {
 aim: ['Ausdauer mit verschiedenen Trittfrequenzen.', 'Endurance at different cadences.'],
 ride: ['Folge der Kadenz nur so weit, wie sie sich gut anfühlt. Melden sich die Knie, tritt schneller.', 'Follow the cadence only as far as it feels good. If your knees complain, pedal faster.'],
-known: ['Eine Kadenz, die für alle die beste ist, gibt es nicht. Dass niedrige Kadenz Krafttraining ersetzt, ist nicht belegt.', 'No single cadence is best for everyone. Low cadence is not a proven substitute for strength training.'],
+known: ['Du übst, bei verschiedenen Trittfrequenzen ruhig und rund zu treten, und findest heraus, welche dir am besten liegt.', 'You practise pedalling calmly and smoothly at different cadences and find out which suits you best.'],
 refs: ['cad', 'mito'],
 },
 climbing: {
 aim: ['Ausdauer mit niedriger Kadenz, wie an einem langen Berg.', 'Endurance at low cadence, as on a long climb.'],
 ride: ['Tritt ruhig und rund. Melden sich die Knie, tritt schneller.', 'Pedal calmly and smoothly. If your knees complain, pedal faster.'],
-known: ['Eine Kadenz, die für alle die beste ist, gibt es nicht. Dass niedrige Kadenz Krafttraining ersetzt, ist nicht belegt.', 'No single cadence is best for everyone. Low cadence is not a proven substitute for strength training.'],
+known: ['Das bereitet dich auf lange Anstiege vor, an denen die Gänge knapp werden. Deine Ausdauer trainierst du mit deiner gewohnten Kadenz genauso.', 'This prepares you for long climbs where you run out of gears. Your usual cadence trains your endurance just as well.'],
 refs: ['cad', 'mito'],
 },
 finish: {
 aim: ['Lange Ausdauer mit einem fordernden Schluss.', 'Long endurance with a demanding finish.'],
 ride: ['Teil dir die Kraft ein und iss und trink unterwegs. Der schwerere Teil kommt am Ende.', 'Pace yourself, and eat and drink along the way. The harder part comes at the end.'],
-known: ['Das übt Leistung mit müden Beinen. Wie ermüdungsfest du bist, misst es nicht.', 'This practises power on tired legs. It does not measure how fatigue-resistant you are.'],
+known: ['So übst du, auch mit müden Beinen noch Leistung zu bringen, wie im Schlussteil eines langen Rennens.', 'You practise producing power on tired legs, as in the final part of a long race.'],
 refs: ['dur', 'mito'],
 },
 tempo: {
 aim: ['Länger zügig fahren, unterhalb der Schwelle.', 'Ride briskly for longer, below threshold.'],
 ride: ['Fordernd, aber ohne Kampf. Kurze Sätze gehen noch.', 'Demanding, but not a struggle. Short sentences still work.'],
-known: ['Tempo belastet pro Minute mehr als lockere Ausdauer. Eine Grenze oder Menge, die für alle die beste ist, kennt man nicht.', 'Tempo costs more per minute than easy endurance. No limit or amount is known to be best for everyone.'],
+known: ['Tempo fordert pro Minute mehr als lockere Ausdauer. Das passt gut, wenn die Zeit knapp ist.', 'Tempo asks more per minute than easy endurance. That makes it a good fit when time is short.'],
 refs: ['mito', 'seiler', 'period'],
 },
 sweetSpot: {
 aim: ['Viel Zeit knapp unter der Schwelle sammeln.', 'Collect plenty of time just below threshold.'],
 ride: ['Alle Intervalle sollen gleich gut gelingen. Wird schon das vorletzte zum Kampf, senke die Intensität.', 'All intervals should go equally well. If the second to last already becomes a fight, lower the intensity.'],
-known: ['Sweet Spot ist ein Begriff aus der Trainingspraxis. Eine eigene körperliche Zone dahinter ist nicht nachgewiesen.', 'Sweet spot is a term from coaching practice. A distinct physiological zone behind it has not been shown.'],
+known: ['Knapp unter der Schwelle lässt sich viel fordernde Zeit sammeln, und du erholst dich meist schneller als nach Schwellentraining. Der Begriff stammt aus der Trainingspraxis.', 'Just below threshold you can collect plenty of demanding time, and you usually recover faster than after threshold training. The term comes from coaching practice.'],
 refs: ['seiler', 'period'],
 },
 threshold: {
 aim: ['Hohe Leistung lange halten, rund um deine FTP.', 'Hold high power for a long time, right around your FTP.'],
 ride: ['Fahr sie nur erholt und geh das erste Intervall bewusst ruhig an. Auch das letzte soll kontrolliert bleiben. Danach brauchst du mehr Erholung als nach Sweet Spot.', 'Ride it only when recovered, and start the first interval deliberately calm. Even the last one should stay controlled. Afterwards you need more recovery than after sweet spot.'],
-known: ['Die FTP ist ein praktischer Bezugswert. Deine Laktat- oder Atemschwelle ist damit nicht gemessen.', 'FTP is a practical reference. It does not measure your lactate or ventilatory threshold.'],
+known: ['Längere harte Intervalle heben die Leistung, die du lange halten kannst. In einer Studie mit trainierten Hobbyradfahrern wirkten 4 × 8 Minuten am stärksten.', 'Longer hard intervals raise the power you can hold for a long time. In a study with trained recreational cyclists, 4 × 8 minutes worked best.'],
 refs: ['seiler', 'period'],
 },
 vo2: {
 aim: ['Die Sauerstoffaufnahme fordern, mit wiederholten harten Minuten.', 'Challenge your oxygen uptake with repeated hard minutes.'],
 ride: ['Hart, aber wiederholbar. Das erste Intervall fühlt sich noch machbar an, das letzte sehr hart. Bricht die Leistung ein, hör auf.', 'Hard but repeatable. The first interval feels manageable, the last one very hard. If your power collapses, stop.'],
-known: ['Ob du deine maximale Sauerstoffaufnahme erreichst, zeigt nur eine Messung der Atemgase.', 'Only a measurement of breathing gases shows whether you reach your maximal oxygen uptake.'],
-refs: ['seiler', 'short'],
+known: ['Harte Intervalle steigern deine maximale Sauerstoffaufnahme, und das mit wenig Trainingszeit.', 'Hard intervals raise your maximal oxygen uptake, and they do so with little training time.'],
+refs: ['seiler', 'mito', 'short'],
 },
 micro: {
 aim: ['Viel harte Zeit in kurzen Stücken sammeln.', 'Collect a lot of hard time in short pieces.'],
 ride: ['Kurz hart, kurz locker, immer im Wechsel. Nie ganz ans Limit, damit auch die letzte Serie gelingt.', 'Short hard, short easy, over and over. Never all out, so that the last set works too.'],
-known: ['Kleine Studien mit trainierten Radfahrern sprechen für bestimmte Kurzintervalle, nicht für jede Variante.', 'Small studies with trained cyclists support certain short intervals, not every variant.'],
+known: ['In einer kleinen Studie steigerten Eliteradfahrer mit 30 Sekunden hart und 15 Sekunden locker ihre Leistung über 20 Minuten stärker als mit langen Intervallen.', 'In a small study, elite cyclists improved their 20 minute power more with 30 seconds hard and 15 seconds easy than with long intervals.'],
 refs: ['short', 'seiler'],
 },
 anaerobic: {
 aim: ['Kurze, sehr harte Belastungen wiederholen.', 'Repeat short, very hard efforts.'],
 ride: ['Nutze die Pausen ganz aus. Auch die letzte Wiederholung soll noch sauber gelingen.', 'Use the full recoveries. Even the last repeat should still be clean.'],
-known: ['Der Körper arbeitet auch hier zum Teil mit Sauerstoff. Ein Ziel aus der FTP misst deine anaerobe Kapazität nicht.', 'Even here your body partly works with oxygen. A target based on FTP does not measure your anaerobic capacity.'],
+known: ['Kurze, sehr harte Belastungen verbessern vor allem deine anaerobe Leistung und nebenbei auch die Ausdauer.', 'Short, very hard efforts mainly improve your anaerobic power, and your endurance along the way.'],
 refs: ['sprint', 'short'],
 },
 overUnder: {
 aim: ['Knapp über und unter der FTP wechseln, ohne ganz zu erholen.', 'Switch just above and below your FTP without full recovery.'],
 ride: ['Nutze die leichteren Abschnitte, um den Atem zu beruhigen. Die Kadenz bleibt gleich.', 'Use the easier parts to settle your breathing. The cadence stays the same.'],
-known: ['Dass gerade dieses Muster den Laktatabbau verbessert, ist nicht nachgewiesen.', 'It has not been shown that this particular pattern improves lactate clearance.'],
+known: ['Die Wechsel fordern den Stoffwechsel stärker als gleichmäßiges Fahren mit demselben Durchschnitt. In einer Studie mit Eliteradfahrern fühlte sich das nicht härter an. Gut für Rennen und Gruppen, in denen das Tempo ständig wechselt.', 'The changes challenge your metabolism more than steady riding at the same average. In a study with elite cyclists it did not feel harder. Good for races and groups where the pace keeps changing.'],
 refs: ['variable', 'seiler'],
 },
 durability: {
 aim: ['Leistung bringen, wenn die Beine schon müde sind.', 'Produce power when your legs are already tired.'],
 ride: ['Iss und trink von Anfang an. Der harte Teil kommt erst spät.', 'Eat and drink from the start. The hard part comes late.'],
-known: ['Durability beschreibt, wie viel Leistung durch Ermüdung verloren geht. Dieses Workout übt das, misst es aber nicht.', 'Durability describes how much power is lost to fatigue. This workout practises it but does not measure it.'],
+known: ['So übst du, auch nach langer Fahrt noch Leistung zu bringen. Wie wenig du dabei nachlässt, nennt man Durability.', 'You practise producing power even after a long ride. How little you fade is called durability.'],
 refs: ['dur', 'period'],
 },
 sprint: {
 aim: ['Kurze, kräftige Antritte mit langen Pausen.', 'Short, powerful surges with long recoveries.'],
 ride: ['Erhol dich zwischen den Antritten vollständig. Es kommt auf jeden einzelnen an.', 'Recover fully between the surges. Every single one counts.'],
-known: ['Im ERG-Modus ist die Leistung vorgegeben. Echte Maximalsprints brauchen freie Leistung.', 'In ERG mode the power is prescribed. True maximal sprints need self-paced power.'],
+known: ['Kurze Antritte verbessern vor allem deine anaerobe Leistung. Für ganz maximale Sprints eignet sich eine freie Fahrt ohne vorgegebene Leistung.', 'Short surges mainly improve your anaerobic power. For truly maximal sprints, a free ride without prescribed power works best.'],
 refs: ['sprint'],
 },
 };
@@ -12300,7 +12364,7 @@ frLang('Gilt für Fahrten ab einer Stunde. Auf kürzeren musst du unterwegs meis
 (own>60?frLang(' Mehr als 60 g verträgt der Magen nur mit Übung und als Mischung aus Glukose und Fruktose.',' More than 60 g takes practice and a mix of glucose and fructose.'):'');
 }
 for(let id of ['frFuelOn','frVoiceOn','frCarbs','frFluid'])$(id).onchange=()=>{frCoachPrefs={fuel:$('frFuelOn').checked,voice:$('frVoiceOn').checked,carbs:$('frCarbs').value===''?null:Math.max(0,Math.min(120,+$('frCarbs').value||0)),fluid:$('frFluid').value===''?null:Math.max(0,Math.min(1500,+$('frFluid').value||0))};frSaveCoach();frFuelHint();if(frCoachPrefs.voice)frSpeak(frLang('Ansagen sind an.','Spoken cues are on.'))};
-function frSpeak(t){if(!frCoachPrefs.voice||!('speechSynthesis'in window)||document.hidden)return;try{if(speechSynthesis.speaking||speechSynthesis.pending)return;let u=new SpeechSynthesisUtterance(t);u.lang=frLanguage==='en'?'en-GB':'de-DE';u.rate=1;speechSynthesis.speak(u)}catch{}}
+function frSpeak(t){if(!frCoachPrefs.voice||!('speechSynthesis'in window)||document.hidden&&!frClock.on)return;try{if(speechSynthesis.speaking||speechSynthesis.pending)return;let u=new SpeechSynthesisUtterance(t);u.lang=frLanguage==='en'?'en-GB':'de-DE';u.rate=1;speechSynthesis.speak(u)}catch{}}
 let frNoticeTimer=0;
 function frNotice(t,speak=false){let el=$('frCoachStatus');el.hidden=false;el.textContent=t;clearTimeout(frNoticeTimer);frNoticeTimer=setTimeout(()=>{el.hidden=true;},30000);if(speak)frSpeak(t);}
 function frIntervalShortfall(a){let x=a.slice(-90);if(x.length<90||x.some((r,i)=>!frNum(r.target,80,2200)||!frNum(r.power,0,3500)||i>0&&r.elapsed!==x[i-1].elapsed+1))return false;let t=frMean(x.map(r=>r.target));if(x.some(r=>Math.abs(r.target-t)>t*.05))return false;return frMean(x.map(r=>r.power))<.9*t;}
@@ -12335,7 +12399,7 @@ return frLiveReserve&&active&&frSamePowerMeter(frLiveModel.meter,sessionSources?
 }
 const frFuelSeconds=()=>workout.type==='free'&&!workout.task?elapsed:frRidePlanned();
 function frCoachTick(){try{if(!active||!workout)return;if(frCoachSession!==sessionId){frCoachSession=sessionId;frCoachBlock=-1;frFuelIndex=Math.floor(elapsed/1200);frCoachChecked=0;frWarnStreak=0;frLastWarning=0;$('frCoachStatus').hidden=true;frBindLiveModel()}frAdvanceLiveReserve();let block=at(elapsed).i;if(block!==frCoachBlock){frCoachBlock=block;const cue=frRideCueNow(block);if(cue)frSpeak(cue);}if(frCoachPrefs.fuel&&frFuelSeconds()>=3600&&Math.floor(elapsed/1200)>frFuelIndex){frFuelIndex=Math.floor(elapsed/1200);let c=frFuelFor(frFuelSeconds()).suggested,t=frLang('Zeit zu essen und zu trinken: etwa ','Time to eat and drink: about ')+Math.round(c/3)+frLang(' g Kohlenhydrate, ',' g of carbohydrate, ')+(frCoachPrefs.fluid!==null?Math.round(frCoachPrefs.fluid/3)+' ml.':frLang('trinken nach Durst.','drink to thirst.'));frNotice(t,true);}if(demo||workout.type&&workout.type!=='free'||elapsed<900||elapsed-frCoachChecked<60)return;frCoachChecked=elapsed;let strain=!frLiveModel?.aerobic||!frSamePowerMeter(frLiveModel.aerobic.source,sessionSources?.power?.name)||elapsed-frStrainNoticed<1200?null:frHeartStrain(rows,frLiveModel.aerobic,{ftp:sessionFTP});let high=!!strain?.high;frWarnStreak=frIntervalShortfall(rows)||high?frWarnStreak+1:0;if(frWarnStreak>=2&&elapsed-frLastWarning>=300){frLastWarning=elapsed;if(high)frStrainNoticed=elapsed;let msg=high?frLang('Dein Puls liegt etwa ','Your heart rate is about ')+strain.delta+frLang(' Schläge höher als zuletzt bei dieser Leistung. Das kann an Hitze, Durst, Müdigkeit oder am Sensor liegen.',' beats higher than recently at this power. Heat, thirst, fatigue or the sensor can be the reason.'):frLang('Du liegst seit einer Weile unter dem Ziel.','You have been below the target for a while.');frNotice(msg+' '+frLang('Fühlt es sich zu schwer an, mach es mit − leichter oder fahr locker aus.','If it feels too hard, make it easier with − or ride easily to the end.'),true)}}catch(e){console.debug('Coach:',e.message)}}
-setInterval(frCoachTick,1000);
+frEverySecond(frCoachTick);
 let frCalendarMarkRead=0;
 async function frRefreshCalendarMarks(){
 const read=++frCalendarMarkRead;
@@ -13130,16 +13194,17 @@ const planned = DATA.days.some((d) => d.date > sunday && d.date <= next && byId.
 const until = planned || weekday(date) > 4 ? next : sunday;
 return {until, list: frCoachDraft.changes({result, calendar: DATA.days, today: date, until})};
 }
-async function frCoachPreview({scope, settings = {}, timeToday, keepOwn = true, test = 'keep'}) {
+async function frCoachPreview({scope, settings = {}, times = {}, keepOwn = true, test = 'keep'}) {
 await frCoachWarm();
 const date = dayISO(new Date()), hash = frCoachSignature(date);
 const extra = {...planExtra, ...settings};
-if (timeToday !== undefined) {
-const day = {...planExtra.days[date]};
-delete day.cap; delete day.kind;
-if (timeToday !== null) day.cap = timeToday;
-extra.days = {...planExtra.days, [date]: day};
-if (!Object.keys(day).length) delete extra.days[date];
+const shaped = Object.keys(times).filter((day) => day >= date && day <= plusDays(frCoachDraft.mondayOf(date), 6));
+if (shaped.length) extra.days = {...planExtra.days};
+for (const at of shaped) {
+const day = {...extra.days[at]};
+if (times[at] === null) delete day.cap; else day.cap = times[at];
+if (at === date && times[at] && ['rest', 'blocked', 'vacation'].includes(day.kind)) delete day.kind;
+if (Object.keys(day).length) extra.days[at] = day; else delete extra.days[at];
 }
 const changes = {};
 const weeks = frCoachStore.weeks(), monday = frCoachDraft.mondayOf(date);
@@ -13152,7 +13217,7 @@ const result = FR_ENGINE.plan(frCoachInput.build(source, {replan: true, keep, te
 let until = plusDays(monday, FR_COACH_PLAN_WEEKS * 7 - 1), list;
 if (scope === 'week') {
 ({until, list} = frCoachDraftWeek(result, date));
-if (!frCoachTrigger(saved, date, extra) && !frCoachOutgrown(saved, date, extra, () => list)) list = list.filter((c) => {
+if (!shaped.some((day) => (extra.days[day]?.cap ?? null) !== (planExtra.days[day]?.cap ?? null)) && !frCoachTrigger(saved, date, extra) && !frCoachOutgrown(saved, date, extra, () => list)) list = list.filter((c) => {
 const start = frCoachDraft.mondayOf(c.date);
 return !weeks[start] && !DATA.days.some((d) => d.date >= date && frCoachDraft.mondayOf(d.date) === start);
 });
@@ -13435,16 +13500,19 @@ if(w.route)return frRouteFacts(w.route);
 if(w.easyMinutes)return frUiShape(byId.get(w.base));
 if(FR_UI_TEST[w.type]?.[2])return frLang(...FR_UI_TEST[w.type].slice(2));
 if(w.type)return localizedText(w.name).split(' · ').slice(1).join(' · ');
-const efforts=frUiEfforts(w);
-if(!efforts.length){
-const main=w.blocks.length>2?w.blocks.slice(1,-1):w.blocks;
-const seconds=main.reduce((n,b)=>n+b[0],0);
-return frUiNumber(main.reduce((n,b)=>n+(b[1]+b[2])/2*b[0],0)/seconds*100)+' % FTP';
-}
-const counts=new Map();
-for(const e of efforts)counts.set(e.seconds,(counts.get(e.seconds)||0)+1);
-const [seconds,count]=[...counts].sort((a,b)=>b[1]*b[0]-a[1]*a[0])[0];
+if(w.category==='Durability')return Math.round(w.blocks[1][0]/60)+' + '+frUiSpan(w.blocks[2][0]);
+if(!frUiEfforts(w).length)return frUiNumber(frUiSteady(w)*100)+' % FTP';
+const [seconds,count]=frUiMain(w);
 return count===1?frUiSpan(seconds):count+' × '+frUiSpan(seconds);
+}
+function frUiSteady(w){
+const main=w.blocks.length>2?w.blocks.slice(1,-1):w.blocks;
+return main.reduce((n,b)=>n+(b[1]+b[2])/2*b[0],0)/main.reduce((n,b)=>n+b[0],0);
+}
+function frUiMain(w){
+const counts=new Map();
+for(const e of frUiEfforts(w))counts.set(e.seconds,(counts.get(e.seconds)||0)+1);
+return [...counts].sort((a,b)=>b[1]*b[0]-a[1]*a[0])[0];
 }
 function frUiDuration(seconds){const m=Math.round(seconds/60);return seconds>0&&seconds<59.5?Math.round(seconds)+' s':m<=90?m+' min':Math.floor(m/60)+':'+String(m%60).padStart(2,'0')+' h';}
 const frUiMinutes=w=>frUiDuration(w.duration);
@@ -13793,6 +13861,88 @@ if(!m.workout)return frWorkoutsFor(m.today);
 frMove(()=>{if(m.kind==='instead')return frUiStart(m.workout.id,{date:m.today,key:m.planned.id});frTodaySelect(m);goWorkspace('live');},[$('todayField'),$('todayHill')],[$('rideView'),$('rideHill')]);
 };
 document.addEventListener('freeride:coach',frPaintToday);
+const FR_WEEK_MOST=10,FR_WEEK_STEP=.5,FR_WEEK_FLOOR=.02;
+const frWeekClock=hours=>hours?Math.floor(hours+1e-6)+':'+String(Math.round(hours*60)%60).padStart(2,'0'):'0',frWeekHoursText=hours=>frWeekClock(hours)+'\u00a0h';
+function frWeekHours(text,low=0,high=FR_WEEK_MOST){
+const m=text.trim().match(/^(\d{1,2})(?::([0-5]\d)|[.,](\d{0,2}))?\s*h?$/),v=m?+m[1]+(m[2]?m[2]/60:m[3]?+('.'+m[3]):0):NaN;
+return v>=low&&v<=high?v:NaN;
+}
+const frWeekTraining=week=>week.days.map(day=>{
+const w=byId.get(day.workoutId??(['fixed','done'].includes(day.status)?frPlanEntry(day.date)?.key:null));
+return {minutes:day.minutes||0,tone:w?frUiWorkoutTone(w):2,race:day.status==='race'};
+});
+class FrWeekShape{
+constructor(land,host,{id,changed,read,bad,good}){
+Object.assign(this,{land,id,changed,read,good,hours:Array(7).fill(0),closed:[],days:null,need:0,at:0,scale:3,pull:null,typing:false});
+this.hill=new FrHill(land,{radius:13});
+this.bars=Array.from({length:7},()=>frUiEl('i'));
+this.line=frUiEl('span',{class:'edit-ftp week-need','aria-hidden':'true',hidden:true});
+this.hill.rider.before(frUiEl('div',{class:'week-days','aria-hidden':'true'},...this.bars),this.line);
+this.fields=Array.from({length:7},(_,i)=>{
+const [label,more,input,less]=[frUiEl('label',{for:id+i}),frUiEl('button',{type:'button',class:'icon',id:id+i+'More'}),frUiEl('input',{id:id+i,inputmode:'decimal',autocomplete:'off'}),frUiEl('button',{type:'button',class:'icon',id:id+i+'Less'})];
+return {label,more,input,less,cell:frUiEl('div',{class:'week-time'},label,more,input,less)};
+});
+host.classList.add('week-times');host.replaceChildren(...this.fields.map(f=>f.cell));
+this.fields.forEach(({more,less,input},i)=>{
+const step=way=>{if(this.closed[i])return;this.put(i,frShapeClamp(frUiStep(this.hours[i],way,()=>FR_WEEK_STEP),0,FR_WEEK_MOST));};
+frUiHold(more,'chevron',()=>step(1));frUiHold(less,'chevron',()=>step(-1));
+frUiExact(id+i,{read:text=>frWeekHours(text),type:value=>{this.typing=true;this.put(i,value);this.typing=false;},bad,rest:()=>this.rest()});
+input.addEventListener('keydown',event=>{const way={ArrowUp:1,ArrowDown:-1}[event.key];if(way){event.preventDefault();step(way);}});
+});
+land.addEventListener('pointerdown',event=>{
+if(event.button||this.pull)return;
+const box=land.getBoundingClientRect(),at=Math.floor(frShapeClamp((event.clientX-box.left)/box.width,0,.999)*7);
+if(this.closed[at])return;
+land.setPointerCapture(event.pointerId);
+this.pull={id:event.pointerId,scale:this.scale};this.at=at;
+this.paint();this.drag(event);
+});
+land.addEventListener('pointermove',event=>{if(event.pointerId===this.pull?.id)this.drag(event);});
+for(const name of ['pointerup','pointercancel'])land.addEventListener(name,event=>{if(event.pointerId===this.pull?.id){this.pull=null;this.fit();this.paint();}});
+}
+show({hours,at,closed=[],dates}){
+Object.assign(this,{hours:[...hours],at,closed,days:null,need:0,pull:null});
+this.fields.forEach(({label,more,input,less},i)=>{
+const name=frUiDate(dates[i],{weekday:'long'});
+label.textContent=frUiDate(dates[i],{weekday:'short'}).replace('.','');
+input.setAttribute('aria-label',name+frLang(', Stunden',', hours'));
+more.setAttribute('aria-label',name+frLang(', eine halbe Stunde mehr',', half an hour more'));
+less.setAttribute('aria-label',name+frLang(', eine halbe Stunde weniger',', half an hour less'));
+});
+this.fit();this.paint();
+}
+train(days,need=0){this.days=days;this.need=need;if(!this.pull)this.fit();this.paint();}
+fit(){this.scale=Math.max(3,...this.hours,...(this.days||[]).map(d=>d.minutes/60),this.need);}
+put(i,value){this.hours[i]=value;this.at=i;this.fit();this.paint();this.changed(false);}
+drag(event){
+const box=this.land.getBoundingClientRect(),up=(box.bottom-event.clientY)/box.height*1.06;
+const value=frShapeClamp(Math.round((up-FR_WEEK_FLOOR)/(1-FR_WEEK_FLOOR)*this.pull.scale/FR_WEEK_STEP)*FR_WEEK_STEP,0,FR_WEEK_MOST);
+if(value===this.hours[this.at])return;
+this.hours[this.at]=value;
+this.scale=Math.max(this.pull.scale,value);
+this.paint();this.changed(true);
+}
+paint(){
+const {hours,scale,days,at,need,closed}=this,y=h=>FR_WEEK_FLOOR+(1-FR_WEEK_FLOOR)*h/scale;
+this.hill.show({duration:7,blocks:hours.map(h=>[1,y(h),y(h)])},(at+.5)/7);
+this.bars.forEach((bar,i)=>{
+const day=days?.[i];
+bar.dataset.tone=day?.tone??0;bar.classList.toggle('race',!!day?.race);
+bar.style.height=(day?.race?100:day?.minutes?y(day.minutes/60)/1.06*100:0).toFixed(1)+'%';
+});
+this.fields.forEach(({cell,more,input,less},i)=>{
+const over=!!closed[i];
+if(!this.typing)input.value=over?'–':frWeekClock(hours[i]);
+cell.classList.toggle('over',over);input.disabled=over;
+input.classList.toggle('none',!hours[i]);input.removeAttribute('aria-invalid');
+less.disabled=over||!hours[i];more.disabled=over||hours[i]>=FR_WEEK_MOST;
+});
+this.line.hidden=!need;this.line.style.bottom=(y(need)/1.06*100).toFixed(1)+'%';
+frUiText(this.line,need?frUiDuration(need*3600):'');
+this.read(this.pull?at:null);
+}
+rest(){this.paint();this.good();}
+}
 const FR_EVENT_KINDS=[['endurance','Langstrecke','Long race'],['climbing','Bergrennen','Hilly race'],
 ['tt','Zeitfahren','Time trial'],['crit','Kriterium','Criterium']];
 const FR_EVENT_PAST=28;
@@ -14224,14 +14374,14 @@ else frUiText(status,frPlannerText(problem));
 dialog.addEventListener('close',live.stop);
 return live;
 }
-let frPlan=null,frPlanHill=null,frPlanSeasonView=null;
-const FR_PLAN_MOST=10,FR_PLAN_STEP=.5,FR_PLAN_FLOOR=.02;
-const frPlanClock=hours=>hours?Math.floor(hours+1e-6)+':'+String(Math.round(hours*60)%60).padStart(2,'0'):'0',frPlanHoursText=hours=>frPlanClock(hours)+'\u00a0h';
-const frPlannerRead=()=>({settings:{goal:frPlan.goal,availability:[...frPlan.availability],hours:frPlan.hours,recent:frPlan.recent,experience:frPlan.experience,hard:frPlan.hard}});
+let frPlan=null,frPlanSeasonView=null;
+const frPlannerRead=()=>({settings:{goal:frPlan.goal,availability:[...frPlanShape.hours],hours:frPlan.hours,recent:frPlan.recent,experience:frPlan.experience,hard:frPlan.hard}});
 const frPlanner=frPlannerLive($('plannerDialog'),$('plannerStatus'),()=>{
 const {settings}=frPlannerRead();
 return {scope:'plan',settings,keepOwn:$('planKeep').checked,test:$('planTest').checked?'new':'none'};
 },frPlannerShow);
+const frPlannerChanged=flow=>{frUiText($('plannerStatus'),'');if(flow)frPlanner.flow();else frPlanner.soon();};
+const frPlanShape=new FrWeekShape($('planShape'),$('availability'),{id:'avail',changed:frPlannerChanged,read:frPlanReadLine,bad:()=>{$('applyPlan').disabled=true;},good:()=>frPlanRest()});
 const frPlannerMain=()=>frCoachEvents().find(e=>frEventMain(e)&&e.date>=frUiToday())??null;
 function frPlannerEvents(){
 const main=frPlannerMain();
@@ -14247,9 +14397,7 @@ return untouched?frCachedHistoryStart()?.habits??null:null;
 function frPlannerOpen(){
 if(rideControlsNeeded()||locked()||frImportBusy)return;
 const habits=frPlannerHabits(),usual=habits||planExtra;
-frPlan={goal:planExtra.goal==='next'?'balanced':planExtra.goal,hours:+usual.hours,recent:+usual.recent,experience:usual.experience,hard:+usual.hard,
-availability:Array.from({length:7},(_,i)=>usual.availability[i]??0),at:weekday(frUiToday()),reading:false,need:0,days:null};
-frPlan.scale=frPlanScale();
+frPlan={goal:planExtra.goal==='next'?'balanced':planExtra.goal,hours:+usual.hours,recent:+usual.recent,experience:usual.experience,hard:+usual.hard,next:false};
 $('planGoal').value=frPlan.goal;$('experience').value=frPlan.experience;
 frUiText($('planSource'),habits?frLang('Deine übliche Woche aus den letzten zwölf Wochen ist schon eingetragen. Ändere, was nicht mehr passt.','Your usual week from the last twelve weeks is already filled in. Change whatever no longer fits.'):
 frLang('Zieh jeden Tag so hoch, wie du Zeit hast, oder nimm die Pfeile.','Pull each day as high as you have time, or use the arrows.'));
@@ -14259,38 +14407,18 @@ $('planKeep').checked=$('planTest').checked=true;$('planKeepLabel').hidden=$('pl
 $('planPreview').replaceChildren();$('planAhead').hidden=true;frUiText($('plannerStatus'),'');frUiText($('planLong'),'');
 frPlannerEvents();
 $('plannerDialog').showModal();$('plannerDialog').querySelector('.sheet-scroll').scrollTop=0;
+frPlanShape.show({hours:Array.from({length:7},(_,i)=>usual.availability[i]??0),at:weekday(frUiToday()),dates:Array.from({length:7},(_,i)=>plusDays('2024-01-01',i))});
 frPlanPaint();
 void frPlanner.now();
 }
-const frPlanScale=()=>Math.max(3,...frPlan.availability,frPlan.need);
 function frPlanPaint(){
-const {availability,scale,days,at,need}=frPlan,y=h=>FR_PLAN_FLOOR+(1-FR_PLAN_FLOOR)*h/scale;
-frPlanHill.show({duration:7,blocks:availability.map(h=>[1,y(h),y(h)])},(at+.5)/7);
-for(const [i,bar] of [...$('planDays').children].entries()){
-const day=days?.[i];
-bar.dataset.tone=day?.tone??0;bar.classList.toggle('race',!!day?.race);
-bar.style.height=(day?.race?100:day?.minutes?y(day.minutes/60)/1.06*100:0).toFixed(1)+'%';
-const input=$('avail'+i);
-if(!frPlan.typing)input.value=frPlanClock(availability[i]);
-input.classList.toggle('none',!availability[i]);$('avail'+i+'Less').disabled=!availability[i];$('avail'+i+'More').disabled=availability[i]>=FR_PLAN_MOST;input.removeAttribute('aria-invalid');
-}
-$('planNeed').hidden=!need;$('planNeed').style.bottom=(y(need)/1.06*100).toFixed(1)+'%';
-frUiText($('planNeed'),need?frUiDuration(need*3600):'');
-for(const [id,text] of [['weekHours',frPlanHoursText(frPlan.hours)],['hardMax',String(frPlan.hard)],['recentHours',frPlanHoursText(frPlan.recent)]])
+for(const [id,text] of [['weekHours',frWeekHoursText(frPlan.hours)],['hardMax',String(frPlan.hard)],['recentHours',frWeekHoursText(frPlan.recent)]])
 if(!frPlan.typing){$(id).value=text;$(id).removeAttribute('aria-invalid');}
-frPlanReadLine();
 }
-function frPlanReadLine(){
-const {availability,at,reading,days}=frPlan,free=availability.reduce((n,h)=>n+h,0),planned=days?.reduce((n,d)=>n+d.minutes,0);
-frUiText($('planRead'),reading?frUiDate(plusDays('2024-01-01',at),{weekday:'long'})+', '+(availability[at]?frPlanHoursText(availability[at]):frLang('frei','off')):
-days?(days.next?frLang('Nächste Woche ','Next week '):frLang('Diese Woche ','This week '))+(planned?frUiDuration(planned*60):frLang('Pause','rest'))+frLang(' von ',' of ')+frPlanHoursText(free):frPlanHoursText(free));
-}
-function frPlanWeek(weeks){
-const next=weekday(frUiToday())>0&&weeks.length>1,week=weeks[next?1:0];
-return Object.assign(week.days.map(day=>{
-const w=byId.get(day.workoutId??(day.status==='fixed'?frPlanEntry(day.date)?.key:null));
-return {minutes:day.minutes||0,tone:w?frUiWorkoutTone(w):2,race:day.status==='race'};
-}),{next});
+function frPlanReadLine(day){
+const {hours,days}=frPlanShape,free=hours.reduce((n,h)=>n+h,0),planned=days?.reduce((n,d)=>n+d.minutes,0);
+frUiText($('planRead'),day!==null?frUiDate(plusDays('2024-01-01',day),{weekday:'long'})+', '+(hours[day]?frWeekHoursText(hours[day]):frLang('frei','off')):
+days?(frPlan.next?frLang('Nächste Woche ','Next week '):frLang('Diese Woche ','This week '))+(planned?frUiDuration(planned*60):frLang('Pause','rest'))+frLang(' von ',' of ')+frWeekHoursText(free):frWeekHoursText(free));
 }
 function frPlannerBars(week,longest){
 return frUiEl('span',{class:'coach-bars','aria-hidden':'true'},...week.days.map(day=>{
@@ -14341,9 +14469,8 @@ frLang('Deine '+ownCount+' selbst geplanten Einheiten behalten','Keep the '+ownC
 if(result.test||$('planTest').checked)$('planTestLabel').hidden=!result.test;
 frUiText($('planTestText'),result.test?frLang('FTP-Test am '+frUiDate(result.test.date,{weekday:'long',day:'numeric',month:'long'})+'. Er zeigt, ob deine Vorgaben noch stimmen.',
 'FTP test on '+frUiDate(result.test.date,{weekday:'long',day:'numeric',month:'long'})+'. It shows whether your targets are still right.'):frLang('FTP-Test einplanen','Schedule an FTP test'));
-frPlan.days=frPlanWeek(weeks);frPlan.need=event?.long?.by==='day'?event.long.need/60:0;
-if(!frPlan.pull)frPlan.scale=frPlanScale();
-frPlanPaint();
+frPlan.next=weekday(frUiToday())>0&&weeks.length>1;
+frPlanShape.train(frWeekTraining(weeks[frPlan.next?1:0]),event?.long?.by==='day'?event.long.need/60:0);
 const ahead=frCoachDraft.season(result),season=frSeasonWeeks({...ahead,weeks:ahead.weeks.map(week=>{
 const known=weeks.find(w=>w.start===week.start);
 return known?{...week,minutes:known.totals.plannedMinutes+known.totals.doneMinutes,focus:frPlannerFocus(known)}:week;
@@ -14357,72 +14484,28 @@ const open=new Set([...$('planPreview').querySelectorAll('[open]')].map(row=>row
 $('planPreview').replaceChildren(frUiEl('h3',{text:frLang('Die nächsten vier Wochen','The next four weeks')}),...weeks.map(w=>{const row=frPlannerWeekRow(w,longest);row.dataset.week=w.start;row.open=open.has(w.start);return row;}));
 const {settings}=frPlannerRead(),time=settings.availability.reduce((n,h)=>n+h,0),notes=[];
 if(!time)notes.push(frLang('Trage mindestens einen Tag mit Trainingszeit ein.','Enter at least one day with time to train.'));
-else if(time<settings.hours)notes.push(frLang('An deinen Tagen sind zusammen '+frPlanHoursText(time)+' Zeit. Mehr plant FreeRide nicht ein.','Your days add up to '+frPlanHoursText(time)+'. FreeRide does not plan more than that.'));
+else if(time<settings.hours)notes.push(frLang('An deinen Tagen sind zusammen '+frWeekHoursText(time)+' Zeit. Mehr plant FreeRide nicht ein.','Your days add up to '+frWeekHoursText(time)+'. FreeRide does not plan more than that.'));
 if(frPlannerMain()&&!event)notes.push(frLang('Das Event ist noch weit entfernt. Bis dahin baut der Plan deine Form auf.','The event is still far away. Until then the plan builds your fitness.'));
 if(!preview.list.length&&time)notes.push(frLang('Im Kalender ändert sich nichts.','Nothing changes in the calendar.'));
 frUiText($('plannerStatus'),notes.join(' '));
 frUiText($('planUntil'),frLang('bis ','until ')+frUiDate(preview.until,{day:'numeric',month:'short'}));
 $('applyPlan').disabled=!time;
 }
+function frPlanRest(){if(!frPlan)return;frPlanPaint();if(frPlanner.preview)$('applyPlan').disabled=!frPlanShape.hours.some(Boolean);}
 {
-const land=$('planShape');
-frPlanHill=new FrHill(land,{radius:13});
-const days=frUiEl('div',{class:'plan-days',id:'planDays','aria-hidden':'true'},...Array.from({length:7},()=>frUiEl('i')));
-frPlanHill.rider.before(days,frUiEl('span',{class:'edit-ftp plan-need',id:'planNeed','aria-hidden':'true',hidden:true}));
-const changed=flow=>{frUiText($('plannerStatus'),'');if(flow)frPlanner.flow();else frPlanner.soon();};
-const hours=event=>{const box=land.getBoundingClientRect(),up=(box.bottom-event.clientY)/box.height*1.06;return frShapeClamp(Math.round((up-FR_PLAN_FLOOR)/(1-FR_PLAN_FLOOR)*frPlan.pull.scale/FR_PLAN_STEP)*FR_PLAN_STEP,0,FR_PLAN_MOST);};
-const pull=event=>{
-const value=hours(event),{at}=frPlan.pull;
-if(value===frPlan.availability[at])return;
-frPlan.availability[at]=value;
-frPlan.scale=Math.max(frPlan.pull.scale,value);
-frPlanPaint();changed(true);
-};
-land.addEventListener('pointerdown',event=>{
-if(event.button||frPlan.pull)return;
-land.setPointerCapture(event.pointerId);
-const box=land.getBoundingClientRect(),at=Math.floor(frShapeClamp((event.clientX-box.left)/box.width,0,.999)*7);
-frPlan.pull={id:event.pointerId,at,scale:frPlan.scale};frPlan.at=at;frPlan.reading=true;
-frPlanPaint();pull(event);
-});
-land.addEventListener('pointermove',event=>{if(event.pointerId===frPlan?.pull?.id)pull(event);});
-for(const name of ['pointerup','pointercancel'])land.addEventListener(name,event=>{
-if(event.pointerId!==frPlan?.pull?.id)return;
-frPlan.pull=null;frPlan.reading=false;frPlan.scale=frPlanScale();frPlanPaint();
-});
-const number=(text,low,high)=>{
-const m=text.trim().match(/^(\d{1,2})(?::([0-5]\d)|[.,](\d{0,2}))?\s*h?$/),v=m?+m[1]+(m[2]?m[2]/60:m[3]?+('.'+m[3]):0):NaN;
-return v>=low&&v<=high?v:NaN;
-};
-const field=(id,low,high,get,set,step)=>frUiExact(id,{read:text=>number(text,low,high),
-type:value=>{set(value);frPlan.typing=true;frPlan.scale=frPlanScale();frPlanPaint();frPlan.typing=false;changed();},
-step:step&&(way=>{set(frShapeClamp(frUiStep(get(),way,()=>step),low,high));frPlanPaint();changed();}),
-bad:()=>{$('applyPlan').disabled=true;},rest:()=>{if(frPlan){frPlanPaint();if(!frPlanner.preview)frPlanner.soon();else $('applyPlan').disabled=!frPlan.availability.some(Boolean);}}});
-const [up,down]=['More','Less'].map(end=>i=>frUiEl('button',{type:'button',class:'icon',id:'avail'+i+end}));
-$('availability').replaceChildren(...Array.from({length:7},(_,i)=>frUiEl('div',{class:'plan-day-time'},frUiEl('label',{for:'avail'+i}),up(i),frUiEl('input',{id:'avail'+i,inputmode:'decimal',autocomplete:'off'}),down(i))));
-for(let i=0;i<7;i++){
-const set=value=>{frPlan.availability[i]=value;frPlan.at=i;},step=way=>{set(frShapeClamp(frUiStep(frPlan.availability[i],way,()=>FR_PLAN_STEP),0,FR_PLAN_MOST));frPlan.scale=frPlanScale();frPlanPaint();changed();};
-field('avail'+i,0,FR_PLAN_MOST,()=>frPlan.availability[i],set);
-frUiHold($('avail'+i+'More'),'chevron',()=>step(1));frUiHold($('avail'+i+'Less'),'chevron',()=>step(-1));
-$('avail'+i).addEventListener('keydown',event=>{const way={ArrowUp:1,ArrowDown:-1}[event.key];if(way){event.preventDefault();step(way);}});
-}
-field('weekHours',1,30,()=>frPlan.hours,value=>{frPlan.hours=value;},.5);
-field('recentHours',0,30,()=>frPlan.recent,value=>{frPlan.recent=value;},.5);
-frUiExact('hardMax',{read:text=>/^[0-3]$/.test(text.trim())?+text:NaN,type:value=>{frPlan.typing=true;frPlan.hard=value;frPlanPaint();frPlan.typing=false;changed();},
-step:way=>{frPlan.hard=frShapeClamp(frPlan.hard+way,0,3);frPlanPaint();changed();},bad:()=>{$('applyPlan').disabled=true;},rest:()=>{if(frPlan)frPlanPaint();}});
+const field=(id,read,key,step,low,high)=>frUiExact(id,{read,type:value=>{frPlan.typing=true;frPlan[key]=value;frPlanPaint();frPlan.typing=false;frPlannerChanged();},
+step:way=>{frPlan[key]=frShapeClamp(frUiStep(frPlan[key],way,()=>step),low,high);frPlanPaint();frPlannerChanged();},
+bad:()=>{$('applyPlan').disabled=true;},rest:()=>frPlanRest()});
+field('weekHours',text=>frWeekHours(text,1,30),'hours',.5,1,30);
+field('recentHours',text=>frWeekHours(text,0,30),'recent',.5,0,30);
+field('hardMax',text=>/^[0-3]$/.test(text.trim())?+text:NaN,'hard',1,0,3);
 $('planGoalText').after(frUiIcon('chevron'));
-$('planGoal').onchange=()=>{frPlan.goal=$('planGoal').value;frPlannerEvents();changed();};
-$('experience').onchange=()=>{frPlan.experience=$('experience').value;changed();};
-$('planKeep').onchange=$('planTest').onchange=()=>changed();
+const head=new ResizeObserver(()=>$('planField').style.setProperty('--head',Math.max(128,$('planRead').offsetTop+$('planRead').offsetHeight+16)+'px'));
+for(const id of ['planAim','planGoalLabel'])head.observe($(id));
+$('planGoal').onchange=()=>{frPlan.goal=$('planGoal').value;frPlannerEvents();frPlannerChanged();};
+$('experience').onchange=()=>{frPlan.experience=$('experience').value;frPlannerChanged();};
+$('planKeep').onchange=$('planTest').onchange=()=>frPlannerChanged();
 frPullToClose($('plannerDialog'),$('planField'));
-const names=()=>{for(let i=0;i<7;i++){
-const day=plusDays('2024-01-01',i),name=frUiDate(day,{weekday:'long'});
-$('avail'+i).previousSibling.previousSibling.textContent=frPlannerDay(day);
-$('avail'+i).setAttribute('aria-label',name+frLang(', Stunden',', hours'));
-$('avail'+i+'More').setAttribute('aria-label',name+frLang(', eine halbe Stunde mehr',', half an hour more'));
-$('avail'+i+'Less').setAttribute('aria-label',name+frLang(', eine halbe Stunde weniger',', half an hour less'));
-}};
-new MutationObserver(names).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});names();
 }
 $('plannerOpen').onclick=frPlannerOpen;
 $('applyPlan').onclick=()=>frPlanner.apply(frLang('Dein Plan steht im Kalender.','Your plan is in the calendar.'));
@@ -14436,10 +14519,15 @@ $('plannerDialog').close();
 frUiSay(frLang('Einstellungen gespeichert.','Settings saved.'));
 };
 const FR_FEEL=[['good','Gut','Good'],['normal','Normal','Normal'],['tired','Müde','Tired'],['ill','Krank','Ill']];
-const frWeekPlanner=frPlannerLive($('frAdaptiveDialog'),$('frWeekStatus'),()=>{
-const time=$('frTodayCap').value;
-return {scope:'week',timeToday:time==='plan'?undefined:Number(time)};
-},frWeekShow);
+let frWeekDates=[],frWeekUsual=[];
+const frWeekMinutes=(date,hours)=>!dayInfo(date).kind&&hours===(planExtra.availability[weekday(date)]||0)?null:Math.round(hours*60);
+const frWeekPlanner=frPlannerLive($('frAdaptiveDialog'),$('frWeekStatus'),()=>({scope:'week',
+times:Object.fromEntries(frWeekDates.flatMap((date,i)=>frWeekShape.hours[i]===frWeekUsual[i]?[]:[[date,frWeekMinutes(date,frWeekShape.hours[i])]]))}),frWeekShow);
+const frWeekShape=new FrWeekShape($('weekShape'),$('weekTimes'),{id:'weekTime',changed:flow=>{if(flow)frWeekPlanner.flow();else frWeekPlanner.soon();},
+read:day=>{
+const {hours,days}=frWeekShape,all=days?.reduce((n,d)=>n+d.minutes,0);
+frUiText($('weekRead'),day!==null?frUiDate(frWeekDates[day],{weekday:'long'})+', '+(hours[day]?frWeekHoursText(hours[day]):frLang('frei','off')):all?frUiDuration(all*60)+frLang(' Training diese Woche',' of training this week'):days?frLang('Diese Woche ist Pause','This week is a break'):'');
+},bad:()=>{$('frApplyWeek').disabled=true;},good:()=>frWeekReady()});
 function frWeekFeel(){
 const chosen=frCoachCheckedIn();
 $('frFeel').replaceChildren(...FR_FEEL.map(([value,de,en])=>frUiEl('button',{type:'button',text:frLang(de,en),data:{feel:value},'aria-pressed':String(chosen===value),onclick:()=>{
@@ -14451,19 +14539,24 @@ void frWeekPlanner.now();
 }
 function frWeekOpen(){
 if(rideControlsNeeded()||locked()||frImportBusy)return;
-const today=frUiToday(),now=isBlocked(today)?0:dayLimit(today),minutes=[...FR_PLAN_TIMES.filter(m=>m!==now),...(now?[0]:[])].sort((a,b)=>a-b);
-$('frTodayCap').replaceChildren(new Option(now?now+' min':frLang('Keine','None'),'plan'),...minutes.map(m=>new Option(m?m+' min':frLang('Keine','None'),String(m))));
-$('frAdaptiveResult').replaceChildren();frUiText($('frWeekStatus'),'');
+const today=frUiToday(),at=weekday(today);
+frWeekDates=Array.from({length:7},(_,i)=>plusDays(plusDays(today,-at),i));
+frWeekUsual=frWeekDates.map(date=>date<today||isBlocked(date)?0:dayLimit(date)/60);
+$('frAdaptiveResult').replaceChildren();frUiText($('frWeekStatus'),'');frUiText($('weekResult'),'');
 frWeekFeel();
-$('frAdaptiveDialog').showModal();
+$('frAdaptiveDialog').showModal();$('frAdaptiveDialog').querySelector('.sheet-scroll').scrollTop=0;
+frWeekShape.show({hours:frWeekUsual,at,dates:frWeekDates,closed:frWeekDates.map(date=>date<today||date>today&&['rest','blocked','vacation'].includes(dayInfo(date).kind))});
 void frWeekPlanner.now();
 }
+const frWeekReady=()=>{const preview=frWeekPlanner.preview;$('frApplyWeek').disabled=!preview?.list.length&&!preview?.extraChanged;};
 function frWeekShow(preview){
 $('frApplyWeek').disabled=!preview?.list.length&&!preview?.extraChanged;
 $('frAdaptiveResult').classList.toggle('waiting',!preview);
 if(!preview)return;
 const {result,list,date}=preview,sunday=plusDays(frCoachDraft.mondayOf(date),6),week=result.weeks[0];
 const lead=frCoachDraft.notable(week.reasons).slice(0,2).map(frPlannerText);
+frWeekShape.train(frWeekTraining(week));
+frUiText($('weekResult'),!list.length?frLang('Deine Woche passt','Your week fits'):list.length===1?frLang('Eine Änderung','One change'):list.length+frLang(' Änderungen',' changes'));
 const today=week.days.find(d=>d.date===date),touched=list.some(c=>c.date===date);
 const row=({date:at,before,after,day},reason=true)=>{
 const w=byId.get(after),why=reason?frPlannerText(frCoachDraft.notable(day.reasons)[0]):'';
@@ -14476,11 +14569,11 @@ if(rows.length)nodes.push(frUiEl('ul',{class:'coach-days changes'},...rows.map(c
 const later=list.filter(c=>c.date>sunday);
 if(later.length)nodes.push(frUiEl('h3',{text:frLang('Nächste Woche','Next week')}),frUiEl('ul',{class:'coach-days changes'},...later.map(c=>row(c,false))));
 $('frAdaptiveResult').replaceChildren(...nodes);
-if(!list.length)frUiText($('frWeekStatus'),today.status==='done'?frLang('Heute bist du schon gefahren. Der Rest der Woche passt.','You already rode today. The rest of the week fits.'):frLang('Deine Woche passt. Es gibt nichts zu ändern.','Your week fits. There is nothing to change.'));
-else frUiText($('frWeekStatus'),'');
+frUiText($('frWeekStatus'),list.length?'':preview.extraChanged?frLang('Dein Training passt auch so.','Your training fits this as well.'):
+today.status==='done'?frLang('Heute bist du schon gefahren. Der Rest der Woche passt.','You already rode today. The rest of the week fits.'):frLang('Es gibt nichts zu ändern.','There is nothing to change.'));
 }
 $('frAdaptive').onclick=frWeekOpen;
-$('frTodayCap').addEventListener('input',()=>void frWeekPlanner.now());
+frPullToClose($('frAdaptiveDialog'),$('weekField'));
 $('frApplyWeek').onclick=()=>frWeekPlanner.apply(frLang('Woche angepasst.','Week adjusted.'));
 document.addEventListener('freeride:plan',()=>{if($('plannerDialog').open){frPlannerEvents();void frPlanner.now();}});
 document.addEventListener('freeride:rides',()=>{
@@ -15202,6 +15295,71 @@ hill.addEventListener('pointerleave',()=>{if(frRouteShown){frRouteHill.show(frRo
 $('routeSheetClose').append(frUiIcon('close'));
 $('routeSheetClose').onclick=frRouteSheet.close;
 document.addEventListener('freeride:routes',()=>frPaintWorkouts());
+const FR_KIN_HOURS=[30,45,60,90,120,150,180,210,240];
+const frKinHours=w=>FR_KIN_HOURS.reduce((best,m)=>Math.abs(m-w.duration/60)<=Math.abs(best-w.duration/60)?m:best);
+const FR_KIN_KNOWN={
+Tempo:['2 × 20 min','3 × 15 min','4 × 10 min','2 × 30 min'],'Sweet Spot':['3 × 12 min','2 × 20 min','4 × 10 min','3 × 15 min'],
+Schwelle:['2 × 20 min','3 × 10 min','4 × 8 min','3 × 12 min'],'Over-Unders':['3 × 9 min','3 × 12 min','2 × 15 min','4 × 6 min'],
+'VO₂max':['4 × 4 min','5 × 3 min','24 × 30 s','6 × 2 min'],Anaerob:['6 × 1 min','6 × 30 s','6 × 45 s','6 × 10 s']
+};
+const FR_KIN_COURSE={'Steady Endurance':['Stetig','Steady'],'Rolling Endurance':['Wellig','Rolling'],'Progressive Endurance':['Steigernd','Building'],
+'Endurance Finish':['Zügiges Ende','Brisk finish'],'Cadence Endurance':['Mit Kadenz','With cadence'],'Dynamic Endurance':['Mit Wechseln','Varied']};
+function frWorkoutTraits(w){
+const efforts=frUiEfforts(w),share=(id,de,en,value,ideal)=>({id,label:frLang(de,en),value:Math.round(value*100),text:Math.round(value*100)+' %',ideal});
+if(w.category==='Durability')return [share('start','Am Anfang','At first',w.blocks[1][1]),share('finish','Am Ende','At the end',w.blocks[2][1])];
+if(!efforts.length)return [{id:'time',label:frLang('Dauer','Duration'),value:Math.round(w.duration/60),text:frUiMinutes(w),ideal:w.category==='Zone 2'?frKinHours(w):undefined},
+share('power','Leistung','Power',frUiSteady(w),w.category==='Zone 2'?65:50)];
+const [first,second]=efforts,rest=second?second.start-first.start-first.seconds:0;
+let at=0;
+const inside=w.blocks.filter(b=>{const here=at>=first.start&&at<first.start+first.seconds;at+=b[0];return here;});
+return [{id:'rest',label:frLang('Pause','Recovery'),value:rest,text:frUiSpan(rest),ideal:w.category==='VO₂max'?first.seconds*.75:w.category==='Anaerob'?240:first.seconds/4},
+w.category==='Over-Unders'?share('power','Unten','Under',Math.min(...inside.map(b=>b[1]))):share('power','Leistung','Power',first.share)];
+}
+let frKinCache=null;
+function frWorkoutKins(){
+if(frKinCache)return frKinCache;
+const kins=new Map();
+for(const w of CATALOG){
+const kind=FR_KINDS.indexOf(w.category),steady=!frUiEfforts(w).length&&w.category!=='Durability';
+const [seconds,count]=steady?[(w.category==='Zone 2'?frKinHours(w)*60:Math.round(w.duration/600)*600),0]:w.category==='Durability'?[w.duration,0]:frUiMain(w);
+const key=[kind,steady?w.family+seconds:frUiShape(w),w.category==='Zone 2'||!w.cadence?.some(Boolean)?'':'cadence'].join('|');
+if(!kins.has(key))kins.set(key,{key,kind:w.category,order:kind,seconds,count,course:Object.keys(FR_KIN_COURSE).indexOf(w.family),list:[]});
+kins.get(key).list.push(w);
+}
+return frKinCache=[...kins.values()].sort((a,b)=>a.order-b.order||a.seconds-b.seconds||a.count-b.count||a.course-b.course);
+}
+function frKinFace(kin,fits=()=>true){
+let left=kin.list.filter(fits);
+if(left.some(w=>w.classic))left=left.filter(w=>w.classic);
+for(const {id} of left.length>1?frWorkoutTraits(left[0]):[]){
+const read=w=>frWorkoutTraits(w).find(t=>t.id===id),values=[...new Set(left.map(w=>read(w).value))].sort((a,b)=>a-b),ideal=read(left[0]).ideal;
+const best=ideal===undefined?values[Math.floor((values.length-1)/2)]:values.reduce((a,b)=>Math.abs(b-ideal)<Math.abs(a-ideal)?b:a);
+left=left.filter(w=>read(w).value===best);
+}
+return left[0];
+}
+const frKinOf=w=>frWorkoutKins().find(kin=>kin.list.includes(w));
+function frKinTurn(kin,w,id,value){
+const now=frWorkoutTraits(w),far=x=>frWorkoutTraits(x).reduce((sum,t,i)=>sum+(t.id===id?0:Math.abs(t.value-now[i].value)/(now[i].value||1)),0);
+return kin.list.filter(x=>frWorkoutTraits(x).find(t=>t.id===id).value===value).reduce((a,b)=>far(b)<far(a)?b:a);
+}
+function frKinGroups(kins){
+const groups=[];
+for(const kin of kins){
+const last=groups.at(-1);
+if(last&&(last.to===kin.seconds||last.kins.length<2&&kin.kind!=='Zone 2'))last.kins.push(kin),last.to=kin.seconds;
+else groups.push({from:kin.seconds,to:kin.seconds,kins:[kin]});
+}
+const tail=groups.at(-1);
+if(groups.length>1&&tail.kins.length<2&&tail.kins[0].kind!=='Zone 2'){groups.pop();groups.at(-1).kins.push(...tail.kins);groups.at(-1).to=tail.to;}
+return groups;
+}
+function frKinLength(from,to){
+const hour=from>=3600&&frKinCache.some(k=>k.kind==='Zone 2'&&k.seconds===from),unit=hour?3600:from<60?1:60;
+const number=s=>frUiNumber(s/unit,1),one=from===to&&from===unit;
+const words=hour?['Stunde','Stunden','hour','hours']:unit===1?['Sekunde','Sekunden','second','seconds']:['Minute','Minuten','minute','minutes'];
+return (from===to?number(from):to>=60&&unit===1?frUiSpan(from)+frLang(' bis ',' to ')+number(to/60):number(from)+frLang(' bis ',' to ')+number(to))+' '+frLang(words[one?0:1],words[one?2:3]);
+}
 const FR_KINDS=['Regeneration','Zone 2','Tempo','Sweet Spot','Schwelle','Over-Unders','VO₂max','Anaerob','Durability'];
 const FR_KIND_TEXT={
 Regeneration:['Locker rollen, ohne etwas aufbauen zu wollen.','Roll easy without trying to build anything.'],
@@ -15216,12 +15374,13 @@ Durability:['Leistung zeigen, wenn die Beine schon müde sind.','Produce power w
 };
 const FR_TIMES=[[0,Infinity],[0,45],[0,60],[0,90],[90,Infinity]];
 let frGalleryPaint=0,frGalleryKind=null,frGalleryRest=[];
+const frWorkoutDone=w=>!!planExtra.seriesDone?.[w.id];
 const frOwnWorkouts=()=>Object.values(DATA.workouts);
-function frWorkoutTile(w,{done=false}={}){
-const shape=frUiShape(w);
+function frWorkoutTile(w,{done=false,plain=false}={}){
+const shape=frUiShape(w),course=plain&&FR_KIN_COURSE[w.family],easy=plain&&w.category==='Regeneration',alone=plain&&!course&&!easy;
 return frUiEl('button',{type:'button',class:'tile',data:{tone:frUiWorkoutTone(w),workoutId:w.id},'aria-label':frUiLabel(w)+(done?', '+frLang('geschafft','done'):''),onclick:event=>frWorkoutSheet.from([event.currentTarget,event.currentTarget.querySelector('.hill-mark')],()=>frWorkoutOpen(w))},
-frUiHillMark(w),frUiEl('span',{class:'tile-copy'},frUiTitle(w),shape&&frUiEl('span',{class:'shape',text:shape})),
-frUiEl('span',{class:'tile-min',text:frUiMinutes(w)}),done&&frUiEl('span',{class:'disc','aria-hidden':'true'}));
+frUiHillMark(w),frUiEl('span',{class:'tile-copy'},course?frLang(...course):easy?frUiMinutes(w):alone&&shape||frUiTitle(w),shape&&!alone&&frUiEl('span',{class:'shape',text:shape})),
+!easy&&frUiEl('span',{class:'tile-min',text:frUiMinutes(w)}),done&&frUiEl('span',{class:'disc','aria-hidden':'true'}));
 }
 const frSearchKey=text=>text.toLowerCase().replace(/(\d)\s*[x×*]\s*(?=\d)/g,'$1×').replace(/₂/g,'2');
 function frWorkoutSearchText(w){
@@ -15232,45 +15391,37 @@ frWorkoutSearchText.cache.set(w,text);return text;
 })();
 }
 frWorkoutSearchText.cache=new WeakMap();
-let frGalleryTiles=null;
-function frGalleryCatalog(){
-if(frGalleryTiles)return frGalleryTiles;
-const seen=new Set();
-return frGalleryTiles=CATALOG.filter(w=>{
-const key=[w.category,w.family,frUiShape(w),Math.round(w.duration/600),w.cadence?.some(Boolean)?1:0].join('|');
-return !seen.has(key)&&seen.add(key);
-});
-}
 function frGalleryMatches(){
 const terms=frSearchKey($('search').value).trim().split(/\s+/).filter(Boolean),[min,max]=FR_TIMES[$('workoutTime').value]||FR_TIMES[0];
-return [...frOwnWorkouts(),...frGalleryCatalog()].filter(w=>(!frGalleryKind||(frGalleryKind==='own'?Object.hasOwn(DATA.workouts,w.id):w.category===frGalleryKind))&&
-w.duration/60>(min?min:-1)&&w.duration/60<=max&&terms.every(t=>frWorkoutSearchText(w).includes(t))).sort((a,b)=>a.duration-b.duration);
+const says=w=>terms.every(t=>frWorkoutSearchText(w).includes(t)),fits=w=>w.duration/60>(min?min:-1)&&w.duration/60<=max;
+const own=frGalleryKind&&frGalleryKind!=='own'?[]:frOwnWorkouts().filter(says).sort((a,b)=>a.duration-b.duration);
+const kins=frGalleryKind==='own'?[]:frWorkoutKins().filter(kin=>(!frGalleryKind||kin.kind===frGalleryKind)&&kin.list.some(says));
+const tiles=[...own.filter(fits).map(w=>({w,done:frWorkoutDone(w)})),
+...kins.map(kin=>({w:frKinFace(kin,w=>says(w)&&fits(w)),kin,done:kin.list.some(frWorkoutDone)})).filter(t=>t.w)];
+const exact=terms.filter(t=>t.includes('×')),hit=({w})=>exact.some(t=>frSearchKey(frUiShape(w)).split(' ')[0]===t)?0:1;
+return {tiles:exact.length?tiles.sort((a,b)=>hit(a)-hit(b)):tiles,hidden:own.length+kins.length-tiles.length};
 }
 const frGallerySamples=new Map();
 function frGallerySample(kind,count){
 if(frGallerySamples.has(kind))return frGallerySamples.get(kind);
-const all=CATALOG.filter(w=>w.category===kind).map(w=>({w,key:frUiShape(w)+w.family,minutes:w.duration/60})),picks=[],shapes=new Set(),families=new Map();
-const wanted=kind==='Regeneration'?[30,45,60,40,50]:kind==='Zone 2'?[60,90,120,180,75]:kind==='Durability'?[90,120,150,100,80]:[60,45,75,50,90];
-for(const minutes of [...wanted,...wanted]){
-if(picks.length>=count)break;
-let best=null,rank=Infinity;
-for(const x of all){
-if(shapes.has(x.key))continue;
-const r=(families.get(x.w.family)||0)*30+Math.abs(x.minutes-minutes);
-if(r<rank){rank=r;best=x;}
+const all=frWorkoutKins().filter(kin=>kin.kind===kind).map(kin=>({w:frKinFace(kin),seconds:kin.seconds}));
+const picks=(FR_KIN_KNOWN[kind]||[]).map(shape=>all.find(x=>frUiShape(x.w)===shape)).filter(Boolean);
+for(const minutes of kind==='Regeneration'?[30,45,60,40]:kind==='Zone 2'?[60,90,120,180]:[90,120,150,100]){
+const used=new Set(picks.map(x=>x.w.family)),left=all.filter(x=>!picks.includes(x));
+if(picks.length>=count||!left.length)break;
+const far=x=>(kind==='Zone 2'&&used.has(x.w.family)?1e3:0)+Math.abs(x.w.duration/60-minutes);
+picks.push(left.reduce((a,b)=>far(b)<far(a)?b:a));
 }
-if(!best)break;
-picks.push(best.w);shapes.add(best.key);families.set(best.w.family,(families.get(best.w.family)||0)+1);
-}
-frGallerySamples.set(kind,picks);
-return picks;
+if(!FR_KIN_KNOWN[kind])picks.sort((a,b)=>a.seconds-b.seconds);
+frGallerySamples.set(kind,picks.slice(0,count).map(x=>x.w));
+return frGallerySamples.get(kind);
 }
 function frGalleryPick(kind){frGalleryKind=kind;if(kind!=='routes')frRouteTask=null;frPaintWorkouts();window.scrollTo({top:0,behavior:'instant'});}
 function frGalleryToday(){
 const m=frTodayModel(),base=m.workout;
 if(frPlanTarget&&frPlanTarget!==m.today||m.kind==='done'||!m.coach||base?.type)return null;
 const peak=w=>Math.max(...w.blocks.flatMap(b=>[b[1]??0,b[2]??0]));
-const like=base&&frGalleryCatalog().filter(w=>w.category===base.category&&frUiShape(w)!==frUiShape(base)&&Math.abs(w.duration-base.duration)<=600&&
+const like=base&&CATALOG.filter(w=>w.category===base.category&&frUiShape(w)!==frUiShape(base)&&Math.abs(w.duration-base.duration)<=600&&
 w.duration<=Math.max(base.duration,dayLimit(m.today)*60)&&w.tss<=base.tss*1.02&&w.tss>=base.tss*.85&&w.intensity<=base.intensity+.01&&peak(w)<=peak(base)+.02)
 .sort((a,b)=>b.tss-a.tss)[0];
 const picks=[...new Set([base,like,...m.coach.alternatives.map(id=>byId.get(id))].filter(w=>w&&!(frPlanTarget&&w===m.planned)))];
@@ -15282,7 +15433,7 @@ frUiEl('div',{class:'tiles'},...picks.slice(0,4).map(w=>frWorkoutTile(w))));
 function frGalleryOverview(){
 const planned=!!frPlanTarget;
 const nodes=FR_KINDS.map(kind=>()=>{
-const all=frGalleryCatalog().filter(w=>w.category===kind);
+const all=frWorkoutKins().filter(kin=>kin.kind===kind);
 return frUiEl('section',{class:'kind'},frUiEl('div',{class:'kind-head'},
 frUiEl('div',{},frUiEl('h2',{text:frUiCategory(kind)}),frUiEl('p',{text:frLang(...FR_KIND_TEXT[kind])})),
 frUiEl('button',{type:'button',class:'quiet num',text:frLang('Alle ','All ')+all.length,'aria-label':frLang('Alle ansehen: ','See all: ')+frUiCategory(kind),onclick:()=>frGalleryPick(kind)})),
@@ -15314,7 +15465,7 @@ $('workoutKinds').replaceChildren(...kinds.map(([kind,label])=>frUiEl('button',{
 const time=$('workoutTime'),value=time.value||'0';
 time.setAttribute('aria-label',frLang('Dauer','Duration'));
 time.replaceChildren(...[frLang('Jede Dauer','Any duration'),frLang('Bis 45 min','Up to 45 min'),frLang('Bis 60 min','Up to 60 min'),frLang('Bis 90 min','Up to 90 min'),frLang('Über 90 min','Over 90 min')].map((t,i)=>new Option(t,String(i))));
-time.value=value;
+time.value=value;time.classList.toggle('on',value!=='0');
 time.hidden=frGalleryKind==='routes';
 $('workoutKinds').querySelector('[aria-pressed=true]')?.scrollIntoView?.({block:'nearest',inline:'center'});
 $('workoutsPlanning').hidden=!frPlanTarget&&!frRouteTask;
@@ -15330,11 +15481,23 @@ return;
 }
 frGalleryPaint++;
 if(frGalleryKind==='routes')return host.replaceChildren(...frGalleryRoutePage());
-const matches=frGalleryMatches();
-frGalleryRest=matches.slice(24);
-host.replaceChildren(matches.length?frUiEl('div',{class:'tiles',id:'workoutTiles'},...matches.slice(0,24).map(w=>frWorkoutTile(w,{done:!!planExtra.seriesDone?.[w.id]}))):
-frUiEl('p',{class:'empty-note',text:frLang('Dazu passt kein Workout. Versuche einen anderen Begriff oder eine andere Dauer.','No workout matches. Try another word or duration.')}),
-...(frGalleryKind==='own'?[frGalleryCreate()]:[]));
+const {tiles,hidden}=frGalleryMatches(),plain=!!frGalleryKind&&frGalleryKind!=='own',tile=({w,done})=>frWorkoutTile(w,{done,plain});
+const grouped=plain&&!['Regeneration','Durability'].includes(frGalleryKind);
+let list=null;
+if(grouped&&tiles.length)list=frUiEl('div',{id:'workoutTiles'},...frKinGroups(tiles.map(t=>t.kin)).map(group=>frUiEl('section',{class:'lengths'},frUiEl('h2',{text:frKinLength(group.from,group.to)}),
+frUiEl('div',{class:frGalleryKind==='Zone 2'?'tiles slim courses':'tiles slim'},...group.kins.map(kin=>tile(tiles.find(t=>t.kin===kin)))))));
+else if(tiles.length){
+frGalleryRest=tiles.slice(24).map(t=>()=>tile(t));
+list=frUiEl('div',{class:plain?'tiles slim':'tiles',id:'workoutTiles'},...tiles.slice(0,24).map(tile));
+}
+host.replaceChildren(list||(hidden?'':frUiEl('p',{class:'empty-note',text:frLang('Dazu passt kein Workout. Versuche einen anderen Begriff.','No workout matches. Try another word.')})),
+hidden?frGalleryHidden(hidden,!tiles.length):'',...(frGalleryKind==='own'?[frGalleryCreate()]:[]));
+}
+function frGalleryHidden(count,all){
+const [min,max]=FR_TIMES[$('workoutTime').value],than=max===Infinity?frLang(' höchstens ',' at most '):frLang(' länger als ',' longer than '),limit=(max===Infinity?min:max)+' min';
+const de=(all?(count===1?'Das eine Workout dauert':'Alle '+count+' Workouts dauern'):count===1?'Ein weiteres dauert':count+' weitere dauern')+than+limit+'.';
+const en=(all?(count===1?'The one workout takes':'All '+count+' workouts take'):count===1?'One more takes':count+' more take')+than+limit+'.';
+return frUiEl('div',{class:'hidden-by-time',id:'workoutHidden'},frUiEl('p',{text:frLang(de,en)}),frUiEl('button',{type:'button',text:frLang('Alle zeigen','Show all'),onclick:()=>{$('workoutTime').value='0';frPaintWorkouts();}}));
 }
 function frGalleryOwnWay(){
 const links=frGalleryCreate();
@@ -15347,7 +15510,7 @@ return frUiEl('div',{class:'links'},frUiEl('button',{type:'button',id:'newWorkou
 }
 new IntersectionObserver(entries=>{
 if(!entries.some(e=>e.isIntersecting)||!frGalleryRest.length)return;
-$('workoutTiles')?.append(...frGalleryRest.splice(0,24).map(w=>frWorkoutTile(w,{done:!!planExtra.seriesDone?.[w.id]})));
+$('workoutTiles')?.append(...frGalleryRest.splice(0,24).map(build=>build()));
 },{rootMargin:'900px'}).observe($('workoutMore'));
 let frSearchTimer=0;
 $('search').addEventListener('input',()=>{frGalleryKind=null;clearTimeout(frSearchTimer);frSearchTimer=setTimeout(frPaintWorkouts,120);});
@@ -15370,7 +15533,7 @@ function frWorkoutScience(w){
 const method=frMethod(w),nodes=[];
 if(!method)return frUiEl('p',{text:frLang('Eigenes Workout. Beurteile Ziel und Belastung selbst.','Your own workout. Judge its aim and load yourself.')});
 nodes.push(frUiEl('p',{text:frLang(...method.ride)}),frUiEl('p',{text:frLang(...method.known)}));
-nodes.push(frUiEl('p',{},frUiEl('small',{text:frLang('Die Studien untersuchen die Trainingsart, nicht dieses einzelne Workout. Wie du reagierst, hängt von Trainingsstand, Dosis und Erholung ab.','The studies look at the type of training, not at this specific workout. How you respond depends on fitness, dose and recovery.')})));
+nodes.push(frUiEl('p',{},frUiEl('small',{text:frLang('Wie stark du dich verbesserst, hängt von Trainingsstand, Umfang und Erholung ab. Die Studien untersuchen die Trainingsart, nicht dieses einzelne Workout.','How much you improve depends on fitness, volume and recovery. The studies look at the type of training, not at this specific workout.')})));
 nodes.push(frUiEl('ul',{},...method.refs.map(id=>frUiEl('li',{},frUiEl('a',{href:FR_REFS[id][1],target:'_blank',rel:'noopener noreferrer',text:FR_REFS[id][0]})))));
 return frUiEl('div',{},...nodes);
 }
@@ -15391,6 +15554,7 @@ $('workoutSheetTitle').replaceChildren(frUiTitle(w),shape?frUiEl('span',{class:'
 frSheetHill??=new FrHill($('workoutSheetHill'),{radius:11});
 frSheetHill.show(w,0);frUiText($('workoutSheetRead'),frUiMinutes(w));
 const nodes=[],own=Object.hasOwn(DATA.workouts,w.id);
+if(!date&&!original)nodes.push(...frSheetVersions(w));
 if(panel==='plan')nodes.push(frSheetDays(w));
 if(panel==='shorter')nodes.push(frSheetShorter());
 if(original&&w.duration<original.duration)nodes.push(frUiEl('p',{class:'muted'},frLang('Kürzere Fassung von ','A shorter version of ')+frUiLabel(original)+'. '+frLang('Gleiche Art, kein höherer Spitzenwert, aber auch weniger Trainingsreiz.','Same type, no higher peak, but also less training stimulus.')));
@@ -15426,6 +15590,23 @@ links.push(frUiEl('button',{type:'button',text:own?frLang('Ändern','Edit'):frLa
 }
 if(own)links.push(frUiEl('button',{type:'button',text:frLang('Löschen','Delete'),onclick:()=>frWorkoutDelete(w)}));
 $('workoutSheetFoot').replaceChildren(primary,frUiEl('div',{class:'links'},...links));
+}
+function frSheetVersions(w){
+const kin=frKinOf(w);
+if(!kin||kin.list.length<2)return [];
+const rows=frWorkoutTraits(w).map((trait,i)=>{
+const all=new Map(kin.list.map(x=>frWorkoutTraits(x)[i]).map(t=>[t.value,t])),values=[...all.keys()].sort((a,b)=>a-b);
+if(values.at(-1)-values[0]<2)return null;
+const shown=values.length>5?[...new Set([...frSpread(values,5),trait.value])].sort((a,b)=>a-b):values;
+return frUiEl('div',{class:'version'},frUiEl('p',{text:trait.label}),frUiEl('div',{class:'seg',role:'group','aria-label':trait.label},...shown.map(value=>
+frUiEl('button',{type:'button',text:all.get(value).text,data:{trait:trait.id,value},'aria-pressed':String(value===trait.value),onclick:()=>{
+const scroll=$('workoutSheetScroll').scrollTop;
+frSheet.w=frKinTurn(kin,w,trait.id,value);frPaintSheet();
+$('workoutSheetScroll').scrollTop=scroll;
+$('workoutSheetScroll').querySelector('[data-trait='+trait.id+'][data-value="'+value+'"]').focus({preventScroll:true});
+}}))));
+}).filter(Boolean);
+return rows.length?[frUiEl('div',{class:'versions'},...rows)]:[];
 }
 function frSheetDays(w){
 const today=frUiToday();
@@ -16020,7 +16201,9 @@ frUiText($('iosModeHint'),guide.note);
 $('iosBackup').hidden=guide.id!=='ios-setup';
 frUiText($('deviceBackgroundHint'),!guide.canConnect?'':DeviceManager.appleMobile()?
 frLang('Lass FreeRide beim Fahren sichtbar. Verlässt du die Seite, wird der Trainer entlastet und die Fahrt pausiert.','Keep FreeRide visible while riding. Leaving the page releases the trainer and pauses the ride.'):
-frLang('Lass FreeRide beim Fahren sichtbar. Bei Datenlücken wird der Trainer entlastet und die Fahrt pausiert.','Keep FreeRide visible while riding. Data gaps release the trainer and pause the ride.'));
+frBrowserFacts(navigator,window).android?
+frLang('Lass FreeRide beim Fahren sichtbar. Nach 30 Sekunden im Hintergrund wird der Trainer entlastet und die Fahrt pausiert.','Keep FreeRide visible while riding. After 30 seconds in the background the trainer is released and the ride pauses.'):
+frLang('Die Fahrt läuft auch in einem verdeckten Tab weiter, solange der Computer wach bleibt. Dafür sorgt das kleine Fenster, das du während der Fahrt öffnen kannst. Bei Datenlücken wird der Trainer entlastet und die Fahrt pausiert.','The ride keeps running in a hidden tab as long as the computer stays awake. The small window you can open during the ride takes care of that. Data gaps release the trainer and pause the ride.'));
 $('reuseDevices').disabled=!guide.canConnect||typeof navigator.bluetooth?.getDevices!=='function';
 }
 let frPowerChart=null,frTrendChart=null;
@@ -16937,6 +17120,8 @@ else if(view==='live')frPaintRide();
 else if(view==='tests')frPaintTests();
 else if(view==='settings')frPaintSettings();
 else if(view==='profile')frPaintProfile();
+$('openSettings').dataset.label=frInSettings(view)?'Einstellungen schließen|Close settings':'Einstellungen|Settings';
+$('openSettings').setAttribute('aria-label',frLang(...$('openSettings').dataset.label.split('|')));
 const parent=FR_VIEW_PARENT[view];
 if(parent)$('viewBack').replaceChildren(frUiIcon('back'),parent==='settings'?frLang('Einstellungen','Settings'):'Form');
 }
@@ -16946,7 +17131,9 @@ $('navToday').onclick=()=>goWorkspace('today');
 $('navPlan').onclick=()=>frPlanOpen(document.body.dataset.workspace==='calendar'?frUiToday():chosenDate);
 $('catalogTile').onclick=()=>{if(document.body.dataset.workspace==='catalog'){frPlanTarget=null;$('search').value='';$('workoutTime').value='0';frGalleryPick(null);}else goWorkspace('catalog');};
 $('navHistory').onclick=()=>goWorkspace('history');
-$('openSettings').onclick=()=>goWorkspace('settings');
+const frInSettings=view=>view==='settings'||FR_VIEW_PARENT[view]==='settings';
+let frBeforeSettings='today';
+$('openSettings').onclick=()=>goWorkspace(frInSettings(document.body.dataset.workspace)?frBeforeSettings:'settings');
 $('transferOpen').onclick=()=>goWorkspace('transfer');
 $('devicesOpen').onclick=()=>frDevicesOpen();
 $('integrationOpen').hidden=location.origin!=='http://localhost:8765';
@@ -16975,6 +17162,7 @@ const view=document.body.dataset.workspace,left=frRouteView;
 frRouteView=view;
 if(view!==left){
 frRememberRoute(view);
+if(left&&frInSettings(view)&&!frInSettings(left))frBeforeSettings=left;
 for(const id of ['devicesDialog','helpDialog'])if($(id).open)$(id).close();
 if(view==='live')for(const node of document.querySelectorAll('.toast.show'))node.classList.remove('show');
 }
