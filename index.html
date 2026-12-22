@@ -1562,6 +1562,114 @@ input[type=checkbox]:checked::before{background:HighlightText}
 </main>
 <script>frBoot.hold('frKernels',true)</script>
 <script id="frKernels">'use strict';
+const FR_HEART_TRUST = Object.freeze({
+jump: 20,
+within: 4,
+drift: 1.5,
+calm: 110,
+stands: 30,
+caught: 45,
+strokes: 60,
+odd: 0.1,
+least: 20,
+restless: 5,
+share: 0.6,
+look: 40,
+});
+const frBeat = (row) => (Number.isFinite(row?.hr) && row.hr >= 25 && row.hr <= 255 ? row.hr : null);
+const frMiddleBeat = (values) => values.slice().sort((a, b) => a - b)[values.length >> 1];
+function frTrustedHeart(rows) {
+const limit = FR_HEART_TRUST, beats = [], count = rows.length;
+for (let i = 0, at = 0, wall = null; i < count; i++) {
+const row = rows[i], now = Date.parse(row?.time), ride = i ? row?.elapsed - rows[i - 1]?.elapsed : 0;
+at += Math.max(ride > 0 ? ride : 0, wall === null || !(now > wall) ? 0 : (now - wall) / 1000);
+wall = Number.isFinite(now) ? now : wall;
+const hr = frBeat(row);
+if (hr !== null) beats.push({i, at, hr});
+}
+if (beats.length < 60) return rows;
+const bad = new Set(), near = [];
+const live = beats.filter((beat, k) => {
+near.length = 0;
+for (let n = Math.max(0, k - 2); n <= Math.min(beats.length - 1, k + 2); n++) if (Math.abs(beats[n].at - beat.at) <= 3) near.push(beats[n].hr);
+const alone = near.length >= 4 && Math.abs(beat.hr - frMiddleBeat(near)) > limit.jump;
+if (alone) bad.add(beat.i);
+return !alone;
+});
+const parts = [];
+let from = 0;
+for (let k = 1, back = 0; k < live.length; k++) {
+back = Math.max(back, from);
+while (back < k - 1 && live[k].at - live[back].at > limit.within) back++;
+const step = live[k].hr - live[back].hr, seconds = live[k].at - live[back].at;
+if (Math.abs(step) <= frHeartReach(limit.calm, step, seconds > limit.within ? seconds : 0)) continue;
+let edge = k;
+for (let n = back + 1; n < k; n++) if (Math.abs(live[n].hr - live[n - 1].hr) > Math.abs(live[edge].hr - live[edge - 1].hr)) edge = n;
+parts.push({from, to: edge});
+from = k = edge;
+}
+if (!parts.length) return bad.size ? frWithoutBeats(rows, bad) : rows;
+parts.push({from, to: live.length});
+const usable = parts.filter((part) => {
+const own = live.slice(part.from, part.to), few = Math.min(5, own.length);
+let single = 0, twice = 0, wander = 0;
+own.forEach(({i, hr}, k) => {
+const turns = rows[i].cadence;
+if (k) wander += Math.abs(hr - own[k - 1].hr);
+if (!(turns >= 40)) return;
+if (Math.abs(hr - turns) <= 3) single++;
+if (Math.abs(hr - 2 * turns) <= 3) twice++;
+});
+const odd = own.length >= limit.strokes && Math.max(single, twice) >= 0.9 * own.length || !wander && own.at(-1).at - own[0].at >= limit.stands;
+Object.assign(part, {weight: own.length * (odd ? limit.odd : 1), start: own[0].at, end: own.at(-1).at,
+...frHeldBeat(own),
+first: frMiddleBeat(own.slice(0, few).map((x) => x.hr)), final: frMiddleBeat(own.slice(-few).map((x) => x.hr))});
+return own.length >= (wander ? limit.least : 3) && wander <= limit.restless * own.length;
+});
+let best = null;
+usable.forEach((part, k) => {
+part.total = part.weight;
+part.before = null;
+for (let n = Math.max(0, k - limit.look); n < k; n++) {
+const other = usable[n], step = part.first - other.final;
+const reach = Math.max(frHeartReach(other.final, step, part.start - other.end + other.rested), Math.min(limit.caught, frHeartReach(other.final, step, other.held)));
+if (other.total + part.weight > part.total && Math.abs(step) <= reach) {
+part.total = other.total + part.weight;
+part.before = other;
+}
+}
+if (!best || part.total > best.total) best = part;
+});
+const kept = new Uint8Array(live.length);
+if (best?.total >= limit.share * usable.reduce((sum, part) => sum + part.weight, 0)) for (let part = best; part; part = part.before) kept.fill(1, part.from, part.to);
+live.forEach((beat, k) => { if (!kept[k]) bad.add(beat.i); });
+return frWithoutBeats(rows, bad);
+}
+function frHeldBeat(own) {
+let k = own.length - 1, rested = 0;
+for (; k > 0 && own[k - 1].hr === own[k].hr; k--) if (own[k].at - own[k - 1].at > 3) rested += own[k].at - own[k - 1].at;
+return {held: own.at(-1).at - own[k].at, rested};
+}
+function frHeartReach(from, step, unseen) {
+const {jump, drift, calm} = FR_HEART_TRUST;
+return jump + drift * (unseen > 1 ? unseen : 0) + (step > 0 ? 0.7 * Math.max(0, calm - from) : 0);
+}
+const frWithoutBeats = (rows, bad) => rows.map((row, i) => (bad.has(i) ? {...row, hr: null} : row));
+function frHeartDoubt(rows, trusted) {
+const doubt = [];
+if (trusted !== rows) rows.forEach((row, i) => {
+if (row.hr === trusted[i].hr) return;
+const last = doubt.at(-1);
+if (last && row.elapsed - last[0] - last[1] <= 5) last[1] = row.elapsed - last[0] + 1;
+else doubt.push([row.elapsed, 1]);
+});
+return doubt.filter(([, seconds]) => seconds >= 5).sort((a, b) => b[1] - a[1]).slice(0, 40).sort((a, b) => a[0] - b[0]);
+}
+function frSeriesHeart(series, doubt) {
+if (!doubt?.length) return series;
+return {...series, hr: series.hr.map((hr, i) => (doubt.some(([start, seconds]) => series.elapsed[i] >= start && series.elapsed[i] < start + seconds) ? NaN : hr))};
+}
+if (typeof module !== 'undefined' && module.exports) module.exports = {frTrustedHeart, frHeartDoubt, frSeriesHeart, FR_HEART_TRUST};
 const FR_PDC_DURATIONS = Object.freeze([5, 15, 60, 180, 300, 1200, 3600, 10800]);
 function frBestMeanPower(rows, durations = FR_PDC_DURATIONS) {
 const requested = [...new Set(durations)];
@@ -1908,7 +2016,7 @@ if (typeof module !== 'undefined' && module.exports) {
 globalThis.frEffortPattern ??= require('./04-ride-efforts.js').frEffortPattern;
 module.exports = {frRideCourse, frRideIntervals, frZoneSeconds};
 }
-const FR_DIGEST_VERSION = 9;
+const FR_DIGEST_VERSION = 10;
 const FR_HEART_BIN = 5;
 const FR_DIGEST_ZONE_LIMITS = Object.freeze([0.55, 0.75, 0.90, 1.05, 1.20, 1.50]);
 function frDigestNumber(value, min, max) {
@@ -1919,7 +2027,7 @@ if (value === null || value === undefined || !Number.isFinite(value)) return nul
 const scale = 10 ** digits;
 return Math.round(value * scale) / scale;
 }
-function frMeasurementQuality(rows, {held = false} = {}) {
+function frMeasurementQuality(rows, {held = false, doubt = 0} = {}) {
 let horizon = 0, powerSeconds = 0, heartSeconds = 0, cadenceSeconds = 0;
 let spikes = 0, repeats = 0, compared = 0, gaps = 0, previousElapsed = null, previousPower = null;
 const seen = new Set();
@@ -1952,10 +2060,11 @@ if (power < 0.9) issues.push('power_dropouts');
 else if (power < 0.98) issues.push('power_gaps');
 if (spikes) issues.push('power_spikes');
 if (smoothed) issues.push('power_smoothed');
+if (doubt >= 120) issues.push('hr_faults');
 if (hr < 0.5) issues.push('hr_missing');
 else if (hr < 0.95) issues.push('hr_gaps');
 const grade = issues.includes('power_dropouts') ? 'poor'
-: issues.some((x) => x !== 'hr_gaps' && x !== 'hr_missing') ? 'limited' : 'good';
+: issues.some((x) => !x.startsWith('hr_')) ? 'limited' : 'good';
 return {grade, issues, power: frDigestRound(power, 3), hr: frDigestRound(hr, 3),
 cadence: frDigestRound(share(cadenceSeconds), 3), gaps, spikes};
 }
@@ -2101,9 +2210,9 @@ const first = seconds.findIndex((x) => x);
 return first < 0 ? null : [first, ...Array.from(seconds.slice(first), (x) => x ?? 0)];
 }
 function frRideDigest(session, {metrics = null} = {}) {
-const recorded = Array.isArray(session?.rows) ? session.rows : [], seconds = frRowsBySecond(recorded), rows = frWithoutSpikes(seconds), held = frSparseRecording(recorded.map((row) => row?.elapsed));
+const recorded = Array.isArray(session?.rows) ? session.rows : [], seconds = frRowsBySecond(recorded), trusted = frTrustedHeart(seconds), doubt = frHeartDoubt(seconds, trusted), rows = frWithoutSpikes(trusted), held = frSparseRecording(recorded.map((row) => row?.elapsed));
 metrics ??= frAnalyzeSession({rows, ftp: session?.ftp});
-const quality = frMeasurementQuality(seconds, {held});
+const quality = frMeasurementQuality(trusted, {held, doubt: doubt.reduce((sum, [, length]) => sum + length, 0)});
 const line = frEffortLine(rows), efforts = frBestEfforts(rows, FR_EFFORT_DURATIONS, line);
 const mmp = [];
 for (const duration of FR_EFFORT_DURATIONS) {
@@ -2160,6 +2269,7 @@ load: frDigestRound(metrics.tss),
 hr: frDigestRound(metrics.hr),
 hrPeak: frDigestRound(heartPeak, 0),
 beats: frHeartBeats(rows),
+...(doubt.length ? {doubt} : null),
 cadence: frDigestRound(metrics.cad, 0),
 turns: frHeldTurns(rows, ftp),
 drift: frDigestRound(metrics.drift, 2),
@@ -2210,6 +2320,7 @@ if (typeof module !== 'undefined' && module.exports) {
 const efforts = require('./04-power-duration.js');
 for (const name of ['frBestEfforts', 'frLateEfforts', 'frEffortLine']) globalThis[name] ??= efforts[name];
 globalThis.FR_EFFORT_DURATIONS ??= efforts.FR_EFFORT_DURATIONS;
+for (const name of ['frTrustedHeart', 'frHeartDoubt']) globalThis[name] ??= require('./04-heart-trust.js')[name];
 for (const name of ['frRowsBySecond', 'frSparseRecording', 'frPowerSpike', 'frWithoutSpikes']) globalThis[name] ??= require('./04-ride-seconds.js')[name];
 globalThis.frFindEfforts ??= require('./04-ride-efforts.js').frFindEfforts;
 globalThis.frAnalyzeSession ??= require('./04-session-metrics.js').analyze;
@@ -2420,8 +2531,11 @@ clean[i] = {...row, power: beside.length ? beside.reduce((a, b) => a + b, 0) / b
 });
 return clean;
 }
-const frMeasuredRows = (rows) => frWithoutSpikes(frRowsBySecond(rows));
-if (typeof module !== 'undefined' && module.exports) module.exports = {frRowsBySecond, frSeriesBySecond, frSparseRecording, frPowerSpike, frWithoutSpikes, frMeasuredRows};
+const frMeasuredRows = (rows) => frTrustedHeart(frWithoutSpikes(frRowsBySecond(rows)));
+if (typeof module !== 'undefined' && module.exports) {
+globalThis.frTrustedHeart ??= require('./04-heart-trust.js').frTrustedHeart;
+module.exports = {frRowsBySecond, frSeriesBySecond, frSparseRecording, frPowerSpike, frWithoutSpikes, frMeasuredRows};
+}
 const FR_RIDE_STATS_VERSION = 4 * 100 + FR_DIGEST_VERSION;
 function frRideOutline(rows, parts = 60, key = 'power') {
 const seconds = Math.max(1, rows.at(-1)?.elapsed || rows.length);
@@ -7936,6 +8050,13 @@ if (!part) return sets.count > 1 ? {...whole, count: sets.count - 1, more: true}
 const open = sets.ended < 0.9 * part;
 return {...whole, open, held: whole.held + (held && !open ? 1 : 0)};
 }
+function frHeartRacing(rows, digest) {
+return digest.doubt.some(([start, seconds]) => {
+const there = rows.filter((row) => row.elapsed >= start && row.elapsed < start + seconds && row.hr > 0), beats = there.map((row) => row.hr);
+const strokes = there.filter((row) => row.cadence >= 40 && Math.min(Math.abs(row.hr - row.cadence), Math.abs(row.hr - 2 * row.cadence)) <= 3).length;
+return start > 300 && seconds >= 30 && digest.hr && strokes < 0.5 * there.length && beats.reduce((a, b) => a + b, 0) / beats.length > digest.hr + 20;
+});
+}
 function frFasterTurns(digest, history) {
 const rpm = digest.turns?.fast?.[0], inside = (d) => !String(d.id).startsWith('import-');
 const before = (history ?? []).filter((d) => !d.demo && d.id !== digest.id && d.created < digest.created && inside(d) === inside(digest)).map((d) => d.turns?.fast?.[0]).filter(Number.isFinite);
@@ -7972,7 +8093,8 @@ return [[title[0], de.join(' ')], [title[1], en.join(' ')]];
 }
 function frRideDebrief(session, {profile = null, weight = null, digest = null, history = null, test = null, needed = null, turn = null, part = null} = {}) {
 const d = digest ?? frRideDigest(session);
-session = {...session, rows: frMeasuredRows(session.rows ?? [])};
+const recorded = session.rows ?? [];
+session = {...session, rows: frMeasuredRows(recorded)};
 const report = test ? frTestReport(session, {test, digest: d, history, heartMax: profile?.heartMax ?? null, weight}) : null;
 let findings = [];
 const add = (priority, code, evidence, de, en) => findings.push({code, priority, evidence,
@@ -8057,10 +8179,16 @@ if (d.drift !== null && d.drift >= 5) {
 add(65, 'drift', 'measured',
 ['Der Puls lief davon', 'Leistung je Pulsschlag sank in der zweiten Hälfte um ' + frDecimal(d.drift) + ' %. Wärme, zu wenig Trinken oder Müdigkeit sind häufige Gründe.'],
 ['Heart rate drifted', 'Power per heartbeat fell by ' + frDecimal(d.drift, 'en') + '% in the second half. Heat, too little fluid or fatigue are common reasons.']);
-} else if (d.drift !== null && d.seconds >= 3600 && d.drift < 3) {
+} else if (d.drift !== null && d.seconds >= 3600 && Math.abs(d.drift) < 3) {
 add(45, 'steady', 'measured',
 ['Stabil bis zum Schluss', 'Über ' + minutes(d.seconds) + ' Minuten blieb dein Puls im Verhältnis zur Leistung fast gleich.'],
 ['Steady to the end', 'For ' + minutes(d.seconds) + ' minutes your heart rate stayed almost the same relative to power.']);
+}
+if (d.quality.issues.includes('hr_faults')) {
+const wrong = minutes(d.doubt.reduce((sum, [, seconds]) => sum + seconds, 0)), racing = frHeartRacing(recorded, d);
+add(racing ? 72 : 42, 'heart_faults', 'measured',
+['Puls sprang plötzlich', (d.hr === null ? 'Der Puls sprang so oft hin und her, dass er hier nicht zählt.' : wrong + ' Minuten lang passt der Puls nicht zum Rest der Fahrt und zählt hier nicht mit.') + ' Meist liegt das am Sensor, am sichersten misst ein angefeuchteter Brustgurt.' + (racing ? ' Hast du dabei Herzrasen gespürt, lass es ärztlich abklären.' : '')],
+['Heart rate jumped suddenly', (d.hr === null ? 'Your heart rate jumped back and forth so often that it does not count here.' : 'For ' + wrong + ' minutes your heart rate does not fit the rest of the ride and does not count here.') + ' Mostly this is the sensor; a moistened chest strap measures most reliably.' + (racing ? ' If you felt your heart racing, have it checked by a doctor.' : '')]);
 }
 if ((d.quality.grade === 'limited' || d.quality.grade === 'poor') && !frNoPowerMeter(d)) {
 const issue = d.quality.issues;
@@ -8076,7 +8204,7 @@ add(d.quality.grade === 'poor' ? 95 : 40, 'quality', 'measured', ['Messung einge
 }
 if (!frDebriefSuits(d.test)) {
 const own = report?.findings ?? [], compared = own.some((x) => ['test_up', 'test_down', 'test_same'].includes(x.code));
-findings = [...own, ...findings.filter((x) => x.code === 'quality' || x.code === 'best' && !compared)];
+findings = [...own, ...findings.filter((x) => x.code === 'quality' || x.code === 'heart_faults' || x.code === 'best' && !compared)];
 }
 findings.sort((a, b) => b.priority - a.priority);
 const energy = frRideEnergy(d.kj, d.intensity ?? (d.ftp && d.power ? d.power / d.ftp : null));
@@ -19871,7 +19999,7 @@ const zones=(own?powerZones(riderProfile):powerZones({...riderProfile,powerModel
 return zones.map((z,i)=>({...z,tone:frUiTone((i+1<zones.length?(z.min+zones[i+1].min)/2:z.min*1.08)/watts)}));
 }
 function frShowRideDetail(host,{series,digest,threshold}){
-series={...series,hr:series.hr.map(v=>v>=25?v:NaN)};
+series=frSeriesHeart({...series,hr:series.hr.map(v=>v>=25?v:NaN)},digest?.doubt);
 const course=frRideCourse(series),powered=course.kinds.includes('power'),sprints=powered&&threshold?frRideSprints(series,threshold.watts):null;
 let intervals=powered?frRideIntervals(digest,series):null;
 const beside=(x,list)=>!list?.some(s=>x.start<s.start+s.seconds+2&&s.start<x.start+x.seconds+2);
