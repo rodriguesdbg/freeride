@@ -360,6 +360,7 @@ body[data-ride-controls] .app-header,body[data-workspace=live] .app-nav{display:
 .coach-preview .season{margin:0 0 var(--s5)}
 .coach-preview .season-phase.short>span{opacity:0}
 .coach-lead{margin-bottom:var(--s3)}
+#planLong{margin-bottom:var(--s4)}
 .coach-week>summary{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr) auto;gap:var(--s4);align-items:end;padding:12px 0}
 .coach-week-text{display:grid;gap:2px}
 .coach-week-text strong{font-weight:540}
@@ -500,23 +501,42 @@ body[data-ride-controls] .app-header,body[data-workspace=live] .app-nav{display:
 .sheet[open]:has(>.sheet-field){display:grid;grid-template:minmax(0,1fr) auto/minmax(0,2fr) minmax(0,3fr);width:min(860px,100vw);height:100dvh}
 .sheet-field{grid-row:1/span 2;height:auto;padding-left:max(var(--s5),env(safe-area-inset-left,0px))}
 }
-.edit-hill{height:110px;margin-block:var(--s3) var(--s2);background:var(--t);border-radius:var(--r-s);overflow:hidden;position:relative}
-.edit-hill .hill-mark path{fill:var(--h)}
-.edit-row{display:grid;grid-template-columns:12px minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr) 40px 40px;gap:var(--s2);align-items:center;padding-block:4px}
-.edit-row.cad{grid-template-columns:12px minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) 40px 40px}
-.edit-row i{width:12px;height:28px;background:var(--m)}
-.edit-row input{padding-inline:10px;text-align:right}
-.edit-row .icon{width:40px;color:var(--ink-2)}
-.edit-head{font-size:.8125rem;color:var(--ink-2);text-align:right}
-.edit-add{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:var(--s2);align-items:end;margin-block:var(--s4)}
+#workoutEditor .sheet-field{height:clamp(250px,42dvh,380px)}
+#workoutEditor .sheet-hill{height:calc(100% - 118px);touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+#workoutEditor .sheet-hill:active{cursor:grabbing}
+#workoutEditor .sheet-hill:focus-visible{outline:2px solid var(--i);outline-offset:-4px;border-radius:0}
+#editorUndo{right:54px}
+#workoutEditor .field-date{padding-right:92px;font-size:1rem;letter-spacing:-.006em;line-height:1.45;margin-bottom:0}
+#editorName{height:auto;min-height:44px;padding:2px 0;border:0;border-radius:0;background:none;color:inherit;font-weight:560;font-size:clamp(1.75rem,1.4rem + 1.6vw,2.5rem);letter-spacing:-.045em;line-height:1.1;text-overflow:ellipsis}
+#editorName::placeholder{color:inherit;opacity:.5}
+#editorName:focus-visible{box-shadow:inset 0 -2px 0 currentColor}
+#workoutEditor .sheet-read{margin-top:2px}
+.edit-ftp{position:absolute;inset:0 0 auto;height:0;border-top:1px solid;opacity:.34;font-size:.75rem;line-height:1.5;text-align:right;padding-right:10px;pointer-events:none}
+.edit-shape .hill-rider{pointer-events:none}
+#workoutEditor .sheet-scroll{padding-top:var(--s3);gap:var(--s3)}
+.edit-head{display:flex;align-items:center;justify-content:space-between}
+.edit-head h3{display:flex;align-items:center;gap:10px}
+.edit-head i{width:12px;height:12px;background:var(--m)}
+.edit-head button:first-child{margin-left:-11px}.edit-head button:last-child{margin-right:-11px}
+.edit-lines{border-top:1px solid var(--line)}
+.edit-line,label.edit-line:has(>input){display:flex;align-items:center;justify-content:space-between;gap:var(--s3);min-height:60px;border-bottom:1px solid var(--line);color:var(--ink);font-size:1rem}
+.edit-line label{display:block;color:inherit;font-size:inherit;line-height:1.25}
+.edit-line small{display:block;color:var(--ink-2);font-feature-settings:'tnum'}
+.edit-set{display:flex;align-items:center;flex:none;margin-right:-11px}
+.edit-set:has(>[type=checkbox]){margin-right:0;gap:var(--s3)}
+.edit-set>input:not([type=checkbox]){width:84px;text-align:center;font-weight:540;font-feature-settings:'tnum'}
+.edit-set .icon{touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.edit-pair{display:flex;align-items:center;gap:6px;color:var(--ink-2)}
+.edit-pair input{width:56px;padding-inline:4px;text-align:center;font-feature-settings:'tnum'}
+#editorLimit{margin-bottom:var(--s3);font-size:.9375rem;line-height:1.35}
+#editorLimit small{color:var(--ink-2)}
+.edit-line [aria-invalid=true]{border-color:var(--danger)}
 @media(max-width:359px){
-.edit-row{gap:4px;grid-template-columns:12px minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr) 36px 36px}
-.edit-row input{padding-inline:6px}
-.edit-row .icon{width:36px}
+.edit-set>input:not([type=checkbox]){width:72px;padding-inline:6px}.edit-pair input{width:48px}
 .daypick{gap:3px}.daypick button{letter-spacing:-.04em}
 .search{width:50vw}.search input{background-position:9px center;padding:10px 4px 10px 36px}
 }
-@media(max-height:520px) and (orientation:landscape){.edit-hill{height:64px}}
+@media(max-height:520px) and (orientation:landscape){#workoutEditor .sheet-field{height:auto}}
 .ride{min-height:100dvh;height:100dvh;overflow:hidden;display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr);user-select:none;-webkit-user-select:none}
 .ride[data-phase=running],.ride[data-phase=running] .ride-act{transition:background-color .8s}
 .ride-top{grid-area:1/1;z-index:2;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;min-height:calc(var(--bar) + var(--safe-t));padding:var(--safe-t) max(var(--gutter),env(safe-area-inset-right,0px)) 0 max(var(--gutter),env(safe-area-inset-left,0px))}
@@ -1133,21 +1153,19 @@ input[type=checkbox]:checked::before{background:HighlightText}
 <div class="dialogHead"><h2 autofocus tabindex="-1" id="seriesDialogTitle"></h2><button type="button" data-close="seriesDialog" data-label="Schließen|Close">×</button></div>
 <div id="seriesDialogBody" class="sheet-scroll"></div></dialog>
 <dialog id="askDialog" class="ask" aria-labelledby="askTitle" aria-describedby="askText" data-fr-localized><h2 autofocus tabindex="-1" id="askTitle"></h2><p id="askText" class="muted"></p><div class="ask-act"><button id="askNo" type="button"></button><button id="askYes" class="primary" type="button"></button></div></dialog>
-<dialog id="workoutEditor" aria-labelledby="workoutEditorTitle" data-fr-localized>
-<div class="dialogHead"><h2 autofocus id="workoutEditorTitle" tabindex="-1"></h2><button type="button" data-close="workoutEditor" data-label="Schließen|Close">×</button></div>
-<label><span data-t="Name|Name"></span><input id="editorName" maxlength="100" autocomplete="off"></label>
-<div id="editorGraph" class="edit-hill" aria-hidden="true"></div>
-<p id="editorStatus" class="muted num" role="status"></p>
-<div id="editorRows" class="edit-rows"></div>
-<label><input id="editorCadence" type="checkbox"><span data-t="Kadenz vorgeben|Set cadence"></span></label>
-<details><summary data-t="Intervalle einfügen|Insert intervals"></summary><form id="editorRepeat" class="edit-add">
-<label><span data-t="Anzahl|Count"></span><input id="repeatCount" inputmode="numeric" value="5"></label>
-<label><span data-t="Belastung|Effort"></span><input id="repeatWork" value="3:00"></label>
-<label><span data-t="bei %|at %"></span><input id="repeatWorkPower" inputmode="numeric" value="110"></label>
-<label><span data-t="Pause|Recovery"></span><input id="repeatRest" value="3:00"></label>
-<label><span data-t="bei %|at %"></span><input id="repeatRestPower" inputmode="numeric" value="50"></label>
-<button type="submit" data-t="Einfügen|Insert"></button></form></details>
-<div class="dialog-act"><button id="editorSave" class="primary" type="button" data-t="Speichern|Save"></button></div></dialog>
+<dialog id="workoutEditor" class="sheet" aria-labelledby="workoutEditorTitle" data-fr-localized>
+<div id="editorField" class="field sheet-field" data-tone="0"><button type="button" class="icon sheet-close" data-close="workoutEditor" data-label="Schließen|Close">×</button><button id="editorUndo" type="button" class="icon sheet-close" data-label="Rückgängig|Undo" hidden></button><h2 autofocus tabindex="-1" id="workoutEditorTitle" class="field-date"></h2><input id="editorName" maxlength="100" autocomplete="off" data-label="Name|Name"><p id="editorStatus" class="sheet-read" role="status"></p><div id="editorShape" class="sheet-hill" role="group" tabindex="0" data-label="Verlauf. Pfeile links und rechts wählen einen Abschnitt, hoch und runter ändern die Leistung, mit Umschalttaste links und rechts die Dauer.|Shape. Left and right choose a step, up and down change its power, with shift left and right change its time."></div></div>
+<div class="sheet-scroll"><div class="edit-head"><button id="editorBack" type="button" class="icon" data-label="Vorheriger Abschnitt|Previous step"></button><h3 id="editorStep"></h3><button id="editorNext" type="button" class="icon" data-label="Nächster Abschnitt|Next step"></button></div>
+<div class="edit-lines">
+<div class="edit-line" id="editorTimeLine"><label for="editorTime"><span id="editorTimeLabel" data-t="Dauer|Time"></span></label><div class="edit-set"><button type="button" class="icon" id="editorTimeLess" data-label="Kürzer|Shorter"></button><input id="editorTime" inputmode="text" autocomplete="off"><button type="button" class="icon" id="editorTimeMore" data-label="Länger|Longer"></button></div></div>
+<div class="edit-line" id="editorFromLine"><label for="editorFrom"><span id="editorFromLabel" data-t="Leistung|Power"></span><small id="editorFromNote"></small></label><div class="edit-set"><button type="button" class="icon" id="editorFromLess" data-label="Leichter|Easier"></button><input id="editorFrom" inputmode="numeric" autocomplete="off"><button type="button" class="icon" id="editorFromMore" data-label="Härter|Harder"></button></div></div>
+<div class="edit-line" id="editorToLine"><label for="editorTo"><span id="editorToLabel" data-t="Leistung am Ende|Power at the end"></span><small id="editorToNote"></small></label><div class="edit-set"><button type="button" class="icon" id="editorToLess" data-label="Am Ende leichter|Easier at the end"></button><input id="editorTo" inputmode="numeric" autocomplete="off"><button type="button" class="icon" id="editorToMore" data-label="Am Ende härter|Harder at the end"></button></div></div>
+<div class="edit-line" id="editorRepeatLine"><label for="editorRepeat"><span id="editorRepeatLabel" data-t="Wiederholen|Repeat"></span></label><div class="edit-set"><button type="button" class="icon" id="editorRepeatLess" data-label="Seltener|Fewer"></button><input id="editorRepeat" inputmode="numeric" autocomplete="off"><button type="button" class="icon" id="editorRepeatMore" data-label="Öfter|More"></button></div></div>
+<label class="edit-line"><span data-t="Rampe|Ramp"></span><input id="editorRamp" type="checkbox"></label>
+<div class="edit-line"><label for="editorCadence"><span data-t="Kadenz|Cadence"></span></label><div class="edit-set"><span id="editorCadenceSet" class="edit-pair" hidden><input id="editorCadenceMin" inputmode="numeric" autocomplete="off" data-label="Kadenz von|Cadence from"><span aria-hidden="true">–</span><input id="editorCadenceMax" inputmode="numeric" autocomplete="off" data-label="Kadenz bis|Cadence to"></span><input id="editorCadence" type="checkbox"></div></div>
+</div>
+<div class="links"><button id="editorInsert" type="button" data-t="Abschnitt danach|Step after this"></button><button id="editorSplit" type="button" data-t="Einzeln ändern|Edit one by one"></button><button id="editorRemove" type="button" data-t="Entfernen|Remove"></button></div></div>
+<div class="sheet-foot"><p id="editorLimit" role="status" hidden></p><button id="editorSave" class="primary" type="button"><span data-t="Speichern|Save"></span><span id="editorTotal"></span></button><div class="links" id="editorCopyRow"><button id="editorCopy" type="button" data-t="Als Kopie speichern|Save as a copy"></button></div></div></dialog>
 <dialog id="rangeDialog" aria-labelledby="rangeTitle" data-fr-localized>
 <div class="dialogHead"><h2 autofocus tabindex="-1" id="rangeTitle" data-t="Abwesenheit eintragen|Add time away"></h2><button type="button" data-close="rangeDialog" data-label="Schließen|Close">×</button></div>
 <div class="dialogGrid">
@@ -2832,6 +2850,120 @@ return Object.freeze({EASY, LIMIT, parse, baseId, id, extend, fits, needed, Libr
 const byId = new FR_EXTEND.Library(typeof CATALOG === 'undefined' ? [] : CATALOG.map(w => [w.id, w]), FR_EXTEND.extend);
 const frRideNeeded = ride => FR_EXTEND.needed(byId.get(ride.workoutId), ride.planned);
 if (typeof module !== 'undefined' && module.exports) module.exports = FR_EXTEND;
+const FR_SHAPE_LIMIT=14400,FR_SHAPE_PEAK=2.5,FR_SHAPE_HARD=.76;
+const frShapeShare=step=>(step.from+step.to)/2;
+function frWorkoutSteps(w){
+const steps=w.blocks.map((b,i)=>({seconds:b[0],from:b[1],to:b[2],cadence:w.cadence?.[i]||null,absolute:w.absolute?.[i]??null}));
+const same=(a,b)=>a&&b&&['seconds','from','to','absolute'].every(k=>a[k]===b[k])&&String(a.cadence)===String(b.cadence);
+const out=[];
+for(let i=0;i<steps.length;){
+let best=null;
+for(let size=1;size<=6&&i+size*2<=steps.length;size++){
+let n=1;
+while(steps.slice(i,i+size).every((s,k)=>same(s,steps[i+n*size+k])))n++;
+if(n>1&&(!best||n*size>best.n*best.size))best={size,n};
+}
+if(!best&&i+2<steps.length&&same(steps[i],steps[i+2])&&frShapeShare(steps[i])>=FR_SHAPE_HARD&&frShapeShare(steps[i+1])<frShapeShare(steps[i]))best={size:2,n:1};
+if(best){
+const group=steps.slice(i,i+best.size),after=i+best.n*best.size;
+if(best.size===2&&same(group[0],steps[after])){out.push({repeat:best.n+1,steps:[group[0],{...group[1],between:true}]});i=after+1;}
+else{out.push({repeat:best.n,steps:group});i=after;}
+}else out.push(steps[i++]);
+}
+return out;
+}
+const frShapeClamp=(value,low,high)=>Math.max(low,Math.min(high,value));
+function frShapeSets(w){
+const plain=s=>({seconds:s.seconds,from:s.from,to:s.to,cadence:s.cadence&&[...s.cadence]});
+return frWorkoutSteps(w).map(s=>s.repeat?{repeat:s.repeat,steps:s.steps.map(plain),open:!!s.steps[s.steps.length-1].between}:{repeat:1,steps:[plain(s)],open:false});
+}
+function frShapeRidden(sets){
+const out=[];
+sets.forEach((set,at)=>{
+for(let round=0;round<set.repeat;round++)set.steps.forEach((step,n)=>{
+if(!(set.open&&round===set.repeat-1&&n&&n===set.steps.length-1))out.push({...step,at,n,round});
+});
+});
+return out;
+}
+const frShapeSeconds=sets=>frShapeRidden(sets).reduce((sum,s)=>sum+s.seconds,0);
+const frShapeGrid=seconds=>seconds<120?5:seconds<600?30:60;
+function frShapeTime(sets,at,n,seconds){
+const step=sets[at].steps[n],times=frShapeRidden(sets).filter(s=>s.at===at&&s.n===n).length||1;
+const room=Math.floor((FR_SHAPE_LIMIT-frShapeSeconds(sets)+times*step.seconds)/times);
+return step.seconds=frShapeClamp(Math.round(seconds),1,Math.max(1,room));
+}
+function frShapePower(sets,at,n,share,end='both'){
+const step=sets[at].steps[n],value=frShapeClamp(Math.round(share*100)/100,0,FR_SHAPE_PEAK);
+if(end!=='to')step.from=value;
+if(end!=='from')step.to=value;
+return value;
+}
+function frShapeRest(effort){
+const share=frShapeShare(effort),part=share>=1.21?3:share>=1.06?1:share>=.88?.25:.2;
+return {seconds:frShapeClamp(Math.round(effort.seconds*part/30)*30,share>=1.06?30:120,300),from:.5,to:.5,cadence:null};
+}
+const frShapeRepeats=set=>set.steps.length>1||frShapeShare(set.steps[0])>=FR_SHAPE_HARD;
+function frShapeRepeat(sets,at,count){
+const set=sets[at],before=set.repeat;
+if(count>1&&set.steps.length===1){
+const next=sets[at+1],free=next&&at+2<sets.length&&next.repeat===1&&next.steps.length===1&&frShapeShare(next.steps[0])<FR_SHAPE_HARD;
+set.steps.push(free?sets.splice(at+1,1)[0].steps[0]:frShapeRest(set.steps[0]));
+set.open=true;
+}
+set.repeat=frShapeClamp(Math.round(count),1,50);
+while(set.repeat>1&&set.repeat>before&&frShapeSeconds(sets)>FR_SHAPE_LIMIT)set.repeat--;
+return set.repeat;
+}
+function frShapeInsert(sets,at,n){
+const set=sets[at],step=set.steps[n],room=FR_SHAPE_LIMIT-frShapeSeconds(sets);
+const fresh=frShapeShare(step)>=FR_SHAPE_HARD?frShapeRest(step):{seconds:300,from:.95,to:.95,cadence:null},inside=set.repeat>1&&n<set.steps.length-1;
+fresh.seconds=Math.min(fresh.seconds,Math.floor(room/(inside?set.repeat:1)));
+if(fresh.seconds<1)return null;
+if(inside){set.steps.splice(n+1,0,fresh);return {at,n:n+1};}
+sets.splice(at+1,0,{repeat:1,steps:[fresh],open:false});
+return {at:at+1,n:0};
+}
+function frShapeRemove(sets,at,n){
+const set=sets[at],group=set.steps.length>1;
+if(n===set.steps.length-1)set.open=false;
+set.steps.splice(n,1);
+if(set.steps.length<2){
+if(group&&sets.length>1&&frShapeShare(set.steps[0])<FR_SHAPE_HARD)set.steps.length=0;
+set.repeat=1;set.open=false;
+}
+if(!set.steps.length)sets.splice(at,1);
+const to=Math.min(at,sets.length-1);
+return {at:to,n:sets[to]===set?Math.min(n,set.steps.length-1):0};
+}
+function frShapeTwins(sets,at){
+const set=sets[at],same=JSON.stringify(set);
+return set.steps.length>1||set.repeat>1?sets.map((s,i)=>i===at||JSON.stringify(s)===same?i:-1).filter(i=>i>=0):[at];
+}
+function frShapeSplit(sets,at){
+const single=frShapeRidden([sets[at]]).map(({seconds,from,to,cadence})=>({repeat:1,steps:[{seconds,from,to,cadence:cadence&&[...cadence]}],open:false}));
+sets.splice(at,1,...single);
+}
+function frShapeName(sets,at,n){
+const set=sets[at],step=set.steps[n],hard=frShapeShare(step)>=FR_SHAPE_HARD,edge=set.steps.length===1&&set.repeat===1;
+if(hard)return ['Belastung','Effort'];
+if(edge&&sets.length>1&&at===0)return ['Einfahren','Warm-up'];
+if(edge&&sets.length>1&&at===sets.length-1)return ['Ausfahren','Cool-down'];
+return set.steps.length>1||(at&&at<sets.length-1)?['Erholung','Recovery']:['Locker','Easy'];
+}
+const frShapeBlocks=sets=>frShapeRidden(sets).map(s=>[s.seconds,s.from,s.to]);
+const frShapeCadence=sets=>frShapeRidden(sets).map(s=>s.cadence&&[...s.cadence]);
+function frShapeCategory(blocks){
+const time=min=>blocks.reduce((n,[s,a,b])=>n+((a+b)/2>=min?s:0),0);
+return time(1.21)>=60?'Anaerob':time(1.06)>=300?'VO₂max':time(.95)>=480?'Schwelle':time(.88)>=600?'Sweet Spot':time(.76)>=600?'Tempo':blocks.every(([,a,b])=>Math.max(a,b)<.6)?'Regeneration':'Zone 2';
+}
+function frShapeLoad(blocks){
+const duration=blocks.reduce((n,b)=>n+b[0],0),win=[];let sum=0,n=0,fourth=0;
+for(const [d,a,b] of blocks)for(let i=0;i<d;i++){const v=a+(b-a)*i/d;win.push(v);sum+=v;if(win.length>30)sum-=win.shift();if(win.length===30){fourth+=(sum/30)**4;n++;}}
+const intensity=n?(fourth/n)**.25:0;
+return {duration,intensity,tss:Math.round(duration/3600*intensity**2*1000)/10};
+}
+if(typeof module!=='undefined'&&module.exports)module.exports={frWorkoutSteps,frShapeSets,frShapeRidden,frShapeSeconds,frShapeGrid,frShapeTime,frShapePower,frShapeRest,frShapeRepeats,frShapeRepeat,frShapeInsert,frShapeRemove,frShapeTwins,frShapeSplit,frShapeName,frShapeBlocks,frShapeCadence,frShapeCategory,frShapeLoad,frShapeShare};
 const FR_CONNECT_WAIT=20000, FR_GATT_WAIT=8000, FR_BATTERY=UUID('180f');
 let frBluetoothRadio=null;
 let frCompatRun=0, frRadioWatched=null;
@@ -5676,12 +5808,16 @@ globalThis.frAssumedLoad ??= require('./04-ride-digest.js').frAssumedLoad;
 globalThis.frPlaceByHeart ??= require('./04-heart-load.js').frPlaceByHeart;
 module.exports = {frThresholdHistory, frThresholdAt, frPlaceRides, frPerformanceYears};
 }
-const FR_PROFILE_VERSION = 5;
+const FR_PROFILE_VERSION = 6;
 const FR_PROFILE_DAY = 86400000;
 const FR_EFFORT_ERROR = 0.02;
 const FR_COMMON_ERROR = 0.01;
 const FR_RANGE = 1.28;
 const FR_FTP_CP_SPREAD = 0.044;
+const FR_FITNESS_DRIFT = 0.03;
+const FR_LONG_SHORTFALL = 0.03;
+const FR_HEART_PROOF = 0.04, FR_HEART_PROOF_RESERVE = 1.25;
+const frFitnessDrift = (days) => FR_FITNESS_DRIFT * Math.sqrt(Math.max(0, days) / 60);
 const FR_MAXIMAL_TESTS = Object.freeze({
 'TEST-FTP20': [1200], 'TEST-LTHR30': [1800], 'TEST-P5': [300], 'TEST-P3': [180],
 'TEST-SPRINT': [5, 10, 15], 'TEST-CP3': [180], 'TEST-CP7': [420], 'TEST-CP15': [900],
@@ -5783,13 +5919,18 @@ return {...best, alternatives: feasible.filter((pair) => pair.distance <= best.d
 }
 function frFitPowerLine(points) {
 let weights = 0, times = 0, works = 0;
-const items = points.map((p) => ({t: p.seconds, work: p.power * p.seconds, w: 1 / (FR_EFFORT_ERROR * p.power * p.seconds) ** 2}));
+const newest = Math.max(...points.map((p) => p.time ?? 0));
+const items = points.map((p) => {
+const work = p.power * p.seconds, chance = Math.hypot(FR_EFFORT_ERROR, frFitnessDrift((newest - (p.time ?? 0)) / FR_PROFILE_DAY)) * work;
+return {t: p.seconds, work, chance, w: 1 / (chance ** 2 + (p.seconds >= 1200 ? FR_LONG_SHORTFALL * work : 0) ** 2)};
+});
 for (const {t, work, w} of items) { weights += w; times += w * t; works += w * work; }
 const middle = times / weights, level = works / weights;
 let spread = 0, slope = 0;
 for (const {t, work, w} of items) { spread += w * (t - middle) ** 2; slope += w * (t - middle) * (work - level); }
 const cp = slope / spread;
-return {cp, wPrime: level - cp * middle, cpError: Math.sqrt(1 / spread), wPrimeError: Math.sqrt(1 / weights + middle ** 2 / spread),
+const cpChance = Math.hypot(...items.map(({t, w, chance}) => w * (t - middle) / spread * chance));
+return {cp, cpChance, wPrime: level - cp * middle, cpError: Math.sqrt(1 / spread), wPrimeError: Math.sqrt(1 / weights + middle ** 2 / spread),
 errorAt: (seconds) => Math.sqrt(1 / weights + (seconds - middle) ** 2 / spread) / seconds};
 }
 function frFitProvenEfforts(points) {
@@ -5828,7 +5969,7 @@ const from = to - windowDays * FR_PROFILE_DAY;
 const envelope = frProfileEnvelope(rides, from, to, heartMax);
 const {efforts} = envelope;
 const result = {points: envelope.points, efforts, rides: envelope.rides, cp: FR_PROFILE_NONE, wPrime: FR_PROFILE_NONE,
-ftp: FR_PROFILE_NONE, method: null, gaps: [], proof: null, stale: null, anchors: [], cpError: null, errorAt: null};
+ftp: FR_PROFILE_NONE, method: null, gaps: [], proof: null, stale: null, age: null, ftpAge: null, anchors: [], cpError: null, errorAt: null};
 const point = (seconds) => efforts.find((p) => p.seconds === seconds) ?? null;
 const age = (p) => Math.floor((to - p.time) / FR_PROFILE_DAY);
 let fit = frFitProvenEfforts(efforts);
@@ -5847,7 +5988,7 @@ result.proof = long.some((p) => p.maximal === 'test') ? 'test' : longProven ? 'h
 shortProven = efforts.some((p) => p.seconds >= 120 && p.seconds <= 480 && p.maximal && near(p));
 const cps = fit.alternatives.map((x) => x.cp), reserves = fit.alternatives.map((x) => x.wPrime);
 const side = (value, error) => FR_RANGE * Math.hypot(error, FR_COMMON_ERROR * value);
-const cpSide = side(fit.cp, fit.cpError), reserveSide = side(fit.wPrime, fit.wPrimeError);
+const cpSide = side(fit.cp, fit.cpError), reserveSide = side(fit.wPrime, fit.wPrimeError * (result.proof === 'hr' ? FR_HEART_PROOF_RESERVE : 1));
 let low = Math.min(...cps, fit.cp - cpSide), high = Math.max(...cps, fit.cp + cpSide);
 let reserveLow = Math.max(0, Math.min(...reserves, fit.wPrime - reserveSide)), reserveHigh = Math.max(...reserves, fit.wPrime + reserveSide);
 const basis = [fit.anchors.length > 2 ? 'tests' : 'fit'];
@@ -5869,7 +6010,7 @@ const grade = mixed ? 'low' : result.proof === 'test' && shortProven && plausibl
 : (longProven || shortProven) && plausible ? 'medium' : 'low';
 result.method = 'fit';
 result.anchors = fit.anchors;
-result.cpError = fit.cpError / fit.cp;
+result.cpError = fit.cpChance / fit.cp;
 if (longProven && shortProven && !mixed) result.errorAt = fit.errorAt;
 result.cp = frProfileEstimate(fit.cp, low, high, longProven ? grade : 'low', basis, 0, longProven ? null : 'lower');
 result.wPrime = frProfileEstimate(fit.wPrime, reserveLow, reserveHigh,
@@ -5893,10 +6034,20 @@ if (!longProven) { high = Math.max(high, anchor.cp * 1.15); basis.push('long_unv
 result.stale = age(p);
 result.method = 'anchor';
 result.anchors = [p];
-result.cp = frProfileEstimate(anchor.cp, Math.max(1, p.power - 25000 / p.seconds) * (1 - error), high,
-longProven ? 'medium' : 'low', basis, 0, longProven ? null : 'lower');
+let value = anchor.cp, low = Math.max(1, p.power - 25000 / p.seconds) * (1 - error);
+if (p.maximal === 'test' && p.seconds === 1200) {
+const side = FR_RANGE * Math.hypot(FR_EFFORT_ERROR, FR_FTP_CP_SPREAD);
+value = 0.95 / 0.97 * p.power;
+low = value * (1 - side);
+high = Math.min(value * (1 + side), p.power * (1 + error));
+}
+result.cp = frProfileEstimate(value, low, high, longProven ? 'medium' : 'low', basis, 0, longProven ? null : 'lower');
 }
 }
+const aged = (estimate, days, digits = 0) => {
+const {value, low, high} = estimate, drift = FR_RANGE * frFitnessDrift(days) * value;
+return {...estimate, low: frProfileRound(value - Math.hypot(value - low, drift), digits), high: frProfileRound(value + Math.hypot(high - value, drift), digits)};
+};
 if (result.cp.value !== null) {
 if (!longProven) result.gaps.push('long');
 if (!shortProven) result.gaps.push('short');
@@ -5914,8 +6065,16 @@ if (hour && hour.power > value) {
 value = hour.power; low = Math.max(low, value * 0.985); high = Math.max(high, value * 1.04);
 basis[0] = 'hour';
 } else if (hour) low = Math.max(low, hour.power * 0.985);
-result.ftp = frProfileEstimate(value, Math.min(low, value), Math.max(high, value), grade, basis, 0,
-basis[0] === 'ftp20' || (basis[0] === 'hour' && hour.maximal) ? null : cp.bound);
+result.age = Math.min(...result.anchors.map(age));
+result.ftpAge = basis[0] === 'ftp20' ? age(twenty) : basis[0] === 'hour' ? age(hour) : result.stale;
+result.ftp = aged(frProfileEstimate(value, Math.min(low, value), Math.max(high, value), grade, basis, 0,
+basis[0] === 'ftp20' || (basis[0] === 'hour' && hour.maximal) ? null : cp.bound), basis[0] === 'cp' ? result.age : result.ftpAge);
+result.cp = {...aged(cp, result.age), fitHigh: cp.high};
+if (result.wPrime.value !== null) result.wPrime = aged(result.wPrime, result.age, -2);
+if (result.proof === 'hr') for (const key of basis[0] === 'cp' ? ['cp', 'ftp'] : ['cp']) {
+const {value: middle, high: top} = result[key];
+result[key].high = frProfileRound(middle + Math.hypot(top - middle, FR_RANGE * FR_HEART_PROOF * middle));
+}
 }
 return result;
 }
@@ -5939,6 +6098,12 @@ return {strength, limiter, scores, ratios, untested};
 const FR_DURABLE = Object.freeze({strong: 0.95, weak: 0.88});
 function frProfileDurability(rides, now, windowDays, points, heartMax) {
 let strong = null, weak = null;
+const spent = new Set();
+const allOut = (digest, seconds, power, hr) => {
+if (heartMax === null || !(hr >= 0.95 * heartMax) || Number.isFinite(digest.adherence)) return false;
+const long = (digest.efforts ?? []).filter((x) => x[1] >= 0.9 * seconds), own = long.find((x) => x[2] >= 0.97 * power);
+return !!own && !long.some((x) => x !== own && x[2] >= 0.95 * own[2]);
+};
 for (const {digest, time} of rides) {
 if (time <= now - windowDays * FR_PROFILE_DAY || time > now || digest.quality?.grade === 'poor') continue;
 for (const [kj, seconds, power, hr] of digest.late ?? []) {
@@ -5947,10 +6112,13 @@ if (!fresh?.maximal || fresh.source !== (digest.sources?.power ?? null)) continu
 const entry = {kj, seconds, power: frProfileRound(power), fresh: frProfileRound(fresh.power), share: frProfileRound(power / fresh.power, 3), date: digest.created, id: digest.id};
 const better = (a) => !a || kj > a.kj || (kj === a.kj && (seconds > a.seconds || (seconds === a.seconds && entry.share > a.share)));
 if (entry.share >= FR_DURABLE.strong) { if (better(strong)) strong = entry; }
-else if (heartMax !== null && hr >= 0.92 * heartMax && (!weak || seconds > weak.seconds || (seconds === weak.seconds && entry.share > weak.share))) weak = entry;
+else if (allOut(digest, seconds, power, hr)) {
+spent.add(digest.id);
+if (!weak || seconds > weak.seconds || (seconds === weak.seconds && entry.share > weak.share)) weak = entry;
 }
 }
-return strong ? {...strong, verdict: 'strong'} : weak ? {...weak, verdict: weak.share <= FR_DURABLE.weak ? 'weak' : 'usual'} : null;
+}
+return strong ? {...strong, verdict: 'strong'} : weak ? {...weak, verdict: weak.share <= FR_DURABLE.weak && spent.size > 1 ? 'weak' : 'usual'} : null;
 }
 function frProfileSources(rides, now, windowDays, anchors, samples, slope) {
 const names = new Map();
@@ -6080,10 +6248,10 @@ if (cp.value !== null) {
 const reserve = wPrime.value ?? 15000, reserveLow = wPrime.low ?? 8000, reserveHigh = wPrime.high ?? 25000;
 for (const seconds of [120, 180, 240, 300, 420, 600, 900, 1200, 1800]) {
 if (wPrime.value === null && seconds < 600) continue;
-const power = cp.value + reserve / seconds, side = model.errorAt ? FR_RANGE * Math.hypot(model.errorAt(seconds), FR_COMMON_ERROR * power) : null;
+const power = cp.value + reserve / seconds, side = model.errorAt ? FR_RANGE * Math.hypot(model.errorAt(seconds), Math.hypot(FR_COMMON_ERROR, frFitnessDrift(model.age)) * power) : null;
 modelCurve.push({seconds, power: frProfileRound(power),
 low: frProfileRound(side === null ? cp.low + reserveLow / seconds : power - side),
-high: frProfileRound(side === null ? cp.high + reserveHigh / seconds : power + side)});
+high: frProfileRound(side === null ? cp.high + reserveHigh / seconds : power + Math.hypot(side, model.proof === 'hr' ? FR_RANGE * FR_HEART_PROOF * power : 0))});
 }
 }
 const trend = [], states = [];
@@ -6135,6 +6303,7 @@ change: frProfileChange(states, windowDays),
 gaps: model.gaps,
 proof: model.proof,
 stale: model.stale,
+ftpAge: model.ftpAge,
 quality: frProfileQuality(rides, now - windowDays * FR_PROFILE_DAY, now),
 };
 }
@@ -6156,11 +6325,11 @@ const firm = ftp.grade === 'high' || ftp.grade === 'medium';
 if (setFtp === null) {
 const lower = ftp.bound === 'lower';
 add(96, 'ftp_unset', 'estimate',
-['Deine FTP ist noch nicht eingestellt', 'Bis dahin rechnen alle Ziele mit einem Platzhalter. Deine Fahrten sprechen für ' + (lower ? 'mindestens ' + ftp.value + ' W.' : 'etwa ' + ftp.value + ' W (' + span + ').')],
-['Your FTP is not set yet', 'Until then every target uses a placeholder. Your rides point to ' + (lower ? 'at least ' + ftp.value + ' W.' : 'about ' + ftp.value + ' W (' + span + ').')],
+['Deine FTP ist noch nicht eingestellt', 'Bis dahin rechnen alle Ziele mit einem Platzhalter. Deine Fahrten sprechen für ' + (lower ? 'mindestens ' + ftp.low + ' W.' : 'etwa ' + ftp.value + ' W (' + span + ').')],
+['Your FTP is not set yet', 'Until then every target uses a placeholder. Your rides point to ' + (lower ? 'at least ' + ftp.low + ' W.' : 'about ' + ftp.value + ' W (' + span + ').')],
 {label: {de: 'Werte ansehen', en: 'See the numbers'}, setup: true});
 }
-const fresh = profile.stale !== null && profile.stale <= 56;
+const fresh = profile.ftpAge !== null && profile.ftpAge <= 56, set = setFtp !== null;
 if (setFtp !== null && profile.ftpStatus === 'below' && fresh) {
 const byTest = ftp.basis[0] === 'ftp20';
 add(95, 'ftp_higher', 'estimate',
@@ -6180,9 +6349,14 @@ add(82, 'ftp_open', 'estimate',
 ['Your FTP is not confirmed yet', 'You have set ' + setFtp + ' W, your hardest rides point to ' + span + '. Only a test shows whether more was possible.'],
 test('TEST-FTP20', '20-Minuten-Test ansehen', 'See the 20-minute test'));
 } else if (setFtp !== null && profile.ftpStatus === 'within' && firm) {
-add(40, 'ftp_confirmed', 'estimate',
+const share = setFtp / ftp.value - 1;
+if (Math.abs(share) <= 0.05) add(40, 'ftp_confirmed', 'estimate',
 ['Deine FTP passt', 'Deine besten Belastungen sprechen für ' + span + '. Eingestellt sind ' + setFtp + ' W.'],
 ['Your FTP fits', 'Your best efforts point to ' + span + '. You have set ' + setFtp + ' W.']);
+else add(58, 'ftp_edge', 'estimate',
+['Deine FTP ist eher ' + (share > 0 ? 'hoch' : 'niedrig') + ' eingestellt', 'Eingestellt sind ' + setFtp + ' W, am wahrscheinlichsten sind etwa ' + ftp.value + ' W (' + span + '). Genauer zeigt es ein Test.'],
+['Your FTP is set rather ' + (share > 0 ? 'high' : 'low'), 'You have set ' + setFtp + ' W, about ' + ftp.value + ' W is most likely (' + span + '). A test shows it more precisely.'],
+test('TEST-FTP20', '20-Minuten-Test ansehen', 'See the 20-minute test'));
 }
 const byHeart = profile.byHeart, coarse = byHeart && byHeart.low + '–' + byHeart.high + ' W';
 const told = list.some((x) => x.code === 'ftp_higher');
@@ -6193,10 +6367,10 @@ add(93, 'ftp_heart', 'estimate',
 ['Your FTP is probably set too ' + (high ? 'high' : 'low'), 'You have set ' + setFtp + ' W. Heart rate and power of your steady rides roughly point to ' + coarse + '. A test will tell more precisely.'],
 test('TEST-FTP20', '20-Minuten-Test ansehen', 'See the 20-minute test'));
 } else if (gaps.includes('long') && byHeart && !told) {
-const fits = byHeart.verdict === 'fits';
+const fits = byHeart.verdict === 'fits' && setFtp >= byHeart.low && setFtp <= byHeart.high;
 add(fits ? 62 : 80, 'test_long', 'estimate',
-[fits ? 'Deine FTP passt zu deinem Puls' : 'Deine Schwelle, grob geschätzt', 'Puls und Leistung deiner gleichmäßigen Fahrten sprechen grob für ' + coarse + (fits ? ', eingestellt sind ' + setFtp + ' W' : '') + '. Genau zeigt es erst eine ausbelastete Fahrt über 20 Minuten.'],
-[fits ? 'Your FTP fits your heart rate' : 'Your threshold, roughly', 'Heart rate and power of your steady rides roughly point to ' + coarse + (fits ? '; you have set ' + setFtp + ' W' : '') + '. Only an all-out ride of 20 minutes shows it precisely.'],
+[fits ? 'Deine FTP passt zu deinem Puls' : 'Deine Schwelle, grob geschätzt', 'Puls und Leistung deiner gleichmäßigen Fahrten sprechen grob für ' + coarse + (byHeart.verdict === 'fits' ? ', eingestellt sind ' + setFtp + ' W' : '') + '. Genau zeigt es erst eine ausbelastete Fahrt über 20 Minuten.'],
+[fits ? 'Your FTP fits your heart rate' : 'Your threshold, roughly', 'Heart rate and power of your steady rides roughly point to ' + coarse + (byHeart.verdict === 'fits' ? '; you have set ' + setFtp + ' W' : '') + '. Only an all-out ride of 20 minutes shows it precisely.'],
 test('TEST-FTP20', '20-Minuten-Test ansehen', 'See the 20-minute test'));
 } else if (gaps.includes('long')) {
 add(80, 'test_long', 'measured',
@@ -6209,10 +6383,10 @@ add(60, 'test_short', 'measured',
 ['A short all-out effort is missing', 'Without an all-out 3 to 5 minutes your reserve above threshold (W′) stays open.'],
 test('TEST-CP3', '3-Minuten-Test ansehen', 'See the 3-minute test'));
 }
-if (profile.stale !== null && !fresh && !gaps.includes('long')) {
-add(70, 'stale', 'measured',
-['Die Einschätzung wird alt', 'Die tragende Belastung liegt ' + profile.stale + ' Tage zurück.'],
-['The estimate is getting old', 'The effort it rests on is ' + profile.stale + ' days old.'],
+if ((profile.ftpAge > 70 || (set && !fresh && ['above', 'below'].includes(profile.ftpStatus))) && !gaps.includes('long')) {
+add(57, 'stale', 'measured',
+['Die Einschätzung wird alt', 'Die tragende Belastung liegt ' + profile.ftpAge + ' Tage zurück, deshalb wird die Spanne breiter.'],
+['The estimate is getting old', 'The effort it rests on is ' + profile.ftpAge + ' days old, so the range gets wider.'],
 test('TEST-FTP20', '20-Minuten-Test ansehen', 'See the 20-minute test'));
 }
 const unnamed = [' Vorausgesetzt, alle Fahrten stammen vom selben Leistungsmesser.', ' This assumes that all rides come from the same power meter.'];
@@ -6439,7 +6613,7 @@ let reserve = null;
 if (profile && profile.wPrime.value !== null && profile.cp.grade !== 'low' && Array.isArray(session?.rows) &&
 frSamePowerMeter(profile.sources?.model, d.sources?.power)) {
 reserve = frWPrimeBalance(session.rows, profile.cp.value, profile.wPrime.value);
-const top = reserve && reserve.minShare < 0 ? frWPrimeBalance(session.rows, profile.cp.high ?? profile.cp.value, profile.wPrime.value) : null;
+const top = reserve && reserve.minShare < 0 ? frWPrimeBalance(session.rows, profile.cp.fitHigh ?? profile.cp.high ?? profile.cp.value, profile.wPrime.value) : null;
 if (top && top.minShare < 0) {
 add(88, 'reserve_exceeded', 'model',
 ['Mehr geleistet, als das Modell erwartet', 'Die Reserve oberhalb der Schwelle wäre rechnerisch überzogen. Schwelle oder Reserve liegen wahrscheinlich höher als bisher geschätzt.'],
@@ -10928,6 +11102,15 @@ const RACE_MOST = 2;
 const RACE_LONG = 120;
 const BESIDE_RACE = 0.55;
 const TAPER_LOAD = Object.freeze({early: 0.8, week: 0.62, event: 0.45});
+const HABIT = Object.freeze({new: 60, trained: 90, advanced: 120});
+const SHORT_AIMS = Object.freeze(['ftp', 'vo2', 'tt', 'crit']);
+const LONG = Object.freeze({
+least: 70,
+any: 240, short: 150,
+enough: 0.8,
+share: 0.6, eventShare: 0.75,
+worth: 20,
+});
 const DEFAULTS = Object.freeze({
 overload: Object.freeze({new: 0.08, trained: 0.10, advanced: 0.08}),
 overloadGain: 1.2,
@@ -10960,12 +11143,30 @@ const base = B.finite(info?.cap, 0, 1440) ? info.cap : athlete.availability[B.we
 const other = Array.isArray(info?.other) ? B.sum(info.other.map(o => B.finite(o?.minutes, 0, 1440) ? o.minutes : 0)) : 0;
 return B.clamp(Math.floor(base - other), 0, 360);
 }
+const raceRate = minutes => B.clamp(1.5 - 0.46 * Math.log(minutes / 60), 0.8, 1.5);
+const habitOf = (longest, experience) => Math.max(longest ?? HABIT[experience], 45);
+const stretch = habit => Math.max(75, habit * 1.1 + 5);
+function longDay(day, races) {
+const next = races.find(r => r.day >= day);
+return !next || next.day - day > (next.main ? 5 : 3);
+}
+function longRide({habit, room, endurance, aim}) {
+const steps = {day: room, week: endurance * aim.share + 15, time: stretch(habit), limit: aim.limit};
+const by = Object.keys(steps).reduce((least, k) => steps[k] < steps[least] ? k : least);
+return {minutes: B.floorTo(steps[by], 5), by};
+}
+const enoughFor = minutes => Math.min(LONG.any, minutes * LONG.enough);
+function longAim({goal, next, phase, habit}) {
+if (!next?.known) return {limit: SHORT_AIMS.includes(goal) ? Math.max(LONG.short, Math.min(habit, LONG.any)) : LONG.any, share: LONG.share, lacking: false};
+const lacking = ['build', 'specific'].includes(phase) && habit < enoughFor(next.minutes);
+return {limit: Math.min(LONG.any, Math.max(LONG.short, next.minutes, habit)), share: lacking ? LONG.eventShare : LONG.share, lacking};
+}
 function racesOf(events, today, longest = null) {
 const list = (events ?? []).filter(e => e && B.isDay(e.date) && ['A', 'B'].includes(e.priority)).map(e => {
-const main = e.priority === 'A', [typical, load] = RACE[e.kind] ?? RACE.endurance;
-const minutes = longest ? Math.min(typical, Math.max(60, longest * RACE_MOST)) : typical;
-return {id: e.id ?? null, date: e.date, day: B.dayNumber(e.date), kind: e.kind, name: e.name ?? '', main, minutes, load: load * minutes / typical,
-long: minutes >= RACE_LONG, rest: main ? 6 : minutes >= RACE_LONG ? 2 : 1};
+const main = e.priority === 'A', [typical, usual] = RACE[e.kind] ?? RACE.endurance, known = B.finite(e.minutes, 5, 1440);
+const minutes = known ? e.minutes : longest ? Math.min(typical, Math.max(60, longest * RACE_MOST)) : typical;
+return {id: e.id ?? null, date: e.date, day: B.dayNumber(e.date), kind: e.kind, name: e.name ?? '', main, minutes, known, load: known ? minutes * raceRate(minutes) : usual * minutes / typical,
+weak: B.KEY_ABILITIES.includes(e.weak) ? e.weak : null, long: minutes >= RACE_LONG, rest: main ? 6 : minutes >= RACE_LONG ? 2 : 1};
 }).filter(r => B.mondayOf(r.day) >= B.mondayOf(today) - CLOSE_EVENTS && r.day <= today + HORIZON.max * 7)
 .sort(B.by(r => r.day, r => r.main ? 0 : 1, r => r.id ?? ''));
 return list.filter((r, i) => list[i - 1]?.day !== r.day);
@@ -11048,6 +11249,8 @@ const rested = state.formRatio > 0.02 && state.response > 0.2;
 const underway = state.week.load > chronic * o.recoveryFactor * 0.5;
 const log = (input.log ?? []).slice();
 let fitness = state.fitness, usual = chronic, afterCamp = false;
+let habit = habitOf(state.longest, experience), bound = 'late', most = 0, racedLong = false;
+const outlook = event?.known ? {need: enoughFor(event.minutes), have: state.longest ?? null, reach: habit, room: 0, by: null, race: false} : null;
 for (let i = 0; i < count; i++) {
 const start = firstMonday + i * 7;
 const caps = Array.from({length: 7}, (_, d) => dayCap(athlete, input.days, start + d));
@@ -11099,8 +11302,18 @@ if (minor.length) {
 load = Math.max(load, raceLoad + usual * Math.min(factor, BESIDE_RACE));
 reasons.push(B.reason('raceWeek'));
 }
-const keys = Math.max(0, (kind === 'camp' ? Math.min(2, athlete.maxHard) : ['taper', 'race'].includes(kind) && sinceEvent(i) === 1 ? 0
+let keys = Math.max(0, (kind === 'camp' ? Math.min(2, athlete.maxHard) : ['taper', 'race'].includes(kind) && sinceEvent(i) === 1 ? 0
 : keyCount({kind, phase, athlete, minutes: minutesCap, openDays, tolerance})) - minor.length);
+const long = longAim({goal: aim, next, phase, habit}), before = habit;
+const room = here.some(r => r.long) ? 0 : Math.max(0, ...caps.filter((_, d) => start + d >= today && longDay(start + d, races)));
+const wantedWith = n => n * KEY_MINUTES + Math.max(0, load - raceLoad - n * KEY_LOAD) / EASY_RATE;
+const longWith = n => longRide({habit, room, endurance: Math.min(wantedWith(n), minutesCap) - n * KEY_MINUTES, aim: long});
+if (long.lacking && phase === 'specific' && kind === 'build' && keys > 1 && (next.taperWeek - i) % 2 === 1 &&
+longWith(keys - 1).minutes >= Math.max(LONG.least, longWith(keys).minutes + LONG.worth)) {
+keys--;
+reasons.push(B.reason('longFirst'));
+}
+const planned = keys;
 let focus = table[phase === 'taper' ? 'specific' : phase === 'transition' ? 'base' : phase] ?? table.build;
 if (experience === 'new') focus = [...new Set(focus.map(a => (phase === 'base' ? NOVICE_BASE : NOVICE)[a] ?? a))];
 if (experience === 'new' && kind === 'recovery') focus = ['tempo'];
@@ -11110,12 +11323,17 @@ if (limited) {
 focus = [LIMITER[evidence.limiter], ...focus.filter(a => a !== LIMITER[evidence.limiter])];
 reasons.push(B.reason('focusLimiter', {ability: LIMITER[evidence.limiter]}));
 }
+let leads = null;
+if (phase === 'specific' && next.weak && experience !== 'new') {
+focus = [next.weak, ...focus.filter(a => a !== next.weak)];
+leads = next.weak;
+}
 const turn = (next || limited ? 0 : Math.floor(start / 7 / BLOCK_WEEKS)) + (evidence.stagnating ? 1 : 0);
 if (phase === 'build' && focus.length > 1 && turn % 2) focus = [focus[1], focus[0], ...focus.slice(2)];
 if (evidence.stagnating && phase === 'build') reasons.push(B.reason('plateauChange'));
 const abilities = keysFor(focus, keys, log);
 const keyMinutes = abilities.length * KEY_MINUTES;
-const wanted = keyMinutes + Math.max(0, load - raceLoad - abilities.length * KEY_LOAD) / EASY_RATE;
+const wanted = wantedWith(abilities.length);
 const minutes = Math.min(wanted, minutesCap);
 const reachable = raceLoad + abilities.length * KEY_LOAD + Math.max(0, minutes - keyMinutes) * EASY_RATE;
 const timeLimited = wanted > minutesCap * 1.05;
@@ -11125,7 +11343,7 @@ if (kind === 'taper' || kind === 'race') reasons.push(B.reason('taper', {date: n
 const committed = i === 0 ? input.commitments?.[B.isoDay(start)] : null;
 const week = {
 start: B.isoDay(start), kind, phase, load, minutes: Math.max(0, B.roundTo(minutes, 5)), keys: abilities,
-openDays, minutesCap, timeLimited, fitness, reasons, aim, raceLoad, races: minor.length,
+openDays, minutesCap, timeLimited, fitness, reasons, aim, raceLoad, races: minor.length, long,
 };
 if (committed && sinceEvent(i) !== 0 && keepCommitment(committed, week, state)) {
 week.kind = committed.kind;
@@ -11134,9 +11352,27 @@ week.keys = committed.keys.slice();
 week.load = Math.min(committed.load, raceLoad + week.keys.length * KEY_LOAD + Math.max(0, minutesCap - week.keys.length * KEY_MINUTES) * EASY_RATE + 40);
 week.minutes = Math.min(committed.minutes, minutesCap);
 week.committed = true;
+if (week.keys.length > planned) week.reasons = reasons.filter(r => r.code !== 'longFirst');
 }
+if (leads && week.keys[0] === leads) week.reasons.splice(week.reasons.findIndex(r => r.code === 'longFirst') + 1, 0, B.reason('focusEvent', {ability: leads}));
 week.recoveryLike = ['recovery', 'away', 'transition', 'return'].includes(week.kind);
 weeks.push(week);
+if (['build', 'camp'].includes(week.kind)) {
+const ride = longRide({habit, room, endurance: week.minutes - week.keys.length * KEY_MINUTES, aim: long});
+if (ride.minutes >= LONG.least) habit = Math.max(habit, ride.minutes);
+if (start >= today) {
+most = Math.max(most, ...caps);
+bound = ride.by === 'week' && !week.timeLimited || !room ? 'time' : ride.by;
+}
+}
+for (const r of minor) if (r.known && r.day >= today && r.minutes > habit) {
+habit = Math.min(r.minutes, LONG.any);
+racedLong = before < (outlook?.need ?? 0);
+}
+if (outlook && i <= event.week) {
+const by = habit >= outlook.need ? null : bound === 'day' && most >= outlook.need ? 'time' : bound;
+Object.assign(outlook, {reach: habit, room: most, by, race: !by && racedLong});
+}
 fitness += (week.load / 7 - fitness) * (1 - Math.exp(-7 / 42));
 usual = S.usualLoad([week.load], usual);
 lately.push(week.load);
@@ -11147,7 +11383,7 @@ sinceRecovery = week.recoveryLike || week.kind === 'race' ? 0 : sinceRecovery + 
 afterCamp = week.kind === 'camp';
 }
 return {event: event ? {id: event.id, date: event.date, kind: event.kind, priority: 'A', name: event.name,
-daysTo: event.day - today, taperDays: event.taper} : null, races, weeks, phases: phases(weeks), buildWeeks, typicalMinutes: typical};
+daysTo: event.day - today, taperDays: event.taper, minutes: event.known ? event.minutes : null, long: outlook} : null, races, weeks, phases: phases(weeks), buildWeeks, typicalMinutes: typical};
 }
 function keepCommitment(committed, week, state) {
 if (!committed || !Array.isArray(committed.keys) || !B.finite(committed.load, 0, 3000) || !B.finite(committed.minutes, 0, 6000)) return false;
@@ -11168,7 +11404,7 @@ last.weeks++;
 }
 return list;
 }
-return Object.freeze({DEFAULTS, FOCUS, EASY_RATE, KEY_LOAD, KEY_MINUTES, COUNTS_FROM, dayCap, phaseBefore, focusLog, keysFor, plan: planSeason});
+return Object.freeze({DEFAULTS, FOCUS, EASY_RATE, KEY_LOAD, KEY_MINUTES, COUNTS_FROM, dayCap, phaseBefore, focusLog, keysFor, longRide, longDay, habitOf, stretch, LONG, plan: planSeason});
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = FR_ENGINE_SEASON;
 const FR_ENGINE_WEEK = (() => {
@@ -11185,13 +11421,14 @@ const GENTLE_WEEK = 75;
 const PRIORITY = Object.freeze([1, 0.75, 0.55]);
 const FRESHNESS_NEED = Object.freeze({vo2: 1.4, anaerobic: 1.4, overunder: 1.1, threshold: 1, sweetspot: 0.7, tempo: 0.4});
 const MODE = Object.freeze({recovery: 'recovery', taper: 'taper', race: 'taper', return: 'return', transition: 'recovery'});
-const HABIT = Object.freeze({new: 60, trained: 90, advanced: 120});
 const ENDURANCE_AIMS = Object.freeze(['base', 'durability', 'endurance']);
-const SHORT_AIMS = Object.freeze(['ftp', 'vo2', 'tt', 'crit']);
-const LONGEST = Object.freeze({any: 240, short: 150});
 const DURABILITY_EVERY = 10;
 const DAY_ROOM = 1.3;
+const LONG_COUNTS = 0.85;
+const LONG_OTHERS = 0.8;
+const HARD_LONG = 100;
 const LONG_SHARE = 1.5;
+const LONG_SLACK = 0.1;
 const TIRED = Object.freeze(['loadAboveUsual', 'loadFarAboveUsual', 'reportedTired']);
 const EASY_TOLERANCE = 0.95;
 const BRISK_RIDE = Object.freeze([40, 75]);
@@ -11227,11 +11464,15 @@ let budget = Math.max(0, week.load - doneLoad - fixedLoad - raceLoad - otherLoad
 const openLeft = ahead.filter(d => status.get(d.date) === 'open').length;
 const openInWeek = days.filter(d => d.fullCap >= 30).length;
 const trainingDays = Math.max(1, Math.min(openInWeek, 7 - (athlete.experience === 'new' ? 2 : 1)));
-const habit = Math.max(load.longest ?? HABIT[athlete.experience], 45);
+const habit = Z.habitOf(load.longest, athlete.experience);
 const average = week.load / trainingDays;
-const longDone = days.some(d => raceOn(d.day)?.long || d.done && (d.done.load >= average * LONG_SHARE || d.done.minutes >= Math.max(90, habit * 0.85) ||
+const enduranceWeek = Math.max(0, week.minutes - week.keys.length * Z.KEY_MINUTES);
+const longWeek = Z.longRide({habit, endurance: enduranceWeek, aim: week.long, room: Math.max(...days.map(d => d.fullCap))}).minutes;
+const longDone = days.some(d => raceOn(d.day)?.long || d.done && (d.done.minutes >= Math.max(d.done.key ? HARD_LONG : Z.LONG.least, longWeek * LONG_COUNTS) ||
 (d.done.abilities ?? []).includes('durability')));
-const carry = openLeft * average * DAY_ROOM + (longDone || mode !== 'build' ? 0 : average * (LONG_SHARE - 1) * Math.min(1, openLeft));
+const longLoad = longDone || mode !== 'build' || !openLeft ? 0 : Z.EASY_RATE * Z.longRide({habit, endurance: enduranceWeek, aim: week.long,
+room: Math.max(...ahead.filter(d => status.get(d.date) === 'open').map(d => d.cap))}).minutes;
+const carry = openLeft * average * DAY_ROOM + (longLoad ? Math.max(average * (LONG_SHARE - 1), longLoad - average) : 0);
 if (budget > carry) {
 if (budget > carry * 1.1) reasons.push(B.reason('noCatchUp'));
 budget = carry;
@@ -11282,9 +11523,9 @@ level: slot.level, recent, feasible: context.feasible}));
 return chosen.get(id);
 };
 const aim = week.aim ?? athlete.goal;
-const longest = SHORT_AIMS.includes(aim) ? Math.max(LONGEST.short, Math.min(habit, LONGEST.any)) : LONGEST.any;
-const otherCap = Math.max(75, habit * 0.9);
-const enduranceWeek = Math.max(0, week.minutes - week.keys.length * Z.KEY_MINUTES);
+const longWish = !week.long.lacking || mode !== 'build' || longDone ? 0 : Math.max(0, ...longCandidates(open, new Set()).map(d =>
+Z.longRide({habit, room: longRoom(d, minutesLeft, budget), endurance: enduranceWeek, aim: week.long}).minutes));
+function longRoom(d, time, left) { return Math.max(0, Math.min(d.cap, time, (left + (reached ? 0 : week.load * LONG_SLACK)) / Z.EASY_RATE)); }
 const briskWorkout = (minutes, d) => {
 const most = minutes * Z.EASY_RATE * 1.25;
 const pick = P.selectKey(index, {ability: 'tempo', minutes: Math.min(d.cap, minutes, BRISK_RIDE[1]) + 0.5, target: P.targetLevel(levels.tempo, mode),
@@ -11334,12 +11575,13 @@ return true;
 }
 function longCandidates(free, used) {
 if (mode !== 'build' || week.kind === 'race' || longDone) return [];
-const list = free.filter(d => d.cap >= 75 && d.day > quietUntil && !(d.day === today && strainedToday) && !(toRace(d) <= (races.find(r => r.day >= d.day)?.main ? 5 : 3)));
+const list = free.filter(d => d.cap >= 75 && d.day > quietUntil && !(d.day === today && strainedToday) && Z.longDay(d.day, races));
 const most = Math.max(...list.map(d => d.cap));
 return list.filter(d => d.cap >= most * 0.8).sort(B.by(d => -d.cap, d => used.has(d.day + 1) ? 1 : 0, d => -d.day)).slice(0, 2);
 }
 function fill(sessions, free, long, used) {
 const entries = new Map();
+let otherCap = Math.max(75, habit * 0.9), withEasy = Z.stretch(habit);
 let loadLeft = budget, timeLeft = minutesLeft;
 for (const p of sessions) {
 entries.set(p.d.day, {role: 'key', ability: p.ability, minutes: p.entry.minutes, load: p.entry.load, entry: p.entry, rank: p.rank});
@@ -11357,11 +11599,13 @@ const restOrder = slots.filter(d => d !== long).sort(B.by(d => d.cap - (used.has
 (d.day === today && tiredToday ? 200 : 0) - (toRace(d) === 2 ? 200 : 0), d => d.day));
 while (rest-- > 0 && restOrder.length) rests.add(restOrder.shift().day);
 if (long) {
-const minutes = B.floorTo(Math.min(long.cap, Math.max(75, habit * 1.1 + 5), enduranceWeek * 0.6 + 15, enduranceLeft(), longest), 5);
-if (minutes >= 70) {
+const {minutes} = Z.longRide({habit, room: longRoom(long, timeLeft, loadLeft), endurance: enduranceWeek, aim: week.long});
+if (minutes >= Z.LONG.least) {
 entries.set(long.day, {role: 'long', ability: ['durability', 'endurance'].includes(aim) && durabilityDue(long.day) ? 'durability' : 'endurance', minutes, load: minutes * Z.EASY_RATE});
 loadLeft -= minutes * Z.EASY_RATE;
 timeLeft -= minutes;
+otherCap = Math.min(otherCap, minutes * LONG_OTHERS);
+withEasy = minutes * LONG_OTHERS;
 }
 }
 let easyDays = slots.filter(d => !entries.has(d.day) && !rests.has(d.day));
@@ -11399,7 +11643,7 @@ timeLeft += ride.minutes - pick.minutes;
 }
 if (mode === 'build' && athlete.experience !== 'new' && load.tolerance >= EASY_TOLERANCE) {
 for (const p of sessions.slice().sort(B.by(p => p.entry.minutes - p.d.cap, p => p.d.day))) {
-const room = Math.min(p.d.cap - p.entry.minutes, Math.max(75, habit * 1.1 + 5) - p.entry.minutes, enduranceLeft(), X.LIMIT.max);
+const room = Math.min(p.d.cap - p.entry.minutes, withEasy - p.entry.minutes, enduranceLeft(), X.LIMIT.max);
 const easy = B.floorTo(room, X.LIMIT.step), entry = entries.get(p.d.day);
 if (easy < X.LIMIT.min) continue;
 entry.easy = easy;
@@ -11440,6 +11684,7 @@ previous = entry;
 }
 for (let i = 0; i < list.length; i++) if (!list[i]) value -= 0.15 * PRIORITY[i];
 if (mode === 'build' && budget > 150 && !longDone && ![...plan.entries.values()].some(e => e.role === 'long')) value -= ENDURANCE_AIMS.includes(aim) ? 0.3 : 0.12;
+if (longWish >= Z.LONG.least) value -= 0.6 * B.clamp(1 - ([...plan.entries.values()].find(e => e.role === 'long')?.minutes ?? 0) / longWish, 0, 1);
 const wanted = Math.max(1, budget);
 value -= 0.5 * B.clamp(Math.max(0, plan.unspent) / wanted, 0, 1) + 0.8 * B.clamp(Math.max(0, -plan.unspent) / wanted, 0, 1.5);
 return value;
@@ -11478,10 +11723,11 @@ pick = {...pick, gap};
 } else if (entry.role === 'tempo') {
 pick = saved.find(s => s.ability === 'tempo' && s.minutes <= d.cap && Math.abs(s.level - pick.level) <= 0.8) ?? pick;
 } else {
-const keep = saved.find(s => s.ability === entry.ability && s.minutes <= Math.min(d.cap, entry.minutes + 15) && s.minutes >= entry.minutes - 15);
+const more = entry.role === 'long' ? Math.max(entry.minutes, Math.min(entry.minutes + 15, Z.stretch(habit))) : entry.minutes + 15;
+const keep = saved.find(s => s.ability === entry.ability && s.minutes <= Math.min(d.cap, more) && s.minutes >= entry.minutes - 15);
 const slot = {minutes: Math.min(d.cap, entry.minutes + 5), wanted: entry.minutes, recent: recentNow};
 pick = keep ?? P.selectEasy(index, {ability: entry.ability, ...slot});
-if (!pick || entry.role === 'long' && !keep && pick.minutes < entry.minutes * 0.6) {
+if (!pick || entry.role === 'long' && !keep && pick.minutes < (week.long.lacking ? entry.minutes - 5 : entry.minutes * 0.6)) {
 pick = P.selectEasy(index, {ability: 'endurance', ...slot, maxIntensity: entry.role === 'recovery' ? 0.6 : 0.7}) ?? pick;
 }
 pick ??= P.selectEasy(index, {ability: 'recovery', ...slot});
@@ -11575,9 +11821,11 @@ afterEvent: ['Nach dem Event folgt eine ruhige Woche.', 'A quiet week follows th
 returnAfterEvent: ['Nach dem Event kommst du Schritt für Schritt zurück ins Training.', 'You return to training step by step after the event.'],
 lowChosen: ['Du hast für diese Woche weniger Belastung gewählt.', 'You chose a lower load for this week.'],
 focusLimiter: ['{A} steht vorn, weil dein Leistungsprofil dort das größte Potenzial zeigt.', '{A} comes first because your power profile suggests the most room to improve there.'],
+focusEvent: ['{A} steht vorn, weil der längste Anstieg deines Events dort mehr verlangt, als du bisher gezeigt hast.', '{A} comes first because the longest climb of your event asks for more there than you have shown so far.'],
 plateauChange: ['Deine Leistung stagniert zuletzt. Der Schwerpunkt wechselt, um einen neuen Reiz zu setzen.', 'Your performance has plateaued lately. The focus changes to provide a new stimulus.'],
 timeLimited: ['Deine Zeit begrenzt den Umfang. Der Fortschritt kommt über die Schwerpunkteinheiten.', 'Your time limits the volume. Progress comes from the key sessions.'],
 raceWeek: ['Das Event zählt als harte Einheit. Davor und danach bleibt es ruhig.', 'The event counts as a hard session. The days around it stay easy.'],
+longFirst: ['Eine harte Einheit weniger, damit die lange Fahrt näher an die Dauer deines Events kommt.', 'One hard session less, so that the long ride gets closer to the length of your event.'],
 taper: ['Vor dem Event sinkt der Umfang, die Intensität bleibt.', 'Volume drops before the event while intensity stays.'],
 noCatchUp: ['Ausgefallenes Training wird nicht nachgeholt.', 'Missed training is not made up.'],
 keyDropped: ['Nicht jede Schwerpunkteinheit passt noch in diese Woche. Sie entfällt ohne Ersatz.', 'Not every key session still fits this week. It is dropped without replacement.'],
@@ -11787,7 +12035,7 @@ const week = W.planWeek({today: from, week: season.weeks[i], days, load, athlete
 existing: input.keepCalendar ? new Map() : calendar, races: season.races, nextKeyFixed: nextFixed, feasible});
 if (placed) for (const d of week.days) if (d.date === placed.date && d.status === 'fixed') Object.assign(d, {status: 'planned', role: 'test', workoutId: placed.id, reasons: [B.reason('testPlanned')]});
 details.push(week);
-load = carry(load, week, from, st);
+load = carry(load, week, from, st, season.races);
 const next = start + 7, passed = next - B.dayNumber(from);
 for (const [id, ago] of recent) recent.set(id, ago + passed);
 for (const d of week.days) for (const id of d.workoutId ? [d.workoutId] : d.status === 'fixed' ? (fixedBy.get(d.date) ?? []).map(f => f.id) : []) {
@@ -11807,7 +12055,7 @@ return plan;
 function isKey(row) {
 return ['high', 'threshold'].includes(row.demandClass) || !!row.test || !!row.race;
 }
-function carry(load, week, from, st) {
+function carry(load, week, from, st, races) {
 const ahead = week.days.filter(d => d.date >= from);
 const projected = S.project({models: load.models}, ahead.map(d => d.load));
 const models = load.models.map(m => {
@@ -11822,7 +12070,7 @@ let lastKeyAge = null;
 week.days.forEach((d, i) => { if (d.key) lastKeyAge = 7 - i; });
 const ratio = projected.at(-1)?.formRatio ?? st.formRatio;
 return {models, tolerance: load.tolerance, readiness: {level: ratio < S.FORM.strained * load.tolerance ? 'strained' : 'ready'},
-lastKeyAge, quiet: load.quiet, longest: load.longest};
+lastKeyAge, quiet: load.quiet, longest: Math.max(load.longest ?? 0, ...ahead.map(d => d.status !== 'race' ? d.minutes : races.find(r => r.known && B.isoDay(r.day) === d.date)?.minutes ?? 0)) || null};
 }
 function reviewToday(ids, {input, index, st, rows, today, athlete, levels}) {
 if (!ids?.length) return null;
@@ -11851,7 +12099,7 @@ return {id: f.id, test: true, key: true, keyPart: null, fits: rested, reasons: r
 }
 const WEEK_REASONS_REST = Object.freeze(['weekAway', 'recoveryChosen', 'recoveryAfterCamp', 'recoveryPulledForward', 'recoveryRhythm',
 'returnAfterIllness', 'returnAfterBreak', 'returnAfterEvent', 'afterEvent', 'lowChosen', 'taper', 'raceWeek', 'noCatchUp', 'illWeek']);
-const WEEK_REASONS_KEY = Object.freeze(['focusLimiter', 'plateauChange', 'timeLimited']);
+const WEEK_REASONS_KEY = Object.freeze(['focusEvent', 'focusLimiter', 'plateauChange', 'timeLimited']);
 function decide(plan, {review, index, levels, cap, input}) {
 const week = plan.weeks[0], day = week.days.find(d => d.date === plan.date), st = plan.state;
 const why = [];
@@ -11888,7 +12136,7 @@ why.push(...day.reasons);
 }
 if (status !== 'done') {
 const relevant = role === 'key' ? WEEK_REASONS_KEY : WEEK_REASONS_REST;
-why.push(...week.reasons.filter(r => relevant.includes(r.code)).slice(0, 2));
+why.push(...week.reasons.filter(r => relevant.includes(r.code) && (!r.ability || r.ability === entry?.ability)).slice(0, 2));
 }
 why.push(...st.readiness.drivers.map(code => B.reason(code)));
 if (st.coverage.confidence === 'low') why.push(B.reason('estimateUncertain'));
@@ -12077,6 +12325,7 @@ const NODE = typeof module !== 'undefined' && module.exports;
 const B = NODE ? require('./11-engine-1-base.js') : FR_ENGINE_BASE;
 const T = NODE ? require('./11-engine-7-text.js') : FR_ENGINE_TEXT;
 const P = NODE ? require('./11-engine-4-progression.js') : FR_ENGINE_PROGRESSION;
+const Z = NODE ? require('./11-engine-5-season.js') : FR_ENGINE_SEASON;
 const entryOn = (calendar, date) => calendar.find(e => e.date === date) ?? null;
 function changes({result, calendar, today, until}) {
 const list = [];
@@ -12109,7 +12358,8 @@ return out;
 const mondayOf = date => B.isoDay(B.mondayOf(B.dayNumber(date)));
 const isCoachEntry = (entry, weeks) => weeks[mondayOf(entry.date)]?.ids?.[B.weekdayOf(B.dayNumber(entry.date))] === entry.key;
 const isQuiet = (result, date) => !!result.state.quiet && date <= result.state.quiet.until;
-const planned = ({calendar, weeks, today}) => calendar.filter(e => e.date > today && e.date <= B.addDays(today, 13) &&
+const lastDay = today => B.addDays(mondayOf(today), 13);
+const planned = ({calendar, weeks, today}) => calendar.filter(e => e.date > today && e.date <= lastDay(today) &&
 weeks[mondayOf(e.date)]?.kind === 'build' && isCoachEntry(e, weeks));
 function eventsChanged({result, calendar, today, isKey, weeks}) {
 const {races, weeks: season} = result.season, peak = kind => ['taper', 'race'].includes(kind);
@@ -12120,18 +12370,29 @@ const saved = weeks[week.start], over = races.some(r => r.main && r.date < today
 return !!saved && ((saved.races ?? 0) !== week.races || !over && peak(saved.kind) !== peak(week.kind));
 });
 }
+function tooFar({result, calendar, today, weeks, entryOf}) {
+let habit = Z.habitOf(result.state.longest, result.athlete.experience);
+const list = calendar.filter(e => e.date >= today && e.date <= lastDay(today) && isCoachEntry(e, weeks)).sort(B.by(e => e.date));
+for (const entry of list.map(e => entryOf(e.key))) {
+if (!entry || !['endurance', 'durability'].includes(entry.ability)) continue;
+if (entry.minutes > Z.stretch(habit) + 5) return true;
+habit = Math.max(habit, entry.minutes);
+}
+return false;
+}
 function trigger({result, calendar, today, ridden, minutes, capOf, isKey, weeks = {}, entryOf = () => null}) {
 if (result.state.readiness.level === 'ill') return 'ill';
 if (eventsChanged({result, calendar, today, isKey, weeks})) return 'event';
 if (calendar.some(e => e.date === today) && ['suggested', 'rest'].includes(result.today.status)) return 'today';
 if (calendar.some(e => e.date > today && (isQuiet(result, e.date) && isKey(e.key) || result.earlyTests?.includes(e.date) && isCoachEntry(e, weeks)))) return 'early';
-const end = B.addDays(today, 13), monday = mondayOf(today);
+const end = lastDay(today), monday = mondayOf(today);
 if (calendar.some(e => e.date > today && e.date <= end && minutes(e.key) !== null && minutes(e.key) > capOf(e.date) + 0.5)) return 'time';
 if (calendar.some(e => e.date >= monday && e.date < today && minutes(e.key) !== null && !ridden(e.date))) return 'missed';
 if (result.state.readiness.level === 'overloaded') return 'overloaded';
 const next = new Map();
 for (const entry of planned({calendar, weeks, today}).sort(B.by(e => e.date)).map(e => entryOf(e.key))) if (entry && !next.has(entry.ability)) next.set(entry.ability, entry);
 if ([...next.values()].some(entry => P.tooHigh(entry, result.levels))) return 'level';
+if (result.today.status !== 'done' && tooFar({result, calendar, today, weeks, entryOf})) return 'far';
 return null;
 }
 const MORE = 1;
@@ -12160,6 +12421,7 @@ time: ['Eine geplante Einheit passt nicht mehr in deine Zeit.', 'A planned sessi
 missed: ['Diese Woche ist eine Einheit ausgefallen.', 'You missed a session this week.'],
 overloaded: ['Die Woche ist gerade zu schwer geplant.', 'The week is planned too hard right now.'],
 level: ['Zuletzt war es sehr schwer. Die nächsten Einheiten dieser Art sind zu hoch angesetzt.', 'It was very hard lately. The next sessions of this kind are set too high.'],
+far: ['Deine letzten Fahrten waren kürzer als geplant. Die nächste lange Fahrt ist dafür zu lang.', 'Your last rides were shorter than planned. The next long ride is too long for that.'],
 outgrown: ['Du bist weiter, als der Plan angenommen hat.', 'You are further along than the plan assumed.'],
 });
 const triggerText = code => TRIGGERS[code] ? {de: TRIGGERS[code][0], en: TRIGGERS[code][1]} : null;
@@ -12296,10 +12558,15 @@ race: events.some(e => e.date === ride.date) && minutes >= 20,
 feedback: feedback?.[ride.id]?.value,
 };
 }
+function eventInput({minutes: entered, route, ...event}, demands) {
+const minutes = demands ? Math.max(5, B.roundTo(demands.minutes, 5)) : entered;
+const weak = demands?.gaps.find(g => g.unit === 'W' && g.sure && ['vo2', 'threshold'].includes(g.ability))?.ability;
+return {...event, ...(minutes ? {minutes} : {}), ...(weak ? {weak} : {})};
+}
 const TEST = 'TEST-FTP20';
 function build(source, {replan = false, keep = () => false, placed = () => false, test: wish = 'keep'} = {}) {
 const {today, plan, calendar = [], custom = {}, rides = [], events = [], checkins = {}, weeks = {}, tests = new Map(),
-maximal = () => false, workout = () => null, evidence = null} = source;
+maximal = () => false, workout = () => null, demands = () => null, evidence = null} = source;
 const days = {};
 for (const [date, info] of Object.entries(plan.days ?? {})) {
 if (!info) continue;
@@ -12328,7 +12595,7 @@ else saved.push({date: entry.date, id: entry.key});
 }
 const due = replan && wish === 'new' && !ahead && evidence?.testDue && tests.has(TEST);
 return {
-today, athlete: athlete(plan), days, checkins, events, calendar: saved, fixed, commitments: weeks, keepCalendar: !replan, evidence,
+today, athlete: athlete(plan), days, checkins, events: events.map(e => eventInput(e, demands(e))), calendar: saved, fixed, commitments: weeks, keepCalendar: !replan, evidence,
 test: wish !== 'none' && moving || (due ? {id: TEST, minutes: tests.get(TEST).duration / 60, saved: null} : null),
 activities: rides.filter(r => r && !r.demo && r.date && r.seconds > 0).map(r => rideActivity(r, {feedback: plan.feedback, custom, events})),
 };
@@ -12646,26 +12913,41 @@ const FR_COACH_CACHE_VERSION = 1;
 const FR_COACH_PLAN_WEEKS = 4;
 let frCoachIndex = null, frCoachWarming = null, frCoachNow = null, frCoachWaiting = false;
 const frCoachRiding = () => locked() || rideControlsNeeded();
-function frCoachSignature(date = dayISO(new Date())) {
+const FR_COACH_RIDER_KEYS = [FR_REGISTER_CACHE_KEY, FR_PROFILE_CACHE_KEY, 'freeride-profile-v1', 'freeride-ftp'];
+function frCoachHash(first, keys, last = []) {
 let hash = 0x811c9dc5;
 const add = (text) => {
 for (let i = 0; i < text.length; i++) hash = Math.imul(hash ^ text.charCodeAt(i), 0x01000193);
 hash = Math.imul(hash ^ 0x1f, 0x01000193);
 };
-add(FR_ENGINE.SCHEMA + CATALOG.length + ' ' + date);
-for (const key of ['freeride-plan-v1', 'freeride9-extra', FR_COACH_KEY, FR_REGISTER_CACHE_KEY, FR_PROFILE_CACHE_KEY, 'freeride-profile-v1', 'freeride-ftp']) {
+add(first);
+for (const key of keys) {
 let value = null;
 try { value = localStorage.getItem(key); } catch {   }
 add(value ?? '\u0000');
 }
+last.forEach(add);
 return (hash >>> 0).toString(36);
 }
+const frCoachSignature = (date = dayISO(new Date())) => frCoachHash(FR_ENGINE.SCHEMA + CATALOG.length + ' ' + date,
+['freeride-plan-v1', 'freeride9-extra', FR_COACH_KEY, ...FR_COACH_RIDER_KEYS], frCoachEvents().filter((e) => e.route).map((e) => e.route + !!frEventRoute(e)));
 let frCoachKnown = {text: null, events: []};
 function frCoachEvents() {
 let text = null;
 try { text = localStorage.getItem(FR_COACH_KEY); } catch {   }
 if (text !== frCoachKnown.text) frCoachKnown = {text, events: text === null ? [] : frCoachStore.events()};
 return frCoachKnown.events;
+}
+const frCoachRoads = new WeakMap();
+function frCoachDemands(date) {
+let hash = null;
+return (event) => {
+const route = event.date >= plusDays(date, -FR_EVENT_PAST) ? frEventRoute(event) : null;
+if (!route) return null;
+hash ??= frCoachHash(date, FR_COACH_RIDER_KEYS);
+if (frCoachRoads.get(route)?.hash !== hash) frCoachRoads.set(route, {hash, demands: frRouteDemandsNow(route)});
+return frCoachRoads.get(route).demands;
+};
 }
 function frCoachWarm() {
 return frCoachWarming ??= (async () => {
@@ -12685,7 +12967,7 @@ function frCoachSource(date, {extra = planExtra, weeks = frCoachStore.weeks()} =
 const rides = frCachedRideDigests(), events = frCoachEvents();
 return {
 today: date, plan: extra, calendar: DATA.days, custom: DATA.workouts, rides, events, checkins: frCoachStore.checkins(), weeks,
-tests: new Map(TESTS.map((t) => [t.id, t])), maximal: frIsPlannedMaximalTest, workout: (id) => byId.get(id) ?? null,
+tests: new Map(TESTS.map((t) => [t.id, t])), maximal: frIsPlannedMaximalTest, workout: (id) => byId.get(id) ?? null, demands: frCoachDemands(date),
 evidence: frCoachInput.evidence(frCachedPerformanceProfile(), rides, date),
 };
 }
@@ -12840,7 +13122,7 @@ try {
 const cached = JSON.parse(localStorage.getItem(FR_COACH_CACHE_KEY) || 'null');
 if (cached?.version === FR_COACH_CACHE_VERSION && typeof cached.hash === 'string') frCoachNow = cached;
 } catch {   }
-for (const name of ['freeride:plan', 'freeride:rides']) document.addEventListener(name, () => { if (!frCoachCurrent()) frCoachUpdate(); });
+for (const name of ['freeride:plan', 'freeride:rides', 'freeride:routes']) document.addEventListener(name, () => { if (!frCoachCurrent()) frCoachUpdate(); });
 window.addEventListener('storage', (event) => {
 if (event.storageArea !== localStorage) return;
 if (event.key === null || frCalendarKeys.includes(event.key)) frRequireCalendarReload(true);
@@ -13006,7 +13288,8 @@ return node;
 function frUiText(node,text){if(node&&node.textContent!==text)node.textContent=text;}
 const FR_UI_ICONS={
 chevron:'<path d="m8 5 6 6-6 6"/>',back:'<path d="m13 5-6 6 6 6"/>',close:'<path d="m6 6 10 10M16 6 6 16"/>',
-search:'<circle cx="10" cy="10" r="5.5"/><path d="m14.2 14.2 3.8 3.8"/>',plus:'<path d="M11 5v12M5 11h12"/>',minus:'<path d="M5 11h12"/>'
+search:'<circle cx="10" cy="10" r="5.5"/><path d="m14.2 14.2 3.8 3.8"/>',plus:'<path d="M11 5v12M5 11h12"/>',minus:'<path d="M5 11h12"/>',
+undo:'<path d="M8 4.5 4.5 8 8 11.5"/><path d="M5 8h8a4.5 4.5 0 0 1 0 9H9"/>'
 };
 function frUiIcon(name){
 const holder=document.createElement('span');
@@ -13348,6 +13631,7 @@ frLang('Wähle eine Einheit oder lass dir eine Woche vorschlagen.','Pick a sessi
 }
 function frTodayPurpose(w){
 const method=frMethod(w);
+if(Object.hasOwn(DATA.workouts,w.id))return frLang('Dein eigenes Workout.','Your own workout.');
 return method?frLang(...method.aim):localizedText(w.notes||'');
 }
 function frPaintToday(){
@@ -13893,6 +14177,18 @@ frUiEl('span',{class:'coach-week-text'},frUiEl('strong',{text:frPlannerText(frCo
 frPlannerBars(week,longest)),
 frUiEl('ul',{class:'coach-days'},...rows,...frCoachDraft.notable(week.reasons).slice(0,1).map(r=>frUiEl('li',{class:'coach-note',text:frPlannerText(r)}))));
 }
+function frPlannerLong({date,minutes,long}){
+if(!long||long.need<75)return '';
+const time=m=>frUiDuration(Math.round(m)*60),need=time(long.need),reach=time(long.reach),room=time(long.room),about=frEventRoute(frEventOn(date))?frLang('Die Strecke dauert mit voller Kraft etwa '+time(minutes)+'. ','All-out the route takes about '+time(minutes)+'. '):'';
+if(long.have>=long.need)return about+frLang('So lange Fahrten bist du schon gewohnt.','You are already used to rides that long.');
+if(long.by==='late')return about.trim();
+if(long.race)return about+frLang('Ein Rennen auf dem Weg dorthin ist dafür lang genug.','A race on the way there is long enough for that.');
+if(!long.by)return about+frLang('Deine lange Fahrt wächst bis dahin auf etwa '+reach+'.','Your long ride grows to about '+reach+' by then.');
+const good=frLang(' Gut wäre vorher einmal eine Fahrt von etwa '+need+'.',' One ride of about '+need+' before it would be good.');
+return about+(long.by==='day'?frLang('An keinem deiner Tage sind mehr als '+room+' frei.','None of your days has more than '+room+' free.'):
+long.by==='week'?frLang('Mit deinen Stunden pro Woche wächst die lange Fahrt nur auf etwa '+reach+'.','With your hours per week the long ride only grows to about '+reach+'.'):
+frLang('Bis dahin wächst deine lange Fahrt nur noch auf etwa '+reach+'.','By then your long ride only grows to about '+reach+'.'))+good;
+}
 function frPlannerShow(preview){
 $('applyPlan').disabled=!preview;
 $('planPreview').classList.toggle('waiting',!preview);
@@ -13910,6 +14206,7 @@ const weeksTo=Math.round(event.daysTo/7);
 nodes.push(frUiEl('p',{class:'coach-lead',text:!event.daysTo?frLang('Heute ist dein Event.','Your event is today.'):event.daysTo<14?frLang('Noch '+event.daysTo+(event.daysTo===1?' Tag':' Tage')+' bis ',event.daysTo+(event.daysTo===1?' day':' days')+' until ')+(event.name||frLang('zum Event','your event'))+'.':
 frLang('Noch '+weeksTo+' Wochen bis ',weeksTo+' weeks until ')+(event.name||frLang('zum Event','your event'))+'.'}));
 }
+if(event&&frPlannerLong(event))nodes.push(frUiEl('p',{class:'muted',id:'planLong',text:frPlannerLong(event)}));
 if(phases.length>1)nodes.push(frUiSeason(phases));
 nodes.push(frUiEl('h3',{text:frLang('Die nächsten vier Wochen','The next four weeks')}),...weeks.map(w=>frPlannerWeekRow(w,longest)));
 $('planPreview').replaceChildren(...nodes);
@@ -14080,6 +14377,274 @@ function frPlanSeason(){
 const season=frSeasonWeeks(),host=$('planSeason');
 host.hidden=!season;
 if(season)(frSeasonView??=new FrSeason(host)).show(season);
+}
+class FrShaper{
+constructor(host,{pick,start,power,time,end}){
+Object.assign(this,{host,pick,start,power,time,end,steps:[],picked:0,scale:null,drag:null,radius:13});
+this.svg=frUiSvg('svg',{'aria-hidden':'true',preserveAspectRatio:'none'});
+this.ground=frUiSvg('path',{class:'hill-ground'});this.chosen=frUiSvg('path',{class:'hill-done'});
+this.line=frUiEl('span',{class:'edit-ftp','aria-hidden':'true',text:'FTP'});
+this.disc=frUiEl('span',{class:'hill-rider','aria-hidden':'true'});
+this.disc.style.width=this.disc.style.height=this.radius*2+'px';
+this.svg.append(this.ground,this.chosen);host.classList.add('hill','edit-shape');host.replaceChildren(this.svg,this.line,this.disc);
+new ResizeObserver(()=>this.draw()).observe(host);
+host.addEventListener('pointerdown',event=>this.down(event));
+host.addEventListener('pointermove',event=>this.move(event));
+for(const name of ['pointerup','pointercancel'])host.addEventListener(name,event=>this.up(event));
+}
+fit(){return {total:this.steps.reduce((n,s)=>n+s.seconds,0),top:Math.max(1.2,...this.steps.map(s=>Math.max(s.from,s.to)))};}
+show(steps,picked,chosen){
+this.steps=steps;this.picked=picked;this.group=chosen;
+const goal=this.fit();
+if(this.drag){this.scale.top=Math.max(this.scale.top,goal.top);return this.draw();}
+if(!this.scale||matchMedia('(prefers-reduced-motion:reduce)').matches||!this.host.offsetWidth){this.scale=goal;return this.draw();}
+const from={...this.scale},begin=performance.now(),run=this.run=(this.run||0)+1;
+const settle=now=>{
+if(run!==this.run||this.drag)return;
+const at=Math.min(1,Math.max(0,(now-begin)/240)),ease=1-(1-at)**3;
+this.scale={total:from.total+(goal.total-from.total)*ease,top:from.top+(goal.top-from.top)*ease};
+this.draw();
+if(at<1)requestAnimationFrame(settle);
+};
+settle(begin);
+}
+draw(){
+const {width,height}=this.host.getBoundingClientRect();
+if(!width||!this.scale)return;
+const {total,top}=this.scale,r=this.radius,high=height-r*2-4,y=share=>+(height-share/top*high).toFixed(1);
+this.box={width,high};
+this.svg.setAttribute('viewBox','0 0 '+width+' '+height);
+let at=0,ground='M0 '+height,chosen='';
+this.edges=this.steps.map((s,i)=>{
+const x0=+(at/total*width).toFixed(1),x1=+((at+=s.seconds)/total*width).toFixed(1),part=x0+' '+y(s.from)+'L'+x1+' '+y(s.to);
+ground+='L'+part;
+if(this.group.includes(i))chosen+='M'+x0+' '+height+'L'+part+'L'+x1+' '+height+'Z';
+if(i===this.picked)this.disc.style.transform='translate('+(Math.max(r,Math.min(width-r,(x0+x1)/2))-r).toFixed(1)+'px,'+(y(frShapeShare(s))-r*2).toFixed(1)+'px)';
+return x1;
+});
+this.ground.setAttribute('d',ground+'L'+this.edges[this.edges.length-1]+' '+height+'Z');
+this.chosen.setAttribute('d',chosen);
+this.line.style.transform='translateY('+y(1)+'px)';
+}
+down(event){
+if(event.button||this.drag||!this.box)return;
+const x=event.clientX-this.host.getBoundingClientRect().left,index=Math.max(0,this.edges.findIndex(edge=>x<edge)),step=this.steps[index],left=index?this.edges[index-1]:0;
+this.host.setPointerCapture(event.pointerId);
+const end=step.from===step.to?'both':x<(left+this.edges[index])/2?'from':'to';
+this.drag={id:event.pointerId,x:event.clientX,y:event.clientY,axis:null,end,seconds:step.seconds,share:end==='to'?step.to:step.from,perX:this.scale.total/this.box.width,perY:this.scale.top/this.box.high};
+this.pick(index);
+this.drag.before=this.group.indexOf(index);
+}
+move(event){
+const drag=this.drag;
+if(event.pointerId!==drag?.id)return;
+const dx=event.clientX-drag.x,dy=event.clientY-drag.y;
+if(!drag.axis){
+if(Math.hypot(dx,dy)<6)return;
+drag.axis=Math.abs(dx)>Math.abs(dy)?'time':'power';this.start();
+}
+if(drag.axis==='power')this.power(Math.round((drag.share-dy*drag.perY)*20)/20,drag.end);
+else{const seconds=drag.seconds+dx*drag.perX/(drag.before+1),grid=frShapeGrid(seconds);this.time(Math.max(5,Math.round(seconds/grid)*grid));}
+}
+up(event){
+if(event.pointerId!==this.drag?.id)return;
+this.drag=null;this.end();
+}
+}
+const FR_EDITOR_START=[[600,.45,.65],[480,.95,.95],[240,.5,.5],[480,.95,.95],[600,.55,.4]];
+let frEditor=null,frShaper=null,frEditorShown='';
+const frEditorSeconds=text=>{const m=String(text).trim().match(/^(\d{1,3})(?::(\d{1,2}))?$/);return m?Number(m[1])*60+Number(m[2]||0):NaN;};
+const frEditorPercent=text=>/^\d{1,3}$/.test(text.trim())?Number(text)/100:NaN;
+const frEditorStep=()=>{const {at,n}=frShapeRidden(frEditor.sets)[frEditor.at];return {at,n,step:frEditor.sets[at].steps[n]};};
+const frEditorState=()=>JSON.stringify([frEditor.sets,$('editorName').value]);
+function frEditorOpen(w,{edit=false}={}){
+if(locked())return;
+const own=!!w&&Object.hasOwn(DATA.workouts,w.id),sets=frShapeSets(w||{blocks:FR_EDITOR_START});
+frEditor={sets,at:0,base:edit&&own?w:null,hint:!w,undo:[],last:'',saved:''};
+$('editorName').value=!w?'':edit&&own?w.name:own?frCopyWorkoutName(w.name):frUiTitle(w)+frLang(', angepasst',', adjusted');
+frEditorShow();
+}
+function frEditorFitName(){
+const input=$('editorName');
+input.style.fontSize='';
+for(let size=parseFloat(getComputedStyle(input).fontSize);size>18&&input.scrollWidth>input.clientWidth;)input.style.fontSize=(size-=1)+'px';
+}
+function frEditorShow(){
+$('editorName').placeholder=frLang('Mein Workout','My workout');
+frUiText($('workoutEditorTitle'),frEditor.base?frLang('Workout ändern','Edit workout'):$('editorName').value?frLang('Kopie anpassen','Edit a copy'):frLang('Eigenes Workout','Your own workout'));
+$('editorCopyRow').hidden=!frEditor.base;
+frShaper??=new FrShaper($('editorShape'),{
+pick:index=>frEditorPick(index),start:()=>frEditorKeep('drag'+performance.now()),
+power:(share,end)=>frEditorApply((at,n)=>{frShapePower(frEditor.sets,at,n,share,end);}),
+time:seconds=>frEditorApply((at,n)=>{frShapeTime(frEditor.sets,at,n,seconds);}),
+end:()=>frPaintEditor()});
+frShaper.scale=frShaper.drag=null;
+const hard=frShapeRidden(frEditor.sets).findIndex(s=>frShapeShare(s)>=FR_SHAPE_HARD);
+if(!frEditor.saved)frEditor.at=Math.max(0,hard);
+frEditor.saved||=frEditorState();
+$('workoutEditor').showModal();$('workoutEditor').querySelector('.sheet-scroll').scrollTop=0;
+frEditorFitName();frPaintEditor();
+}
+function frEditorKeep(kind){
+const now=performance.now(),same=kind===frEditor.last&&now-frEditor.time<900;
+frEditor.last=kind;frEditor.time=now;
+if(!same)frEditor.undo.push(JSON.stringify([frEditor.sets,frEditor.at]));
+}
+function frEditorPick(index){
+frEditor.at=frShapeClamp(index,0,frShapeRidden(frEditor.sets).length-1);frEditor.last='';frEditor.ramp=false;
+frPaintEditor();
+}
+function frEditorApply(change){
+const {sets}=frEditor,{at,n}=frEditorStep(),{round}=frShapeRidden(sets)[frEditor.at];
+let to={at,n};
+for(const twin of frShapeTwins(sets,at).reverse()){
+const count=sets.length,place=change(twin,n);
+if(twin===at)to=place||to;
+else if(twin<at)to={at:to.at+sets.length-count,n:to.n};
+}
+const ridden=frShapeRidden(sets),same=ridden.map((s,i)=>s.at===to.at&&s.n===to.n?i:-1).filter(i=>i>=0);
+frEditor.at=same.length?same[Math.min(round,same.length-1)]:Math.max(0,ridden.findIndex(s=>s.at===to.at));
+frPaintEditor();
+}
+function frEditorChange(kind,change){
+if(!/^editor(From|To)$/.test(kind))frEditor.ramp=false;
+frEditorKeep(kind);frEditorApply(change);
+}
+function frEditorWorkout(id='CUSTOM-'+(crypto.randomUUID?.()||Date.now())){
+const blocks=frShapeBlocks(frEditor.sets),{duration,intensity,tss}=frShapeLoad(blocks),name=$('editorName').value.trim()||frLang('Mein Workout','My workout');
+return {id,name:name.slice(0,100),category:frShapeCategory(blocks),blocks,cadence:frShapeCadence(frEditor.sets),duration,intensity,tss,family:'Eigenes Workout',notes:'Individuell erstellt · Belastungsaufbau selbst prüfen.',variability:blocks.length<5?'gering':blocks.length<12?'mittel':'hoch',level:5};
+}
+function frEditorEmpty(blocks){
+const p=frCachedPerformanceProfile(),cp=p?.cp?.value,reserve=p?.wPrime?.value,ftp=Number($('ftp').value);
+if(!cp||!reserve||p.cp.grade==='low'||!ftp)return null;
+let left=reserve,at=0;
+for(const [seconds,from,to] of blocks)for(let i=0;i<seconds;i++,at++)if((left=frWPrimeStep(left,(from+(to-from)*(i+.5)/seconds)*ftp,cp,reserve))<0)return at;
+return null;
+}
+const frEditorClock=seconds=>fmt(seconds).replace(/^0(?=\d:)/,'');
+const frEditorWatts=share=>Math.round(share*(Number($('ftp').value)||200))+' W';
+function frPaintEditor(){
+const {sets}=frEditor,ridden=frShapeRidden(sets),{at,n,step}=frEditorStep(),set=sets[at],w=frEditorWorkout('CUSTOM-'),ramp=step.from!==step.to||!!frEditor.ramp,problem=w.duration<60?frLang('Ein Workout dauert mindestens eine Minute.','A workout lasts at least one minute.'):'';
+const twins=frShapeTwins(sets,at);
+frShaper.show(ridden,frEditor.at,ridden.map((s,i)=>twins.includes(s.at)&&s.n===n?i:-1).filter(i=>i>=0));
+$('editorField').dataset.tone=frUiTone(Math.max(...ridden.map(frShapeShare)));
+frEditorSay(problem||(frShaper.drag?.axis?[frStepTime(step.seconds),...(ramp?[Math.round(step.from*100)+' – '+Math.round(step.to*100)+' %']:[Math.round(step.from*100)+' %']),frStepPower({...step,absolute:null})].join(' · '):frEditor.hint&&!frEditor.undo.length?frLang('Zieh nach oben oder zur Seite.','Pull it up or sideways.'):frUiMinutes(w)+' · '+frUiNumber(w.tss)+' TSS · '+frUiCategory(w.category)));
+$('editorStep').replaceChildren(frUiEl('i',{data:{tone:frUiTone(frShapeShare(step))}}),frLang(...frShapeName(sets,at,n)));
+$('editorBack').disabled=!frEditor.at;$('editorNext').disabled=frEditor.at===ridden.length-1;
+const put=(id,text)=>{if(document.activeElement!==$(id)||!frEditor.typing)$(id).value=text;$(id).removeAttribute('aria-invalid');};
+put('editorTime',frEditorClock(step.seconds));put('editorFrom',Math.round(step.from*100)+' %');put('editorTo',Math.round(step.to*100)+' %');put('editorRepeat',set.repeat+' ×');
+frUiText($('editorFromLabel'),ramp?frLang('Leistung am Anfang','Power at the start'):frLang('Leistung','Power'));
+frUiText($('editorFromNote'),frEditorWatts(step.from));frUiText($('editorToNote'),frEditorWatts(step.to));
+$('editorToLine').hidden=!ramp;$('editorRamp').checked=ramp;
+$('editorRepeatLine').hidden=!frShapeRepeats(set);
+const cadence=!!step.cadence;
+$('editorCadence').checked=cadence;$('editorCadenceSet').hidden=!cadence;
+if(cadence){put('editorCadenceMin',step.cadence[0]);put('editorCadenceMax',step.cadence[1]);}
+$('editorRemove').disabled=ridden.length<2||(sets.length===1&&set.steps.length===1);
+$('editorSplit').hidden=set.repeat<2;$('editorUndo').hidden=!frEditor.undo.length;
+frPaintEditorLimit(w.blocks);
+frUiText($('editorTotal'),frUiMinutes(w));$('editorSave').disabled=$('editorCopy').disabled=!!problem;
+}
+function frPaintEditorLimit(blocks){
+const empty=frEditorEmpty(blocks),note=$('editorLimit');
+note.hidden=empty===null;
+if(empty!==null)note.replaceChildren(frLang('Nach deiner Leistungskurve reicht die Kraft bis Minute '+Math.max(1,Math.floor(empty/60))+'.','By your power curve your strength lasts until minute '+Math.max(1,Math.floor(empty/60))+'.')+' ',frUiEl('small',{text:frLang('Modell','Model')}));
+}
+function frEditorSay(text){frUiText($('editorStatus'),text);}
+{
+const hold=(button,icon,run)=>{
+let timer=0,held=false;
+const stop=()=>{clearTimeout(timer);};
+button.append(frUiIcon(icon));
+button.addEventListener('pointerdown',event=>{
+if(event.button)return;
+const again=()=>{held=true;run();timer=setTimeout(again,90);};
+held=false;timer=setTimeout(again,420);
+});
+button.addEventListener('pointerup',stop);
+for(const name of ['pointercancel','pointerleave'])button.addEventListener(name,()=>{stop();held=false;});
+button.addEventListener('contextmenu',event=>event.preventDefault());
+button.addEventListener('click',()=>{stop();if(!held)run();held=false;});
+};
+const line=(id,{read,write,step})=>{
+const input=$(id);
+if(step)for(const [end,icon,way] of [['Less','minus',-1],['More','plus',1]])hold($(id+end),icon,()=>frEditorChange(id,(at,n)=>write(at,n,step(frEditor.sets[at],n,way))));
+input.addEventListener('focus',()=>input.select());
+input.addEventListener('input',()=>{
+const value=read(input.value);
+if(Number.isNaN(value)){input.setAttribute('aria-invalid','true');$('editorSave').disabled=$('editorCopy').disabled=true;return;}
+frEditor.typing=true;frEditorChange(id,(at,n)=>write(at,n,value));frEditor.typing=false;
+});
+input.addEventListener('blur',()=>{if(frEditor)frPaintEditor();});
+input.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();input.blur();}});
+};
+const grid=(seconds,way)=>{const size=frShapeGrid(way>0?seconds:seconds-1);return Math.max(5,way>0?(Math.floor(seconds/size)+1)*size:(Math.ceil(seconds/size)-1)*size);};
+const level=set=>way=>way;
+line('editorTime',{read:text=>{const s=frEditorSeconds(text);return s>=1&&s<=FR_SHAPE_LIMIT?s:NaN;},write:(at,n,v)=>{frShapeTime(frEditor.sets,at,n,v);},step:(set,n,way)=>grid(set.steps[n].seconds,way)});
+const share=text=>{const v=frEditorPercent(text.replace('%',''));return v<=FR_SHAPE_PEAK?v:NaN;};
+line('editorFrom',{read:share,write:(at,n,v)=>{const s=frEditor.sets[at].steps[n];frShapePower(frEditor.sets,at,n,v,s.from===s.to&&!frEditor.ramp?'both':'from');},step:(set,n,way)=>set.steps[n].from+way/100});
+line('editorTo',{read:share,write:(at,n,v)=>{frEditor.ramp=true;frShapePower(frEditor.sets,at,n,v,'to');},step:(set,n,way)=>set.steps[n].to+way/100});
+line('editorRepeat',{read:text=>{const m=text.trim().match(/^(\d{1,2})\s*[×x]?$/i);return m&&+m[1]>=1&&+m[1]<=50?+m[1]:NaN;},write:(at,n,v)=>{frShapeRepeat(frEditor.sets,at,v);},step:(set,n,way)=>set.repeat+way});
+const cadence=text=>/^\d{2,3}$/.test(text.trim())&&+text>=50&&+text<=120?+text:NaN;
+line('editorCadenceMin',{read:cadence,write:(at,n,v)=>{const c=frEditor.sets[at].steps[n].cadence;c[0]=v;c[1]=Math.max(v,c[1]);}});
+line('editorCadenceMax',{read:cadence,write:(at,n,v)=>{const c=frEditor.sets[at].steps[n].cadence;c[1]=v;c[0]=Math.min(v,c[0]);}});
+$('editorCadence').onchange=event=>frEditorChange('cadence',(at,n)=>{frEditor.sets[at].steps[n].cadence=event.target.checked?[85,95]:null;});
+$('editorRamp').onchange=event=>frEditorChange('ramp',(at,n)=>{
+const step=frEditor.sets[at].steps[n];
+if(!event.target.checked){const even=Math.round(frShapeShare(step)*20)/20;step.from=step.to=even;return;}
+frShapePower(frEditor.sets,at,n,step.from+(at&&at===frEditor.sets.length-1?-.15:.15),'to');
+});
+$('editorBack').append(frUiIcon('back'));$('editorNext').append(frUiIcon('chevron'));$('editorUndo').append(frUiIcon('undo'));
+$('editorBack').onclick=()=>frEditorPick(frEditor.at-1);$('editorNext').onclick=()=>frEditorPick(frEditor.at+1);
+$('editorInsert').onclick=()=>{
+const own=frEditorStep().at;
+frEditorChange('insert'+performance.now(),(at,n)=>at===own||n<frEditor.sets[at].steps.length-1?frShapeInsert(frEditor.sets,at,n):null);
+};
+$('editorRemove').onclick=()=>frEditorChange('remove'+performance.now(),(at,n)=>frShapeRemove(frEditor.sets,at,n));
+$('editorSplit').onclick=()=>{
+frEditorKeep('split');frShapeSplit(frEditor.sets,frEditorStep().at);frPaintEditor();
+$('editorShape').focus();
+};
+$('editorUndo').onclick=()=>{
+[frEditor.sets,frEditor.at]=JSON.parse(frEditor.undo.pop());frEditor.last='';frEditor.ramp=false;
+frPaintEditor();
+if($('editorUndo').hidden)$('editorShape').focus();
+};
+$('editorShape').addEventListener('keydown',event=>{
+const x={ArrowLeft:-1,ArrowRight:1}[event.key],y={ArrowUp:1,ArrowDown:-1}[event.key];
+if(!x&&!y)return;
+event.preventDefault();
+if(x&&!event.shiftKey)return frEditorPick(frEditor.at+x);
+frEditorChange(x?'editorTime':'power',(at,n)=>{const step=frEditor.sets[at].steps[n];
+if(x)frShapeTime(frEditor.sets,at,n,grid(step.seconds,x));
+else{const by=y*(event.shiftKey?.01:.05),to=step.to+by;frShapePower(frEditor.sets,at,n,step.from+by,step.from===step.to?'both':'from');if(step.from!==step.to)frShapePower(frEditor.sets,at,n,to,'to');}});
+});
+$('editorName').addEventListener('input',frEditorFitName);addEventListener('resize',()=>{if($('workoutEditor').open)frEditorFitName();});
+$('editorName').addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();event.target.blur();}});
+$('editorSave').onclick=()=>frEditorSave();$('editorCopy').onclick=()=>frEditorSave(true);
+frPullToClose($('workoutEditor'),$('editorField'));
+$('workoutEditor').addEventListener('close',()=>{
+const left=frEditor;
+if(frShaper)frShaper.drag=null;
+if(!left||frEditorState()===left.saved)return;
+const name=$('editorName').value;
+frUiSay(frLang('Nicht gespeichert.','Not saved.'),{label:frLang('Weiter bearbeiten','Keep editing'),run:()=>{if(locked())return;frEditor=left;$('editorName').value=name;frEditorShow();}});
+});
+}
+function frEditorSave(copy=false){
+if(locked())return;
+try{
+const base=copy?null:frEditor.base,w=frEditorWorkout(),own=frOwnWorkouts();
+if(copy&&w.name===frEditor.base.name)w.name=frCopyWorkoutName(w.name);
+if(base&&JSON.stringify([w.blocks,w.cadence.map(c=>c||null)])===JSON.stringify([base.blocks,base.blocks.map((_,i)=>base.cadence?.[i]||null)]))w.id=base.id;
+if(!validCustom(w)||(byId.has(w.id)&&w.id!==base?.id))throw Error(frLang('Das Workout konnte nicht angelegt werden.','The workout could not be created.'));
+const days=base?DATA.days.map(d=>d.key===base.id?{...d,key:w.id}:d):DATA.days;
+if(!setPlan(days,base?own.map(x=>x.id===base.id?w:x):[...own,w])||!frCalendarCanWrite())throw Error(frCalendarReloadRequired?frCalendarReloadMessage():frLang('Nicht gespeichert. Dein Entwurf bleibt offen.','Not saved. Your draft is still open.'));
+if(base&&workout?.id===base.id)pick(w.id);
+frEditor=null;$('workoutEditor').close();
+if(base)frPlanChanged();
+frPaintWorkouts();frWorkoutOpen(byId.get(w.id));
+}catch(e){frEditorSay(e.message);}
 }
 const FR_PLAN_NAMES=[[.9,'Volle Kraft','All-out'],[.75,'Zügig','Brisk'],[.6,'Locker','Easy']];
 const frPlanWatts=watts=>Math.round(watts/5)*5;
@@ -14499,25 +15064,6 @@ $('search').addEventListener('input',()=>{frGalleryKind=null;clearTimeout(frSear
 $('workoutTime').addEventListener('change',frPaintWorkouts);
 $('workoutsPlanningEnd').onclick=()=>goWorkspace(frRouteTask?'live':'calendar');
 function frWorkoutsFor(date){if(locked())return;chosenDate=date;setWorkspace('catalog');frPlanTarget=date;frPaintWorkouts();}
-function frWorkoutSteps(w){
-const steps=w.blocks.map((b,i)=>({seconds:b[0],from:b[1],to:b[2],cadence:w.cadence?.[i]||null,absolute:w.absolute?.[i]??null}));
-const same=(a,b)=>a&&b&&['seconds','from','to','absolute'].every(k=>a[k]===b[k])&&String(a.cadence)===String(b.cadence);
-const out=[];
-for(let i=0;i<steps.length;){
-let best=null;
-for(let size=1;size<=6&&i+size*2<=steps.length;size++){
-let n=1;
-while(steps.slice(i,i+size).every((s,k)=>same(s,steps[i+n*size+k])))n++;
-if(n>1&&(!best||n*size>best.n*best.size))best={size,n};
-}
-if(best){
-const group=steps.slice(i,i+best.size),after=i+best.n*best.size;
-if(best.size===2&&same(group[0],steps[after])){out.push({repeat:best.n+1,steps:[group[0],{...group[1],between:true}]});i=after+1;}
-else{out.push({repeat:best.n,steps:group});i=after;}
-}else out.push(steps[i++]);
-}
-return out;
-}
 const frStepTime=s=>s%60?(s<60?s+' s':Math.floor(s/60)+':'+String(s%60).padStart(2,'0')):s/60+' min';
 function frStepPower(step){
 if(step.from===null)return frLang('frei','free');
@@ -14558,7 +15104,7 @@ const nodes=[],own=Object.hasOwn(DATA.workouts,w.id);
 if(panel==='plan')nodes.push(frSheetDays(w));
 if(panel==='shorter')nodes.push(frSheetShorter());
 if(original&&w.duration<original.duration)nodes.push(frUiEl('p',{class:'muted'},frLang('Kürzere Fassung von ','A shorter version of ')+frUiLabel(original)+'. '+frLang('Gleiche Art, kein höherer Spitzenwert, aber auch weniger Trainingsreiz.','Same type, no higher peak, but also less training stimulus.')));
-else if(!w.type)nodes.push(frUiEl('p',{text:frTodayPurpose(w)}));
+else if(!w.type){if(!own)nodes.push(frUiEl('p',{text:frTodayPurpose(w)}));}
 else nodes.push(frUiEl('p',{text:localizedText(w.desc||w.notes||'')}),...frTestPaceNodes(w));
 if(w.easyMinutes)nodes.push(frUiEl('p',{text:frLang('Nach dem harten Teil fährst du '+w.easyMinutes+' Minuten locker weiter. Dort darfst du jederzeit aufhören, die Einheit zählt trotzdem.','After the hard part you ride on easily for '+w.easyMinutes+' minutes. You may stop there whenever you like, the session still counts.')}));
 if(!w.type)nodes.push(frUiEl('dl',{class:'facts'},...[[frLang('Dauer','Duration'),frUiMinutes(w)],[frLang('Belastung','Load'),frUiNumber(w.tss)+' TSS'],[frLang('Intensität','Intensity'),frUiNumber(w.intensity*100)+' %']]
@@ -14585,7 +15131,7 @@ else if(!date)links.push(toggle('plan','Planen','Plan'));
 }
 if(!w.type){
 links.push(toggle('shorter',...frLengthLink(w)));
-links.push(frUiEl('button',{type:'button',text:frLang('Anpassen','Edit a copy'),onclick:()=>{$('workoutDialog').close();frEditorOpen(w);}}));
+links.push(frUiEl('button',{type:'button',text:own?frLang('Ändern','Edit'):frLang('Anpassen','Edit a copy'),onclick:()=>{$('workoutDialog').close();frEditorOpen(w,{edit:own});}}));
 }
 if(own)links.push(frUiEl('button',{type:'button',text:frLang('Löschen','Delete'),onclick:()=>frWorkoutDelete(w)}));
 $('workoutSheetFoot').replaceChildren(primary,frUiEl('div',{class:'links'},...links));
@@ -14662,93 +15208,6 @@ if(currentSelection()!==selection||workout?.id!==(DATA.days.find(d=>d.date===sel
 goWorkspace('live');
 frLivePlanAlternative=plan?{...plan,workoutId:selection}:null;
 }
-let frEditorRows=[],frEditorCadence=false;
-const frEditorSeconds=text=>{const m=String(text).trim().match(/^(\d{1,3})(?::(\d{1,2}))?$/);return m?Number(m[1])*60+Number(m[2]||0):NaN;};
-function frEditorOpen(w){
-if(locked())return;
-frEditorRows=(w?.blocks||[[600,.45,.65],[480,.95,.95],[240,.5,.5],[480,.95,.95],[600,.55,.4]]).map((b,i)=>({time:fmt(b[0]),from:Math.round(b[1]*100),to:Math.round(b[2]*100),min:w?.cadence?.[i]?.[0]??'',max:w?.cadence?.[i]?.[1]??''}));
-frEditorCadence=!!w?.cadence?.some(Boolean);
-$('editorName').value=w?frCopyWorkoutName(Object.hasOwn(DATA.workouts,w.id)?w.name:frUiTitle(w)+' '+frUiShape(w)):'';
-$('editorName').placeholder=frLang('Mein Workout','My workout');
-frUiText($('workoutEditorTitle'),w?frLang('Kopie anpassen','Edit a copy'):frLang('Eigenes Workout','Your own workout'));
-frUiText($('editorStatus'),'');
-frPaintEditorRows();$('workoutEditor').showModal();
-}
-function frEditorWorkout(){
-const blocks=[],cadence=[];
-for(const [i,r] of frEditorRows.entries()){
-const seconds=frEditorSeconds(r.time),from=Number(r.from),to=Number(r.to),line=frLang('Zeile ','Row ')+(i+1)+': ';
-if(!Number.isInteger(seconds)||seconds<1||seconds>14400)throw Error(line+frLang('Zeit als Minuten oder min:s eingeben.','Enter time as minutes or min:s.'));
-if(r.from===''||r.to===''||![from,to].every(v=>Number.isFinite(v)&&v>=0&&v<=250))throw Error(line+frLang('Leistung zwischen 0 und 250 % eingeben.','Enter power between 0 and 250%.'));
-blocks.push([seconds,from/100,to/100]);
-if(frEditorCadence&&(r.min!==''||r.max!=='')){
-const min=Number(r.min),max=Number(r.max);
-if(r.min===''||r.max===''||min<50||max>120||min>max)throw Error(line+frLang('Kadenz zwischen 50 und 120, von kleiner als bis.','Cadence between 50 and 120, from below to.'));
-cadence.push([min,max]);
-}else cadence.push(null);
-}
-const duration=blocks.reduce((n,b)=>n+b[0],0),name=$('editorName').value.trim()||frLang('Mein Workout','My workout');
-if(!blocks.length||blocks.length>500||duration<60||duration>14400)throw Error(frLang('Ein Workout dauert zwischen 1 und 240 Minuten.','A workout lasts between 1 and 240 minutes.'));
-const {intensity,tss}=frEditorLoad(blocks,duration);
-const w={id:'CUSTOM-'+(crypto.randomUUID?.()||Date.now()),name:name.slice(0,100),category:'Zone 2',blocks,cadence,duration,intensity,tss,family:'Eigenes Workout',notes:'Individuell erstellt · Belastungsaufbau selbst prüfen.',variability:blocks.length<5?'gering':blocks.length<12?'mittel':'hoch',level:5};
-w.category=frEditorCategory(blocks);
-return w;
-}
-function frEditorCategory(blocks){
-const time=min=>blocks.reduce((n,[s,a,b])=>n+((a+b)/2>=min?s:0),0);
-return time(1.21)>=60?'Anaerob':time(1.06)>=300?'VO₂max':time(.95)>=480?'Schwelle':time(.88)>=600?'Sweet Spot':time(.76)>=600?'Tempo':blocks.every(([,a,b])=>Math.max(a,b)<.6)?'Regeneration':'Zone 2';
-}
-function frEditorLoad(blocks,duration){
-const win=[];let sum=0,n=0,fourth=0;
-for(const [d,a,b] of blocks)for(let i=0;i<d;i++){const v=a+(b-a)*i/d;win.push(v);sum+=v;if(win.length>30)sum-=win.shift();if(win.length===30){fourth+=(sum/30)**4;n++;}}
-const intensity=n?(fourth/n)**.25:0;
-return {intensity,tss:Math.round(duration/3600*intensity**2*1000)/10};
-}
-function frPaintEditorPreview(){
-try{
-const w=frEditorWorkout();
-$('editorGraph').dataset.tone=frUiTone(Math.max(...w.blocks.map(b=>(b[1]+b[2])/2)));
-$('editorGraph').replaceChildren(frUiHillMark(w));
-frUiText($('editorStatus'),frUiMinutes(w)+' · '+frUiNumber(w.tss)+' TSS · '+frUiCategory(w.category));
-$('editorSave').disabled=false;
-}catch(e){frUiText($('editorStatus'),e.message);$('editorSave').disabled=true;}
-}
-function frPaintEditorRows(){
-const host=$('editorRows'),cad=frEditorCadence?' cad':'';
-$('editorCadence').checked=frEditorCadence;
-const input=(row,key,label,mode)=>frUiEl('input',{value:row[key],inputmode:mode,'aria-label':label,oninput:event=>{row[key]=event.target.value.trim();swatch(event.target,row);frPaintEditorPreview();}});
-const swatch=(node,row)=>{node.closest('.edit-row').firstChild.dataset.tone=frUiTone((Number(row.from)+Number(row.to))/200);};
-host.replaceChildren(frUiEl('div',{class:'edit-row edit-head'+cad,'aria-hidden':'true'},frUiEl('span'),...[frLang('Zeit','Time'),frLang('von %','from %'),frLang('bis %','to %'),...(frEditorCadence?[frLang('rpm von','rpm from'),frLang('bis','to')]:[])].map(t=>frUiEl('span',{text:t}))),
-...frEditorRows.map((row,i)=>{
-const node=frUiEl('div',{class:'edit-row'+cad,role:'group','aria-label':frLang('Abschnitt ','Step ')+(i+1)},frUiEl('i',{data:{tone:frUiTone((Number(row.from)+Number(row.to))/200)}}),
-input(row,'time',frLang('Zeit','Time'),'text'),input(row,'from',frLang('Leistung von','Power from'),'numeric'),input(row,'to',frLang('Leistung bis','Power to'),'numeric'),
-...(frEditorCadence?[input(row,'min',frLang('Kadenz von','Cadence from'),'numeric'),input(row,'max',frLang('Kadenz bis','Cadence to'),'numeric')]:[]));
-const plus=frUiEl('button',{type:'button',class:'icon','aria-label':frLang('Verdoppeln','Duplicate'),onclick:()=>{frEditorRows.splice(i+1,0,{...row});frPaintEditorRows();}},frUiIcon('plus'));
-const minus=frUiEl('button',{type:'button',class:'icon','aria-label':frLang('Entfernen','Remove'),disabled:frEditorRows.length<2,onclick:()=>{frEditorRows.splice(i,1);frPaintEditorRows();}},frUiIcon('minus'));
-node.append(plus,minus);return node;
-}));
-frPaintEditorPreview();
-}
-$('editorCadence').onchange=event=>{frEditorCadence=event.target.checked;frPaintEditorRows();};
-$('editorRepeat').onsubmit=event=>{
-event.preventDefault();
-const v=id=>$(id).value.trim(),n=Math.max(1,Math.min(50,Number(v('repeatCount'))||1)),rows=[];
-for(let i=0;i<n;i++){
-rows.push({time:v('repeatWork'),from:v('repeatWorkPower'),to:v('repeatWorkPower'),min:'',max:''});
-if(i<n-1)rows.push({time:v('repeatRest'),from:v('repeatRestPower'),to:v('repeatRestPower'),min:'',max:''});
-}
-frEditorRows.splice(Math.max(0,frEditorRows.length-1),0,...rows);frPaintEditorRows();
-};
-$('editorSave').onclick=()=>{
-if(locked())return;
-try{
-const w=frEditorWorkout();
-if(!validCustom(w)||byId.has(w.id))throw Error(frLang('Das Workout konnte nicht angelegt werden.','The workout could not be created.'));
-if(!persistPlan(DATA.days,[...frOwnWorkouts(),w])||!frCalendarCanWrite())throw Error(frCalendarReloadRequired?frCalendarReloadMessage():frLang('Nicht gespeichert. Dein Entwurf bleibt offen.','Not saved. Your draft is still open.'));
-DATA.workouts[w.id]=w;byId.set(w.id,w);
-$('workoutEditor').close();frPaintWorkouts();frWorkoutOpen(w);
-}catch(e){frUiText($('editorStatus'),e.message);}
-};
 const FR_ROAD_BEHIND=.35,FR_ROAD_GROUND=.55;
 class FrRoad{
 constructor(host,radius){
@@ -15535,7 +15994,7 @@ if(known&&set)parts.push(frLang('Eingestellt: ','Set to ')+set+' W');
 if(!known)parts.push((set?frLang('Eingestellt. ','As set. '):'')+frLang('Für eine Einschätzung fehlen passende Fahrten','There are no suitable rides for an estimate yet'));
 return frUiEl('div',{class:'form-ftp'},
 frUiEl('p',{class:'eyebrow',text:!known?'FTP':lower?frLang('FTP, mindestens','FTP, at least'):frLang('FTP, geschätzt','FTP, estimated')}),
-frUiEl('p',{class:'form-big num',text:(known?ftp.value:set||'–')+' W'}),
+frUiEl('p',{class:'form-big num',text:(known?lower?ftp.low:ftp.value:set||'–')+' W'}),
 frUiEl('p',{class:'muted',text:parts.join('. ')+'.'}));
 }
 function frPaintInsights(profile=frInsightProfile){
@@ -15692,7 +16151,7 @@ frUiEl('th',{scope:'row'},frUiEl('button',{type:'button',text:String(y.year),onc
 function frLevelChartSpec(history){
 const states=history.filter(x=>x.level!==null),first=states[0],last=states.at(-1),known=states.filter(x=>x.known);
 const values=states.flatMap(x=>[x.from,x.to??x.level]),fresh=known.filter((x,i)=>i===0||x.proven!==known[i-1].proven);
-const range=x=>x.to===null?frLang('mindestens','at least'):frUiNumber(x.from)+' '+frLang('bis','to')+' '+frUiNumber(x.to)+' W'+(x.known?'':', '+frLang('angenommen','assumed'));
+const range=x=>x.to===null?frLang('vorsichtig geschätzt','cautious estimate'):frUiNumber(x.from)+' '+frLang('bis','to')+' '+frUiNumber(x.to)+' W'+(x.known?'':', '+frLang('angenommen','assumed'));
 return {
 label:frLang('Geschätzte FTP über alle Jahre','Estimated FTP over all years'),
 x:{min:first.at,max:last.at,ticks:frYearTicks(first.at,last.at)},
@@ -15702,7 +16161,7 @@ band:known.length?states.map(x=>[x.at,x.from,x.to]):null,
 dots:fresh.map(x=>[x.at,x.level]),
 stops:states.map(x=>({x:x.at,y:x.level,title:frUiDate(x.date,{month:'long',year:'numeric'}),value:frUiNumber(x.level)+' W',note:range(x)})),
 rest:states.length-1,
-legend:[['line',known.length?frLang('Schätzung','Estimate'):frLang('Mindestens','At least')],known.length&&['band',frLang('Spanne','Range')],known.length&&['dot',frLang('Belegt','Proven')]].filter(Boolean),
+legend:[['line',known.length?frLang('Schätzung','Estimate'):frLang('Vorsichtige Schätzung','Cautious estimate')],known.length&&['band',frLang('Spanne','Range')],known.length&&['dot',frLang('Belegt','Proven')]].filter(Boolean),
 table:{head:[frLang('Stand','As of'),'FTP',frLang('Spanne','Range')],rows:states.toReversed().map(x=>[frUiDate(x.date,{day:'numeric',month:'short',year:'numeric'}),frUiNumber(x.level)+' W',range(x)])}
 };
 }
@@ -16057,7 +16516,7 @@ const other=stated&&kind!=='stated'?frLang(' In deinen Dateien standen zuletzt '
 if(kind==='stated')return low?frLang('Zuletzt in deinen Dateien eingestellt. Deine besten Belastungen passen dazu.','Last set in your files. Your best efforts agree with it.'):
 frLang('Zuletzt in deinen Dateien eingestellt.','Last set in your files.');
 if(kind==='estimate')return frLang('Aus deinen besten Belastungen der letzten 90 Tage geschätzt, '+low+' bis '+high+' W.','Estimated from your best efforts of the last 90 days, '+low+' to '+high+' W.')+other;
-return frLang('So viel zeigen deine Fahrten der letzten 90 Tage mindestens. Ein Test zeigt später mehr.','Your rides of the last 90 days show at least this much. A test will tell more later.')+other;
+return frLang('Vorsichtig geschätzt aus deinen Fahrten der letzten 90 Tage. Ein Test zeigt es später genauer.','A cautious estimate from your rides of the last 90 days. A test will show it more precisely later.')+other;
 }
 function frSetupOpen(){
 if(locked()||!riderProfile)return;
