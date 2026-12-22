@@ -18,6 +18,59 @@ var de=/^de/i.test(navigator.language);
 // <plaintext> macht den Rest der Seite zu Text: Kein weiteres Skript läuft, keine Daten werden angefasst.
 document.write('<style>body{margin:0;min-height:100vh;display:grid;place-content:center;gap:16px;padding:32px;box-sizing:border-box;font:17px/1.5 system-ui,sans-serif;color:#16181d;background:#fbfbfa}h1,p{margin:0;max-width:26em}h1{font-size:28px;line-height:1.2}a{color:inherit;font-weight:600}</style><h1>'+(de?'Das ist nicht das Original':'This is not the original')+'</h1><p>'+(de?'FreeRide läuft nur unter seiner eigenen Adresse. Dort ist es kostenlos und aktuell.':'FreeRide only runs at its own address. It is free and up to date there.')+'</p><p><a href="'+home+'" target="_blank" rel="noopener">'+(de?'FreeRide öffnen':'Open FreeRide')+'</a></p><plaintext hidden>');
 })()</script>
+<script>
+// Was beim Start schiefgeht, steht sichtbar auf der Seite, damit ein Bildschirmfoto für die Fehlersuche reicht.
+// Fremde Namen: Bluefy und Erweiterungen setzen eigene Skripte in die Seite. Legt eines davon global einen Namen an, den es auch
+// hier gibt, verwirft der Browser das ganze App-Skript, oder die App überschreibt eine Funktion, die der andere noch braucht.
+// Dann läuft derselbe Text eingeschlossen in eine Funktion. In Bluefy und anderen Apps mit eingebautem
+// WebKit immer, sonst nur, wenn der Start daran gescheitert ist.
+var frBoot={begun:false,done:false,ended:false,alone:false,errors:[],
+ // Vor jedem der beiden App-Skripte: false lässt es laufen, sonst wird sein Text nur gelesen.
+ hold:function(id,ready){
+  if(!ready||typeof module!=='undefined'||typeof require!=='undefined'||window.webkit&&window.webkit.messageHandlers||
+   navigator.bluetooth&&typeof navigator.bluetooth.setScreenDimEnabled==='function')this.alone=true;
+  if(this.alone)document.write('<script type="text/plain" id="'+id+'">');
+ },
+ end:function(){
+  this.ended=true;
+  if(!this.begun){
+   this.alone=true;
+   var text=['frKernels','frApp'].map(function(id){
+    var node=document.getElementById(id),code=node.textContent.replace(/^\s*<script[^>]*>/,'');
+    if(node.type==='text/plain')node.textContent=code; // Der Hintergrund rechnet mit dem Text von frKernels.
+    return code;
+   });
+   var run=document.createElement('script');
+   run.textContent="(function(module,require,exports){'use strict';"+text.join('\n')+'\n})()';
+   document.body.append(run);
+  }
+  if(this.done){var note=document.getElementById('bootNote');if(note)note.remove();}
+  else this.tell(false);
+ },
+ tell:function(waiting){
+  var de=!/^en/i.test(navigator.language),old=document.getElementById('bootNote'),note=document.createElement('div');
+  if(old)old.remove();
+  var add=function(tag,text,css){var node=document.createElement(tag);node.textContent=text;node.style.cssText='margin:0 0 12px;'+css;note.append(node);return node;};
+  note.id='bootNote';note.setAttribute('role','alert');
+  note.style.cssText='position:fixed;z-index:9999;left:16px;right:16px;top:calc(env(safe-area-inset-top) + 72px);max-width:34em;max-height:70vh;overflow:auto;margin:auto;padding:24px;box-sizing:border-box;border-radius:20px;background:#fff;color:#16181d;font:16px/1.45 system-ui,sans-serif;box-shadow:0 0 0 1px #0002';
+  add('strong',waiting?(de?'FreeRide lädt noch':'FreeRide is still loading'):(de?'FreeRide konnte nicht starten':'FreeRide could not start'),'display:block;font-size:20px');
+  if(!waiting){
+   add('p',de?'Lade die Seite neu. Hilft das nicht, schick ein Bildschirmfoto dieser Meldung.':'Reload the page. If that does not help, send a screenshot of this message.','');
+   add('p',this.ended?this.errors.slice(-3).join(' · ')||'?':(de?'Die Seite wurde nicht vollständig geladen.':'The page did not load completely.'),'font-family:ui-monospace,monospace;font-size:13px;overflow-wrap:anywhere;user-select:text');
+   add('p',navigator.userAgent+' · '+document.lastModified+(this.alone?' · Start 2':' · Start 1'),'font-size:12px;opacity:.65;overflow-wrap:anywhere');
+  }
+  add('button',de?'Neu laden':'Reload','min-height:48px;padding:0 24px;border:0;border-radius:14px;background:#16181d;color:#fff;font:600 16px system-ui,sans-serif').onclick=function(){
+   var again=function(){location.reload();},worker=navigator.onLine&&navigator.serviceWorker;
+   if(!worker)return again();
+   // Eine fehlerhafte Fassung im Zwischenspeicher darf nicht wiederkommen. Fahrten und Einstellungen liegen woanders.
+   worker.getRegistration().then(function(r){return r&&r.unregister();}).then(again,again);
+  };
+  (document.body||document.documentElement).append(note);
+ }};
+addEventListener('error',function(e){if(!frBoot.done&&e.message)frBoot.errors.push(e.message+(e.lineno?' ('+e.lineno+':'+e.colno+')':''));});
+document.addEventListener('DOMContentLoaded',function(){if(!frBoot.ended)frBoot.tell(false);});
+setTimeout(function(){if(!frBoot.ended)frBoot.tell(true);},12000);
+</script>
 <meta name="theme-color" content="#FBFBFA">
 <meta name="description" content="Indoor-Training auf dem Rad: planen, fahren, verstehen.">
 <meta name="copyright" content="© 2026 FreeRide. Alle Rechte vorbehalten. All rights reserved.">
@@ -624,7 +677,7 @@ label.plan-goal svg{display:inline-block;width:.62em;height:.62em;margin-left:.2
 .ride-plan{grid-area:2/1;align-self:start;padding-top:clamp(10px,3vh,40px)}
 .ride-act{grid-area:3/1;z-index:2;display:grid;gap:var(--s3);padding-block:var(--s4) calc(var(--s5) + var(--safe-b));background:linear-gradient(var(--ridden),var(--ridden)) 0 0/calc(var(--at,0)*100%) 100% no-repeat var(--h)}
 .ride{--ridden:color-mix(in srgb,var(--i) 20%,transparent)}
-#rideHill{grid-area:2/1;align-self:end;margin-bottom:-1px;height:clamp(90px,28dvh,320px)}
+#rideHill{grid-area:2/1;align-self:end;margin-bottom:-1px;--tall:clamp(90px,28dvh,320px);height:max(24px,min(var(--tall),var(--room,100dvh)))}
 .road{position:absolute;inset:0;overflow:hidden;display:none}
 .near>.road{display:block}
 .near>:is(svg,.hill-rider){visibility:hidden}
@@ -697,7 +750,7 @@ body[data-workspace=live] .app-header{display:none}
 .ride-target,.ride-hr,.ride-cadence,.ride-next{grid-column:span 3}
 .ride-target dd,.ride-hr dd,.ride-cadence dd,.ride-next dd{font-size:clamp(1.75rem,min(4.6vw,8.2dvh),4.75rem);letter-spacing:-.05em}
 .ride-now dt{font-size:clamp(.9375rem,.75rem + .5vw,1.25rem)}
-#rideHill{height:clamp(90px,26dvh,320px)}
+#rideHill{--tall:clamp(90px,26dvh,320px)}
 .ride[data-phase=running] .ride-tune{grid-column:2;grid-row:1}
 .ride[data-phase=running] #rideControls{grid-column:1;grid-row:1}
 .ride:is([data-phase=paused],[data-phase=starting]) .ride-act,.ride[data-stop-open][data-phase=stopping] .ride-act{grid-template-columns:auto auto 1fr}
@@ -713,10 +766,10 @@ body[data-workspace=live] .app-header{display:none}
 .ride .primary,.ride-controls #end{min-height:76px;font-size:1.25rem}
 .ride-tune .icon{width:64px;height:64px}
 }
-@media(min-width:600px) and (max-width:760px) and (min-height:600px) and (orientation:portrait){#rideHill{height:18dvh}.ride-power dd{font-size:min(44vw,24.5dvh)}}
-@media(min-width:600px) and (max-width:760px) and (min-height:600px) and (max-height:800px) and (orientation:portrait){#rideHill{height:13dvh}.ride-left dd,.ride-target dd{font-size:4.25rem}}
-@media(min-width:761px) and (min-height:521px) and (max-height:740px){#rideHill{height:18dvh}.ride-power dd{font-size:min(27vw,36dvh)}.ride-now{row-gap:4px}.ride-act{padding-block:var(--s3) var(--s4)}}
-@media(min-width:761px) and (min-height:521px) and (max-height:600px){#rideHill{height:14dvh}}
+@media(min-width:600px) and (max-width:760px) and (min-height:600px) and (orientation:portrait){#rideHill{--tall:18dvh}.ride-power dd{font-size:min(44vw,24.5dvh)}}
+@media(min-width:600px) and (max-width:760px) and (min-height:600px) and (max-height:800px) and (orientation:portrait){#rideHill{--tall:13dvh}.ride-left dd,.ride-target dd{font-size:4.25rem}}
+@media(min-width:761px) and (min-height:521px) and (max-height:740px){#rideHill{--tall:18dvh}.ride-power dd{font-size:min(27vw,36dvh)}.ride-now{row-gap:4px}.ride-act{padding-block:var(--s3) var(--s4)}}
+@media(min-width:761px) and (min-height:521px) and (max-height:600px){#rideHill{--tall:14dvh}}
 @media(max-height:520px) and (orientation:landscape){
 .ride-top{min-height:44px}
 .ride-top button{min-height:40px}
@@ -727,7 +780,7 @@ body[data-workspace=live] .app-header{display:none}
 .ride-hr{grid-column:6/span 2}.ride-cadence{grid-column:8/span 2}.ride-next{grid-column:10/span 3}
 .ride-hr dd,.ride-cadence dd,.ride-next dd{font-size:min(4.4vw,11dvh)}
 .ride-now dt{font-size:.8125rem}
-#rideHill{height:14dvh}
+#rideHill{--tall:14dvh}
 .ride-act{gap:8px 28px;padding-bottom:calc(10px + var(--safe-b))}
 .ride[data-phase=running] .ride-controls{min-width:min(30vw,280px)}
 .ride[data-phase=running] .ride-act{grid-template-columns:minmax(0,1fr) auto;align-items:center}
@@ -737,7 +790,7 @@ body[data-workspace=live] .app-header{display:none}
 .ride .field-shape,.ride h1{display:inline;font-size:2.25rem}.ride .field-shape{margin-left:.3em}
 .ride-plan{padding-top:0}
 }
-@media(max-height:700px) and (orientation:portrait){#rideHill{height:16dvh}.ride-power dd{font-size:min(38vw,24dvh)}.ride-left dd,.ride-target dd{font-size:2.9rem}}
+@media(max-height:760px) and (orientation:portrait){#rideHill{--tall:16dvh}.ride-power dd{font-size:min(38vw,24dvh)}.ride-left dd,.ride-target dd{font-size:2.9rem}}
 .result-field{height:clamp(340px,54dvh,560px);padding-top:calc(var(--safe-t) + clamp(28px,7vh,84px))}
 #rideResultHill{position:absolute;inset:auto 0 0;height:46%}
 #rideResultHill .hill-done{display:none}
@@ -787,7 +840,7 @@ body[data-ride-controls] .recovery{display:none}
 #liveIntensity{min-width:3.7em}
 .ride-tune .quiet{padding-inline:0}
 }
-@media(max-height:600px) and (orientation:portrait){#rideHill{height:11dvh}#rideResultHill{height:38%}.ride-act{padding-block:var(--s3) calc(var(--s3) + var(--safe-b))}.ride-power dd{font-size:min(36vw,21dvh)}}
+@media(max-height:600px) and (orientation:portrait){#rideHill{--tall:11dvh}#rideResultHill{height:38%}.ride-act{padding-block:var(--s3) calc(var(--s3) + var(--safe-b))}.ride-power dd{font-size:min(36vw,21dvh)}}
 .ride:not([data-phase=running],[data-phase=paused],[data-phase=stopping]) #rideFloat{display:none}
 @media(max-width:599px){#rideFloat{display:none}}
 .float{height:100dvh;min-height:0;overflow:hidden;display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:var(--t);color:var(--i);user-select:none;-webkit-user-select:none;transition:background-color .8s}
@@ -1375,6 +1428,7 @@ input[type=checkbox]:checked::before{background:HighlightText}
 </div>
 
 </main>
+<script>frBoot.hold('frKernels',true)</script>
 <script id="frKernels">'use strict';
 const FR_PDC_DURATIONS = Object.freeze([5, 15, 60, 180, 300, 1200, 3600, 10800]);
 function frBestMeanPower(rows, durations = FR_PDC_DURATIONS) {
@@ -2293,7 +2347,9 @@ steadyComparable: frSteadyComparable,
 };
 }
 </script>
-<script>'use strict';
+<script>frBoot.hold('frApp',typeof frBestEfforts==='function')</script>
+<script id="frApp">'use strict';frBoot.begun=true;
+'use strict';
 var frUiReady=false;
 var frPlanTarget=null;
 let frLivePlanAlternative=null;
@@ -7127,9 +7183,9 @@ if (plan && plan.left > 0.1) break;
 if (!best || best.run.seconds > FR_PLAN_LONGEST) return null;
 const {run, watts} = best, {error, basis} = able(run.seconds), scaled = (share) => ride(along(watts.map((w) => w * share))), climbs = frRouteClimbs(land);
 const lasting = Math.min(1, able(Math.max(1800, run.seconds)).power / run.strain);
-const paces = FR_PLAN_PACES.map((share) => ({share, run: share === 1 ? run : scaled(share * lasting)})).filter((x) => x.run).map(({share, run: r}) => {
+const paces = FR_PLAN_PACES.map((share) => ({share, scale: share === 1 ? 1 : share * lasting})).map((x) => ({...x, run: x.scale === 1 ? run : scaled(x.scale)})).filter((x) => x.run).map(({share, scale, run: r}) => {
 const mean = (inside) => { let sum = 0, n = 0; r.used.forEach((power, i) => { if (inside(r.at[i + 1])) { sum += power; n++; } }); return n >= 30 ? Math.round(sum / n) : null; };
-return {share, seconds: r.seconds, power: Math.round(r.power), climbs: climbs.map((c) => mean((at) => at > c.start && at <= c.start + c.metres)),
+return {share, scale, seconds: r.seconds, power: Math.round(r.power), climbs: climbs.map((c) => mean((at) => at > c.start && at <= c.start + c.metres)),
 flat: mean((at) => Math.abs(frRouteAt(land, at).slope) <= 0.01), trail: {every: 2, at: r.at.filter((_, i) => i % 2 === 0 || i === r.at.length - 1)}};
 });
 return {low: scaled(1 + FR_RANGE * error).seconds, high: basis === 'least' ? null : scaled(1 - FR_RANGE * error)?.seconds ?? null, strain: Math.round(run.strain), watts, paces,
@@ -8227,6 +8283,30 @@ const FR_ROUTE_FEEL_KEY='freeride-route-feel';
 const FR_ROUTE_FLAT=frRouteLand({name:'',step:500,base:1000,rise:[0,0,0,0]});
 let frRouteRide=null;
 function frRouteFeel(){try{const v=Number(localStorage.getItem(FR_ROUTE_FEEL_KEY));return [.25,.5,.75,1].includes(v)?v:.5;}catch{return .5;}}
+const FR_ROUTE_TRAINER_KEY='freeride-route-trainer';
+function frRouteTrainer(){try{return localStorage.getItem(FR_ROUTE_TRAINER_KEY)??(localStorage.getItem(FR_ROUTE_FEEL_KEY)?'grade':'hold');}catch{return 'hold';}}
+const FR_ROUTE_POWER_KEY='freeride-route-power';
+const frRouteHeld=times=>times.filter(t=>t.share<=.75);
+function frRoutePower(times){
+let share=.6;
+try{share=Number(localStorage.getItem(FR_ROUTE_POWER_KEY))||share;}catch{}
+return frRouteHeld(times).find(t=>t.share===share)??frRouteHeld(times).find(t=>t.share===.6)??null;
+}
+function frRouteHoldFor({route,task},land){
+const floor=Math.max(50,frRoutePaceWatts(.35));
+if(task)return ()=>task.watts;
+const pace=frRoutePower(frRoutePaces(route).times),plan=pace?.scale?frRoutePlanNow(route):null;
+if(!plan){const watts=frRoutePaceWatts(pace?.share??.6);return ()=>watts;}
+return metre=>{
+const x=Math.min(plan.watts.length-1,metre/land.step),i=Math.min(plan.watts.length-2,Math.floor(x));
+return Math.max(floor,(plan.watts[i]+(plan.watts[i+1]-plan.watts[i])*(x-i))*pace.scale);
+};
+}
+function frRouteHold(){
+const ride=frRouteNow();
+if(!ride?.hold)return null;
+return Math.round((ride.end===null||workout.task?ride.hold(ride.at):frRoutePaceWatts(.45))/5)*5;
+}
 const FR_ROUTE_MATE_KEY='freeride-route-mate',FR_ROUTE_PACES=[[.6,'Locker','Easy'],[.75,'Zügig','Brisk'],[.9,'Hart','Hard']];
 let frRouteMate=null;
 function frRouteMateChoice(){try{const v=localStorage.getItem(FR_ROUTE_MATE_KEY);return v==='none'||FR_ROUTE_PACES.some(([share])=>String(share)===v)?v:'best';}catch{return 'best';}}
@@ -8265,7 +8345,7 @@ at+=(row.speed||0)/3.6*Math.max(0,Math.min(5,row.elapsed-last));last=row.elapsed
 if(end===null&&at>=land.length)end=row.elapsed;
 }
 if(!active)frRouteMateCall(workout).then(()=>frPaintRide(),error=>console.warn('Strecke ohne Begleitung',error));
-return {session:sessionId,id:workout.id,land,climbs:frRouteClimbs(land),mass:frRouteMass(riderProfile?.weight),at:Math.min(at,land.length),speed:0,slope:frRouteAt(land,at).slope,end};
+return {session:sessionId,id:workout.id,land,climbs:frRouteClimbs(land),mass:frRouteMass(riderProfile?.weight),at:Math.min(at,land.length),speed:0,slope:frRouteAt(land,at).slope,end,hold:workout.hold?frRouteHoldFor(workout,land):null};
 }
 function frRouteNow(){
 if(!workout?.route)return null;
@@ -8280,14 +8360,14 @@ Object.assign(ride,frRouteStep(ride.land,ride,watts,ride.mass,seconds));
 if(ride.at>=ride.land.length)ride.end=Math.floor(elapsed);
 }else ride.speed=frRouteStep(FR_ROUTE_FLAT,{at:0,speed:ride.speed},watts,ride.mass,Math.min(5,seconds)).speed;
 ride.slope=ride.end===null?frRouteAt(ride.land,ride.at).slope:0;
-if(!demo)frSetGrade(ride.slope*100*frRouteFeel());
+if(!demo&&!ride.hold)frSetGrade(ride.slope*100*frRouteFeel());
 }
 const frRouteSpeed=()=>workout?.route&&frRouteRide?.session===sessionId?Math.round(frRouteRide.speed*360)/100:null;
 const frRouteRolling=stoppedFor=>!!workout?.route&&frRouteRide?.speed>1&&(stoppedFor<10000||frRouteRide.slope<-.01);
 const frRouteDemoWatts=ftp=>{const slope=frRouteNow()?.slope??0;return workout.task?workout.task.watts*(slope<-.025?.4:slope>.03?1.15:1):ftp*(slope<-.025?.12:Math.max(.55,Math.min(1.02,.68+slope*4.5)));};
 function frRouteRecord(){
 if(!workout?.route||!rows.length)return {};
-const ride=frRouteNow(),{land}=ride,aim=frRouteMate?.id===ride.id?frRouteMate.pace:null;
+const ride=frRouteNow(),{land}=ride,aim=!ride.hold&&frRouteMate?.id===ride.id?frRouteMate.pace:null;
 return {route:{id:workout.id.slice(6),length:land.length,up:land.up,ridden:Math.round(ride.at),seconds:ride.end,...(aim?{aim:Math.round(aim.seconds)}:{}),
 climbs:frRouteSplits(rows,ride.climbs).map(s=>[s.start,s.metres,Math.round(s.gain),s.seconds,s.watts===null?null:Math.round(s.watts),aim?.climbs?.[ride.climbs.findIndex(c=>c.start===s.start)]??null])}};
 }
@@ -13162,14 +13242,14 @@ return frRouteBuild(points,name||frImportName(file.name));
 }catch(error){first??=error;}
 throw first||frActivityFiles.fail('format');
 }
-function frRouteWorkout(id,route,task=null){
+function frRouteWorkout(id,route,task=null,hold=false){
 const known=byId.get('ROUTE-'+id);
-if(known?.route===route&&!known.task&&!task)return known;
-const w={id:'ROUTE-'+id,name:route.name,category:'Freies Training',type:'free',route,...(task?{task}:{}),blocks:[[36000,null,null]],window:[0,36000],duration:36000,intensity:0,tss:0,desc:''};
+if(known?.route===route&&!known.task&&!task&&!!known.hold===hold)return known;
+const w={id:'ROUTE-'+id,name:route.name,category:'Freies Training',type:'free',route,...(task?{task}:{}),...(hold?{hold}:{}),blocks:[[36000,null,null]],window:[0,36000],duration:36000,intensity:0,tss:0,desc:''};
 byId.set(w.id,w);
 return w;
 }
-if ('serviceWorker' in navigator && location.protocol === 'https:') {
+if (navigator.serviceWorker && location.protocol === 'https:') try {
 let touched = false, requested = false, lastCheck = Date.now();
 for (const type of ['pointerdown', 'keydown']) addEventListener(type, () => { touched = true; }, {capture: true, once: true});
 void navigator.locks?.request('freeride-offen', {mode: 'shared'}, () => new Promise(() => {})).catch(() => {});
@@ -13208,7 +13288,7 @@ registration.update().catch(() => {});
 };
 const begin = () => void start().catch(() => {});
 if (document.readyState === 'complete') begin(); else addEventListener('load', begin, {once: true});
-}
+} catch (error) { console.warn('FreeRide-Aktualisierung:', error); }
 const FR_PROFILE_CACHE_KEY = 'freeride-performance-profile-v1';
 const FR_REGISTER_CACHE_KEY = 'freeride-ride-register-v1';
 async function frLoadRideDigests() {
@@ -15561,11 +15641,24 @@ if(select.selectedIndex<0)select.value='none';
 return frUiEl('label',{class:'list-row'},frUiEl('strong',{text:name}),select,note);
 };
 const mate=frUiEl('small',{text:frLang('Eine zweite Scheibe fährt mit. Oben steht, wie weit du vorn oder zurück liegst.','A second disc rides along. The top line says how far ahead or behind you are.')+(times[0]?.climbs?.length?frLang(' Bei einer Leistung steht am Anstieg auch, wie viel Watt passen.',' With a power it also says how many watts suit each climb.'):'')});
-nodes.push(frUiEl('div',{},frUiEl('h3',{text:frLang('Für die Fahrt','For the ride')}),frUiEl('div',{class:'list'},
-task?frUiEl('div',{class:'list-row'},frUiEl('strong',{text:frLang('Begleitung','Pacer')}),frUiEl('span',{class:'value num',text:task.watts+' W'}),frUiEl('small',{text:frLang('Der Ring fährt gleichmäßig so, wie deine Einheit geplant ist. Bleib in seiner Nähe.','The ring rides evenly, as your session is planned. Stay close to it.')})):
-choice(frLang('Begleitung','Pacer'),mate,frRouteMateChoice(),[['best',frLang('Deine Bestzeit','Your best time')],...times.map(t=>[t.share,t.name]),['none',frLang('Niemand','Nobody')]],FR_ROUTE_MATE_KEY),
-choice(frLang('Steigung am Trainer','Gradient on the trainer'),frUiEl('small',{text:frLang('Wie schwer sich das anfühlt, bestimmt dein Trainer. Weniger hilft, wenn dir die Gänge ausgehen. Dein Tempo auf der Strecke bleibt gleich.','How hard that feels is up to your trainer. Less helps when you run out of gears. Your speed on the route stays the same.')}),
-frRouteFeel(),[[.25,frLang('Ein Viertel','A quarter')],[.5,frLang('Die Hälfte','Half')],[.75,frLang('Drei Viertel','Three quarters')],[1,frLang('Ganz','Full')]],FR_ROUTE_FEEL_KEY))));
+const note=(de,en)=>frUiEl('small',{text:frLang(de,en)}),fixed=(name,value,small)=>frUiEl('div',{class:'list-row'},frUiEl('strong',{text:name}),frUiEl('span',{class:'value num',text:value}),small);
+const pacer=task?fixed(frLang('Begleitung','Pacer'),task.watts+' W',note('Der Ring fährt gleichmäßig so, wie deine Einheit geplant ist. Bleib in seiner Nähe.','The ring rides evenly, as your session is planned. Stay close to it.')):
+choice(frLang('Begleitung','Pacer'),mate,frRouteMateChoice(),[['best',frLang('Deine Bestzeit','Your best time')],...times.map(t=>[t.share,t.name]),['none',frLang('Niemand','Nobody')]],FR_ROUTE_MATE_KEY);
+const power=task?fixed(frLang('Leistung','Power'),task.watts+' W',note('Gleichmäßig, wie deine Einheit geplant ist. Unterwegs änderst du sie mit + und −.','Even, as your session is planned. Change it on the way with + and −.')):
+frRoutePower(times)?choice(frLang('Leistung','Power'),note('Im Mittel über die Strecke. Unterwegs änderst du sie mit + und −.','The mean over the route. Change it on the way with + and −.'),frRoutePower(times).share,frRouteHeld(times).map(t=>[t.share,t.name]),FR_ROUTE_POWER_KEY):null;
+const feel=choice(frLang('Steigung am Trainer','Gradient on the trainer'),note('Wie schwer sich das anfühlt, bestimmt dein Trainer. Weniger hilft, wenn dir die Gänge ausgehen. Dein Tempo auf der Strecke bleibt gleich.','How hard that feels is up to your trainer. Less helps when you run out of gears. Your speed on the route stays the same.'),
+frRouteFeel(),[[.25,frLang('Ein Viertel','A quarter')],[.5,frLang('Die Hälfte','Half')],[.75,frLang('Drei Viertel','Three quarters')],[1,frLang('Ganz','Full')]],FR_ROUTE_FEEL_KEY);
+const told=frUiEl('small'),gears=choice(frLang('Schalten','Shifting'),told,frRouteTrainer(),[['hold',frLang('Nicht nötig','Not needed')],['grade',frLang('Wie draußen','As outdoors')]],FR_ROUTE_TRAINER_KEY),pick=gears.querySelector('select');
+const settle=()=>{
+const hold=pick.value==='hold';
+frUiText(told,!hold?frLang('Der Trainer bildet die Steigung nach. Du brauchst Gänge.','The trainer copies the gradient. You need gears.'):
+task||!times[0]?.scale?frLang('Der Trainer hält die Leistung. Ein Ritzel genügt.','The trainer holds the power. One sprocket is enough.'):
+frLang('Der Trainer hält die Leistung, bergauf mehr und bergab weniger. Ein Ritzel genügt.','The trainer holds the power, more uphill and less downhill. One sprocket is enough.'));
+if(power)power.hidden=!hold;
+feel.hidden=hold;pacer.hidden=hold&&!!task;
+};
+pick.addEventListener('change',settle);settle();
+nodes.push(frUiEl('div',{},frUiEl('h3',{text:frLang('Für die Fahrt','For the ride')}),frUiEl('div',{class:'list'},gears,power,feel,pacer)));
 nodes.push(frUiEl('details',{},frUiEl('summary',{text:frLang('Wie das Tempo entsteht','Where the speed comes from')}),frUiEl('div',{},
 frUiEl('p',{text:frLang('Aus deiner Leistung, deinem Gewicht und der Steigung, dazu Rollwiderstand, Luft und Antrieb. Für Rad, Reifen und Haltung gelten feste Annahmen: 9 kg, Hände an den Bremsgriffen, kein Wind. Bergab bremst FreeRide bei 70 km/h.','From your power, your weight and the gradient, plus rolling resistance, air and drive losses. Bicycle, tyres and position are fixed assumptions: 9 kg, hands on the hoods, no wind. Downhill FreeRide brakes at 70 km/h.')}),
 frUiEl('ul',{},frUiEl('li',{},frUiEl('a',{href:'https://doi.org/10.1123/jab.14.3.276',target:'_blank',rel:'noopener noreferrer',text:'Martin et al., J Appl Biomech 1998'}))))));
@@ -15620,9 +15713,10 @@ const frRouteRides=async()=>(await frArchive.heads()).filter(h=>h.route&&!h.demo
 function frRouteRideStart(id,route,task=null){
 if(locked()){goWorkspace('live');return;}
 frPlanTarget=null;
-const w=frRouteWorkout(id,route,task);
+const w=frRouteWorkout(id,route,task,frRouteTrainer()==='hold');
 frRouteRide=frRouteMate=null;
 pick(w.id);goWorkspace('live');frLivePlanAlternative=null;
+if(w.hold)$('intensity').value=100;
 }
 function frRouteRename(id,route){
 const field=frUiEl('input',{type:'text',value:route.name,maxlength:'80','aria-label':frLang('Name der Strecke','Name of the route')}),title=$('routeSheetTitle');
@@ -16204,7 +16298,7 @@ const to=climb.start-route.at,rest=climb.start+climb.metres-route.at,metres=m=>m
 if(to>0)return frLang('Gleich geht es '+metres(climb.metres)+' bergauf, im Schnitt '+frRouteSlope(climb.slope),'Coming up: '+metres(climb.metres)+' uphill, '+frRouteSlope(climb.slope)+' on average')+aim+'.';
 return rest<60?'':frLang('Noch '+metres(rest)+' bis oben',metres(rest)+' to the top')+aim+'.';
 }
-const frRoutePlanned=route=>frRouteMate?.id===route.id?frRouteMate.pace:null;
+const frRoutePlanned=route=>!route.hold&&frRouteMate?.id===route.id?frRouteMate.pace:null;
 const frRouteAim=(route,climb)=>frPlanWatts(frRoutePlanned(route)?.climbs?.[route.climbs.indexOf(climb)]??0);
 function frRouteLevel(route){
 const watts=frRoutePlanned(route)?.flat,to=Math.min(route.land.length,route.at+200);
@@ -16315,6 +16409,15 @@ s.stopOpen=frStopRetryable();
 if(s.phase==='finished'&&(archival||s.stopOpen&&!frRideResultAnyway))s.phase='stopping';
 return s;
 }
+function frRideRoom(){
+const now=document.querySelector('.ride-now'),ground=document.querySelector('.ride-act'),hill=$('rideHill');
+const watch=new ResizeObserver(()=>{
+if(!now.offsetHeight)return hill.style.removeProperty('--room');
+const digits=Math.max(...[...now.querySelectorAll('dd')].map(dd=>{const {top,height}=dd.getBoundingClientRect();return top+height*.8;}));
+hill.style.setProperty('--room',Math.floor(ground.getBoundingClientRect().top-digits-42)+'px');
+});
+for(const part of [$('rideView'),now,ground])watch.observe(part);
+}
 let frRideHill=null,frRideTrace=null,frRideRoad=null,frRideWhole=false;
 const frRideTime=seconds=>fmt(seconds).replace(/^0(?=\d)/,'');
 const frRideWatts=v=>v===null?frLang('frei','free'):String(Math.round(v));
@@ -16364,7 +16467,7 @@ if(done&&$('rideResult').lang!==frLanguage){$('rideResult').lang=frLanguage;frPa
 if(done)return;
 const tone=String(frRideTone(s));
 if(view.dataset.tone!==tone){view.dataset.tone=tone;document.body.dataset.tone=tone;frUiThemeColor();}
-frRideHill??=(()=>{const h=new FrHill($('rideHill'),{radius:15});h.trace=frUiSvg('path',{class:'hill-trace'});h.svg.append(h.trace);return h;})();
+frRideHill??=(()=>{const h=new FrHill($('rideHill'),{radius:15});h.trace=frUiSvg('path',{class:'hill-trace'});h.svg.append(h.trace);frRideRoom();return h;})();
 const route=frRouteNow(),share=route?route.at/route.land.length:workout.type==='free'?null:Math.min(1,s.elapsed/Math.max(1,total()));
 const mate=route&&riding?frRouteMateNow():null;
 frRideHill.show(route?frRoutePicture(workout.route):workout,share,mate?mate.share:null);
@@ -16416,7 +16519,7 @@ Math.round(watts)+frLang(' W im Schnitt',' W on average')+(hr===null?'.':frLang(
 }
 return frEffortNote.text;
 }
-const frRideNeedsFree=s=>ready&&!s.demo&&!s.canGrade&&workout.blocks.some(b=>b[1]===null);
+const frRideNeedsFree=s=>ready&&!s.demo&&!s.canGrade&&frRouteHold()===null&&workout.blocks.some(b=>b[1]===null);
 function frRideMessage(s,riding){
 if(s.warning)return s.warning.text;
 const notice=frRideNotice();
@@ -16424,7 +16527,7 @@ if(!riding){
 if(notice)return notice;
 if(!s.demo&&!ready){const guide=frDeviceGuide();if(!guide.canConnect)return guide.title+'.';}
 if((ready||s.demo)&&$('start').disabled&&!busy)return frLang('Einen Moment, der Speicher wird vorbereitet.','One moment, storage is being prepared.');
-if(frRideNeedsFree(s))return frLang('Dieser Trainer kann nur feste Leistung vorgeben. Für diese Fahrt reicht das nicht.','This trainer can only hold a set power. That is not enough for this ride.');
+if(frRideNeedsFree(s))return workout.route?frLang('Dieser Trainer kann keine Steigung. Stell bei der Strecke „Schalten“ auf „Nicht nötig“.','This trainer cannot do gradients. Set “Shifting” to “Not needed” for the route.'):frLang('Dieser Trainer kann nur feste Leistung vorgeben. Für diese Fahrt reicht das nicht.','This trainer can only hold a set power. That is not enough for this ride.');
 return s.demo?frLang('Demo mit simulierten Werten. Der Trainer wird nicht gesteuert.','Demo with simulated values. The trainer is not controlled.'):'';
 }
 if(s.phase==='paused')return s.pauseReason==='auto'?frLang('Automatisch pausiert.','Paused automatically.'):safetyLatched?$('status').textContent:notice;
@@ -16472,7 +16575,7 @@ function frPaintRideNumbers(s){
 const a=at(s.elapsed),free=workout.type==='free',next=workout.blocks[a.i+1],route=frRouteNow();
 frUiText($('rideClock'),free?[frRideTime(s.elapsed),frRouteGap()].filter(Boolean).join(' · '):frRideTime(s.elapsed)+' / '+frRideTime(total()));
 frUiText($('ridePower'),s.power===null?'–':String(Math.round(s.power)));
-frUiText($('ridePowerLabel'),frLang('Watt','Watts')+(workout.task?frLang(' · bis ',' · up to ')+workout.task.most:''));
+frUiText($('ridePowerLabel'),frLang('Watt','Watts')+(route&&s.target!==null?frLang(' · Ziel ',' · target ')+Math.round(s.target):workout.task?frLang(' · bis ',' · up to ')+workout.task.most:''));
 $('ridePower').toggleAttribute('data-long',Math.round(s.power)>999);
 if(s.phase!=='stopping'||s.target!==null){const [label,value]=frRideGoal(s);frUiText($('rideTargetLabel'),label);frUiText($('rideTarget'),value);}
 frUiText($('rideLeft'),frRideTime(free?s.elapsed:Math.ceil(a.left)));
@@ -16488,7 +16591,7 @@ const nextWatts=next&&next[1]!==null?Math.round(target(Math.min(total()-.001,s.e
 frUiText($('rideNext'),!next?frLang('Ende','End'):next[1]===null?frLang('frei','free'):nextWatts+(nextWatts>999?'':' W'));
 $('rideNext').parentNode.classList.toggle('soon',s.phase==='running'&&!!next&&a.left<=5);
 $('rideNext').parentNode.style.visibility=free&&!route?'hidden':'';
-$('rideTune').hidden=!!workout.type;
+$('rideTune').hidden=!!workout.type&&!route?.hold;
 $('skipBlock').hidden=!next;
 frUiText($('liveIntensity'),Math.round(Number($('intensity').value)||100)+' %');
 if(route)frPaintRouteNumbers(route);
@@ -17746,6 +17849,8 @@ setWorkspace('today');
 frRouteView='today';frRememberRoute('today',true);
 frPaintToday();
 render();
-</script>
+
+frBoot.done=true;</script>
+<script>frBoot.end()</script>
 </body>
 </html>
