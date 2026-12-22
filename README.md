@@ -5,6 +5,7 @@ Indoor-Radtraining im Browser: planen, fahren und auswerten, ohne Konto und ohne
 **[FreeRide öffnen](https://rodriguesdbg.github.io/freeride/)**
 
 - **Trainer und Sensoren:** Chrome oder Edge auf Mac und Windows, Chrome auf Android, der Browser Bluefy auf iPhone und iPad. Nach einem Verbindungsabbruch verbindet FreeRide sich wieder, die Fahrt setzt du selbst fort. Beta, noch nicht mit echten Trainern geprüft.
+- **Strecken:** Eigene Strecken (GPX, TCX, FIT) oder eine der eingebauten fahren. Der Trainer stellt die Steigung nach, wenn er das kann. Das Tempo ist berechnet, nicht gemessen.
 - **Safari auf iPhone und iPad:** Geeignet für Kalender, Katalog, Verlauf und Demo. Safari lässt keine Bluetooth-Geräte zu.
 - **Offline:** Die Seite einmal online laden, danach startet sie auch ohne Verbindung.
 - **Daten sichern:** Trainingsdaten liegen nur im Browser-Speicher. Sichere sie regelmäßig über „Einstellungen → Geräte & Sicherung“, bevor du Browserdaten löschst oder das Gerät wechselst.
