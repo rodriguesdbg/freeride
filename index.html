@@ -157,7 +157,7 @@ svg{display:block}
 .num{font-feature-settings:'tnum'}
 .muted{color:var(--ink-2)}
 .eyebrow{color:var(--ink-2);font-size:.9375rem}
-.sr-lang,.sr{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.sr{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 :focus{outline:none}
 :focus-visible{outline:2px solid currentColor;outline-offset:3px;border-radius:4px}
 h1:focus-visible,h2:focus-visible,h3:focus-visible,[role=group]:focus-visible,[tabindex="-1"]:not(button):focus-visible{outline:none}
@@ -167,7 +167,6 @@ button:active:not(:disabled){transform:scale(.985)}
 button:disabled{opacity:.38;cursor:default}
 button.primary,.btn.primary{background:var(--ink);color:var(--on-ink);font-weight:560;min-height:52px;padding:12px 26px;font-size:1rem}
 button.quiet,.btn.quiet{background:none;padding-inline:0;color:var(--ink-2);min-height:44px}
-button.danger,.btn.danger{color:var(--danger)}
 button.icon{width:44px;padding:0;background:none;flex:none}
 button.icon svg{width:22px;height:22px}
 @media(hover:hover){button:hover:not(:disabled),.btn:hover{background:var(--line)}button.primary:hover:not(:disabled),.btn.primary:hover{background:var(--ink);opacity:.86}button.quiet:hover:not(:disabled),button.icon:hover:not(:disabled){background:none;color:var(--ink)}}
@@ -407,7 +406,6 @@ body:has(.hint.show) .view{padding-bottom:calc(var(--s8) + var(--tabs) + var(--m
 .plan-day h2 .shape,.sheet-field .shape,.tile .shape{font-weight:420;opacity:max(.82,var(--soft));font-feature-settings:'tnum'}
 .plan-day .primary{width:100%;justify-content:space-between}
 .plan-day .primary span+span{opacity:.7;font-weight:440}
-.plan-day .facts-line{color:var(--ink-2);font-feature-settings:'tnum'}
 .plan-tile{position:relative;height:104px;background:var(--t);border-radius:var(--r-s);overflow:hidden}
 .plan-tile .hill-mark{position:absolute;inset:auto 0 0;height:78%}
 .plan-tile .hill-mark path{fill:var(--h)}
@@ -540,7 +538,10 @@ label.plan-goal svg{display:inline-block;width:.62em;height:.62em;margin-left:.2
 .search input{border-radius:var(--r);background:var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22' fill='none' stroke='%23808588' stroke-width='1.7' stroke-linecap='round'%3E%3Ccircle cx='10' cy='10' r='5.5'/%3E%3Cpath d='m14.2 14.2 3.8 3.8'/%3E%3C/svg%3E") 12px center/22px no-repeat;padding-left:42px}
 .planning{display:flex;align-items:center;justify-content:space-between;gap:var(--s4);background:var(--ink);color:var(--bg);border-radius:var(--r);padding:6px 18px;margin-bottom:var(--s5)}
 .planning button{color:inherit;opacity:.8}
-.kinds-row{display:flex;align-items:center;justify-content:space-between;gap:var(--s5);margin-bottom:clamp(24px,3vw,44px);border-bottom:1px solid var(--line)}
+.gallery-about{display:flex;align-items:center;justify-content:space-between;gap:var(--s4);min-height:44px;margin:calc(-1*var(--s3)) 0 clamp(20px,2.6vw,36px)}
+.gallery-about p{color:var(--ink-2);max-width:40em;text-wrap:pretty}
+.view-head:has(+*+.gallery-about:not([hidden])){margin-bottom:var(--s4)}
+.gallery-about[hidden]+.gallery{padding-top:clamp(4px,1.2vw,20px)}
 .kinds{display:flex;gap:clamp(13px,1.2vw,20px);overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}
 .kinds::-webkit-scrollbar{display:none}
 .kinds button{flex:none;background:none;border-radius:0;padding:0;min-height:52px;color:var(--ink-2);font-weight:500;gap:9px;box-shadow:inset 0 -2px 0 transparent}
@@ -548,34 +549,35 @@ label.plan-goal svg{display:inline-block;width:.62em;height:.62em;margin-left:.2
 .kinds button[aria-pressed=true]{color:var(--ink);box-shadow:inset 0 -2px 0 var(--ink)}
 .kinds button:active:not(:disabled){transform:none}
 .kinds [data-tone]::before{content:'';width:10px;height:10px;background:var(--m)}
-.kinds-row select{width:auto;flex:none;background-color:transparent;color:var(--ink-2);font-size:.9375rem;padding:0 26px 0 0;background-position:right 0 center}
-.own-way{margin:calc(var(--s4)*-1) 0 var(--s4)}
-.route-intro{margin:calc(var(--s4)*-1) 0 var(--s5);max-width:40em}
+.gallery-about select{width:auto;flex:none;background-color:transparent;color:var(--ink-2);font-size:.9375rem;padding:0 26px 0 0;background-position:right 0 center}
+.route-intro{margin:calc(-1*var(--s4)) 0 var(--s4)}
 #routeSheetScroll h3+.list{margin-top:var(--s3)}
 #routeSheetScroll .list+p{margin-top:var(--s2)}
 #routeSheetScroll>.lead{margin:0}
 #routeSheetScroll label.list-row>small{grid-column:1/-1}
 #routeSheetTitle input{font:inherit;letter-spacing:inherit;width:100%;padding:0;min-height:0;background:none;border:0;border-bottom:1px solid currentColor;border-radius:0}
-#rideResultRoute:not(:empty){margin-top:var(--s5)}
+#rideResultRoute:not(:empty),#rideResultCheck{margin-top:var(--s5)}
 :is(.route-best,#routeBest):empty{display:none}
-.kind{margin-bottom:clamp(36px,5vw,72px)}
-.kind-head{display:flex;align-items:baseline;justify-content:space-between;gap:var(--s4);margin-bottom:var(--s4)}
-.kind-head p{color:var(--ink-2);margin-top:4px}
-.kind-head button{flex:none}
+.kind{margin-bottom:clamp(32px,4vw,56px)}
+.kind h2{margin-bottom:var(--s4)}
+.kind .tiles+h2{margin-top:clamp(32px,4vw,56px)}
+.tiles.index{grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(8px,1vw,14px)}
+.index .tile{aspect-ratio:1.35}
+.index .hill-mark{height:48%}
 .tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(10px,1.5vw,20px)}
 .lengths{margin-bottom:clamp(28px,3vw,44px)}
 .lengths h2{font-size:1rem;font-weight:560;letter-spacing:-.01em;margin-bottom:12px}
 .lengths h2+p{margin:-8px 0 14px;font-size:.875rem}
 .hidden-by-time{display:flex;flex-wrap:wrap;align-items:center;gap:4px var(--s4);margin-top:var(--s5);color:var(--ink-2)}
 .hidden-by-time button{background:none;padding:0;color:var(--ink);font-weight:560}
-.kinds-row select.on{color:var(--ink);font-weight:560}
+.gallery-about select.on{color:var(--ink);font-weight:560}
 .versions{display:grid;gap:10px}
 .version{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px var(--s4)}
 .version .seg button{min-width:58px;font-feature-settings:'tnum'}
 @media(max-width:640px){.version .seg button{min-width:50px;padding-inline:8px}}
 #workoutCadence{border:0;min-height:44px;padding:0}#workoutCadence strong{font-weight:inherit}
 .versions+#workoutCadence{margin-top:calc(10px - var(--s5))}
-.tile{position:relative;display:block;aspect-ratio:1.22;min-height:6rem;padding:0;overflow:hidden;text-align:left;background:var(--t);color:var(--i);border-radius:var(--r-s);font-weight:440;content-visibility:auto;contain-intrinsic-size:auto 220px}
+.tile{width:100%;position:relative;display:block;aspect-ratio:1.22;min-height:6rem;padding:0;overflow:hidden;text-align:left;background:var(--t);color:var(--i);border-radius:var(--r-s);font-weight:440;content-visibility:auto;contain-intrinsic-size:auto 220px}
 .tile:hover:not(:disabled){background:var(--t)}
 .tile .hill-mark{position:absolute;inset:auto 0 0;height:44%}
 .tile .hill-mark path{fill:var(--h);transition:transform .5s var(--ease);transform-origin:bottom}
@@ -589,26 +591,25 @@ label.plan-goal svg{display:inline-block;width:.62em;height:.62em;margin-left:.2
 .rows .list-row{grid-template-columns:12px minmax(0,1fr) auto}
 .rows .list-row>:nth-child(n+3){grid-column:auto}
 .rows .list-row i{width:12px;height:12px;background:var(--m)}
-.series-intro{margin:calc(var(--s2)*-1) 0 var(--s5);max-width:40em}
 #workoutSeries .hill-mark{height:56%}
 .step-disc{position:absolute;left:calc(var(--x)*100%);bottom:calc(var(--y)*56%);width:16px;height:16px;margin-left:-8px;border-radius:50%;background:var(--i)}
-.view-head #workoutTime{width:auto;flex:none;margin-left:auto;padding-right:34px}
 #workoutTime.on{font-weight:560}
-.kinds[data-left]{--faded:24px}
-.kinds[data-more]{mask-image:linear-gradient(90deg,transparent,#000 var(--faded,0px),#000 calc(100% - 24px),transparent);padding-right:24px}
-@media(min-width:1000px) and (max-width:1399px){.kinds-row .kinds{gap:12px;font-size:.9375rem}.kinds-row .kinds button{gap:7px;font-size:inherit}}
-@media(max-width:1259px){.kinds{mask-image:linear-gradient(90deg,transparent,#000 var(--faded,0px),#000 calc(100% - 24px),transparent);padding-right:24px}}
 @media(max-width:1000px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}.slim{grid-template-columns:repeat(4,minmax(0,1fr))}}
-@media(min-width:761px){.courses{grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(8px,1vw,14px)}.courses .tile{aspect-ratio:1.1}}
-@media(min-width:761px) and (max-width:1000px){.kind .tile:nth-child(4){display:none}}
+.tiles.known{grid-template-columns:minmax(0,1fr);margin-bottom:var(--s6)}
+.known .tile{aspect-ratio:auto;height:clamp(150px,17vw,230px)}
+@media(min-width:1001px){.slim{grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(8px,1vw,14px)}}
+@media(min-width:761px){.courses{grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(8px,1vw,14px)}.slim .tile{aspect-ratio:1.1}}
+@media(min-width:761px) and (max-width:1000px){#workoutsToday .tile:nth-child(4){display:none}}
 @media(max-width:760px){
 .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
 .slim{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .slim .tile{aspect-ratio:1.06}
-.kind .tiles{display:flex;overflow-x:auto;scroll-snap-type:x proximity;margin-inline:calc(var(--gutter)*-1);padding-inline:var(--gutter);scroll-padding-inline:var(--gutter);scrollbar-width:none}
-.kind .tiles::-webkit-scrollbar{display:none}
-.kind .tile{flex:0 0 43vw;scroll-snap-align:start}
-.kinds-row{gap:var(--s3);margin-inline:calc(var(--gutter)*-1);padding-left:var(--gutter);padding-right:var(--gutter)}
+.tiles.index{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.index .tile{aspect-ratio:1.7;min-height:5.5rem}
+.index .tile:last-child:nth-child(odd){grid-column:1/-1;aspect-ratio:auto}
+#workoutsToday .tiles{display:flex;overflow-x:auto;scroll-snap-type:x proximity;margin-inline:calc(var(--gutter)*-1);padding-inline:var(--gutter);scroll-padding-inline:var(--gutter);scrollbar-width:none}
+#workoutsToday .tiles::-webkit-scrollbar{display:none}
+#workoutsToday .tile{flex:0 0 43vw;scroll-snap-align:start}
 .kinds{gap:16px}
 }
 .sheet{padding:0;width:min(680px,100vw);overflow:hidden}
@@ -947,7 +948,7 @@ dialog:not(.sheet)>.ride-mini{margin:var(--s5) calc(-1*var(--s5)) calc(-1*(var(-
 @media(max-width:760px){.ride-mini{--under:var(--safe-b)}}
 @media(max-width:359px){.ride-mini .primary{min-width:92px;padding-inline:14px}.ride-mini dl{column-gap:16px}.mini-row{gap:var(--s2)}}
 @media(min-width:761px){body>.ride-mini{--pad:var(--safe-b);padding-bottom:var(--pad)}}
-body[data-ride-mini] :is(#todayView .field-act,#todayLinks,.plan-day>:is(.primary,.links),.plan-day .list:has(select),.plan-links,#workoutGallery>.links,#testsOpen,#backup,#devicesOpen,#transferOpen,#workoutSheetFoot,#routeSheetFoot,#rideSheetFoot){display:none!important}
+body[data-ride-mini] :is(#todayView .field-act,#todayLinks,.plan-day>:is(.primary,.links),.plan-day .list:has(select),.plan-links,#workoutGallery>.links,#workoutKinds :is([data-kind=free],[data-kind=new]),#testsOpen,#backup,#devicesOpen,#transferOpen,#workoutSheetFoot,#routeSheetFoot,#rideSheetFoot){display:none!important}
 .form-top{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,3fr) minmax(0,5fr);gap:var(--s5) clamp(28px,4vw,72px);align-items:start;margin-bottom:clamp(32px,4vw,56px)}
 .form-top .muted{max-width:22em}
 .insights{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:0 clamp(28px,4vw,72px);margin-bottom:clamp(36px,5vw,72px)}
@@ -1030,6 +1031,9 @@ body[data-ride-mini] :is(#todayView .field-act,#todayLinks,.plan-day>:is(.primar
 .ride-copy small{color:var(--ink-2);font-weight:440}
 .ride-time{font-size:1.0625rem;font-weight:500}
 .tests-note{max-width:44em;margin-bottom:var(--s6)}
+#testsList{grid-template-columns:repeat(3,minmax(0,1fr))}
+#cpPanel .tiles{margin-block:var(--s4)}
+@media(max-width:760px){#testsPane .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}#testsList .tile:first-child{grid-column:1/-1;aspect-ratio:2.4}}
 #testsPane .form-side{margin-top:var(--s6)}
 :is(#rideDialog,#reviewDialog) .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(max(5.2rem,(100% - 2*var(--s6))/3 - 1px),1fr))}
 #rideDialog .sheet-hill{height:52%;cursor:auto}
@@ -1046,9 +1050,9 @@ body[data-ride-mini] :is(#todayView .field-act,#todayLinks,.plan-day>:is(.primar
 @media(max-width:640px){#rideDialog .sheet-field{height:clamp(200px,26dvh,240px)}#rideDialog .sheet-hill{height:42%}}
 @media(max-width:359px){.ride-row{grid-template-columns:60px minmax(0,1fr) auto}}
 :is([data-tone='6'],[data-tone='7']) .shape{opacity:.96}
-.ride-detail{display:grid;gap:var(--s6)}
+.ride-detail,.sheet-main{display:grid;gap:var(--s6);align-content:start}
 .ride-detail:empty{min-height:420px}
-.ride-detail>*{min-width:0}
+:is(.ride-detail,.sheet-main)>*{min-width:0}
 .ride-detail h3{font-size:1.0625rem;font-weight:560;letter-spacing:-.02em}
 .ride-detail .rows{margin-top:var(--s2)}
 .ride-detail .list-row{min-height:44px;padding-block:6px}
@@ -1094,9 +1098,14 @@ body[data-ride-mini] :is(#todayView .field-act,#todayLinks,.plan-day>:is(.primar
 .settings-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--s6) clamp(40px,8vw,128px);align-items:start}
 .settings-cols h2{font-size:1rem;font-weight:500;letter-spacing:-.01em;color:var(--ink-2);margin:0 0 var(--s3)}
 .settings-cols .list+h2{margin-top:var(--s7)}
-#frFuelWait{margin-top:var(--s3)}
 label.list-row,label.list-row:has(>input){display:grid;gap:2px var(--s4);font-size:1rem;min-height:60px;cursor:pointer}
 .list>details>summary{min-height:60px}
+.list>details>summary>:first-child{margin-right:auto}
+summary .value{color:var(--ink-2);font-size:.9375rem;font-weight:440}
+details[open]>summary .value{visibility:hidden}
+.list>details>div{border-left:2px solid var(--line);padding-left:var(--s4)}
+.list>details>div>:last-child{border-bottom:0}
+.list>details>div>p{padding-block:var(--s3)}
 label.list-row>strong{grid-column:1;grid-row:1}
 label.list-row>small{grid-column:1;grid-row:2}
 label.list-row>:is(input,.unit){grid-column:2;grid-row:1/span 2}
@@ -1119,7 +1128,7 @@ fieldset{border:0;margin:0;padding:0;min-width:0}
 .profile-cols .links{margin-bottom:var(--s4)}
 .zone-head{display:flex;align-items:center;justify-content:space-between;gap:var(--s3);margin-bottom:var(--s2)}
 .zones+.quiet+.zone-head,.zones+.zone-head{margin-top:var(--s6)}
-:is(.list-row,.kinds-row,.zone-head) select:focus-visible{border-color:transparent;outline:2px solid var(--ink);outline-offset:3px}
+:is(.list-row,.gallery-about,.zone-head) select:focus-visible{border-color:transparent;outline:2px solid var(--ink);outline-offset:3px}
 .zone-head select{width:auto;max-width:55%;text-align:right;text-align-last:right;background-color:transparent;color:var(--ink-2);padding:0 26px 0 0;background-position:right 0 center;text-overflow:ellipsis}
 .zone{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:var(--s3);align-items:center;min-height:46px;border-top:1px solid var(--line)}
 .zone i{width:12px;height:12px;background:var(--m)}
@@ -1131,6 +1140,36 @@ fieldset{border:0;margin:0;padding:0;min-width:0}
 @media(max-width:760px){.profile-cols{grid-template-columns:minmax(0,1fr);gap:var(--s7)}.save-bar .primary{flex:1}}
 label.list-row:not(:has(>small))>:is(strong,input,.unit){grid-row:1}
 .licence{margin-top:var(--s4);font:inherit;font-size:13px;line-height:1.5;white-space:pre-line;overflow-wrap:anywhere;color:var(--ink-2)}
+@media(min-width:1000px) and (min-height:600px){
+.sheet.wide{width:min(1180px,100vw - 2*var(--s5));max-height:min(92dvh,920px)}
+.sheet.wide>.sheet-field{height:clamp(240px,36dvh,350px);padding:var(--s6) var(--s6) 0}
+.sheet.wide>.sheet-field :is(h2:not(.field-date),.plan-goal,.edit-name){font-size:clamp(2.5rem,1.6rem + 1.9vw,3.25rem)}
+.sheet.wide>.sheet-scroll{padding:var(--s6);grid-template-columns:minmax(0,1.75fr) minmax(280px,1fr);grid-template-rows:repeat(14,max-content) 1fr;column-gap:clamp(40px,5vw,72px);row-gap:0}
+.sheet.wide>.sheet-scroll>*{grid-column:2;margin-bottom:var(--s5)}
+.sheet.wide>.sheet-scroll>.sheet-main{grid-column:1;grid-row:1/-1}
+.sheet.wide>.sheet-scroll>.sheet-top{grid-column:1/-1;grid-row:1}
+.sheet.wide>.sheet-scroll>.sheet-top~.sheet-main{grid-row:2/-1}
+.sheet.wide>.sheet-scroll:not(:has(>.sheet-main,>.ride-detail)){grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:none}
+.sheet.wide>.sheet-scroll:not(:has(>.sheet-main,>.ride-detail))>*{grid-column:auto}
+.sheet.wide>.sheet-scroll:not(:has(>.sheet-main,>.ride-detail))>:is(.facts,p){grid-column:1/-1}
+.sheet.wide>.sheet-scroll:not(:has(>.sheet-main,>.ride-detail))>.facts{grid-template-columns:repeat(auto-fit,minmax(7rem,1fr))}
+.sheet.wide .chips{align-items:start}
+.sheet.wide .sheet-top>*+p{margin-top:var(--s4)}
+.sheet.wide>.sheet-foot{display:flex;flex-direction:row-reverse;align-items:center;justify-content:space-between;gap:var(--s5);padding:var(--s4) var(--s6)}
+.sheet.wide>.sheet-foot .primary{width:min(360px,40%);order:-1}
+.sheet.wide>.sheet-foot>p:empty{display:none}
+.sheet.wide>.sheet-foot .links{margin:0;justify-content:flex-start;gap:0 var(--s5)}
+.sheet.wide .ride-detail{display:contents}
+.sheet.wide .ride-detail[hidden]{display:none}
+.sheet.wide .ride-detail>*{grid-column:2;margin-bottom:var(--s5)}
+.sheet.wide .ride-detail>.sheet-main{grid-column:1;grid-row:1/-1}
+.sheet.wide .chart svg{height:clamp(240px,36vh,360px)}
+.sheet.wide .review-bars{inset-inline:var(--s6)}
+#reviewBody.sheet-scroll>.sheet-main>section:first-child>h3{margin-top:0}
+#rideDialog.wide{height:92dvh}
+#rideDialog.wide>.sheet-scroll{flex:1}
+:is(#rideDialog,#reviewDialog).wide>.sheet-foot .links{flex:1}
+}
 dialog:not([open]){pointer-events:none}
 @media(max-width:640px){:is(.dialogHead,.sheet-field){touch-action:none}}
 @media(prefers-reduced-motion:no-preference){
@@ -1167,7 +1206,7 @@ dialog:not(.ask):not([open]){opacity:1}
 @media(max-width:640px){@keyframes rise{from{transform:translateY(100%)}}}
 .result-field{animation:land .7s var(--ease)}
 @keyframes land{from{height:100dvh}}
-.view.on:is(#profileSection,#settingsSection,#transferSection,#testsPane){animation:enter .3s var(--ease)}
+.view.on:is(#profileSection,#transferSection,#testsPane){animation:enter .3s var(--ease)}
 @keyframes enter{from{transform:translateX(18px);opacity:0}}
 }
 @media(prefers-contrast:more){
@@ -1222,13 +1261,13 @@ input[type=checkbox]:checked::before{background:HighlightText}
 <div id="calendarGrid" class="month" role="group"></div>
 </div>
 <aside id="planDay" class="plan-day" aria-live="polite"></aside>
-<div class="links plan-links"><button id="frAdaptive" type="button" data-t="Woche anpassen|Adjust the week"></button><button id="plannerOpen" type="button" data-t="Neuer Plan|New plan"></button><button id="rangeActions" type="button" data-t="Abwesenheit eintragen|Add time away"></button><button id="eventActions" type="button" data-t="Event eintragen|Add an event"></button></div>
+<div class="links plan-links"><button id="frAdaptive" type="button" data-t="Woche anpassen|Adjust the week"></button><button id="plannerOpen" type="button" data-t="Neuer Plan|New plan"></button><button id="eventActions" type="button" data-t="Event eintragen|Add an event"></button></div>
 </div>
 </section>
 <section id="workoutsView" class="page view" data-view="catalog" aria-labelledby="workoutsTitle" data-fr-localized>
 <div class="view-head"><h1 id="workoutsTitle" tabindex="-1">Workouts</h1><label class="search"><span class="sr" data-t="Workouts durchsuchen|Search workouts"></span><input id="search" type="search" autocomplete="off" enterkeyhint="search"></label></div>
 <div id="workoutsPlanning" class="planning" hidden><p id="workoutsPlanningText"></p><button id="workoutsPlanningEnd" class="quiet" type="button" data-t="Abbrechen|Cancel"></button></div>
-<div class="kinds-row"><div id="workoutKinds" class="kinds" role="group"></div><select id="workoutTime"></select></div>
+<div id="workoutsAbout" class="gallery-about" hidden><p id="workoutsText"></p><select id="workoutTime"></select></div>
 <div id="workoutGallery" class="gallery"></div>
 <div id="workoutMore" aria-hidden="true"></div>
 </section>
@@ -1266,6 +1305,7 @@ input[type=checkbox]:checked::before{background:HighlightText}
 <div class="page result">
 <div><dl id="rideResultFacts" class="facts"></dl>
 <div id="rideResultRoute"></div>
+<ul id="rideResultCheck" class="findings" hidden></ul>
 <div id="testResult" class="lead" hidden></div><button id="applyFTP" type="button" hidden data-t="Wert für das Profil ansehen|Review value for your profile"></button>
 <div id="rideDebrief" class="debrief" hidden></div>
 <div id="feedbackPanel" hidden><h2 data-t="Wie war es?|How did it feel?"></h2><div id="feedbackChoice" class="chips" role="group"></div><p id="feedbackMessage" class="muted" role="status"></p></div></div>
@@ -1299,13 +1339,10 @@ input[type=checkbox]:checked::before{background:HighlightText}
 <div class="form-grid">
 <div id="testsList" class="tiles" data-fr-localized></div>
 <div class="form-side"><div class="list">
-<details><summary><span data-fr-localized data-t="Rampe und Stufen einstellen|Set up ramp and steps"></span></summary><div>
-<div class="dialogGrid"><label><span data-fr-localized data-t="Start in Watt|Start in watts"></span><input id="rampStart" type="number" min="30" max="500" value="100"></label>
-<label><span data-fr-localized data-t="Mehr je Stufe|Added per step"></span><input id="rampStep" type="number" min="5" max="100" value="20"></label>
-<label><span data-fr-localized data-t="Höchstens|At most"></span><input id="rampMax" type="number" min="50" max="2200" value="600"></label></div>
-<button id="rampConfig" type="button"><span data-fr-localized data-t="Übernehmen|Apply"></span></button></div></details>
-<details id="cpPanel"><summary><span data-fr-localized data-t="Critical Power berechnen|Calculate critical power"></span></summary><div>
+<details><summary><span data-fr-localized data-t="Weitere Tests|More tests"></span></summary><div><div id="testsMore" class="tiles slim" data-fr-localized></div></div></details>
+<details id="cpPanel"><summary><span data-fr-localized data-t="Critical Power|Critical power"></span></summary><div>
 <p class="muted" data-fr-localized data-t="Drei Tests mit voller Kraft über 3, 7 und 15 Minuten. Fahr sie innerhalb von drei Wochen, mit mindestens zwei Tagen Abstand. Deine FTP bleibt, wie sie ist.|Three all-out tests over 3, 7 and 15 minutes. Ride them within three weeks, at least two days apart. Your FTP stays as it is."></p>
+<div id="cpTests" class="tiles slim" data-fr-localized></div>
 <div id="cpInputs" class="dialogGrid">
 <label>3 Minuten<select id="cp3"></select></label>
 <label>7 Minuten<select id="cp7"></select></label>
@@ -1313,14 +1350,19 @@ input[type=checkbox]:checked::before{background:HighlightText}
 <label><input id="cpMaximal" type="checkbox"> Alle drei Belastungen waren maximal und vergleichbar.</label>
 <div class="controls"><button id="cpCompute">CP berechnen</button><button id="cpSave" disabled>Ergebnis speichern</button></div>
 <p id="cpOutput" role="status"></p><p id="cpSaved" class="muted"></p></div></details>
+<details><summary><span data-fr-localized data-t="Rampe und Stufen einstellen|Set up ramp and steps"></span></summary><div>
+<div class="dialogGrid"><label><span data-fr-localized data-t="Start in Watt|Start in watts"></span><input id="rampStart" type="number" min="30" max="500" value="100"></label>
+<label><span data-fr-localized data-t="Mehr je Stufe|Added per step"></span><input id="rampStep" type="number" min="5" max="100" value="20"></label>
+<label><span data-fr-localized data-t="Höchstens|At most"></span><input id="rampMax" type="number" min="50" max="2200" value="600"></label></div>
+<button id="rampConfig" type="button"><span data-fr-localized data-t="Übernehmen|Apply"></span></button></div></details>
 </div></div>
 </div>
 </section>
-<dialog id="rideDialog" class="sheet" aria-labelledby="rideSheetTitle" data-fr-localized>
+<dialog id="rideDialog" class="sheet wide" aria-labelledby="rideSheetTitle" data-fr-localized>
 <div id="rideSheetField" class="field sheet-field" data-tone="0"><button id="rideSheetClose" type="button" class="icon sheet-close" data-label="Schließen|Close"></button><p id="rideSheetDate" class="field-date"></p><h2 autofocus tabindex="-1" id="rideSheetTitle"></h2><div id="rideSheetHill" class="sheet-hill" aria-hidden="true"></div></div>
 <div id="rideSheetBody" class="sheet-scroll"></div>
 <div id="rideSheetFoot" class="sheet-foot"></div></dialog>
-<dialog id="reviewDialog" class="sheet" aria-labelledby="reviewTitle" data-fr-localized>
+<dialog id="reviewDialog" class="sheet wide" aria-labelledby="reviewTitle" data-fr-localized>
 <div class="field sheet-field" data-tone="0"><button type="button" class="icon sheet-close" data-close="reviewDialog" data-label="Schließen|Close">×</button><p id="reviewDate" class="field-date"></p><h2 autofocus tabindex="-1" id="reviewTitle"></h2><div id="reviewBars" class="review-bars"></div></div>
 <div id="reviewBody" class="sheet-scroll"></div>
 <div class="sheet-foot"><div id="reviewLinks" class="links"></div></div></dialog>
@@ -1341,7 +1383,6 @@ input[type=checkbox]:checked::before{background:HighlightText}
 <div class="list-row"><strong id="languageLabel" data-t="Sprache|Language"></strong><select id="languageSelect" aria-labelledby="languageLabel"><option value="de">Deutsch</option><option value="en">English</option></select></div>
 <button id="installOpen" class="list-row" type="button"><strong data-t="Auf den Home-Bildschirm|Add to home screen"></strong><span class="value"></span></button>
 <button id="helpOpen" class="list-row" type="button"><strong data-t="Hilfe und Sicherheit|Help and safety"></strong><span class="value"></span></button>
-<button id="aboutOpen" class="list-row" type="button"><strong data-t="Trainingswissenschaft|Training science"></strong><span class="value"></span></button>
 <button id="legalOpen" class="list-row" type="button"><strong data-t="Rechtliches|Legal"></strong><span class="value"></span></button>
 </div>
 </div>
@@ -1349,15 +1390,12 @@ input[type=checkbox]:checked::before{background:HighlightText}
 <h2 data-t="Fahrt|Ride"></h2>
 <div class="list">
 <label class="list-row"><strong data-t="Automatisch pausieren|Pause automatically"></strong><input id="autoPause" type="checkbox" checked><small data-t="Wenn du aufhörst zu treten|When you stop pedalling"></small></label>
-<label class="list-row"><strong data-t="Zielkadenz|Target cadence"></strong><input id="cadTarget" type="checkbox" checked><small data-t="Dein üblicher Tritt als Ziel, dazu Kadenzeinheiten im Plan. Bei jedem Training änderbar|Your usual cadence as a target, plus cadence sessions in the plan. You can change it for every workout"></small></label>
+<label class="list-row"><strong data-t="Zielkadenz|Target cadence"></strong><input id="cadTarget" type="checkbox" checked><small data-t="Dein üblicher Tritt als Ziel, mit Kadenzeinheiten im Plan|Your usual cadence as a target, with cadence sessions in the plan"></small></label>
+<details id="soundSettings"><summary><span data-t="Töne und Ansagen|Tones and spoken cues"></span><span class="value" id="soundNow"></span></summary><div>
 <label class="list-row"><strong data-t="Töne vor jedem Wechsel|Tones before each change"></strong><input id="rideTones" type="checkbox"><small data-t="Hoch heißt härter, tief heißt leichter|High means harder, low means easier"></small></label>
 <label class="list-row"><strong data-t="Ansagen|Spoken cues"></strong><input id="frVoiceOn" type="checkbox"><small data-t="Sagen, was kommt und wie das Intervall war|Say what comes next and how the interval went"></small></label>
-<label class="list-row"><strong data-t="Bildschirm wach halten|Keep the screen awake"></strong><input id="keepAwake" type="checkbox" checked></label>
-<label class="list-row"><strong data-t="Vollbild beim Fahren|Full screen while riding"></strong><input id="rideFullscreen" type="checkbox"><small data-t="Blendet die Leisten des Browsers aus|Hides the bars of the browser"></small></label>
-<label class="list-row"><strong data-t="Höchste Zielleistung|Highest target power"></strong><span class="unit"><input id="maxPower" type="number" min="50" max="2200" step="1" value="2200" inputmode="numeric"><span>W</span></span><small data-t="Der Trainer bekommt nie ein höheres Ziel|The trainer never receives a higher target"></small></label>
-</div>
-<h2 data-t="Trinken und essen|Drinking and eating"></h2>
-<div class="list">
+</div></details>
+<details id="fuelSettings"><summary><span data-t="Trinken und essen|Drinking and eating"></span><span class="value" id="fuelNow"></span></summary><div>
 <label class="list-row"><strong data-t="Ans Trinken erinnern|Remind me to drink"></strong><input id="frDrinkOn" type="checkbox"></label>
 <div id="frDrinkTimes" class="fuel-times" hidden>
 <div class="list-row"><label for="frDrinkEvery" data-t="Alle|Every"></label><div class="edit-set"><button type="button" class="icon" id="frDrinkEveryLess" data-label="Fünf Minuten weniger|Five minutes less"></button><input id="frDrinkEvery" inputmode="numeric" autocomplete="off"><button type="button" class="icon" id="frDrinkEveryMore" data-label="Fünf Minuten mehr|Five minutes more"></button></div></div>
@@ -1368,12 +1406,15 @@ input[type=checkbox]:checked::before{background:HighlightText}
 <div class="list-row"><label for="frEatEvery" data-t="Alle|Every"></label><div class="edit-set"><button type="button" class="icon" id="frEatEveryLess" data-label="Fünf Minuten weniger|Five minutes less"></button><input id="frEatEvery" inputmode="numeric" autocomplete="off"><button type="button" class="icon" id="frEatEveryMore" data-label="Fünf Minuten mehr|Five minutes more"></button></div></div>
 <div class="list-row"><label for="frEatFirst" data-t="Zuerst nach|First after"></label><div class="edit-set"><button type="button" class="icon" id="frEatFirstLess" data-label="Fünf Minuten weniger|Five minutes less"></button><input id="frEatFirst" inputmode="numeric" autocomplete="off"><button type="button" class="icon" id="frEatFirstMore" data-label="Fünf Minuten mehr|Five minutes more"></button></div></div>
 </div>
-<details><summary data-t="Eigene Mengen|Your own amounts"></summary><div><div class="dialogGrid">
-<label><span data-t="Kohlenhydrate, g pro Stunde|Carbohydrate, g per hour"></span><input type="number" id="frCarbs" min="0" max="120" step="5" inputmode="numeric" placeholder="Auto"></label>
-<label><span data-t="Trinken, ml pro Stunde|Fluid, ml per hour"></span><input type="number" id="frFluid" min="0" max="1500" step="50" inputmode="numeric"></label></div>
-<p id="frFuelHint" class="muted"></p></div></details>
-</div>
 <p id="frFuelWait" class="muted" data-t="Fällt eine Erinnerung in ein hartes Intervall, kommt sie in der Pause davor oder danach.|If a reminder falls into a hard interval, it comes in the break before or after it." hidden></p>
+<label class="list-row"><strong data-t="Trinken in ml pro Stunde|Fluid in ml per hour"></strong><span class="unit"><input type="number" id="frFluid" min="0" max="1500" step="50" inputmode="numeric"></span></label>
+<label class="list-row"><strong data-t="Kohlenhydrate in g pro Stunde|Carbohydrate in g per hour"></strong><span class="unit"><input type="number" id="frCarbs" min="0" max="120" step="5" inputmode="numeric" placeholder="Auto"></span></label>
+<p id="frFuelHint" class="muted"></p></div></details>
+<details id="moreSettings"><summary data-t="Weitere|More"></summary><div>
+<label class="list-row"><strong data-t="Bildschirm wach halten|Keep the screen awake"></strong><input id="keepAwake" type="checkbox" checked></label>
+<label class="list-row"><strong data-t="Vollbild beim Fahren|Full screen while riding"></strong><input id="rideFullscreen" type="checkbox"><small data-t="Blendet die Leisten des Browsers aus|Hides the bars of the browser"></small></label>
+<label class="list-row"><strong data-t="Höchste Zielleistung|Highest target power"></strong><span class="unit"><input id="maxPower" type="number" min="50" max="2200" step="1" value="2200" inputmode="numeric"><span>W</span></span><small data-t="Der Trainer bekommt nie ein höheres Ziel|The trainer never receives a higher target"></small></label>
+</div></details>
 </div>
 </div>
 </section>
@@ -1411,15 +1452,15 @@ input[type=checkbox]:checked::before{background:HighlightText}
 <p id="profileStatus" role="status" class="muted"></p>
 <div id="profileSave" class="save-bar" hidden><button id="cancelProfile" class="quiet" type="button" data-t="Verwerfen|Discard"></button><button id="saveProfile" class="primary" type="button" data-t="Speichern|Save"></button></div>
 </section>
-<dialog id="workoutDialog" class="sheet" aria-labelledby="workoutSheetTitle" data-fr-localized>
+<dialog id="workoutDialog" class="sheet wide" aria-labelledby="workoutSheetTitle" data-fr-localized>
 <div id="workoutField" class="field sheet-field" data-tone="0"><button id="workoutSheetClose" class="icon sheet-close" type="button" data-label="Schließen|Close"></button><h2 autofocus tabindex="-1" id="workoutSheetTitle"></h2><p id="workoutSheetRead" class="sheet-read"></p><div id="workoutSheetHill" class="sheet-hill" aria-hidden="true"></div></div>
 <div id="workoutSheetScroll" class="sheet-scroll"></div>
 <div id="workoutSheetFoot" class="sheet-foot"></div></dialog>
-<dialog id="routeDialog" class="sheet" aria-labelledby="routeSheetTitle" data-fr-localized>
+<dialog id="routeDialog" class="sheet wide" aria-labelledby="routeSheetTitle" data-fr-localized>
 <div id="routeField" class="field sheet-field" data-tone="0"><button id="routeSheetClose" class="icon sheet-close" type="button" data-label="Schließen|Close"></button><h2 autofocus tabindex="-1" id="routeSheetTitle"></h2><p id="routeSheetRead" class="sheet-read"></p><div id="routeSheetHill" class="sheet-hill" aria-hidden="true"></div></div>
 <div id="routeSheetScroll" class="sheet-scroll"></div>
 <div id="routeSheetFoot" class="sheet-foot"></div></dialog>
-<dialog id="drawDialog" class="sheet edit-sheet" aria-labelledby="drawTitle" data-fr-localized>
+<dialog id="drawDialog" class="sheet edit-sheet wide" aria-labelledby="drawTitle" data-fr-localized>
 <div id="drawField" class="field sheet-field" data-tone="0"><button type="button" class="icon sheet-close" data-close="drawDialog" data-label="Schließen|Close">×</button><button id="drawUndo" type="button" class="icon sheet-close edit-undo" data-label="Rückgängig|Undo" hidden></button><h2 autofocus tabindex="-1" id="drawTitle" class="field-date" data-t="Strecke zeichnen|Draw a route"></h2><input id="drawName" class="edit-name" maxlength="80" autocomplete="off" data-label="Name|Name"><p id="drawStatus" class="sheet-read" role="status"></p><div id="drawHill" class="sheet-hill" role="group" tabindex="0" data-label="Höhenprofil. Pfeile links und rechts bewegen die Scheibe, hoch und runter heben oder senken die Straße dort.|Height profile. Left and right move the disc, up and down raise or lower the road there."></div></div>
 <div class="sheet-scroll"><div id="drawShapes" class="chips" role="group" data-label="Vorlage|Template"></div>
 <div class="edit-lines">
@@ -1431,9 +1472,9 @@ input[type=checkbox]:checked::before{background:HighlightText}
 <div class="dialogHead"><h2 autofocus tabindex="-1" id="seriesDialogTitle"></h2><button type="button" data-close="seriesDialog" data-label="Schließen|Close">×</button></div>
 <div id="seriesDialogBody" class="sheet-scroll"></div></dialog>
 <dialog id="askDialog" class="ask" aria-labelledby="askTitle" aria-describedby="askText" data-fr-localized><h2 autofocus tabindex="-1" id="askTitle"></h2><p id="askText" class="muted"></p><div class="ask-act"><button id="askNo" type="button"></button><button id="askYes" class="primary" type="button"></button></div></dialog>
-<dialog id="workoutEditor" class="sheet edit-sheet" aria-labelledby="workoutEditorTitle" data-fr-localized>
+<dialog id="workoutEditor" class="sheet edit-sheet wide" aria-labelledby="workoutEditorTitle" data-fr-localized>
 <div id="editorField" class="field sheet-field" data-tone="0"><button type="button" class="icon sheet-close" data-close="workoutEditor" data-label="Schließen|Close">×</button><button id="editorUndo" type="button" class="icon sheet-close edit-undo" data-label="Rückgängig|Undo" hidden></button><h2 autofocus tabindex="-1" id="workoutEditorTitle" class="field-date"></h2><input id="editorName" class="edit-name" maxlength="100" autocomplete="off" data-label="Name|Name"><p id="editorStatus" class="sheet-read" role="status"></p><div id="editorShape" class="sheet-hill" role="group" tabindex="0" data-label="Verlauf. Pfeile links und rechts wählen einen Abschnitt, hoch und runter ändern die Leistung, mit Umschalttaste links und rechts die Dauer.|Shape. Left and right choose a step, up and down change its power, with shift left and right change its time."></div></div>
-<div class="sheet-scroll"><div class="edit-words"><label for="editorWords" data-t="In Worten|In words"></label><textarea id="editorWords" rows="1" maxlength="1500" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-describedby="editorWordsNote"></textarea><p id="editorWordsNote" role="status" hidden></p></div><div class="edit-head"><button id="editorBack" type="button" class="icon" data-label="Vorheriger Abschnitt|Previous step"></button><h3 id="editorStep"></h3><button id="editorNext" type="button" class="icon" data-label="Nächster Abschnitt|Next step"></button></div>
+<div class="sheet-scroll"><div class="edit-words sheet-main"><label for="editorWords" data-t="In Worten|In words"></label><textarea id="editorWords" rows="1" maxlength="1500" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-describedby="editorWordsNote"></textarea><p id="editorWordsNote" role="status" hidden></p></div><div class="edit-head"><button id="editorBack" type="button" class="icon" data-label="Vorheriger Abschnitt|Previous step"></button><h3 id="editorStep"></h3><button id="editorNext" type="button" class="icon" data-label="Nächster Abschnitt|Next step"></button></div>
 <div class="edit-lines">
 <div class="edit-line" id="editorTimeLine"><label for="editorTime"><span id="editorTimeLabel" data-t="Dauer|Time"></span></label><div class="edit-set"><button type="button" class="icon" id="editorTimeLess" data-label="Kürzer|Shorter"></button><input id="editorTime" inputmode="text" autocomplete="off"><button type="button" class="icon" id="editorTimeMore" data-label="Länger|Longer"></button></div></div>
 <div class="edit-line" id="editorFromLine"><div><label id="editorFromLabel" for="editorFrom" data-t="Leistung|Power"></label><button type="button" class="edit-unit" id="editorFromNote"></button></div><div class="edit-set"><button type="button" class="icon" id="editorFromLess" data-label="Leichter|Easier"></button><input id="editorFrom" inputmode="numeric" autocomplete="off"><button type="button" class="icon" id="editorFromMore" data-label="Härter|Harder"></button></div></div>
@@ -1445,7 +1486,7 @@ input[type=checkbox]:checked::before{background:HighlightText}
 <div class="links"><button id="editorInsert" type="button" data-t="Abschnitt danach|Step after this"></button><button id="editorSplit" type="button" data-t="Einzeln ändern|Edit one by one"></button><button id="editorRemove" type="button" data-t="Entfernen|Remove"></button></div></div>
 <div class="sheet-foot"><p id="editorLimit" class="edit-limit" role="status" hidden></p><button id="editorSave" class="primary" type="button"><span data-t="Speichern|Save"></span><span id="editorTotal"></span></button><div class="links" id="editorCopyRow"><button id="editorCopy" type="button" data-t="Als Kopie speichern|Save as a copy"></button></div></div></dialog>
 <dialog id="rangeDialog" aria-labelledby="rangeTitle" data-fr-localized>
-<div class="dialogHead"><h2 autofocus tabindex="-1" id="rangeTitle" data-t="Abwesenheit eintragen|Add time away"></h2><button type="button" data-close="rangeDialog" data-label="Schließen|Close">×</button></div>
+<div class="dialogHead"><h2 autofocus tabindex="-1" id="rangeTitle" data-t="Urlaub oder Trainingslager|Time away or training camp"></h2><button type="button" data-close="rangeDialog" data-label="Schließen|Close">×</button></div>
 <div class="dialogGrid">
 <label><span data-t="Von|From"></span><input id="rangeStart" type="date"></label>
 <label><span data-t="Bis|To"></span><input id="rangeEnd" type="date"></label></div>
@@ -1465,13 +1506,13 @@ input[type=checkbox]:checked::before{background:HighlightText}
 <label class="wide"><span data-t="Wie wichtig ist es dir?|How important is it to you?"></span><select id="eventMain"><option value="A" data-t="Ein Ziel der Saison|A goal of the season"></option><option value="B" data-t="Ein Rennen auf dem Weg dorthin|A race on the way there"></option></select></label></div>
 <p id="eventNote" class="muted" role="status"></p>
 <div class="dialog-act"><button id="eventRemove" class="quiet" type="button" data-t="Entfernen|Remove"></button><button id="eventSave" class="primary" type="button" data-t="Speichern|Save"></button></div></dialog>
-<dialog id="plannerDialog" class="sheet plan-sheet" aria-labelledby="plannerTitle" data-fr-localized>
+<dialog id="plannerDialog" class="sheet plan-sheet wide" aria-labelledby="plannerTitle" data-fr-localized>
 <div id="planField" class="field sheet-field" data-tone="0"><button type="button" class="icon sheet-close" data-close="plannerDialog" data-label="Schließen|Close">×</button><h2 autofocus tabindex="-1" id="plannerTitle" class="field-date" data-t="Trainingsplan|Training plan"></h2>
 <label id="planGoalLabel" class="plan-goal"><span id="planGoalText" aria-hidden="true"></span><select id="planGoal" data-label="Worauf trainierst du hin?|What are you working towards?"><option value="balanced" data-t="Rundum stärker werden|Get stronger all round"></option><option value="base" data-t="Ausdauer aufbauen|Build endurance"></option><option value="ftp" data-t="Schwelle anheben|Raise my threshold"></option><option value="vo2" data-t="VO₂max verbessern|Improve VO₂max"></option><option value="durability" data-t="Lange Ausfahrten schaffen|Handle long rides"></option></select></label><p id="planAim" class="plan-goal" hidden></p>
 <p id="planRead" class="sheet-read" role="status"></p><div id="planShape" class="sheet-hill"></div></div>
-<div class="sheet-scroll"><div id="availability" role="group" data-label="Zeit je Wochentag, in Stunden|Time per weekday, in hours"></div>
+<div class="sheet-scroll"><div class="sheet-top"><div id="availability" role="group" data-label="Zeit je Wochentag, in Stunden|Time per weekday, in hours"></div>
 <p id="planWhy" class="muted" role="status" hidden></p><p id="planSource" class="muted" hidden></p>
-<div><div id="planAhead" class="season-view" hidden></div><p id="planLong" class="muted"></p></div>
+<div><div id="planAhead" class="season-view" hidden></div><p id="planLong" class="muted"></p></div></div>
 <div class="edit-lines">
 <div class="edit-line"><label for="planEnd"><span data-t="Plan bis|Plan until"></span><small id="planEndNote" hidden></small></label><input id="planEnd" type="date" required></div>
 <div class="edit-line"><label for="weekHours" data-t="Stunden pro Woche|Hours per week"></label><div class="edit-set"><button type="button" class="icon" id="weekHoursLess" data-label="Weniger Stunden|Fewer hours"></button><input id="weekHours" inputmode="decimal" autocomplete="off"><button type="button" class="icon" id="weekHoursMore" data-label="Mehr Stunden|More hours"></button></div></div>
@@ -1481,15 +1522,15 @@ input[type=checkbox]:checked::before{background:HighlightText}
 <div id="planEvents" class="plan-events"></div></div>
 <div><label id="planKeepLabel" class="check"><input id="planKeep" type="checkbox"><span id="planKeepText"></span></label>
 <label id="planTestLabel" class="check"><input id="planTest" type="checkbox"><span id="planTestText"></span></label></div>
-<div id="planPreview" class="coach-preview"></div></div>
+<div id="planPreview" class="coach-preview sheet-main"></div></div>
 <div class="sheet-foot"><p id="plannerStatus" class="muted" role="status"></p><button id="applyPlan" class="primary" type="button" disabled><span data-t="Plan übernehmen|Apply plan"></span><span id="planUntil"></span></button><div class="links"><button id="saveAvailability" class="quiet" type="button" data-t="Nur Einstellungen speichern|Save settings only"></button></div></div></dialog>
-<dialog id="frAdaptiveDialog" class="sheet plan-sheet" aria-labelledby="frAdaptiveTitle" data-fr-localized>
+<dialog id="frAdaptiveDialog" class="sheet plan-sheet wide" aria-labelledby="frAdaptiveTitle" data-fr-localized>
 <div id="weekField" class="field sheet-field" data-tone="0"><button type="button" class="icon sheet-close" data-close="frAdaptiveDialog" data-label="Schließen|Close">×</button><h2 autofocus tabindex="-1" id="frAdaptiveTitle" class="field-date" data-t="Woche anpassen|Adjust the week"></h2>
 <p id="weekResult" class="plan-goal"></p><p id="weekRead" class="sheet-read" role="status"></p><div id="weekShape" class="sheet-hill"></div></div>
-<div class="sheet-scroll"><div id="weekTimes" role="group" data-label="Zeit je Tag, nur diese Woche|Time per day, this week only"></div>
+<div class="sheet-scroll"><div id="weekTimes" class="sheet-top" role="group" data-label="Zeit je Tag, nur diese Woche|Time per day, this week only"></div>
 <div><p id="frFeelTitle" data-t="Wie fühlst du dich heute?|How do you feel today?"></p>
 <div id="frFeel" class="seg coach-feel" role="group" aria-labelledby="frFeelTitle"></div></div>
-<div id="frAdaptiveResult" class="coach-preview" aria-live="polite"></div></div>
+<div id="frAdaptiveResult" class="coach-preview sheet-main" aria-live="polite"></div></div>
 <div class="sheet-foot"><p id="frWeekStatus" class="muted" role="status"></p><button id="frApplyWeek" class="primary" type="button" disabled data-t="Übernehmen|Apply"></button></div></dialog>
 <dialog id="devicesDialog" aria-labelledby="devicesTitle">
 <div class="dialogHead" data-fr-localized><h2 autofocus tabindex="-1" id="devicesTitle" data-t="Geräte|Devices"></h2><button type="button" data-close="devicesDialog" data-label="Schließen|Close">×</button></div>
@@ -1503,7 +1544,8 @@ input[type=checkbox]:checked::before{background:HighlightText}
 <button id="heart" class="list-row device" type="button"><span data-fr-localized data-t="Herzfrequenz|Heart rate"></span><strong id="heartName"></strong><small id="heartState"></small></button>
 <button id="pedals" class="list-row device" type="button"><span data-fr-localized data-t="Wattmesser|Power meter"></span><strong id="pedalsName"></strong><small id="pedalsState"></small></button>
 <button id="cscDevice" class="list-row device" type="button"><span data-fr-localized data-t="Kadenz und Tempo|Cadence and speed"></span><strong id="cscDeviceName"></strong><small id="cscDeviceState"></small></button></div>
-<button id="disconnect" class="quiet" type="button" hidden></button>
+<div class="links"><button id="trainerCheck" type="button" data-fr-localized hidden data-t="Trainer kennenlernen, 9 min|Get to know the trainer, 9 min"></button>
+<button id="disconnect" type="button" hidden></button></div>
 <details id="sourcePanel"><summary><span data-fr-localized data-t="Woher die Messwerte kommen|Where readings come from"></span></summary>
 <div><p class="muted" data-fr-localized data-t="Fällt ein Sensor während der Fahrt aus, springt ein anderer ein.|If a sensor drops out during a ride, another one takes over."></p><div class="source-grid">
 <label><span data-fr-localized data-t="Leistung|Power"></span><select id="sourcePower"></select><small id="sourcePowerLive"></small></label>
@@ -2933,10 +2975,10 @@ log.forEach((e,i)=>{
 if(e.k==='ph'||e.k==='down'){open=null;return;}
 if(e.k!=='cmd'||e.status!==1)return;
 if(e.op===0x11){
-if(!open&&held!==null&&e.grade>0)open={at:e.at,before:held,grade:e.grade,plan:e.plan??null};
+if(!open&&held!==null&&e.grade>0)open={at:e.at,before:held,grade:e.grade,plan:e.plan??null,lead:e.lead??FR_SPRINT.lead};
 held=null;
 }else if(e.op===5){
-if(open&&e.at-open.at<=(FR_SPRINT.seconds+FR_SPRINT.lead+3)*1000&&!frLogStops(log,i)){
+if(open&&e.at-open.at<=(FR_SPRINT.seconds+open.lead+3)*1000&&!frLogStops(log,i)){
 const sprint=frLogSprint(log,open,e);
 if(sprint)out.push(sprint);
 }
@@ -2947,16 +2989,16 @@ held=e.watts;
 return out;
 }
 const frLogStops=(log,i)=>log.slice(i+1).some(e=>e.k==='cmd'&&e.op===8&&e.at-log[i].at<4000);
-function frLogSprint(log,{at,before,grade,plan},end){
+function frLogSprint(log,{at,before,grade,plan,lead},end){
 const within=(from,to)=>log.filter(e=>e.k==='s'&&e.p!==null&&e.at>from&&e.at<=to), mean=list=>list.reduce((sum,v)=>sum+v,0)/list.length;
 const during=within(at,end.at+2000), rise=during.find(s=>s.p>=before*1.5)?.at??null;
 if(!during.length)return null;
-const steady=within(at+(FR_SPRINT.lead+3)*1000,end.at), turning=steady.filter(s=>s.c!==null);
+const steady=within(at+(lead+3)*1000,end.at), turning=steady.filter(s=>s.c!==null);
 const goal=Math.max(FR_LIGHT,end.watts*1.15), next=log.find(e=>e.at>end.at&&(e.k==='ph'||e.k==='cmd'&&(e.op===5?e.watts>goal:e.op!==0)));
 const after=within(end.at,Math.min(end.at+10000,next?.at??Infinity)).filter(frLogPedalling);
 const light=after.find(s=>s.p<=goal), late=after.filter(s=>s.at-end.at>=5000);
 return {
-seconds:Math.round((end.at-at)/1000)-FR_SPRINT.lead, grade, top:Math.max(...during.map(s=>s.p)), fastest:Math.max(0,...during.map(s=>s.c??0))||null, rise:rise===null?null:rise-at,
+seconds:Math.round((end.at-at)/1000-lead), grade, top:Math.max(...during.map(s=>s.p)), fastest:Math.max(0,...during.map(s=>s.c??0))||null, rise:rise===null?null:rise-at,
 eased:light?light.at-end.at:null, held:!light&&late.length?Math.min(...late.map(s=>s.p)):null,
 share:plan&&steady.length>=4?mean(steady.map(s=>s.p))/plan:null, cadence:turning.length>=4?Math.round(mean(turning.map(s=>s.c))):null
 };
@@ -3178,11 +3220,11 @@ return list.length<FR_LAG_NEEDED?0:Math.min(FR_LEAD_MAX,frMedian(list));
 const FR_SPRINT={seconds:30,share:2,lead:1,notice:20,cadence:110};
 const frIsSprint=(seconds,watts,ftp)=>seconds<=FR_SPRINT.seconds&&watts>=ftp*FR_SPRINT.share;
 const FR_ROAD={mass:80,roll:.004,air:.51};
-function frSprintGrade(watts,kmh,cadence,mass=FR_ROAD.mass,aim=FR_SPRINT.cadence){
+function frSprintGrade(watts,kmh,cadence,mass=FR_ROAD.mass,aim=FR_SPRINT.cadence,low=0){
 const now=kmh>5?kmh/3.6:null, fast=now===null?10*aim/FR_SPRINT.cadence:now*(cadence>=40?aim/cadence:aim/92);
-const speed=Math.max(5,Math.min(16,fast)), weight=mass*9.81;
+const speed=Math.max(3.5,Math.min(20,fast)), weight=mass*9.81;
 const grade=(watts/speed-FR_ROAD.air/2*speed*speed)/weight-FR_ROAD.roll;
-return Math.round(Math.max(0,Math.min(FR_GRADE_LIMITS.max,grade*100))*10)/10;
+return Math.round(Math.max(low,Math.min(FR_GRADE_LIMITS.max,grade*100))*10)/10;
 }
 function frSprintYield(aim){
 let share=1, from=null, last=null;
@@ -3366,7 +3408,7 @@ return assist.ease===null?own:frEaseTarget(own,assist.ease,FR_EASE_RULES[assist.
 };
 return assist;
 }
-if(typeof module!=='undefined'&&module.exports)module.exports={FR_LEAD_MAX,FR_ROAD,FR_SPRINT,frIsSprint,frSprintGrade,frSprintYield,FR_WHEEL,frFlywheel,FR_EASE_RULES,frEaseTarget,frIsPedalling,frMedian,frLagMeter,frPowerMatch,FR_GRADE_LIMITS,frGradeStep,frErgAssist};
+if(typeof module!=='undefined'&&module.exports)module.exports={FR_LEAD_MAX,FR_ROAD,FR_SPRINT,frIsSprint,frSprintGrade,frSprintYield,FR_WHEEL,frFlywheel,FR_EASE_RULES,frEaseTarget,frIsPedalling,frMedian,frLagMeter,frPowerMatch,FR_GRADE_LIMITS,frGradeStep,FR_STALL_FREE,frErgAssist};
 const FR_TRACE_SKIP=3;
 function frRecordedPowerColumns(previous, samples, seconds, width) {
 if(!Number.isFinite(seconds)||seconds<=0||!Number.isFinite(width)||width<1)return null;
@@ -3466,6 +3508,139 @@ return [key,{role,name,...(also.length?{also:also.map(({role,name,seconds})=>({r
 }));
 }
 if(typeof module!=='undefined'&&module.exports)module.exports={FR_SOURCE_ORDER,frSourcePick,frSourceStandIn,frSourceCredit,publicSources};
+const FR_CHECK_ID='TRAINER-CHECK';
+const FR_CHECK={pause:25, span:1.5, steep:5, down:-1.5, low:-3, most:1.4, light:60, heavy:120};
+function frCheckWorkout(ftp,road=true){
+const easy=.5, more=Math.max(.75,easy+34/ftp), load=Math.max(.6,Math.min(1.1,120/ftp));
+const steps=[['warm',120,.4,easy],...Array.from({length:6},(_,i)=>['step',20,i%2?easy:more]),
+...(road?[['road',115,null]]:[]),['pause',45,load],['slow',60,load],['cool',60,.45,.35]];
+const blocks=steps.map(([,seconds,from,to=from])=>[seconds,from,to]), duration=blocks.reduce((sum,b)=>sum+b[0],0);
+return {id:FR_CHECK_ID,name:'Trainer kennenlernen',category:'Freies Training',check:steps.map(([kind])=>kind),blocks,duration,intensity:.55,tss:Math.round(duration/36*.3),desc:''};
+}
+function frCheckHills({ftp,kmh,mass=FR_ROAD.mass}){
+const v=Math.max(4,(kmh>5?kmh:25)/3.6), at=share=>((ftp*share/v-FR_ROAD.air/2*v*v)/(mass*9.81)-FR_ROAD.roll)*100;
+const within=(low,high,grade)=>Math.round(Math.max(low,Math.min(high,grade))*10)/10;
+const flat=within(FR_CHECK.low,0,at(.7)), steep=within(flat+FR_CHECK.span,FR_CHECK.steep,at(1.25));
+return [flat,within(flat,steep,(flat+steep)/2),steep];
+}
+const frCheckLoad=(grade,kmh,mass)=>kmh/3.6*(mass*9.81*(grade/100+FR_ROAD.roll)+FR_ROAD.air/2*(kmh/3.6)**2);
+function frCheckFits({ftp,kmh,mass=FR_ROAD.mass,limit=Infinity}){
+if(!(kmh>=12))return 'speed';
+return frCheckLoad(frCheckHills({ftp,kmh,mass})[2],kmh,mass)<=Math.min(ftp*FR_CHECK.most,limit)?null:'load';
+}
+function frCheckRoad(seconds,[flat,low,steep]){
+return seconds<15?flat:seconds<40?low:seconds<68?steep:seconds<85?flat:seconds<100?Math.max(FR_CHECK.low-1,Math.min(flat,0)+FR_CHECK.down):flat;
+}
+function frGradeFit(commands,rows){
+const first=commands[0]?.at, end=commands.at(-1)?.at+15000;
+const used=rows.map((r,i)=>({r,before:rows[i-1],after:rows[i+1]})).filter(({r,before,after})=>before&&after&&r.at-first>=5000&&r.at<=end&&after.at-before.at<=3000&&r.power>40&&r.speed>8&&before.speed>0&&after.speed>0)
+.map(({r,before,after})=>{const v=r.speed/3.6;return {at:r.at,push:r.power/v-FR_ROAD.air/2*v*v,gain:(after.speed-before.speed)/3.6/((after.at-before.at)/1000)};});
+if(used.length<30)return null;
+const mean=(list,key)=>list.reduce((sum,x)=>sum+x[key],0)/list.length;
+const grade=at=>{let sum=0;for(let k=0;k<5;k++)sum+=(commands.findLast(c=>c.at<=at-k*200)??commands[0]).grade;return sum/5;};
+const fit=lag=>{
+const list=used.map(u=>({x:9.81*grade(u.at-lag)/100,z:u.gain,y:u.push})), mx=mean(list,'x'), mz=mean(list,'z'), my=mean(list,'y');
+let xx=0,xz=0,zz=0,xy=0,zy=0,yy=0;
+for(const {x,z,y} of list){const a=x-mx,b=z-mz,c=y-my;xx+=a*a;xz+=a*b;zz+=b*b;xy+=a*c;zy+=b*c;yy+=c*c;}
+if(!(xx>1e-6))return {lag,left:1,mass:null};
+zz+=list.length*1e-4;
+const det=xx*zz-xz*xz;
+const mass=(xy*zz-zy*xz)/det, swing=(zy*xx-xy*xz)/det;
+return {lag,left:yy>0?(yy-mass*xy-swing*zy)/yy:1,mass,spread:Math.sqrt(xx/list.length)/9.81*100};
+};
+const tried=Array.from({length:41},(_,i)=>fit(i*100)), best=tried.reduce((a,b)=>b.left<a.left?b:a);
+if(best.mass===null||best.spread<.5||best.left>.25)return null;
+return {lag:best.lag>0&&best.lag<4000?best.lag+400:null,mass:best.mass>20&&best.mass<200?best.mass:null,left:best.left};
+}
+function frGradeDown(commands,rows,mass){
+const i=commands.findIndex(c=>c.grade<0&&c.grade===Math.min(...commands.map(x=>x.grade)));
+if(i<1)return null;
+const start=commands.findLastIndex((c,k)=>k<i&&c.grade>commands[i].grade&&commands[k+1].at-c.at>=8000), before=commands[start];
+if(!before)return null;
+const push=(from,to)=>{
+const list=rows.filter(r=>r.at>from&&r.at<=to&&r.cadence>=40&&r.speed>8).map(r=>({v:r.speed/3.6,force:r.power/r.speed*3.6}));
+return list.length<4?null:{force:frMedian(list.map(r=>r.force)),bare:frMedian(list.map(r=>r.force-FR_ROAD.air/2*r.v*r.v))};
+};
+const flat=push(commands[start+1].at-6000,commands[start+1].at), down=push(commands[i].at+4000,commands[i+1]?.at??commands[i].at+15000);
+const less=mass*9.81*(before.grade-commands[i].grade)/100;
+return flat===null||down===null||flat.force<less*.7?null:flat.bare-down.bare>=less*.4;
+}
+const frMiddle=list=>list.length?frMedian(list):null;
+function frCheckSlow(){
+let since=null, under=0;
+return {
+verdict:null,
+see(now,{goal,power,cadence}){
+since??=now;
+const turning=power>0&&cadence>=35;
+under=turning&&cadence>=FR_STALL_FREE&&power<=goal*.8?under+1:0;
+if(turning&&power<=goal*.6||under>=2)this.verdict=true;
+else if(this.verdict===null&&now-since>=4800&&cadence>=15&&cadence<FR_STALL_FREE&&power>=goal*.8)this.verdict=false;
+}
+};
+}
+function frCheckMass(taken,rows){
+const fit=frGradeFit(taken,rows), plain=frGradeFit(taken.map(e=>({...e,grade:Math.max(0,e.grade)})),rows), down=frGradeDown(taken,rows,fit?.mass??FR_ROAD.mass);
+const used=down===false?plain:fit, known=down!==null||!!fit?.mass&&!!plain?.mass&&Math.abs(fit.mass/plain.mass-1)<=.05;
+return {down,lag:used?.lag??null,mass:known?used?.mass??null:null,sure:!!used&&known&&used.left<=.12&&used.mass>=FR_CHECK.light&&used.mass<=FR_CHECK.heavy};
+}
+function frCheckRead({log,rows,measures,skipped=null,eased=null,blind=null}){
+const sent=skipped?[]:log.filter(e=>e.k==='cmd'&&e.op===0x11), taken=sent.filter(e=>e.status===1), hill=taken.length?frCheckMass(taken,rows):null, slow=[], meter=frLagMeter();
+for(const e of log){
+if(e.k==='cmd'&&e.status===1&&(e.op===0x11||e.op===8))break;
+if(e.k==='cmd'&&e.op===5&&e.status===1)meter.command(e.at,e.watts);
+else if(e.k==='s')meter.reading(e.at,e.p,e.c);
+}
+let from=null, held=false;
+for(const e of log){
+if(e.k==='cmd'&&e.status===1&&[5,8,0x11].includes(e.op)&&held!==(e.op===5)){held=e.op===5;from=null;}
+else if(!held)continue;
+else if(e.k==='s'&&e.c!==null&&e.c>0&&e.c<42&&e.p>80){from??=e.at;if(e.at-from>=5000)slow.push(e.at);}
+else if(e.k==='s'||e.k==='ph')from=null;
+}
+return {
+lag:{up:frMiddle(meter.lags.up),down:frMiddle(meter.lags.down)}, led:meter.lead(true)>0&&meter.lead(false)>0,
+relief:measures.relief, caught:eased===true, stubborn:eased===false||slow.length>0&&!measures.caught, blind,
+grade:hill&&{lag:hill.lag,most:Math.max(...taken.map(e=>e.grade)),down:sent.some(e=>e.grade<0&&e.status>1&&e.status<5)?false:hill.down},
+skipped, mass:hill?.mass??null, sure:!!hill?.sure
+};
+}
+function frCheckFindings(r,en=false){
+const t=(de,english)=>en?english:de, out=[], add=(state,text)=>out.push({state,text});
+const s=ms=>(ms/1000).toLocaleString(en?'en':'de',{minimumFractionDigits:1,maximumFractionDigits:1})+'\u00a0s';
+const lags=[r.lag.up,r.lag.down].filter(v=>v!==null);
+if(lags.length)add('ok',t(`Neue Ziele kommen nach ${s(Math.max(...lags)*1000)} an. `+(r.led?'FreeRide schickt sie so viel früher.':'Nach ein paar weiteren Wechseln schickt FreeRide sie so viel früher.'),`New targets arrive after ${s(Math.max(...lags)*1000)}. `+(r.led?'FreeRide sends them that much earlier.':'After a few more changes FreeRide sends them that much earlier.')));
+else add('open',t('Wie schnell neue Ziele ankommen, war nicht zu messen. Dafür gleichmäßig weitertreten.','How fast new targets arrive could not be measured. Keep pedalling evenly for that.'));
+if(r.skipped)add('open',r.skipped==='speed'?t('Der Berg entfiel: Vom Trainer kam kein brauchbares Tempo.','The hill was left out: the trainer sent no usable speed.'):
+t('Der Berg entfiel: Dafür war der Gang zu schwer oder die Zielleistung zu niedrig begrenzt.','The hill was left out: the gear was too heavy for it or the target power is limited too low.'));
+if(r.grade){
+if(r.grade.lag!==null)add('ok',t(`Eine neue Steigung spürst du nach ${s(r.grade.lag)}. Sprints beginnen entsprechend früher.`,`You feel a new gradient after ${s(r.grade.lag)}. Sprints start that much earlier.`));
+if(r.grade.down!==null)add('ok',r.grade.down?t('Bergab wird es leichter.','Downhill gets lighter.'):t('Bergab bleibt es so schwer wie in der Ebene. Das kann dieser Trainer nicht.','Downhill stays as hard as on the flat. This trainer cannot do that.'));
+else add('open',t('Ob es bergab leichter wird, war nicht zu messen. Dafür auch dort weitertreten.','Whether downhill gets lighter could not be measured. Keep pedalling there too.'));
+if(r.mass!==null)add('ok',t(`Bergauf rechnet er mit etwa ${Math.round(r.mass)}\u00a0kg. `+(r.sure?'Sprints richten sich danach.':'Für Sprints ist das zu ungewöhnlich, sie bleiben wie bisher.'),`Uphill it assumes about ${Math.round(r.mass)}\u00a0kg. `+(r.sure?'Sprints adapt to that.':'That is too unusual for sprints, they stay as they are.')));
+else add('open',t('Mit welchem Gewicht er bergauf rechnet, war nicht zu messen. Dafür nicht schalten und gleichmäßig weitertreten.','The weight it assumes uphill could not be measured. Do not shift and keep pedalling evenly for that.'));
+}
+const light=r.relief.filter(x=>x.ms!==undefined), tight=r.relief.filter(x=>x.held!==undefined);
+if(tight.length)add('warn',t(`Nach dem Anhalten hielt der Trainer noch ${Math.round(Math.max(...tight.map(x=>x.held)))}\u00a0W.`,`After stopping, the trainer still held ${Math.round(Math.max(...tight.map(x=>x.held)))}\u00a0W.`));
+else if(light.length)add('ok',t(`Beim Anhalten wird er nach ${s(Math.max(...light.map(x=>x.ms)))} leicht.`,`When stopping, it goes light after ${s(Math.max(...light.map(x=>x.ms)))}.`));
+else if(r.relief.length)add('open',t('Ob er beim Anhalten leicht wird, war nicht zu messen. Dafür nach dem Anhalten fünf Sekunden weitertreten.','Whether it goes light when stopping could not be measured. Keep pedalling for five seconds after the stop.'));
+else add('open',t('Ob er beim Anhalten leicht wird, war nicht zu messen. Dafür müssen davor gut 110\u00a0W anliegen.','Whether it goes light when stopping could not be measured. That takes a good 110\u00a0W just before.'));
+if(r.caught)add('ok',t('Bei zu langsamem Tritt gibt er nach.','It eases off when you pedal too slowly.'));
+else if(r.blind)add('open',r.blind==='cadence'?t('Ob er bei langsamem Tritt nachgibt, war nicht zu messen: Es kommt keine Kadenz an.','Whether it eases off at a slow cadence could not be measured: no cadence arrives.'):
+t('Ob er bei langsamem Tritt nachgibt, war nicht zu messen: Dafür war die Leistung zu niedrig.','Whether it eases off at a slow cadence could not be measured: power was too low for that.'));
+else if(r.stubborn)add('warn',t('Bei langsamem Tritt gab er nicht nach. Bitte den Gerätebericht teilen.','It did not ease off at a slow cadence. Please share the device report.'));
+else add('open',t('Ob er bei langsamem Tritt nachgibt, war nicht zu messen. Dafür unter 45 Umdrehungen weitertreten, bis es leicht wird.','Whether it eases off at a slow cadence could not be measured. Keep pedalling below 45 rpm until it gets light for that.'));
+const order={warn:0,ok:1,open:2};
+return out.sort((a,b)=>order[a.state]-order[b.state]);
+}
+if(typeof module!=='undefined'&&module.exports){
+const erg=require('./01-erg-control.js');
+globalThis.FR_ROAD??=erg.FR_ROAD;
+globalThis.frMedian??=erg.frMedian;
+globalThis.frLagMeter??=erg.frLagMeter;
+globalThis.FR_STALL_FREE??=erg.FR_STALL_FREE;
+module.exports={FR_CHECK_ID,FR_CHECK,frCheckWorkout,frCheckHills,frCheckFits,frCheckRoad,frCheckSlow,frGradeFit,frCheckRead,frCheckFindings};
+}
 const FR_MODEL={settle:4, least:10, span:3, off:.25};
 function frModelRows(rides){
 return rides.flat().map(r=>({...r,at:Date.parse(r.time)})).filter(r=>Number.isFinite(r.at)&&!r.demo).sort((a,b)=>a.at-b.at);
@@ -4097,7 +4272,7 @@ if(frLogEntries.length)try{localStorage.setItem(FR_LOG_KEY,JSON.stringify(frLogT
 }
 function frLogCommand(bytes,ms,status){
 const [op,a=0,b=0,c=0,d=0]=bytes;
-frLogAdd('cmd',{op,ms:Math.round(ms),status,...(op===5?{watts:a|b<<8}:op===0x11?{grade:((c|d<<8)<<16>>16)/100,...(frSprint?{plan:Math.round(frSprintWatts(frSprint.block))}:{})}:{})});
+frLogAdd('cmd',{op,ms:Math.round(ms),status,...(op===5?{watts:a|b<<8}:op===0x11?{grade:((c|d<<8)<<16>>16)/100,...(frSprint?{plan:Math.round(frSprintWatts(frSprint.block)),lead:Math.round(frSprintLead()*10)/10}:{})}:{})});
 }
 function frLogLink(k,role,ms){
 if(role==='trainer')frLogPacketAt=0;
@@ -4164,10 +4339,14 @@ function frStorageLines(){
 const slow=frStorageReport().filter(r=>!r.hidden), silent=slow.findLast(r=>!r.answered), longest=slow.filter(r=>r.answered).sort((a,b)=>b.ms-a.ms)[0];
 return slow.length?[[`Speicher ×${slow.length}`,longest&&`${longest.ms} ms ${longest.step}`,silent&&`ohne Antwort ${silent.step}`].filter(Boolean).join(' · ')]:[];
 }
+function frCheckLines(){
+const {lag,down}=frRoadKnown();
+return lag>0||down!==undefined?[`Messfahrt · Steigung ${lag>0?`${Math.round(lag)} ms`:'–'} · Gefälle ${down===undefined?'?':down?'+':'–'}`]:[];
+}
 function frDeviceReport(){
 const model=(trainer?.name||DeviceManager.known('trainer')?.name||'–').replace(/[\s:_-]*(?=\w*\d)[0-9A-F]{4,}$/i,'');
 const lines=[navigator.userAgent,`${frLogVersion||'FreeRide'} · Wake Lock ${navigator.wakeLock?'+':'–'} · Bluefy ${typeof navigator.bluetooth?.setScreenDimEnabled==='function'?'+':'–'}`,
-`Trainer ${model}`+(trainer?` · ${limit.min}–${limit.max} W / ${limit.step} · Simulation ${freeSupported?'+':'–'}`:''),...frStorageLines()];
+`Trainer ${model}`+(trainer?` · ${limit.min}–${limit.max} W / ${limit.step} · Simulation ${freeSupported?'+':'–'}`:''),...frCheckLines(),...frStorageLines()];
 return frDeviceReportText(frLogMeasures(),{date:new Date().toLocaleString(frLanguage==='en'?'en':'de',{dateStyle:'medium',timeStyle:'short'}),lines},frLanguage==='en');
 }
 function frPaintDeviceReport(){
@@ -4756,9 +4935,25 @@ frLang('Vom Trainer kommen gerade keine Messwerte. Locker weitertreten. Hilft da
 const FR_ROAD_KEY='freeride-trainer-road', FR_ROAD_SAFE={min:60,max:120,off:.1,typical:.08,apart:.08};
 const frRoadStore=()=>{try{return JSON.parse(localStorage.getItem(FR_ROAD_KEY))||{}}catch{return {}}};
 let frRoadLearned=null;
+const frRoadKnown=()=>frRoadStore()[trainer?.name||trainer?.id]??{};
 function frRoadMass(){
-const mass=frRoadStore()[trainer?.name||trainer?.id]?.mass;
+const {mass}=frRoadKnown();
 return mass>=FR_ROAD_SAFE.min&&mass<=FR_ROAD_SAFE.max?mass:FR_ROAD.mass;
+}
+function frSprintLead(){
+const {lag}=frRoadKnown();
+return lag>0?Math.max(.5,Math.min(2,lag/1000)):FR_SPRINT.lead;
+}
+const frSprintLow=()=>frRoadKnown().down===true?-2:0;
+function frRoadKeep(more){
+const name=trainer?.name||trainer?.id;
+if(!name)return;
+const known=frRoadStore(), list=Object.entries({...known,[name]:{...known[name],...more,at:Date.now()}}).sort(([,a],[,b])=>b.at-a.at).slice(0,6);
+try{localStorage.setItem(FR_ROAD_KEY,JSON.stringify(Object.fromEntries(list)))}catch{}
+}
+function frRoadCheck({grade,mass,sure}){
+const more={...(sure?{mass:Math.round(mass*10)/10}:{}),...(grade?.lag>0?{lag:grade.lag}:{}),...(typeof grade?.down==='boolean'?{down:grade.down}:{})};
+if(Object.keys(more).length)frRoadKeep(more);
 }
 function frRoadMeterFits(log){
 if((sessionSources?.power?.role??'trainer')==='trainer')return true;
@@ -4773,16 +4968,14 @@ return ratios.length>=20&&Math.abs(frMedian(ratios)-1)<=FR_ROAD_SAFE.apart;
 }
 function frRoadLearn(){
 const name=trainer?.name||trainer?.id, last=Date.parse(rows.at(-1)?.time);
-if(!name||demo||workout?.route||locked()||rideControlsNeeded()||!(rows.length>30)||frRoadLearned===last)return;
+if(!name||demo||workout?.route||workout?.check||locked()||rideControlsNeeded()||!(rows.length>30)||frRoadLearned===last)return;
 frRoadLearned=last;
 if(Math.abs(frLogNow()-Date.now())>1500)return;
 const from=Date.parse(rows[0].time)-60000, log=frLogEntries.filter(e=>e.at>=from&&e.at<=last+60000);
 const model=frModelFit(frModelSeconds(log,frModelRows([rows])));
 if(!model?.sure||model.mass<FR_ROAD_SAFE.min||model.mass>FR_ROAD_SAFE.max||model.groups.some(g=>g.seconds>=5&&Math.abs(g.off)>FR_ROAD_SAFE.off))return;
 if(model.typical>FR_ROAD_SAFE.typical||!frRoadMeterFits(log))return;
-const known=frRoadStore(), mass=Math.round((frRoadMass()+model.mass)/2*10)/10;
-const list=Object.entries({...known,[name]:{mass,at:Date.now()}}).sort(([,a],[,b])=>b.at-a.at).slice(0,6);
-try{localStorage.setItem(FR_ROAD_KEY,JSON.stringify(Object.fromEntries(list)))}catch{}
+frRoadKeep({mass:Math.round((frRoadMass()+model.mass)/2*10)/10});
 }
 queueMicrotask(()=>frOnRideState(state=>{if(state.phase==='finished')setTimeout(frRoadLearn,2000);}));
 const FR_COMMAND_WAIT=3000, FR_RELIEF_WATTS=60, FR_RELIEF_MAX=100, FR_MACHINE_STATUS=UUID('2ada');
@@ -4994,7 +5187,7 @@ await command(frSimulation(0));
 freeMode=true;
 frRepeats=-1;
 frGradeSent=grade;
-frGradeRefused=grade<steep?{...FR_GRADE_LIMITS,max:0,until:performance.now()+30000}:null;
+frGradeRefused=grade===steep?null:{...FR_GRADE_LIMITS,[steep>0?'max':'min']:0,until:performance.now()+30000};
 lastSent=null;
 lastSendAt=performance.now();
 frLag.reset();
@@ -5011,12 +5204,13 @@ return frMatchOn()?frMatch.watts(watts):watts;
 const FR_LAG_KEY='freeride-trainer-lag';
 let frLag=frLagMeter(), frLagAt=0;
 function frLagStore(){try{return JSON.parse(localStorage.getItem(FR_LAG_KEY))||{}}catch{return {}}}
+const frLagKnown=device=>{const known=frLagStore();return known[device.name]??known[device.id];};
 function frLagLearn(){
 const at=sourceReadings[sourceRole('power')]?.power?.at;
 if(!at||at===frLagAt)return;
 frLagAt=at;
 if(frLag.reading(at,fresh('power'),fresh('cadence'))===null)return;
-const known=Object.entries({...frLagStore(),[trainer.id]:{...frLag.lags,at:Date.now()}}).sort(([,a],[,b])=>b.at-a.at).slice(0,6);
+const known=Object.entries({...frLagStore(),[trainer.name||trainer.id]:{...frLag.lags,at:Date.now()}}).sort(([,a],[,b])=>b.at-a.at).slice(0,6);
 try{localStorage.setItem(FR_LAG_KEY,JSON.stringify(Object.fromEntries(known)))}catch{}
 }
 function frRecentTargets(){
@@ -5210,7 +5404,7 @@ use(device){
 if(trainer!==device)frTrainerReleased=false;
 trainer=device;
 frTrainerLoaded=frLoadedTrainers.has(device.id);
-frLag=frLagMeter(frLagStore()[device.id]);
+frLag=frLagMeter(frLagKnown(device));
 demo=false;
 frApart=frMute=null;
 sourceClear('trainer');
@@ -5372,6 +5566,7 @@ if(frHoldRequest)throw Error(frLang('Start abgebrochen','Start cancelled'));
 let commanded=false;
 try{
 if(!paused){
+if(workout.check)workout=byId.get(workout.id)??workout;
 frMatch=frPowerMatch();
 if(workout.type==='ramp'||workout.type==='step')configureRamp(workout);
 if(workout.blocks.some(b=>b[1]===null)&&!demo&&!freeSupported&&frHold()===null)
@@ -5506,7 +5701,7 @@ const gear=frWheel.gear(), mass=frRoadMass();
 return gear===null?{block,kmh:sourceValue('speed','trainer'),cadence:frEffort().cadence,mass}:{block,kmh:gear*100,cadence:100,mass};
 }
 function frSprintGo(here,w){
-const block=w===null?null:frSprintAt(here.i)?here.i:here.left<=FR_SPRINT.lead&&frSprintAt(here.i+1)?here.i+1:null;
+const block=w===null?null:frSprintAt(here.i)?here.i:here.left<=frSprintLead()&&frSprintAt(here.i+1)?here.i+1:null;
 if(block===null){
 if(frSprint){
 frGradeWanted=0;
@@ -5517,8 +5712,8 @@ return false;
 }
 const asked=frCadenceAsked(block), aim=asked?Math.max(50,Math.min(130,(asked[0]+asked[1])/2)):FR_SPRINT.cadence;
 if(frSprint?.block!==block)frSprint={...frSprintGear(block),yield:frSprintYield(aim)};
-const grade=frSprintGrade(frSprintWatts(block),frSprint.kmh,frSprint.cadence,frSprint.mass,aim);
-frGradeWanted=Math.round(grade*frSprint.yield(performance.now(),frEffort().cadence)*10)/10;
+const low=frSprintLow(), grade=frSprintGrade(frSprintWatts(block),frSprint.kmh,frSprint.cadence,frSprint.mass,aim,low);
+frGradeWanted=Math.round((low+(grade-low)*frSprint.yield(performance.now(),frEffort().cadence))*10)/10;
 return true;
 }
 function frGoal(w){
@@ -5526,7 +5721,7 @@ clearTimeout(frSwitchTimer);
 const here=at(elapsed), sprinting=frSprintGo(here,w);
 const part=frHold()===null?here.i:Math.floor(elapsed/600);
 if(sprinting||w!==null&&frSprintAt(here.i+1)){
-const wait=here.left-(sprinting?0:FR_SPRINT.lead);
+const wait=here.left-(sprinting?0:frSprintLead());
 frAssist.enter(part);
 if(wait<1)frSwitchTimer=setTimeout(tick,wait*1000+5);
 return sprinting?null:w;
@@ -5652,7 +5847,13 @@ if(!wake&&now-frWakeTriedAt>15000)void requestWake();
 }
 if(safetyLatched||!active)return;
 frRouteTick(dt,frEffort().power);
+const rest=frCheckTick(now);
 frRecordSample(w,now);
+if(rest){
+frPauseReason='user';
+await hold('');
+return;
+}
 if(elapsed>=total()){
 frPauseReason='user';
 await hold('Einheit abgeschlossen. Daten exportieren.',true);
@@ -8100,7 +8301,7 @@ add(90, 'intervals_faded', 'measured',
 [sets.held + ' von ' + sets.count + ' Intervallen gehalten', 'Im Mittel ' + Math.round(sets.ratio * 100) + ' % der Vorgabe' + (fade !== null && fade <= -3 ? ', im letzten ' + Math.abs(fade) + ' % weniger als im ersten' : '') + '.' + (sets.open ? ' Das letzte endete nach ' + label(sets.ended) + '.' : '')],
 [sets.held + ' of ' + sets.count + ' intervals held', 'On average ' + Math.round(sets.ratio * 100) + '% of target' + (fade !== null && fade <= -3 ? ', the last one ' + Math.abs(fade) + '% below the first' : '') + '.' + (sets.open ? ' The last one ended after ' + label(sets.ended) + '.' : '')]);
 }
-} else if (d.adherence !== null && d.adherence < 0.85) {
+} else if (d.adherence !== null && d.adherence < 0.85 && d.workoutId !== 'TRAINER-CHECK') {
 add(60, 'off_target', 'measured',
 ['Oft neben der Vorgabe', 'Nur ' + Math.round(d.adherence * 100) + ' % der Zeit lag die Leistung in der Nähe der Vorgabe.'],
 ['Often off target', 'Power was near the target only ' + Math.round(d.adherence * 100) + '% of the time.']);
@@ -10171,6 +10372,102 @@ return {route:{id:workout.id.slice(6),length:land.length,up:land.up,ridden:Math.
 climbs:frRouteSplits(rows,ride.climbs).map(s=>[s.start,s.metres,Math.round(s.gain),s.seconds,s.watts===null?null:Math.round(s.watts),aim?.climbs?.[ride.climbs.findIndex(c=>c.start===s.start)]??null])}};
 }
 frOnRideState(s=>{if(s.phase!=='running'&&s.phase!=='starting'&&frRouteRide)Object.assign(frRouteRide,{speed:0,gear:null});});
+let frCheck=null;
+const FR_CHECK_TURN=7000;
+function frCheckOpen(){
+if(locked()||!ready||demo)return;
+const w=frCheckWorkout(+$('ftp').value||200,freeSupported);
+byId.set(w.id,w);
+$('devicesDialog').close();
+pick(w.id);
+goWorkspace('live');
+}
+const frCheckNow=()=>frCheck?.key===sessionId?frCheck:null;
+const frCheckLimits=()=>({ftp:(sessionFTP||200)*Math.min(1,scale()/(+$('ftp').value||200)),limit:Number($('maxPower').value)||2200,mass:frRoadMass()});
+function frCheckSpeed({turns}){
+const kmh=sourceValue('speed','trainer'), gear=frWheel.gear();
+return kmh===null?null:Math.max(kmh,(gear??0)*(turns.length?frMedian(turns):75));
+}
+function frCheckBlind(){
+const goal=target(elapsed);
+return frEffort().cadence===null?'cadence':goal<FR_STALL_LOAD||trainerSetpoint(goal*.2)>goal*.6?'load':null;
+}
+function frCheckLevel(i,seconds,why){
+frCheck.skipped=why;
+const blocks=workout.blocks.map((b,k)=>k===i?[seconds,.5,.5]:b);
+workout={...workout,blocks,duration:totalFor({blocks}),check:workout.check.map((kind,k)=>k===i?'easy':kind)};
+}
+function frCheckTick(now){
+if(!workout.check||demo)return false;
+frCheck=frCheckNow()??{key:sessionId,from:frLogNow()-1000,late:elapsed>10,rows:[],turns:[],kmh:null,skipped:null,ease:frSprintYield(85),stopped:null,slow:null,blind:null,read:null};
+const c=frCheck, {i,b,left}=at(elapsed), kind=workout.check[i], into=b[0]-left, {power,cadence}=frEffort();
+if(kind==='pause'&&!c.late&&c.stopped===null&&into>=FR_CHECK.pause){c.stopped=now;return true;}
+if(kind==='slow'){
+if(!c.slow&&frAssist.kind!=='caught')c.blind=frCheckBlind();
+if(!c.blind&&frAssist.kind==='caught')(c.slow??=frCheckSlow()).see(now,{goal:target(elapsed),power,cadence});
+}else if(cadence>=40)c.turns=[...c.turns,cadence].slice(-60);
+const hill=kind==='road'?i:workout.check[i+1]==='road'&&left<=3?i+1:-1;
+if(hill<0)return false;
+const kmh=frCheckSpeed(c);
+if(c.kmh===null||hill===i&&into<68&&kmh>c.kmh*1.04)c.kmh=kmh;
+const limits=frCheckLimits(), why=c.late?'late':frCheckFits({...limits,kmh:c.kmh});
+if(why){frCheckLevel(hill,(hill===i?into:0)+10,why);return false;}
+if(hill!==i)return false;
+const stamp=frLogNow();
+if(stamp-(c.rows.at(-1)?.at??0)>=950)c.rows.push({at:stamp,power:sourceValue('power','trainer'),speed:sourceValue('speed','trainer'),cadence});
+frSetGrade(FR_CHECK.low+(frCheckRoad(into,frCheckHills({...limits,kmh:c.kmh}))-FR_CHECK.low)*c.ease(now,cadence));
+return false;
+}
+const FR_CHECK_SAY={
+warm:['Locker einrollen. Bitte bis zum Ende nicht schalten.','Roll in easily. Please do not shift until the end.'],
+step:['Der Widerstand wechselt sechsmal. Einfach gleichmäßig weitertreten.','The resistance changes six times. Just keep pedalling evenly.'],
+road:['Jetzt kommt ein kleiner Berg. Nicht schalten, normal weitertreten.','Here comes a small hill. Do not shift, pedal normally.'],
+pause:['Gleich hält der Trainer an. Tritt dann noch fünf Sekunden weiter.','The trainer is about to stop. Keep pedalling for five seconds then.'],
+slow:['Tritt jetzt immer langsamer, bis es leicht wird.','Now pedal slower and slower until it gets light.'],
+easy:['Der Berg entfällt. Locker weitertreten.','The hill is left out. Keep pedalling easily.'],
+cool:['Fertig gemessen. Locker ausrollen.','All measured. Roll out easily.']
+};
+function frCheckCue(i){
+return frCheckNow()?.late||workout.check[i]===workout.check[i-1]?'':frCheckSay(i);
+}
+function frCheckSay(i){
+if(workout.check[i]==='slow'&&!frCheckNow()?.slow&&frCheckBlind())return frLang('Hier ist nichts zu tun. Locker weitertreten.','Nothing to do here. Keep pedalling easily.');
+return frLang(...FR_CHECK_SAY[workout.check[i]]);
+}
+const frCheckIntro=()=>workout?.check?frLang('FreeRide misst, wie dein Trainer reagiert, und stellt sich darauf ein. Was zu tun ist, steht hier.','FreeRide measures how your trainer reacts and adapts to it. What to do is shown here.'):'';
+function frCheckNote(s){
+if(!workout?.check||s.demo)return '';
+const c=frCheckNow(), here=at(elapsed), kind=workout.check[here.i];
+if(s.phase==='paused'||s.phase==='stopping'){
+if(kind!=='pause'||c?.stopped==null||s.phase==='paused'&&s.pauseReason!=='user')return '';
+return performance.now()-c.stopped<FR_CHECK_TURN?frLang('Weitertreten …','Keep pedalling …'):frLang('Gemessen. Tippe auf „Weiterfahren“.','Measured. Tap Resume.');
+}
+if(s.phase!=='running')return '';
+if(c?.late)return frLang('Seit dem Neuladen misst FreeRide nicht mehr. Fahr locker aus oder beginne neu.','FreeRide has not been measuring since the reload. Roll out easily or start again.');
+if(kind==='pause'&&c?.stopped!=null)return frLang('Weiter geht es. Die Leistung kommt langsam zurück.','On you go. Power returns gently.');
+if(kind==='slow'&&c?.slow?.verdict===true)return frLang('Genau so. Tritt wieder normal.','Just like that. Pedal normally again.');
+if(kind==='slow'&&c?.slow?.verdict===false)return frLang('Er gibt nicht nach. Tritt wieder normal.','It does not ease off. Pedal normally again.');
+return frCheckSay(here.i);
+}
+function frCheckResult(){
+const c=frCheckNow();
+if(!workout?.check||!c||c.late||!finished)return null;
+if(c.read)return c.read;
+const log=frLogEntries.filter(e=>e.at>=c.from);
+c.read=frCheckRead({log,rows:c.rows,measures:frDeviceMeasures(log),skipped:c.skipped,eased:c.slow?.verdict??null,blind:c.blind});
+c.read.led=frLag.lead(true)>0&&frLag.lead(false)>0;
+frRoadCheck(c.read);
+return c.read;
+}
+function frPaintCheck(){
+const read=frCheckResult(), list=$('rideResultCheck');
+list.hidden=!read;
+list.replaceChildren(...(read?frCheckFindings(read,frLanguage==='en').map(f=>frUiEl('li',{'data-state':f.state,text:f.text})):[]));
+}
+queueMicrotask(()=>{
+$('trainerCheck').onclick=frCheckOpen;
+frOnRideState(()=>{$('trainerCheck').hidden=!ready||demo||locked();});
+});
 function frCopyWorkoutName(name){
 const suffix=frLang(' · Kopie',' · copy');
 return name.slice(0,100-suffix.length).replace(/[\uD800-\uDBFF]$/,'').trimEnd()+suffix;
@@ -15950,7 +16247,7 @@ frCadenceLoad();
 window.addEventListener('storage',event=>{if(event.key===null||event.key===FR_CADENCE_KEY)frCadenceLoad();});
 const frCadenceId=w=>FR_EXTEND.baseId(w.id);
 const frCadenceUsually=w=>!!w.turn||$('cadTarget').checked;
-const frCadenceOn=w=>!!w&&!w.type&&(frCadenceChoice[frCadenceId(w)]??frCadenceUsually(w));
+const frCadenceOn=w=>!!w&&!w.type&&!w.check&&(frCadenceChoice[frCadenceId(w)]??frCadenceUsually(w));
 function frCadenceSwitch(w,on){
 frCadenceLoad();
 const next={...frCadenceChoice};
@@ -16455,7 +16752,7 @@ const FR_UI_CATEGORY_TONE={Regeneration:1,'Zone 2':2,Durability:2,Tempo:3,'Sweet
 function frUiWorkoutTone(w){
 if(!w)return 0;
 if(w.route)return 0;
-if(w.id==='FREE-RIDE')return 1;
+if(w.id==='FREE-RIDE'||w.check)return 1;
 if(FR_UI_CATEGORY_TONE[w.category]&&!Object.hasOwn(DATA.workouts,w.id))return FR_UI_CATEGORY_TONE[w.category];
 if(w.type==='aer')return 2;
 if(w.blocks.some(b=>b[1]===null))return 7;
@@ -16479,6 +16776,7 @@ function frUiCategory(category){const pair=FR_UI_CATEGORY[category];return pair?
 function frUiTitle(w){
 if(!w)return '';
 if(w.id==='FREE-RIDE')return frLang('Freie Fahrt','Free ride');
+if(w.check)return frLang('Trainer kennenlernen','Get to know the trainer');
 if(w.route)return frRouteName(w.id.slice(6),w.route);
 if(FR_UI_TEST[w.type])return frLang(...FR_UI_TEST[w.type]);
 if(w.type)return localizedText(w.name).split(' · ')[0];
@@ -16514,7 +16812,7 @@ const most=Math.max(...w.cadence.map(c=>c?.[0]??0)),fast=w.blocks.filter((_,i)=>
 return [fast[0][0],fast.length];
 }
 function frUiShape(w,{turn=true}={}){
-if(!w||w.id==='FREE-RIDE')return '';
+if(!w||w.id==='FREE-RIDE'||w.check)return '';
 if(w.route)return frRouteFacts(w.route);
 if(w.easyMinutes)return frUiShape(byId.get(w.base));
 if(FR_UI_TEST[w.type]?.[2])return frLang(...FR_UI_TEST[w.type].slice(2));
@@ -17228,6 +17526,14 @@ if(!day.kind&&draft.hours===(planExtra.availability[weekday(draft.date)]||0))del
 });
 }
 const FR_PLAN_AWAY=['rest','blocked','vacation'];
+let frPlanOpened=false;
+function frPlanFrame(date){
+const info=dayInfo(date),holds=[FR_PLAN_AWAY.includes(info.kind)?localizedText(kindLabel(info.kind)):frWeekHoursText(dayLimit(date)/60),...(info.other||[]).map(a=>frCalendarActivityText(a))];
+return frUiEl('details',{id:'planFrame',open:frPlanOpened,ontoggle:event=>{frPlanOpened=event.target.open;}},
+frUiEl('summary',{},frUiEl('span',{text:frLang('Zeit und Abwesenheit','Time and time away')}),frUiEl('span',{class:'value',text:holds.join(', ')})),
+frUiEl('div',{},...frPlanTimeRows(date),...frPlanActivities(date),
+frUiEl('button',{type:'button',class:'list-row',id:'rangeActions',onclick:()=>{if(!locked())openRange(date,date);}},frUiEl('strong',{text:frLang('Urlaub oder Trainingslager','Time away or training camp')}))));
+}
 function frPlanTimeRows(date){
 const info=dayInfo(date),away=FR_PLAN_AWAY.includes(info.kind);
 const select=frUiEl('select',{id:'planKind','aria-label':frLang('Was für ein Tag','What kind of day')},
@@ -17326,7 +17632,7 @@ left&&link('Tauschen','Replace',()=>frWorkoutsFor(date)),
 link('Entfernen','Remove',()=>frPlanWrite(DATA.days.filter(d=>d.date!==date),frUiTitle(w)+frLang(' entfernt.',' removed.')))));
 else if(unknown&&!past)nodes.push(frUiEl('div',{class:'links'},link('Tauschen','Replace',()=>frWorkoutsFor(date)),link('Entfernen','Remove',()=>frPlanWrite(DATA.days.filter(d=>d.date!==date),frLang('Einheit entfernt.','Session removed.')))));
 if(event&&date>=plusDays(today,-FR_EVENT_PAST))nodes.push(frUiEl('div',{class:'links'},link('Event ändern','Change event',()=>frEventOpen(event))));
-if(!past)nodes.push(frUiEl('div',{class:'list'},...frPlanTimeRows(date),...frPlanActivities(date)));
+if(!past)nodes.push(frUiEl('div',{class:'list'},frPlanFrame(date)));
 if(past&&info.other?.length)nodes.push(frUiEl('p',{class:'muted',text:info.other.map(a=>frCalendarActivityText(a,true)).join(', ')}));
 const focused=host.contains(document.activeElement)?document.activeElement.id:'';
 host.replaceChildren(...nodes);
@@ -17351,7 +17657,6 @@ $(id).onclick=()=>frPlanTurn(step);
 $(id).dataset.label=de+'|'+en;
 }
 $('planNow').onclick=()=>frPlanOpen(frUiToday());
-$('rangeActions').onclick=()=>{if(!locked())openRange(chosenDate,chosenDate);};
 {
 const grid=$('calendarGrid');
 let start=null;
@@ -18277,15 +18582,9 @@ tile.setAttribute('aria-label',tile.getAttribute('aria-label')+', '+text);
 }).catch(()=>{});
 return frUiEl('div',{class:'tiles'},...tiles);
 }
-function frGalleryRoutes(){
-return frUiEl('section',{class:'kind',id:'workoutsRoutes'},frUiEl('div',{class:'kind-head'},
-frUiEl('div',{},frUiEl('h2',{text:frLang('Strecken','Routes')}),frUiEl('p',{text:frLang('Berge fahren statt Watt halten. Auch deine eigenen.','Ride hills instead of holding watts. Your own ones too.')})),
-frUiEl('button',{type:'button',class:'quiet num',text:frLang('Alle ','All ')+frRouteAll().length,'aria-label':frLang('Alle Strecken ansehen','See all routes'),onclick:()=>frGalleryPick('routes')})),
-frRouteTiles(frRouteAll().slice(0,4)));
-}
 function frGalleryRoutePage(){
-return [frUiEl('div',{class:'route-intro'},frUiEl('div',{class:'links'},frUiEl('button',{type:'button',id:'routeAdd',text:frLang('Eigene Strecke hinzufügen','Add your own route'),onclick:()=>frRouteChoose()}),frUiEl('button',{type:'button',id:'routeDraw',text:frLang('Strecke zeichnen','Draw a route'),onclick:()=>frDrawOpen()})),
-frUiEl('p',{class:'muted',text:frLang('Aus einer GPX-, TCX- oder FIT-Datei, geplant oder schon einmal gefahren. FreeRide behält nur Länge und Höhe, keine Orte.','From a GPX, TCX or FIT file, planned or already ridden. FreeRide keeps only length and height, no places.')})),
+return [frUiEl('div',{class:'links route-intro'},frUiEl('button',{type:'button',id:'routeAdd',text:frLang('Eigene Strecke hinzufügen','Add your own route'),onclick:()=>frRouteChoose()}),
+frUiEl('button',{type:'button',id:'routeDraw',text:frLang('Strecke zeichnen','Draw a route'),onclick:()=>frDrawOpen()})),
 frRouteTiles(frRouteAll())];
 }
 function frRouteChoose(done=id=>frRouteOpen(id,frRoutes()[id]),fail=frUiSay){
@@ -18373,7 +18672,7 @@ if(power)power.hidden=!hold;
 feel.hidden=hold||tap;pacer.hidden=hold&&!!task;
 };
 pick.addEventListener('change',settle);settle();
-nodes.push(frUiEl('div',{},frUiEl('h3',{text:frLang('Für die Fahrt','For the ride')}),frUiEl('div',{class:'list'},gears,power,feel,pacer)));
+nodes.push(frUiEl('div',{class:'sheet-main'},frUiEl('h3',{text:frLang('Für die Fahrt','For the ride')}),frUiEl('div',{class:'list'},gears,power,feel,pacer)));
 nodes.push(frUiEl('details',{},frUiEl('summary',{text:frLang('Wie das Tempo entsteht','Where the speed comes from')}),frUiEl('div',{},
 frUiEl('p',{text:frLang('Aus deiner Leistung, der Steigung und dem Gewicht von dir, Rad und Ausrüstung, dazu Rollwiderstand, Luft und Antrieb. Die Gewichte stehen in deinem Profil. Für Reifen und Haltung gelten feste Annahmen: Rennrad, Hände an den Bremsgriffen, kein Wind. Bergab bremst FreeRide bei 70 km/h.','From your power, the gradient and the weight of you, your bicycle and equipment, plus rolling resistance, air and drive losses. The weights are in your profile. Tyres and position are fixed assumptions: road bicycle, hands on the hoods, no wind. Downhill FreeRide brakes at 70 km/h.')}),
 frUiEl('ul',{},frUiEl('li',{},frUiEl('a',{href:'https://doi.org/10.1123/jab.14.3.276',target:'_blank',rel:'noopener noreferrer',text:'Martin et al., J Appl Biomech 1998'}))))));
@@ -18467,12 +18766,7 @@ if($('routeDialog').open&&frRouteShown&&frRouteTimesKey()!==frRouteShown.times&&
 });
 const FR_KIN_HOURS=[30,45,60,90,120,150,180,210,240];
 const frKinHours=w=>FR_KIN_HOURS.reduce((best,m)=>Math.abs(m-w.duration/60)<=Math.abs(best-w.duration/60)?m:best);
-const FR_KIN_KNOWN={
-Tempo:['2 × 20 min','3 × 15 min','4 × 10 min','2 × 30 min'],'Sweet Spot':['3 × 12 min','2 × 20 min','4 × 10 min','3 × 15 min'],
-Schwelle:['2 × 20 min','3 × 10 min','4 × 8 min','3 × 12 min'],'Over-Unders':['3 × 9 min','3 × 12 min','2 × 15 min','4 × 6 min'],
-'VO₂max':['4 × 4 min','5 × 3 min','24 × 30 s','6 × 2 min'],Anaerob:['6 × 1 min','6 × 30 s','6 × 45 s','5 × 1 min'],
-Sprint:['6 × 10 s','4 × 30 s','6 × 15 s','9 × 30 s']
-};
+const FR_KIN_KNOWN={Tempo:'2 × 20 min','Sweet Spot':'3 × 12 min',Schwelle:'2 × 20 min','Over-Unders':'3 × 9 min','VO₂max':'4 × 4 min',Anaerob:'6 × 1 min',Sprint:'6 × 10 s'};
 const FR_KIN_COURSE={'Steady Endurance':['Stetig','Steady'],'Rolling Endurance':['Wellig','Rolling'],'Progressive Endurance':['Steigernd','Building'],
 'Endurance Finish':['Zügiges Ende','Brisk finish'],'Dynamic Endurance':['Mit Wechseln','Varied']};
 function frWorkoutTraits(w){
@@ -18580,7 +18874,7 @@ Sprint:['Alles geben, ganz kurz. Schalten musst du nicht.','Give everything, ver
 Durability:['Leistung zeigen, wenn die Beine schon müde sind.','Produce power when your legs are already tired.']
 };
 const FR_TIMES=[[0,Infinity],[0,45],[0,60],[0,90],[90,Infinity]];
-let frGalleryPaint=0,frGalleryKind=null,frGalleryRest=[];
+let frGalleryKind=null,frGalleryRest=[];
 const frWorkoutDone=w=>!!planExtra.seriesDone?.[w.id];
 const frOwnWorkouts=()=>Object.values(DATA.workouts);
 function frWorkoutTile(w,{done=false,plain=false,turn=true}={}){
@@ -18608,22 +18902,26 @@ const tiles=[...own.filter(fits).map(w=>({w,done:frWorkoutDone(w)})),
 const exact=terms.filter(t=>t.includes('×')),hit=({w})=>exact.some(t=>frSearchKey(frUiShape(w)).split(' ')[0]===t)?w.turn?1:0:2;
 return {tiles:exact.length?tiles.sort((a,b)=>hit(a)-hit(b)):tiles,hidden:own.length+kins.length-tiles.length};
 }
-const frGallerySamples=new Map();
-function frGallerySample(kind,count){
-if(frGallerySamples.has(kind))return frGallerySamples.get(kind);
-const all=frWorkoutKins().filter(kin=>kin.kind===kind&&!kin.turn).map(kin=>({w:frKinFace(kin),seconds:kin.seconds}));
-const picks=(FR_KIN_KNOWN[kind]||[]).map(shape=>all.find(x=>frUiShape(x.w)===shape)).filter(Boolean);
-for(const minutes of kind==='Regeneration'?[30,45,60,40]:kind==='Zone 2'?[60,90,120,180]:[90,120,150,100]){
-const used=new Set(picks.map(x=>x.w.family)),left=all.filter(x=>!picks.includes(x));
-if(picks.length>=count||!left.length)break;
-const far=x=>(kind==='Zone 2'&&used.has(x.w.family)?1e3:0)+Math.abs(x.w.duration/60-minutes);
-picks.push(left.reduce((a,b)=>far(b)<far(a)?b:a));
+const frGalleryFaces=new Map();
+function frGalleryFace(kind){
+if(!frGalleryFaces.has(kind)){
+const all=frWorkoutKins().filter(kin=>kin.kind===kind&&!kin.turn),minutes=kind==='Regeneration'?45:90,far=kin=>Math.abs(kin.seconds/60-minutes);
+frGalleryFaces.set(kind,frKinFace(all.find(kin=>frUiShape(frKinFace(kin))===FR_KIN_KNOWN[kind])??all.reduce((a,b)=>far(b)<far(a)?b:a)));
 }
-if(!FR_KIN_KNOWN[kind])picks.sort((a,b)=>a.seconds-b.seconds);
-frGallerySamples.set(kind,picks.slice(0,count).map(x=>x.w));
-return frGallerySamples.get(kind);
+return frGalleryFaces.get(kind);
 }
-function frGalleryPick(kind){frGalleryKind=kind;if(kind!=='routes')frRouteTask=null;frPaintWorkouts();window.scrollTo({top:0,behavior:'instant'});}
+function frGalleryPick(kind,{remember=true}={}){
+const from=frGalleryKind;
+frGalleryKind=kind;$('search').value='';$('workoutTime').value='0';
+if(kind!=='routes')frRouteTask=null;
+if(remember&&kind!==from){
+const below=!from&&history.state?.view==='catalog';
+try{history[from?'replaceState':'pushState']({view:'catalog',kind,below},'','#workouts');}catch{}
+}
+frPaintWorkouts();window.scrollTo({top:0,behavior:'instant'});
+(kind?$('workoutsTitle'):$('workoutKinds')?.querySelector('[data-kind="'+from+'"]'))?.focus({preventScroll:true});
+}
+const frGalleryBack=()=>history.state?.below?history.back():frGalleryPick(null);
 function frGalleryToday(){
 const m=frTodayModel(),base=m.workout;
 if(frPlanTarget&&frPlanTarget!==m.today||m.kind==='done'||!m.coach||base?.type)return null;
@@ -18633,21 +18931,22 @@ w.duration<=Math.max(base.duration,dayLimit(m.today)*60)&&w.tss<=base.tss*1.02&&
 .sort((a,b)=>b.tss-a.tss)[0];
 const picks=[...new Set([base,like,...m.coach.alternatives.map(id=>byId.get(id))].filter(w=>w&&!(frPlanTarget&&w===m.planned)))];
 if(picks.length<2)return null;
-return frUiEl('section',{class:'kind',id:'workoutsToday'},frUiEl('div',{class:'kind-head'},
-frUiEl('div',{},frUiEl('h2',{text:frLang('Passt heute','Fits today')}),frUiEl('p',{text:frLang('Zu deiner Zeit und deiner Belastung der letzten Tage.','Matched to your time and your recent training load.')}))),
+return frUiEl('section',{class:'kind',id:'workoutsToday'},frUiEl('h2',{text:frLang('Passt heute','Fits today')}),
 frUiEl('div',{class:'tiles'},...picks.slice(0,4).map(w=>frWorkoutTile(w))));
 }
 function frGalleryOverview(){
-const nodes=FR_KINDS.map(kind=>()=>{
-const all=frWorkoutKins().filter(kin=>kin.kind===kind&&!kin.turn);
-return frUiEl('section',{class:'kind'},frUiEl('div',{class:'kind-head'},
-frUiEl('div',{},frUiEl('h2',{text:frUiCategory(kind)}),frUiEl('p',{text:frLang(...FR_KIND_TEXT[kind])})),
-frUiEl('button',{type:'button',class:'quiet num',text:frLang('Alle ','All ')+all.length,'aria-label':frLang('Alle ansehen: ','See all: ')+frUiCategory(kind),onclick:()=>frGalleryPick(kind)})),
-frUiEl('div',{class:'tiles'},...frGallerySample(kind,4).map(w=>frWorkoutTile(w))));
-});
-if(!frPlanTarget)nodes.push(frGalleryRoutes);
-const today=frGalleryToday();
-return today?[()=>today,...nodes]:nodes;
+const field=(kind,label,tone,picture,run=()=>frGalleryPick(kind))=>frUiEl('button',{type:'button',class:'tile',data:{tone,kind},onclick:run},frUiHillMark(picture),frUiEl('span',{class:'tile-copy',text:label}));
+const own=frOwnWorkouts(),stairs={blocks:[.35,.5,.65,.8,.95].map(height=>[1,height,height])},turns={blocks:[.5,.75,.5,.75,.5,.75,.5].map(height=>[1,height,height])};
+return [frGalleryToday(),
+frUiEl('section',{class:'kind',id:'workoutKinds'},frUiEl('h2',{text:frLang('Nach Belastung','By effort')}),
+frUiEl('div',{class:'tiles index'},...FR_KINDS.map(kind=>field(kind,frUiCategory(kind),FR_UI_CATEGORY_TONE[kind],frGalleryFace(kind)))),
+frUiEl('h2',{text:frLang('Weitere','More')}),
+frUiEl('div',{class:'tiles index'},
+!frPlanTarget&&field('series',frLang('Aufbaureihen','Progressions'),0,stairs),
+field('cadence',frLang('Kadenz','Cadence'),0,turns),
+!frPlanTarget&&field('routes',frLang('Strecken','Routes'),0,frRoutePicture(frRouteById('pass'))),
+own.length?field('own',frLang('Eigene','Yours'),0,own[0]):field('new',frLang('Eigenes Workout','Your own workout'),0,{blocks:[[1,.5,.5]]},()=>frEditorOpen(null)),
+!frPlanTarget&&field('free',frLang('Frei fahren','Free ride'),0,{blocks:[[1,.5,.5]]},frFreeRide)))].filter(Boolean);
 }
 function frSeriesTile(s){
 const steps=s.ids.map(id=>byId.get(id)).filter(Boolean),most=Math.max(...steps.map(w=>w.tss)),done=steps.filter(frWorkoutDone).length,open=steps.findIndex(w=>!frWorkoutDone(w)),next=open<0?steps.length-1:open;
@@ -18658,43 +18957,38 @@ frUiHillMark({blocks:steps.map(w=>[1,w.tss/most,w.tss/most])},1),frUiEl('span',{
 }
 function frGallerySeriesPage(){
 const order=s=>FR_KINDS.indexOf(s.category);
-return [frUiEl('p',{class:'muted series-intro',text:frLang('Schritt für Schritt länger oder härter. Du bestimmst, wann es weitergeht.','Longer or harder step by step. You decide when to move on.')}),
-frUiEl('div',{class:'tiles',id:'workoutSeries'},...[...SERIES].sort((a,b)=>order(a)-order(b)).map(frSeriesTile))];
+return [frUiEl('div',{class:'tiles',id:'workoutSeries'},...[...SERIES].sort((a,b)=>order(a)-order(b)).map(frSeriesTile))];
 }
 const FR_SERIES_NAMES={'Endurance Builder':'Ausdauer aufbauen','Dynamic Endurance':'Ausdauer mit Wechseln','Cadence Endurance':'Ausdauer mit Kadenz','Climbing Endurance':'Ausdauer am Berg','Fast Cadence Builder':'Schneller treten','Low Cadence Builder':'Kräftiger treten','Long Climb Builder':'Lange Anstiege','Fast Sprint Builder':'Schneller sprinten','Tempo Builder':'Tempo aufbauen','Sweet Spot Progression':'Sweet Spot aufbauen','Threshold Builder':'Schwelle aufbauen','VO₂max Long Intervals':'VO₂max, lange Intervalle','Anaerobic Capacity':'Anaerobe Kapazität','VO₂max Microbursts':'VO₂max, kurze Intervalle','Over-Under Progression':'Over-Unders aufbauen','Durability Builder':'Durability aufbauen','Sprint Development':'Antritte'};
 const frSeriesName=s=>frLang(FR_SERIES_NAMES[s.name]||s.name,s.name);
+const FR_PAGES={own:['Eigene','Yours'],series:['Aufbaureihen','Progressions'],cadence:['Kadenz','Cadence'],routes:['Strecken','Routes']};
+const FR_PAGE_TEXT={...FR_KIND_TEXT,
+series:['Schritt für Schritt länger oder härter. Du bestimmst, wann es weitergeht.','Longer or harder step by step. You decide when to move on.'],
+cadence:['Mal schnell, mal kräftig treten. Die Leistung bleibt, der Tritt ändert sich.','Pedal fast or strong. Power stays, the cadence changes.'],
+routes:['Berge fahren statt Watt halten. Deine eigenen kommen aus einer GPX-, TCX- oder FIT-Datei. FreeRide behält nur Länge und Höhe, keine Orte.','Ride hills instead of holding watts. Your own come from a GPX, TCX or FIT file. FreeRide keeps only length and height, no places.']};
 function frPaintWorkouts(){
 if(document.body.dataset.workspace!=='catalog')return;
-const own=frOwnWorkouts().length,kinds=[[null,frLang('Überblick','Overview')],...(own?[['own',frLang('Eigene','Yours')]]:[]),...(frPlanTarget?[]:[['series',frLang('Aufbaureihen','Progressions')]]),['cadence',frLang('Kadenz','Cadence')],...FR_KINDS.map(k=>[k,frUiCategory(k)]),...(frPlanTarget?[]:[['routes',frLang('Strecken','Routes')]])];
-if(frGalleryKind==='own'&&!own||['series','routes'].includes(frGalleryKind)&&frPlanTarget)frGalleryKind=null;
+if(frGalleryKind==='own'&&!frOwnWorkouts().length||['series','routes'].includes(frGalleryKind)&&frPlanTarget)frGalleryKind=null;
+const kind=frGalleryKind,asked=$('search').value.trim(),time=$('workoutTime'),value=time.value||'0',overview=!kind&&!asked,host=$('workoutGallery');
+frUiText($('workoutsTitle'),kind?FR_PAGES[kind]?frLang(...FR_PAGES[kind]):frUiCategory(kind):'Workouts');
+$('viewBack').hidden=!kind;$('homeLink').hidden=!!kind;
+if(kind)$('viewBack').replaceChildren(frUiIcon('back'),'Workouts');
 $('search').placeholder=matchMedia('(max-width:760px)').matches?frLang('Suchen','Search'):frLang('Suchen, z. B. 3×12','Search, e.g. 3×12');
+$('search').parentNode.hidden=!!kind;
 $('search').parentNode.classList.toggle('long',$('search').value.length>12);
-$('workoutKinds').setAttribute('aria-label',frLang('Art des Trainings','Type of training'));
-$('workoutKinds').replaceChildren(...kinds.map(([kind,label])=>frUiEl('button',{type:'button',text:label,data:FR_UI_CATEGORY_TONE[kind]?{tone:FR_UI_CATEGORY_TONE[kind]}:{},'aria-pressed':String(kind===frGalleryKind),onclick:()=>frGalleryPick(kind)})));
-const time=$('workoutTime'),value=time.value||'0';
 time.setAttribute('aria-label',frLang('Dauer','Duration'));
 time.replaceChildren(...[frLang('Jede Dauer','Any duration'),frLang('Bis 45 min','Up to 45 min'),frLang('Bis 60 min','Up to 60 min'),frLang('Bis 90 min','Up to 90 min'),frLang('Über 90 min','Over 90 min')].map((t,i)=>new Option(t,String(i))));
-time.value=value;time.classList.toggle('on',value!=='0');
-if(matchMedia('(min-width:1000px)').matches!==!!time.closest('.view-head'))matchMedia('(min-width:1000px)').matches?$('search').parentNode.before(time):$('workoutKinds').after(time);
-time.hidden=['series','routes'].includes(frGalleryKind);
-$('workoutKinds').removeAttribute('data-more');$('workoutKinds').toggleAttribute('data-more',$('workoutKinds').scrollWidth>$('workoutKinds').clientWidth+1);
-$('workoutKinds').onscroll=event=>event.currentTarget.toggleAttribute('data-left',event.currentTarget.scrollLeft>4);
-$('workoutKinds').querySelector('[aria-pressed=true]')?.scrollIntoView?.({block:'nearest',inline:'center'});
+time.value=overview?'0':value;time.classList.toggle('on',time.value!=='0');
+time.hidden=['series','routes'].includes(kind);
+$('workoutsAbout').hidden=overview;
+frUiText($('workoutsText'),FR_PAGE_TEXT[kind]?frLang(...FR_PAGE_TEXT[kind]):'');
 $('workoutsPlanning').hidden=!frPlanTarget&&!frRouteTask;
 if(frRouteTask)frUiText($('workoutsPlanningText'),frUiTitle(byId.get(frRouteTask.key))+', '+frUiDuration(frRouteTask.seconds)+frLang(', auf Strecke',', on a route'));
 if(frPlanTarget)frUiText($('workoutsPlanningText'),frLang('Einheit für ','Session for ')+frUiDate(frPlanTarget,{weekday:'long',day:'numeric',month:'long'}));
-const overview=!frGalleryKind&&!$('search').value.trim()&&value==='0',host=$('workoutGallery');
 frGalleryRest=[];
-if(overview){
-const [first,...rest]=frGalleryOverview(),paint=++frGalleryPaint;
-host.replaceChildren(frGalleryOwnWay(),first());
-const more=()=>{if(paint!==frGalleryPaint||!rest.length)return;host.append(rest.shift()());setTimeout(more);};
-requestAnimationFrame(()=>setTimeout(more));
-return;
-}
-frGalleryPaint++;
-if(frGalleryKind==='routes')return host.replaceChildren(...frGalleryRoutePage());
-if(frGalleryKind==='series')return host.replaceChildren(...frGallerySeriesPage());
+if(overview)return host.replaceChildren(...frGalleryOverview());
+if(kind==='routes')return host.replaceChildren(...frGalleryRoutePage());
+if(kind==='series')return host.replaceChildren(...frGallerySeriesPage());
 const {tiles,hidden}=frGalleryMatches(),plain=!!frGalleryKind&&frGalleryKind!=='own',tile=({w,done})=>frWorkoutTile(w,{done,plain});
 const grouped=plain&&!['Regeneration','Durability'].includes(frGalleryKind);
 let list=null;
@@ -18707,7 +19001,8 @@ list=frUiEl('div',{class:plain?'tiles slim':'tiles',id:'workoutTiles'},...tiles.
 }
 const written=frGalleryKind?null:frGalleryWritten();
 if(written)(list??=frUiEl('div',{class:'tiles',id:'workoutTiles'}))[frGalleryRest.length?'prepend':'append'](written);
-host.replaceChildren(list||(hidden?'':frUiEl('p',{class:'empty-note',text:frLang('Dazu passt kein Workout. Versuche einen anderen Begriff.','No workout matches. Try another word.')})),
+const known=grouped&&tiles.length>8&&tiles.find(t=>frUiShape(t.w)===FR_KIN_KNOWN[kind]);
+host.replaceChildren(known?frUiEl('div',{class:'tiles known',id:'workoutKnown'},tile(known)):'',list||(hidden?'':frUiEl('p',{class:'empty-note',text:frLang('Dazu passt kein Workout. Versuche einen anderen Begriff.','No workout matches. Try another word.')})),
 hidden?frGalleryHidden(hidden,!tiles.length):'',...(frGalleryKind==='own'?[frGalleryCreate()]:[]));
 }
 const FR_TURN_TEXT={
@@ -18744,12 +19039,6 @@ const de=(all?(count===1?'Das eine Workout dauert':'Alle '+count+' Workouts daue
 const en=(all?(count===1?'The one workout takes':'All '+count+' workouts take'):count===1?'One more takes':count+' more take')+than+limit+'.';
 return frUiEl('div',{class:'hidden-by-time',id:'workoutHidden'},frUiEl('p',{text:frLang(de,en)}),frUiEl('button',{type:'button',text:frLang('Alle zeigen','Show all'),onclick:()=>{$('workoutTime').value='0';frPaintWorkouts();}}));
 }
-function frGalleryOwnWay(){
-const links=frGalleryCreate();
-if(!frPlanTarget)links.prepend(frUiEl('button',{type:'button',text:frLang('Frei fahren','Free ride'),onclick:frFreeRide}),frUiEl('button',{type:'button',text:frLang('Strecke fahren','Ride a route'),onclick:()=>frGalleryPick('routes')}));
-links.classList.add('own-way');
-return links;
-}
 function frGalleryCreate(){
 return frUiEl('div',{class:'links'},frUiEl('button',{type:'button',id:'newWorkout',text:frLang('Eigenes Workout erstellen','Create your own workout'),onclick:()=>frEditorOpen(null)}));
 }
@@ -18758,7 +19047,7 @@ if(!entries.some(e=>e.isIntersecting)||!frGalleryRest.length)return;
 $('workoutTiles')?.append(...frGalleryRest.splice(0,24).map(build=>build()));
 },{rootMargin:'900px'}).observe($('workoutMore'));
 let frSearchTimer=0;
-$('search').addEventListener('input',()=>{frGalleryKind=null;clearTimeout(frSearchTimer);frSearchTimer=setTimeout(frPaintWorkouts,120);});
+$('search').addEventListener('input',()=>{clearTimeout(frSearchTimer);frSearchTimer=setTimeout(frPaintWorkouts,120);});
 $('workoutTime').addEventListener('change',frPaintWorkouts);
 $('workoutsPlanningEnd').onclick=()=>goWorkspace(frRouteTask?'live':'calendar');
 function frWorkoutsFor(date){if(locked())return;chosenDate=date;setWorkspace('catalog');frPlanTarget=date;frPaintWorkouts();}
@@ -18813,7 +19102,7 @@ if(!w.type)nodes.push(frUiEl('dl',{class:'facts'},...[[frLang('Dauer','Duration'
 if(!w.type&&w.duration>=5400)nodes.push(frUiEl('p',{class:'muted',id:'workoutFuel',text:frLang('Stell dir etwa '+frFuelFor(w.duration,w).total+' g Kohlenhydrate für unterwegs bereit.','Have about '+frFuelFor(w.duration,w).total+' g of carbohydrate at hand for the ride.')}));
 const steps=[];
 for(const s of frWorkoutSteps(frCadenceShown(w)))if(s.repeat)steps.push(frUiEl('li',{class:'rep',text:s.repeat+' ×'}),...s.steps.map(x=>frStepRow(x,true)));else steps.push(frStepRow(s));
-nodes.push(frUiEl('div',{},frUiEl('h3',{text:frLang('Ablauf','Structure')}),frUiEl('ol',{class:'steps'},...steps)));
+nodes.push(frUiEl('div',{class:'sheet-main'},frUiEl('h3',{text:frLang('Ablauf','Structure')}),frUiEl('ol',{class:'steps'},...steps)));
 if(!w.type)nodes.push(frUiEl('details',{},frUiEl('summary',{text:frLang('Worauf es ankommt','What matters')}),frWorkoutScience(w)));
 if(!w.type)nodes.push(frUiEl('details',{id:'workoutExport'},frUiEl('summary',{text:frLang('Weitergeben','Pass it on')}),
 frUiEl('p',{class:'muted',text:frLang('Der Link öffnet dieses Workout in jedem Browser, mit den Watt der anderen Person. Dateien sind für andere Apps.','The link opens this workout in any browser, with the watts of the other person. Files are for other apps.')}),
@@ -19377,6 +19666,7 @@ if(row.hr>=25){sum.hr+=row.hr;n.hr++;}
 return {watts:mean('power'),hr:mean('hr')};
 }
 function frRideCueNow(index){
+if(workout.check)return frCheckCue(index);
 if(workout.type||workout.id==='FREE-RIDE')return '';
 const start=workout.blocks.slice(0,index).reduce((n,b)=>n+b[0],0),efforts=frUiEfforts(workout),ended=efforts.find(e=>e.start+e.seconds===start&&e.seconds>=60);
 const cue=frRideCue({blocks:workout.blocks,efforts,index,left:at(elapsed).left,watts:target(elapsed),cadence:frCadenceAsked(index),cadenceBefore:frCadenceAsked(index-1),average:ended?frEffortRidden(ended).watts:null});
@@ -19384,7 +19674,7 @@ return cue?frLang(...cue):'';
 }
 let frEffortNote={key:'',text:''},frCadenceWay=null;
 function frRideEffortNote(s){
-if(workout.type||workout.id==='FREE-RIDE')return '';
+if(workout.type||workout.check||workout.id==='FREE-RIDE')return '';
 const efforts=frUiEfforts(workout),i=efforts.findIndex(e=>s.elapsed>=e.start+e.seconds&&s.elapsed<e.start+e.seconds+15),e=efforts[i];
 if(!e||efforts.length<2||e.seconds<120||efforts[i+1]?.start<e.start+e.seconds+30)return '';
 const key=sessionId+'/'+workout.id+'/'+i;
@@ -19397,7 +19687,7 @@ return frEffortNote.text;
 }
 let frSprintNote={key:'',text:''};
 function frRideSprintNote(s){
-if(workout.type||workout.id==='FREE-RIDE')return '';
+if(workout.type||workout.check||workout.id==='FREE-RIDE')return '';
 const efforts=frUiEfforts(workout),i=efforts.findIndex(e=>s.elapsed>=e.start+e.seconds+FR_SPRINT_AFTER&&s.elapsed<e.start+e.seconds+20),e=efforts[i];
 if(!e||e.seconds>FR_SPRINT.seconds)return '';
 const key=sessionId+'/'+workout.id+'/'+i;
@@ -19417,12 +19707,15 @@ if(notice)return notice;
 if(!s.demo&&!ready){const guide=frDeviceGuide();if(!guide.canConnect)return guide.title+'.';}
 if((ready||s.demo)&&$('start').disabled&&!busy)return frLang('Einen Moment, der Speicher wird vorbereitet.','One moment, storage is being prepared.');
 if(frRideNeedsFree(s))return workout.route?frLang('Dieser Trainer kann keine Steigung. Stell bei der Strecke „Schalten“ auf „Nicht nötig“.','This trainer cannot do gradients. Set “Shifting” to “Not needed” for the route.'):frLang('Dieser Trainer kann nur feste Leistung vorgeben. Für diese Fahrt reicht das nicht.','This trainer can only hold a set power. That is not enough for this ride.');
-return s.demo?frLang('Demo mit simulierten Werten. Der Trainer wird nicht gesteuert.','Demo with simulated values. The trainer is not controlled.'):'';
+return s.demo?frLang('Demo mit simulierten Werten. Der Trainer wird nicht gesteuert.','Demo with simulated values. The trainer is not controlled.'):frCheckIntro();
 }
-if(s.phase==='paused')return autoPaused?frLang('Autopause. Zum\u00a0Weiterfahren einfach treten.','Auto-paused. Just pedal to continue.'):s.pauseReason==='auto'?frLang('Automatisch pausiert.','Paused automatically.'):safetyLatched?$('status').textContent:notice;
+const check=safetyLatched||frHoldRequest?'':frCheckNote(s);
+if(s.phase==='paused')return check&&!notice?check:autoPaused?frLang('Autopause. Zum\u00a0Weiterfahren einfach treten.','Auto-paused. Just pedal to continue.'):s.pauseReason==='auto'?frLang('Automatisch pausiert.','Paused automatically.'):safetyLatched?$('status').textContent:notice;
 if(archival)return frLang('Fahrt wird gesichert.','Saving the ride.');
+if(s.phase==='stopping'&&check)return check;
 if(s.phase==='stopping'&&!notice)return s.demo?'':frLang('Trainer wird entlastet.','Releasing the trainer.');
 if(notice)return notice;
+if(check)return check;
 if(s.easingFor==='caught'&&!s.easing)return frLang('Der Trainer gibt nach, bis du wieder rund trittst.','The trainer eases off until you pedal smoothly again.');
 const sprinted=frRideSprintNote(s);
 if(sprinted&&s.sprint!=='soon')return sprinted;
@@ -19449,7 +19742,7 @@ $('rideLinks').dataset.key=key;
 const link=(de,en,run)=>frUiEl('button',{type:'button',text:frLang(de,en),onclick:run,disabled:busy});
 $('rideLinks').replaceChildren(...[
 !ready&&link(s.demo?'Demo beenden':'Demo ansehen',s.demo?'Leave demo':'Try the demo',()=>$('demo').click()),
-!workout.type&&link(...frLengthLink(planned||workout),()=>frWorkoutOpen(planned||workout,{date:plan?.date,panel:'shorter'})),
+!workout.type&&!workout.check&&link(...frLengthLink(planned||workout),()=>frWorkoutOpen(planned||workout,{date:plan?.date,panel:'shorter'})),
 frRouteSuits(workout)&&(!ready||s.demo||s.canGrade)&&link('Auf Strecke','On a route',()=>void frRoutesFor(workout,plan&&!plan.alternative?plan.date:null)),
 ready&&link('Sensoren','Sensors',()=>frDevicesOpen())].filter(Boolean));
 }
@@ -19515,7 +19808,8 @@ const {whole,from}=frRoutePart(route?workout.id.slice(6):'');
 frUiText($('rideResultText'),from?frRouteName(whole,workout.route)+', '+frUiNumber(from/1000,1)+frLang(' bis ',' to ')+frRouteKm(from+route.at):frUiTitle(workout)+(frResultShape?' '+frResultShape.replaceAll(' ','\u00a0'):''));
 $('rideResultFacts').replaceChildren(...frRideFacts(a));
 frPaintRouteResult($('rideResultRoute'),frRouteRecord().route);
-$('feedbackPanel').hidden=demo||!rows.length;
+frPaintCheck();
+$('feedbackPanel').hidden=demo||!rows.length||!!workout.check;
 frUiText($('feedbackMessage'),'');
 frPaintFeedback();
 frPaintDebrief();
@@ -19801,7 +20095,7 @@ const frRideRouteId=s=>s.workoutId?.startsWith('ROUTE-')?s.workoutId.slice(6):nu
 function frRideName(s){
 const w=frRideWorkout(s);
 if(frRideRouteId(s))return frRouteName(frRideRouteId(s),{name:s.name});
-return w?frUiTitle(w):s.workoutId==='FREE-RIDE'?frLang('Freie Fahrt','Free ride'):s.name;
+return w?frUiTitle(w):s.workoutId==='FREE-RIDE'?frLang('Freie Fahrt','Free ride'):s.workoutId===FR_CHECK_ID?frLang('Trainer kennenlernen','Get to know the trainer'):s.name;
 }
 function frRideLandscape(watts,seconds,ftp){
 const join=Math.ceil(watts.length*10/Math.max(10,seconds)),share=[];
@@ -19973,7 +20267,10 @@ again&&frUiEl('button',{type:'button',text:stretch===s.route.id&&s.route.seconds
 w&&!w.type&&frUiEl('button',{type:'button',text:frLang('Noch einmal fahren','Ride again'),onclick:()=>{$('rideDialog').close();frWorkoutOpen(w);}})));
 }
 function frPaintTests(){
-$('testsList').replaceChildren(...TESTS.map(w=>frWorkoutTile(w)));
+const main=['TEST-FTP20','TEST-RAMP','TEST-LTHR30'],tiles=list=>list.map(w=>frWorkoutTile(w)),rest=TESTS.filter(w=>!main.includes(w.id));
+$('testsList').replaceChildren(...tiles(main.map(id=>TESTS.find(w=>w.id===id))));
+$('testsMore').replaceChildren(...tiles(rest.filter(w=>w.type!=='cp')));
+$('cpTests').replaceChildren(...tiles(rest.filter(w=>w.type==='cp')));
 }
 $('testsOpen').onclick=()=>goWorkspace('tests');
 let frInsightProfile=null;
@@ -20145,8 +20442,8 @@ const show=(text,spec)=>()=>{frUiText(title,text);chart.spec=null;chart.show(spe
 const kinds=[review.history.filter(x=>x.level!==null).length>2&&{kind:'ftp',name:'FTP',show:show(frLang('FTP über die Jahre','FTP over the years'),()=>frLevelChartSpec(review.history))},
 endurance?.points.length>2&&{kind:'endurance',name:frLang('Bei Puls ','At heart rate ')+endurance.reference,show:show(frEnduranceName(endurance),()=>frEnduranceChartSpec(endurance))},
 cadence?.points.length>2&&{kind:'cadence',name:frLang('Kadenz','Cadence'),show:show(frLang('Kadenz über die Jahre','Cadence over the years'),()=>frCadenceChartSpec(cadence))}].filter(Boolean);
-$('reviewBody').replaceChildren(frReviewFacts(facts),...(kinds.length?[frUiEl('section',{},title,tabs,host)]:[]),
-...review.findings.slice(0,3).map(frInsightItem),...frReviewBests(review));
+$('reviewBody').replaceChildren(frReviewFacts(facts),
+frUiEl('div',{class:'sheet-main'},...(kinds.length?[frUiEl('section',{},title,tabs,host)]:[]),...frReviewBests(review)),...review.findings.slice(0,3).map(frInsightItem));
 if(kinds.length)frTrendKinds(tabs,kinds);
 }
 const frReviewMain=(f,time)=>[[frLang('Zeit','Time'),time],[frLang('Fahrten','Rides'),frUiNumber(f.rides)],[frLang('Längste Fahrt','Longest ride'),frUiDuration(f.longest.seconds)]];
@@ -20204,11 +20501,11 @@ return {threshold:own?{watts:own,from:'ride'}:watts?{watts,from:watts===stated?'
 }
 const frHeartLoadNote=placed=>frLang('Belastung aus dem Puls geschätzt, vermutlich ','Load estimated from heart rate, probably ')+placed.low+frLang(' bis ',' to ')+placed.high+'.';
 function frRideZones(kind,threshold){
-if(kind==='hr')return riderProfile&&!frProfileUnset()?hrZones(riderProfile).map((z,i,all)=>({...z,tone:all.length>5?i+1:[1,2,3,5,6][i]??6})):[];
+if(kind==='hr')return riderProfile&&!frProfileUnset()?hrZones(riderProfile).map((z,i,all)=>({...z,tone:frZoneTone('hr',all,i)})):[];
 if(kind!=='power'||!threshold)return [];
 const {watts}=threshold,own=riderProfile?.powerModel==='custom'&&!frProfileUnset(),scale=own?watts/riderProfile.ftp:1;
 const zones=(own?powerZones(riderProfile):powerZones({...riderProfile,powerModel:riderProfile?.powerModel==='power7'?'power7':'coggan6',ftp:watts})).map(z=>({...z,min:Math.round(z.min*scale)}));
-return zones.map((z,i)=>({...z,tone:frUiTone((i+1<zones.length?(z.min+zones[i+1].min)/2:z.min*1.08)/watts)}));
+return zones.map((z,i)=>({...z,tone:frZoneTone('power',zones,i,watts)}));
 }
 function frShowRideDetail(host,{series,digest,threshold}){
 series=frSeriesHeart({...series,hr:series.hr.map(v=>v>=25?v:NaN)},digest?.doubt);
@@ -20223,7 +20520,7 @@ if(host.hidden)return host.replaceChildren();
 const chartHost=frUiEl('div'),zones=frUiEl('section',{class:'zones'}),chart=new FrChart(chartHost,'');
 const place=interval=>{
 show('power');
-chart.go(chart.nearest(chart.x(interval.start-1+interval.seconds/2)));
+chart.go(chart.nearest(chart.x(interval.start+interval.seconds/2)));
 chartHost.scrollIntoView({block:'nearest',behavior:FR_STILL.matches?'auto':'smooth'});
 };
 const turned=!!byId.get(digest?.workoutId)?.turn&&course.kinds.includes('cadence')&&course.parts.some(p=>p.cadenceFrom!==null);
@@ -20240,7 +20537,7 @@ frPaintZoneTime(zones,series[kind],own,kind==='power'?threshold:null);
 const kinds=frUiEl('div',{class:'kinds',role:'group','aria-label':frLang('Messgröße','Measure')},
 ...course.kinds.map(kind=>frUiEl('button',{type:'button',data:{kind},onclick:()=>show(kind)},frLang(...FR_COURSE_NAMES[kind]))));
 host.replaceChildren(...(sprints?[frSprintSection(sprints,series,digest?.quality?.issues?.includes('power_smoothed'))]:[]),...(intervals?[frIntervalList(intervals,threshold,place)]:[]),
-frUiEl('section',{},frUiEl('h3',{text:frLang('Verlauf','Over the ride')}),kinds,chartHost),zones);
+frUiEl('div',{class:'sheet-main'},frUiEl('section',{},frUiEl('h3',{text:frLang('Verlauf','Over the ride')}),kinds,chartHost),zones));
 show(turned?'cadence':course.kinds[0]);
 }
 function frIntervalList(intervals,threshold,place){
@@ -20385,7 +20682,6 @@ list.map(t=>frUiEl('details',{},frUiEl('summary',{text:frLang(...t.title)}),frUi
 $('helpOpen').onclick=()=>frHelpOpen();
 $('legalOpen').onclick=()=>frHelpOpen('legal');
 $('installOpen').onclick=()=>frHelpOpen('install');
-$('aboutOpen').onclick=()=>frHelpOpen('science');
 const FR_FONT_LICENCE=`Copyright 2022 The Instrument Sans Project Authors (https://github.com/Instrument/instrument-sans)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
@@ -20644,11 +20940,12 @@ const frProfileChanged=()=>!!profileDraft&&JSON.stringify(profileDraft)!==JSON.s
 function frZoneRange(zones,i,unit){
 return i===0?frLang('unter ','below ')+zones[1].min+' '+unit:i===zones.length-1?frLang('ab ','from ')+zones[i].min+' '+unit:zones[i].min+' – '+(zones[i+1].min-1)+' '+unit;
 }
-function frPaintZones(kind,zones,custom){
+const frZoneTone=(kind,zones,i,ftp)=>kind==='hr'?zones.length>5?Math.min(7,i+1):[1,2,3,5,6][i]:frUiTone((i+1<zones.length?(zones[i].min+zones[i+1].min)/2:zones[i].min*1.08)/ftp);
+function frPaintZones(kind,zones,custom,ftp){
 const unit=kind==='power'?'W':'bpm',host=$(kind+'ZoneEditor'),limit=kind==='power'?1000:250;
 if(!zones.length){host.replaceChildren(frUiEl('p',{class:'muted',text:frLang('Dafür fehlt noch ein Pulswert.','A heart-rate value is still missing for this.')}));return;}
 host.replaceChildren(...zones.map((zone,i)=>{
-const tone=frUiEl('i',{data:{tone:Math.min(7,Math.max(1,Math.round(1+i*6/Math.max(4,zones.length-1))))}});
+const tone=frUiEl('i',{data:{tone:frZoneTone(kind,zones,i,ftp)}});
 if(!custom)return frUiEl('div',{class:'zone'},tone,frUiEl('span',{text:localizedText(zone.name)}),frUiEl('span',{class:'num muted',text:frZoneRange(zones,i,unit)}));
 const changed=()=>frPaintProfileSave();
 return frUiEl('div',{class:'zone custom'},tone,
@@ -20669,7 +20966,7 @@ for(const kind of ['power','hr']){
 const custom=p[kind+'Model']==='custom',key=kind+'Custom';
 if(custom&&!p[key])p[key]=kind==='power'?powerZones({...p,powerModel:'coggan6',ftp:num(p.ftp,30,800)||200}):hrZones({...p,hrModel:'max5',maxHR:num(p.maxHR,80,250)||180});
 const valid={...p,ftp:num(p.ftp,30,800)||200,maxHR:num(p.maxHR,80,250),lthr:num(p.lthr,60,250),restHR:num(p.restHR,25,120)};
-frPaintZones(kind,custom?p[key]:kind==='power'?powerZones(valid):hrZones(valid),custom);
+frPaintZones(kind,custom?p[key]:kind==='power'?powerZones(valid):hrZones(valid),custom,valid.ftp);
 $(kind==='power'?'addPowerZone':'addHRZone').hidden=!custom||p[key].length>=10;
 }
 frUiText($('profileRatio'),p.weight&&p.ftp?frUiNumber(p.ftp/p.weight,1)+frLang(' Watt je Kilogramm',' watts per kilogram'):frProfileUnset()?frLang('Ein Startwert. Trage deine FTP ein oder teste sie.','A starting value. Enter your FTP or test it.'):'');
@@ -20874,7 +21171,14 @@ function frPaintSettings(){
 frPaintFuel();
 frUiText($('settingsFtp'),riderProfile?frProfileUnset()?frLang('Einrichten','Set up'):riderProfile.ftp+' W FTP':'');
 frUiText($('settingsDevices'),demo?'Demo':ready?sourceDevice('trainer')?.name||frLang('Verbunden','Connected'):'');
+frPaintRideSettings();
 }
+function frPaintRideSettings(){
+const fuel=frCoachPrefs,every=(on,minutes,de,en)=>on?[frLang(de,en)+' '+minutes+' min']:[];
+frUiText($('soundNow'),[frTonesOn()&&frLang('Töne','Tones'),fuel.voice&&frLang('Ansagen','Cues')].filter(Boolean).join(', ')||frLang('Aus','Off'));
+frUiText($('fuelNow'),[...every(fuel.drink,fuel.drinkEvery,'Trinken','Drink'),...every(fuel.eat,fuel.eatEvery,'Essen','Eat')].join(', ')||frLang('Aus','Off'));
+}
+$('settingsView').addEventListener('toggle',frPaintRideSettings,true);
 function frPaintView(){
 if(!frUiReady)return;
 const view=document.body.dataset.workspace;
@@ -20895,14 +21199,14 @@ for(const button of document.querySelectorAll('[data-close]')){button.replaceChi
 for(const id of ['seriesDialog','devicesDialog','helpDialog','reviewDialog'])frPullToClose($(id),$(id).querySelector('.dialogHead,.sheet-field'));
 $('navToday').onclick=()=>goWorkspace('today');
 $('navPlan').onclick=()=>frPlanOpen(document.body.dataset.workspace==='calendar'?frUiToday():chosenDate);
-$('catalogTile').onclick=()=>{if(document.body.dataset.workspace==='catalog'){frPlanTarget=null;$('search').value='';$('workoutTime').value='0';frGalleryPick(null);}else goWorkspace('catalog');};
+$('catalogTile').onclick=()=>{if(document.body.dataset.workspace==='catalog'){frPlanTarget=null;frGalleryPick(null);}else goWorkspace('catalog');};
 $('navHistory').onclick=()=>goWorkspace('history');
 const frInSettings=view=>view==='settings'||FR_VIEW_PARENT[view]==='settings';
 let frBeforeSettings='today';
 $('openSettings').onclick=()=>goWorkspace(frInSettings(document.body.dataset.workspace)?frBeforeSettings:'settings');
 $('transferOpen').onclick=()=>goWorkspace('transfer');
 $('devicesOpen').onclick=()=>frDevicesOpen();
-$('viewBack').onclick=()=>goWorkspace(FR_VIEW_PARENT[document.body.dataset.workspace]||'today');
+$('viewBack').onclick=()=>document.body.dataset.workspace==='catalog'?frGalleryBack():goWorkspace(FR_VIEW_PARENT[document.body.dataset.workspace]||'today');
 $('homeLink').onclick=event=>{event.preventDefault();goWorkspace('today');};
 const FR_ROUTES={today:'heute',calendar:'plan',catalog:'workouts',history:'form',tests:'tests',settings:'einstellungen',live:'fahrt',profile:'profil',transfer:'sicherung'};
 let frRouteFromHistory=false;
@@ -20917,6 +21221,11 @@ const view=event.state?.view;
 if(!view)return;
 if(rideControlsNeeded()&&!frMiniMay(frUiRide())){try{history.pushState({view:'live'},'','#fahrt');}catch{}return;}
 for(const dialog of document.querySelectorAll('dialog[open]'))dialog.close();
+if(view==='catalog'){
+const kind=event.state.kind??null;
+if(document.body.dataset.workspace==='catalog')return frGalleryPick(kind,{remember:false});
+frGalleryKind=kind;
+}
 frRouteFromHistory=true;
 try{goWorkspace(view);}finally{frRouteFromHistory=false;}
 });
@@ -20926,6 +21235,7 @@ const view=document.body.dataset.workspace,left=frRouteView;
 frRouteView=view;
 if(view!==left){
 frRememberRoute(view);
+if(left==='catalog')frGalleryKind=null;
 if(left&&frInSettings(view)&&!frInSettings(left))frBeforeSettings=left;
 for(const id of ['devicesDialog','helpDialog'])if($(id).open)$(id).close();
 if(view==='live'&&left)frMiniFrom=left;
