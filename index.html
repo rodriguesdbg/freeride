@@ -1533,7 +1533,8 @@ if (typeof module !== 'undefined' && module.exports)
 // Ride digest: everything later analysis needs from one recorded ride, without
 // its samples. Pure and renewable: it can always be rebuilt from the raw ride.
 // Nothing here is a physiological verdict; thresholds are data-quality policy.
-const FR_DIGEST_VERSION = 5;
+const FR_DIGEST_VERSION = 6;
+const FR_HEART_BIN = 5; // bpm per class of `beats`
 // Upper limits of the intensity classes as a share of FTP (seven classes).
 const FR_DIGEST_ZONE_LIMITS = Object.freeze([0.55, 0.75, 0.90, 1.05, 1.20, 1.50]);
 
@@ -1696,6 +1697,21 @@ function frIntervalQuality(rows, ftp) {
   };
 }
 
+// Ridden without any power meter, which is not a fault of measurement.
+const frNoPowerMeter = (digest) => digest.quality?.power === 0 && !digest.sources?.power;
+
+// Seconds per class of heart rate: [first class, seconds, seconds …]; null without readings.
+function frHeartBeats(rows) {
+  const seconds = [];
+  for (const row of rows) {
+    if (!(row?.elapsed > 0) || !Number.isFinite(row.hr) || row.hr < 40 || row.hr > 230) continue;
+    const at = Math.floor(row.hr / FR_HEART_BIN);
+    seconds[at] = (seconds[at] ?? 0) + 1;
+  }
+  const first = seconds.findIndex((x) => x);
+  return first < 0 ? null : [first, ...Array.from(seconds.slice(first), (x) => x ?? 0)];
+}
+
 function frRideDigest(session, {metrics = null} = {}) {
   const rows = Array.isArray(session?.rows) ? session.rows : [];
   metrics ??= frAnalyzeSession({rows, ftp: session?.ftp});
@@ -1758,6 +1774,7 @@ function frRideDigest(session, {metrics = null} = {}) {
     load: frDigestRound(metrics.tss),
     hr: frDigestRound(metrics.hr),
     hrPeak: frDigestRound(heartPeak, 0),
+    beats: frHeartBeats(rows),
     cadence: frDigestRound(metrics.cad, 0),
     drift: frDigestRound(metrics.drift, 2),
     coverage: frDigestRound(metrics.coverage, 3),
@@ -1823,7 +1840,7 @@ if (typeof module !== 'undefined' && module.exports) {
   globalThis.FR_EFFORT_DURATIONS ??= efforts.FR_EFFORT_DURATIONS;
   globalThis.frFindEfforts ??= require('./04-ride-efforts.js').frFindEfforts;
   globalThis.frAnalyzeSession ??= require('./04-session-metrics.js').analyze;
-  module.exports = {frDecimal, frRideDigest, frAssumedLoad, frPackRideDigest, frUnpackRideDigest, frUnifyPowerMeters, frMeasurementQuality, frSteadySegments, frIntervalQuality, FR_DIGEST_VERSION, FR_DIGEST_ZONE_LIMITS};
+  module.exports = {frDecimal, frRideDigest, frAssumedLoad, frPackRideDigest, frUnpackRideDigest, frUnifyPowerMeters, frMeasurementQuality, frSteadySegments, frIntervalQuality, FR_DIGEST_VERSION, FR_DIGEST_ZONE_LIMITS, FR_HEART_BIN, frHeartBeats, frNoPowerMeter};
 }
 // Finds the efforts of a ride without knowing what was planned: stretches of
 // similar power that stand out from what lies before and after them. Pure.
@@ -1993,15 +2010,15 @@ if (typeof module !== 'undefined' && module.exports) {
 // Neue oder geänderte Kennzahl: hier ergänzen und die Version erhöhen. Vorhandene Fahrten
 // rechnet frArchive danach im Hintergrund aus den Messdaten neu.
 // Die Version enthält die der Diagnostik, damit auch deren Änderungen nachgerechnet werden.
-const FR_RIDE_STATS_VERSION = 3 * 100 + FR_DIGEST_VERSION;
+const FR_RIDE_STATS_VERSION = 4 * 100 + FR_DIGEST_VERSION;
 // Umriss der Leistung für Listen und Kalender.
-function frRideOutline(rows, parts = 60) {
+function frRideOutline(rows, parts = 60, key = 'power') {
   const seconds = Math.max(1, rows.at(-1)?.elapsed || rows.length);
   const sum = new Float64Array(parts), count = new Uint32Array(parts);
   for (const row of rows) {
-    if (!Number.isFinite(row.power)) continue;
+    if (!Number.isFinite(row[key])) continue;
     const i = Math.min(parts - 1, Math.floor(Math.max(0, row.elapsed) / seconds * parts));
-    sum[i] += row.power;
+    sum[i] += row[key];
     count[i]++;
   }
   return Array.from(sum, (value, i) => count[i] ? Math.round(value / count[i]) : null);
@@ -2020,6 +2037,7 @@ function frRideStats(session) {
     ...metrics,                              // duration, power, hr, cad, np, IF, tss, drift, coverage
     best: frBestMeanPower(session.rows),     // {Sekunden: Watt oder null}
     outline: frRideOutline(session.rows),    // 60 gleich lange Abschnitte: mittlere Watt oder null
+    pulse: metrics.power === null ? frRideOutline(session.rows, 60, 'hr') : null, // dasselbe mit Puls, nur ohne jede Leistungsmessung
     pattern,                                 // erkanntes Muster {count, time, seconds, power}, etwa 4 × 240 s bei 291 W; oder null
     digest,                                  // Grundlage des Leistungsprofils als Text, lesen mit frUnpackRideDigest; oder null
   };
@@ -3110,7 +3128,9 @@ function setPlan(calendar,custom=[],save=true){
  if(save&&!frCalendarCanWrite())return false;
  const next=Object.create(null);
  for(const w of custom)if(!Object.hasOwn(next,w.id)&&(!byId.has(w.id)||Object.hasOwn(DATA.workouts,w.id)))next[w.id]=w;
- const days=calendar.filter(d=>Object.hasOwn(next,d.key)||(byId.has(d.key)&&!Object.hasOwn(DATA.workouts,d.key)));
+ // Sessions a newer version has planned stay in the calendar, although this one cannot show them. Only entries
+ // of own workouts that no longer exist go.
+ const days=calendar.filter(d=>Object.hasOwn(next,d.key)||(!Object.hasOwn(DATA.workouts,d.key)&&(byId.has(d.key)||!d.key.startsWith('CUSTOM-'))));
  if(save&&(!persistPlan(days,Object.values(next))||!frCalendarCanWrite()))return false;
  for(const w of Object.values(DATA.workouts))byId.delete(w.id);
  DATA.workouts=next;
@@ -3159,7 +3179,7 @@ function frLoadCalendar(){
 }
 
 
-frLoadCalendar();$('workout').value=DATA.days.some(d=>d.date===date)?date:CATALOG[0].id;void checkCompatibility();window.addEventListener('focus',()=>void checkCompatibility());
+frLoadCalendar();$('workout').value=DATA.days.some(d=>d.date===date&&byId.has(d.key))?date:CATALOG[0].id;void checkCompatibility();window.addEventListener('focus',()=>void checkCompatibility());
 
 function total(){return workout.blocks.reduce((s,b)=>s+b[0],0)}function at(t){let p=0;for(let i=0;i<workout.blocks.length;i++){let b=workout.blocks[i];if(t<p+b[0]||i===workout.blocks.length-1)return {i,b,left:Math.max(0,p+b[0]-t),fraction:Math.max(0,Math.min(1,(t-p)/b[0]))};p+=b[0]}}function scale(){return Math.max(30,Math.min(800,+$('ftp').value||200))*(workout?.type?1:Math.max(25,Math.min(200,+$('intensity').value||100))/100)}function target(t){let a=at(t);if(a.b[1]===null)return null;let desired=workout.absolute?.[a.i]??(a.b[1]+(a.b[2]-a.b[1])*a.fraction)*scale();let capped=Math.min(2200,Math.max(50,Math.min(2200,Number($('maxPower').value)||2200)),desired);return ready&&!demo?trainerSetpoint(capped):Math.round(Math.max(0,capped))}// Reflect the existing storage guard; do not extend it to Stop or Pause.
 function frPaintLiveStartControl(){
@@ -4994,6 +5014,91 @@ if (typeof module !== 'undefined' && module.exports) {
   globalThis.FR_ENGINE_TEXT ??= require('./11-engine-7-text.js');
   module.exports = {frFormFinding, frRecoveryFinding};
 }
+// Training load of rides without usable power, from heart rate. Pure.
+//
+// Heart rate rises almost in a straight line with power (means and sources in
+// 04-heart-threshold.js), so each beat stands for a share of the threshold and
+// a ride gets a load in the usual unit. That line differs between riders, and
+// one rider's heart rate differs by about 3 % from day to day: a single ride is
+// a coarse estimate, sums over weeks are better. Rides with both sensors show
+// how far the line is off for this rider. The rest is evened out by mixing in
+// the usual load per hour. Short hard intervals are underestimated, because
+// heart rate follows them only slowly.
+const FR_HEART_LOAD_HOUR = 50;        // usual load per hour, an intensity of about 70 %
+const FR_HEART_LOAD_DRIFT = 3;        // bpm per hour by which heart rate rises at even power (assumption)
+const FR_HEART_LOAD_CAP = 1.1;        // heart rate says nothing about power far above the threshold
+const FR_HEART_LOAD_RIDES = 20;       // nearest rides with both sensors that count
+const FR_HEART_LOAD_DAYS = 730;
+// Factors that held the truth in 8 of 10 simulated rides, without and with rides to compare.
+const FR_HEART_LOAD_RANGE = Object.freeze({general: [0.75, 1.4], own: [0.78, 1.28]});
+
+// The line for what the rider stated: heart rate at zero watts and at threshold;
+// null without either, or when the two do not fit together.
+function frHeartLine({maxHR = null, lthr = null} = {}) {
+  const maximum = maxHR > 0 ? maxHR : lthr > 0 ? lthr / FR_HEART_AT_THRESHOLD.mean : null;
+  if (maximum === null) return null;
+  const rest = FR_HEART_AT_REST_LINE.mean * maximum, threshold = lthr > 0 ? lthr : FR_HEART_AT_THRESHOLD.mean * maximum;
+  return threshold - rest >= 30 ? {rest, threshold} : null;
+}
+// Heart rates as shares of the threshold, to draw a ride without power. Without a
+// stated heart rate the highest one of the ride stands for a hard effort.
+function frHeartShares(beats, profile) {
+  const {rest, threshold} = frHeartLine(profile ?? {}) ?? frHeartLine({maxHR: Math.max(...beats.map((x) => x ?? 0)) / 0.9});
+  return beats.map((x) => (x === null ? null : Math.min(FR_HEART_LOAD_CAP, Math.max(0, (x - rest) / (threshold - rest)))));
+}
+
+// Load per hour that the bare line gives; null when less than 80 % of the ride has heart rate.
+function frHeartLoadRate({beats, seconds}, {rest, threshold}) {
+  if (!Array.isArray(beats) || !(seconds >= 600)) return null;
+  const [first, ...counts] = beats, there = counts.reduce((a, b) => a + b, 0);
+  if (there < 0.8 * seconds) return null;
+  const drift = Math.min(10, FR_HEART_LOAD_DRIFT * seconds / 7200);
+  let sum = 0;
+  counts.forEach((count, i) => {
+    const share = ((first + i + 0.5) * FR_HEART_BIN - 0.5 - drift - rest) / (threshold - rest);
+    sum += count * Math.min(FR_HEART_LOAD_CAP, Math.max(0, share)) ** 4;
+  });
+  return Math.max(10, 100 * Math.sqrt(sum / there));
+}
+
+// digests whose load is unknown get {load, low, high, intensity, assumed, by: 'heart'}
+// where heart rate allows it; `profile` is what the rider stated. Others stay as they are.
+function frPlaceByHeart(digests, {now, profile = null} = {}) {
+  const open = (d) => d && !d.demo && !Number.isFinite(d.load) && Array.isArray(d.beats);
+  if (!digests.some(open)) return digests;
+  const lthr = Number.isFinite(profile?.lthr) ? profile.lthr : null, stated = Number.isFinite(profile?.maxHR) ? profile.maxHR : null;
+  const rides = frProfileRides(digests), seen = frProfileHeartMax(rides, stated, now);
+  const line = frHeartLine({maxHR: seen.value ?? (lthr ? null : seen.seen), lthr});
+  if (!line) return digests;
+  const known = [];
+  for (const {digest: d, time} of rides) {
+    if (!(d.load > 0) || d.seconds < 1200 || d.quality?.grade === 'poor') continue;
+    const rate = frHeartLoadRate(d, line);
+    if (rate !== null) known.push({time, rate, true: d.load / d.seconds * 3600});
+  }
+  return digests.map((d) => {
+    if (!open(d)) return d;
+    const rate = frHeartLoadRate(d, line), time = Date.parse(d.created);
+    if (rate === null) return d;
+    const near = known.filter((x) => Math.abs(x.time - time) <= FR_HEART_LOAD_DAYS * 86400000)
+      .sort((a, b) => Math.abs(a.time - time) - Math.abs(b.time - time)).slice(0, FR_HEART_LOAD_RIDES);
+    // Without a stated heart rate the highest one seen is too low a maximum; only own rides can correct that.
+    const own = near.length >= 3;
+    if (!own && seen.value === null && lthr === null) return d;
+    const usual = Math.exp((3 * Math.log(FR_HEART_LOAD_HOUR) + near.reduce((sum, x) => sum + Math.log(x.true), 0)) / (3 + near.length));
+    const off = Math.exp(near.reduce((sum, x) => sum + Math.log(x.true / x.rate), 0) / (near.length + 1.5));
+    const weight = own ? 0.7 : 0.5, load = Math.exp(weight * Math.log(rate * off) + (1 - weight) * Math.log(usual)) * d.seconds / 3600;
+    const [low, high] = FR_HEART_LOAD_RANGE[own ? 'own' : 'general'];
+    return {...d, load: Math.round(load), low: Math.round(load * low), high: Math.round(load * high),
+      intensity: Math.round(Math.sqrt(load / d.seconds * 36) * 1000) / 1000, assumed: true, by: 'heart'};
+  });
+}
+
+if (typeof module !== 'undefined' && module.exports) {
+  const heart = require('./04-heart-threshold.js'), profile = require('./04-performance-profile.js'), digest = require('./04-ride-digest.js');
+  for (const [from, names] of [[heart, ['FR_HEART_AT_REST_LINE', 'FR_HEART_AT_THRESHOLD']], [profile, ['frProfileRides', 'frProfileHeartMax']], [digest, ['FR_HEART_BIN']]]) for (const name of names) globalThis[name] ??= from[name];
+  module.exports = {frHeartLoadRate, frHeartShares, frPlaceByHeart};
+}
 // Is heart rate today higher than this rider's recent rides predict for the
 // same power? Pure. `model` is profile.aerobic: power `recent` at heart rate
 // `reference`, and `slope` in watts per beat. A notice for the rider, never a
@@ -5089,7 +5194,7 @@ function frHeartThreshold(rides, {now, windowDays = 90, heartMax = null, measure
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = {frHeartThreshold};
+  module.exports = {frHeartThreshold, FR_HEART_AT_REST_LINE, FR_HEART_AT_THRESHOLD};
 }
 // v4: local history, training analysis and optional Strava upload. No changes to FTMS commands.
 // Liest jede Fahrt mit allen Messdaten. Nur noch für Wege, die wirklich alles brauchen; sonst frArchive.heads().
@@ -5227,8 +5332,10 @@ const frThresholdAt = (history, time) => frStateAt(history, time)?.level ?? null
 // without one it stays unknown: a mere lower bound would make every ride look hard.
 const frAssumedThreshold = (state, stated) => (state && state.to !== null ? state.level : stated && Math.max(state?.level ?? 0, stated));
 
-// Load and intensity of such rides. The digests stay as they are.
-function frPlaceRides(digests, {now, profile = null} = {}) {
+// Load and intensity of rides that carry none: with power from that threshold,
+// without power from heart rate (04-heart-load.js). The digests stay as they are.
+const frPlaceRides = (digests, options = {}) => frPlaceByHeart(frPlaceByPower(digests, options), options);
+function frPlaceByPower(digests, {now, profile = null}) {
   if (!digests.some((d) => d.ftp === null && d.np > 0)) return digests;
   const history = frThresholdHistory(digests, {now, profile}), stated = Number.isFinite(profile?.ftp) ? profile.ftp : null;
   return digests.map((d) => {
@@ -5310,6 +5417,7 @@ if (typeof module !== 'undefined' && module.exports) {
   for (const name of ['frProfileRides', 'frProfileHeartMax', 'frProfileModel', 'FR_PROFILE_DAY', 'FR_RANGE', 'FR_EFFORT_ERROR']) globalThis[name] ??= profile[name];
   globalThis.frSamePowerMeter ??= require('./04-wprime-balance.js').frSamePowerMeter;
   globalThis.frAssumedLoad ??= require('./04-ride-digest.js').frAssumedLoad;
+  globalThis.frPlaceByHeart ??= require('./04-heart-load.js').frPlaceByHeart;
   module.exports = {frThresholdHistory, frThresholdAt, frPlaceRides, frPerformanceYears};
 }
 // Performance profile from ride digests. Pure: no DOM, storage, clock or devices.
@@ -5624,7 +5732,7 @@ function frProfileModel(rides, to, windowDays, heartMax) {
       basis[0] = 'hour';
     } else if (hour) low = Math.max(low, hour.power * 0.985);
     result.ftp = frProfileEstimate(value, Math.min(low, value), Math.max(high, value), grade, basis, 0,
-      basis[0] === 'cp' ? cp.bound : null);
+      basis[0] === 'ftp20' || (basis[0] === 'hour' && hour.maximal) ? null : cp.bound);
   }
   return result;
 }
@@ -5769,7 +5877,7 @@ function frProfileQuality(rides, from, to) {
   const counts = new Map();
   let total = 0, poor = 0;
   for (const {digest, time} of rides) {
-    if (time <= from || time > to) continue;
+    if (time <= from || time > to || frNoPowerMeter(digest)) continue;
     total++;
     if (digest.quality?.grade === 'poor') poor++;
     for (const issue of digest.quality?.issues ?? []) counts.set(issue, (counts.get(issue) ?? 0) + 1);
@@ -6051,6 +6159,7 @@ function frPerformanceInsights(profile, {limit = 3} = {}) {
 
 if (typeof module !== 'undefined' && module.exports) {
   globalThis.frDecimal ??= require('./04-ride-digest.js').frDecimal;
+  globalThis.frNoPowerMeter ??= require('./04-ride-digest.js').frNoPowerMeter;
   globalThis.frHeartThreshold ??= require('./04-heart-threshold.js').frHeartThreshold;
   module.exports = {frPerformanceProfile, frPerformanceInsights, frProfileRides, frProfileHeartMax, frProfileModel, FR_PROFILE_DAY, frFitPowerEnvelope, FR_PROFILE_VERSION, FR_MAXIMAL_TESTS, FR_RANGE, FR_EFFORT_ERROR, frFinishedTestEntry};
 }
@@ -6296,7 +6405,7 @@ function frRideDebrief(session, {profile = null, weight = null, digest = null, h
       ['Stabil bis zum Schluss', 'Leistung und Puls blieben über ' + minutes(d.seconds) + ' Minuten beieinander (' + frDecimal(d.drift) + ' % Entkopplung).'],
       ['Steady to the end', 'Power and heart rate stayed together for ' + minutes(d.seconds) + ' minutes (' + frDecimal(d.drift, 'en') + '% decoupling).']);
   }
-  if (d.quality.grade === 'limited' || d.quality.grade === 'poor') {
+  if ((d.quality.grade === 'limited' || d.quality.grade === 'poor') && !frNoPowerMeter(d)) {
     const issue = d.quality.issues;
     const de = issue.includes('power_dropouts') || issue.includes('power_gaps') ? 'Es fehlen Leistungswerte (' + Math.round(d.quality.power * 100) + ' % erfasst).'
       : issue.includes('power_spikes') ? 'Einzelne Leistungsspitzen wirken wie Messfehler und zählen nicht als Bestwert.'
@@ -6329,6 +6438,7 @@ function frRideDebrief(session, {profile = null, weight = null, digest = null, h
 
 if (typeof module !== 'undefined' && module.exports) {
   const digest = require('./04-ride-digest.js');
+  globalThis.frNoPowerMeter ??= digest.frNoPowerMeter;
   globalThis.frRideDigest ??= digest.frRideDigest;
   globalThis.frDecimal ??= digest.frDecimal;
   globalThis.frDigestRound ??= (value, digits = 1) => value === null || !Number.isFinite(value) ? null : Math.round(value * 10 ** digits) / 10 ** digits;
@@ -6819,7 +6929,7 @@ function frTrainingReview(digests, {from, to, today, before = null, after = null
   const scored = rides.filter((x) => Number.isFinite(x.d.load));
   const longest = rides.reduce((best, x) => x.d.seconds > best.d.seconds ? x : best).d;
   const facts = {rides: rides.length, seconds: sum(rides, 'seconds'), days: new Set(rides.map((x) => x.day)).size, kj: sum(rides, 'kj'),
-    load: scored.length ? sum(scored, 'load') : null, scored: scored.length, assumed: scored.filter((x) => x.d.assumed).length, longest: {id: longest.id, date: longest.date, seconds: longest.seconds}};
+    load: scored.length ? sum(scored, 'load') : null, scored: scored.length, assumed: scored.filter((x) => x.d.assumed && !x.d.by).length, heart: scored.filter((x) => x.d.by === 'heart').length, longest: {id: longest.id, date: longest.date, seconds: longest.seconds}};
   const findings = [];
   const add = (priority, code, evidence, de, en) => findings.push({code, priority, evidence, title: {de: de[0], en: en[0]}, text: {de: de[1], en: en[1]}});
   const hours = (seconds) => { const m = Math.round(seconds / 60); return m < 60 ? m + ' min' : Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0') + ' h'; };
@@ -6895,8 +7005,9 @@ function frTrainingReview(digests, {from, to, today, before = null, after = null
   const zoned = rides.filter((x) => x.d.zones?.length === 7), zone = Array.from({length: 7}, (_, i) => zoned.reduce((n, x) => n + x.d.zones[i], 0)), time = zone.reduce((a, b) => a + b, 0);
   if (time >= 3600) {
     const hard = Math.round((zone[4] + zone[5] + zone[6]) / time * 100), brisk = Math.round((zone[2] + zone[3]) / time * 100), easy = 100 - hard - brisk;
-    add(20, 'mix', 'measured', [easy + ' % der Zeit locker', 'Unter 75 % der FTP. ' + brisk + ' % lagen bei 75 bis 105 %, ' + hard + ' % darüber.'],
-      [easy + '% of the time easy', 'Below 75% of FTP. ' + brisk + '% were at 75 to 105%, ' + hard + '% above.']);
+    const part = zoned.length < rides.length ? [' Gezählt sind ' + zoned.length + ' von ' + rides.length + ' Fahrten, die Leistung und FTP nennen.', ' Based on the ' + zoned.length + ' of ' + rides.length + ' rides that state power and FTP.'] : ['', ''];
+    add(20, 'mix', 'measured', [easy + ' % der Zeit locker', 'Unter 75 % der FTP. ' + brisk + ' % lagen bei 75 bis 105 %, ' + hard + ' % darüber.' + part[0]],
+      [easy + '% of the time easy', 'Below 75% of FTP. ' + brisk + '% were at 75 to 105%, ' + hard + '% above.' + part[1]]);
   }
   findings.sort((a, b) => b.priority - a.priority);
   return {from, to, year, ongoing: frReviewDay(to) > frReviewDay(today), days, facts, usual, bests, weeks: {count: weeks.length, active}, gap, findings: findings.slice(0, 4)};
@@ -7943,10 +8054,14 @@ document.addEventListener('paste',event=>{
 // Kennt genau eine Seite den Stempel der anderen, ist ihre Fassung die neuere. Kennt keine Seite
 // die andere, wurden beide unabhängig geändert: Das ist ein Konflikt. Dadurch funktioniert der
 // Abgleich in jeder Reihenfolge und mit beliebig vielen Geräten, ohne Server und ohne gemeinsame Uhr.
+//
+// Geräte haben oft verschiedene Versionen. Was diese Version nicht oder nur teilweise lesen kann, steht
+// unverändert in "foreign": {Schlüssel: [Gerät, Zähler, Rohwert, …]}. Angewendet wird es hier nie, aber
+// weitergegeben, solange der Eintrag denselben Stempel trägt.
 var frTransferCore = (() => {
   const MAGIC = 'FREERIDE', VERSION = 2, PREFIX = 16;
   const LIMITS = {head: 24 * 1048576, headRaw: 160 * 1048576, ride: 16 * 1048576, rideRaw: 96 * 1048576,
-    rides: 100000, items: 200000, devices: 1000};
+    rides: 100000, items: 200000, devices: 1000, foreign: 16384, foreignCount: 1000};
   const ABSENT = '\u0000';
   const fail = code => Object.assign(Error(code), {code, transfer: true});
   const bare = () => Object.create(null);
@@ -7972,15 +8087,23 @@ var frTransferCore = (() => {
     return (4294967296 * (2097151 & b) + (a >>> 0)).toString(36);
   }
 
-  const newLedger = device => ({device, clock: bare(), items: bare()});
-  const copyLedger = l => ({...l, clock: Object.assign(bare(), l.clock), items: Object.assign(bare(), l.items)});
+  const newLedger = device => ({device, clock: bare(), items: bare(), foreign: bare()});
+  const copyLedger = l => ({...l, clock: Object.assign(bare(), l.clock), items: Object.assign(bare(), l.items),
+    foreign: Object.assign(bare(), l.foreign)});
+  const hashOf = (values, key) => Object.hasOwn(values, key) ? digest(values[key]) : '';
+  // Der Rohwert gilt nur zu genau dem Stempel, mit dem er kam; jede eigene Änderung löst ihn ab.
+  const foreignOf = ({items, foreign}, key) => {
+    const raw = foreign?.[key], item = items[key];
+    return raw && item && raw[0] === item[0] && raw[1] === item[1] ? raw : null;
+  };
+  const currentForeign = ledger => Object.fromEntries(Object.keys(ledger.foreign || {})
+    .filter(key => foreignOf(ledger, key)).map(key => [key, ledger.foreign[key]]));
 
   // Vergleicht die aktuellen Werte mit dem letzten bekannten Stand und stempelt Änderungen.
   function stamp(ledger, values, now) {
     const next = copyLedger(ledger), n = (next.clock[next.device] || 0) + 1, changed = [];
     for (const key of new Set([...Object.keys(next.items), ...Object.keys(values)])) {
-      const hash = Object.hasOwn(values, key) ? digest(values[key]) : '';
-      const old = next.items[key];
+      const hash = hashOf(values, key), old = next.items[key];
       if (old ? old[3] === hash : hash === '') continue;
       next.items[key] = [next.device, n, now, hash];
       changed.push(key);
@@ -7992,36 +8115,71 @@ var frTransferCore = (() => {
   const knows = (clock, item) => item[1] <= (clock[item[0]] || 0);
   function merge(local, remote, choose = () => null) {
     const ledger = copyLedger(local.ledger), values = Object.assign(bare(), local.values);
-    const taken = [], conflicts = [];
+    const taken = [], unread = [], conflicts = [], raws = remote.foreign || {};
     const take = key => {
-      ledger.items[key] = remote.items[key];
+      const [device, n, time, hash] = remote.items[key], before = hashOf(values, key);
+      delete ledger.foreign[key];
+      if (Object.hasOwn(raws, key)) ledger.foreign[key] = [device, n, raws[key]];
       if (Object.hasOwn(remote.values, key)) values[key] = remote.values[key];
-      else delete values[key];
+      // Hier nicht lesbar: Der bisherige Wert bleibt sichtbar, der Stempel gehört schon zum Rohwert.
+      else if (Object.hasOwn(raws, key)) {
+        ledger.items[key] = [device, n, time, before];
+        unread.push(key);
+        return;
+      } else delete values[key];
+      ledger.items[key] = remote.items[key];
+      if (hash !== before) taken.push(key);
     };
     for (const key of Object.keys(remote.items)) {
       const mine = ledger.items[key], theirs = remote.items[key];
-      if (!mine) {
-        take(key);
-        if (theirs[3] !== '') taken.push(key);
+      if (!mine) { take(key); continue; }
+      if (mine[0] === theirs[0] && mine[1] === theirs[1]) {
+        // Dieselbe Änderung kam früher ohne den Teil an, den diese Version nicht lesen kann.
+        if (Object.hasOwn(raws, key) && !foreignOf(ledger, key)) take(key);
         continue;
       }
-      if (mine[3] === theirs[3]) {
+      const plainBoth = !foreignOf(ledger, key) && !Object.hasOwn(raws, key);
+      if (mine[3] === theirs[3] && plainBoth) {
         if (theirs[2] > mine[2] && !knows(local.ledger.clock, theirs)) ledger.items[key] = theirs;
         continue;
       }
-      if (mine[0] === theirs[0] && mine[1] === theirs[1]) continue;
-      const mineOld = knows(remote.clock, mine), theirsOld = knows(local.ledger.clock, theirs);
-      if (mineOld && !theirsOld) { take(key); taken.push(key); continue; }
+      // Die Änderungen eines Geräts folgen aufeinander, auch wenn eine davon über ein drittes nicht ankam.
+      const own = mine[0] === theirs[0];
+      const mineOld = own ? mine[1] < theirs[1] : knows(remote.clock, mine);
+      const theirsOld = own ? mine[1] > theirs[1] : knows(local.ledger.clock, theirs);
+      if (mineOld && !theirsOld) { take(key); continue; }
       if (theirsOld && !mineOld) continue;
       // Bei unbekannter Zeit (0) gilt der bewusst geholte Stand.
       const newer = theirs[2] >= mine[2] ? 'remote' : 'local';
       const winner = choose(key) || newer;
-      conflicts.push({key, local: local.values[key], remote: remote.values[key], newer, winner});
-      if (winner === 'remote') { take(key); taken.push(key); }
+      conflicts.push({key, local: local.values[key], remote: remote.values[key], newer, winner,
+        ...(Object.hasOwn(raws, key) && !Object.hasOwn(remote.values, key) ? {unread: true} : {})});
+      if (winner === 'remote') take(key);
     }
     for (const [device, n] of Object.entries(remote.clock))
       ledger.clock[device] = Math.max(ledger.clock[device] || 0, n);
-    return {ledger, values, taken, conflicts};
+    return {ledger, values, taken, unread, conflicts};
+  }
+  // Genau diesen Stand herstellen: Jede Abweichung zählt als neue Änderung dieses Geräts, auch bei Unlesbarem.
+  function restore(ledger, {values, foreign = {}}, now) {
+    const base = copyLedger(ledger), same = key => stable(foreign[key]) === stable(base.foreign[key][2]);
+    for (const key of new Set([...Object.keys(base.foreign), ...Object.keys(foreign)])) {
+      const item = base.items[key];
+      if (item && !(Object.hasOwn(foreign, key) && foreignOf(base, key) && same(key))) base.items[key] = [...item.slice(0, 3), ABSENT];
+    }
+    const next = stamp(base, values, now).ledger;
+    next.foreign = bare();
+    for (const key of Object.keys(foreign)) {
+      const item = next.items[key];
+      if (item) next.foreign[key] = [item[0], item[1], foreign[key]];
+    }
+    return next;
+  }
+  // Der Stand für eine Datei: Rohwerte ersetzen, was diese Version nur teilweise kennt.
+  function wire({clock, items, foreign}, values) {
+    const all = Object.assign(bare(), values);
+    for (const [key, raw] of Object.entries(currentForeign({items, foreign}))) all[key] = raw[2];
+    return {clock, items: Object.fromEntries(Object.entries(items).map(([k, v]) => [k, v.slice(0, 3)])), values: all};
   }
 
   // Messwerte spaltenweise: verlustfrei und mit gzip rund 4 statt 149 Byte je Sekunde.
@@ -8124,8 +8282,15 @@ var frTransferCore = (() => {
   function cleanState(state, clean) {
     if (!plain(state) || !plain(state.clock) || !plain(state.items) || !plain(state.values)) throw fail('damaged');
     const id = d => /^[\w-]{4,64}$/.test(d);
-    const clock = bare(), items = bare(), values = bare();
-    let dropped = 0;
+    const clock = bare(), items = bare(), values = bare(), foreign = bare();
+    let dropped = 0, kept = 0;
+    // Weitergegeben wird nur, was ein gewöhnlicher Eintrag sein könnte: bekannte Schreibweise, begrenzte Größe.
+    const keep = (key, raw) => {
+      const text = stable(raw);
+      if (!/^[a-z]+\/[\w./:+-]{1,160}$/.test(key) || text.length > LIMITS.foreign || text.includes('"__proto__"') || kept >= LIMITS.foreignCount) return false;
+      foreign[key] = raw;
+      return !!++kept;
+    };
     const devices = Object.entries(state.clock), entries = Object.entries(state.items);
     if (devices.length > LIMITS.devices || entries.length > LIMITS.items) throw fail('size');
     for (const [device, n] of devices) if (id(device) && count(n)) clock[device] = n;
@@ -8133,14 +8298,14 @@ var frTransferCore = (() => {
       if (!Array.isArray(item) || !id(item[0]) || !count(item[1]) || !count(item[2])) throw fail('damaged');
       let hash = '';
       if (Object.hasOwn(state.values, key)) {
-        const value = clean(key, state.values[key]);
-        if (value === undefined) { dropped++; continue; }
-        values[key] = value;
-        hash = digest(value);
+        const raw = state.values[key], value = clean(key, raw);
+        if ((value === undefined || digest(value) !== digest(raw)) && !keep(key, raw) && value === undefined) { dropped++; continue; }
+        if (value !== undefined) values[key] = value;
+        hash = digest(value === undefined ? raw : value);
       }
       items[key] = [item[0], item[1], item[2], hash];
     }
-    return {clock, items, values, dropped};
+    return {clock, items, values, foreign, dropped};
   }
   async function openFile(blob, clean) {
     if (blob.size < PREFIX) throw fail('format');
@@ -8204,7 +8369,7 @@ var frTransferCore = (() => {
       block: ride => ride.source.block(ride), read: ride => ride.source.read(ride)};
   }
 
-  return {splitRides, joinFiles, stable, digest, newLedger, stamp, merge, encodeRide, decodeRide, packRide, packFile, openFile, fail};
+  return {splitRides, joinFiles, stable, digest, newLedger, stamp, merge, restore, wire, cleanState, foreignOf, currentForeign, encodeRide, decodeRide, packRide, packFile, openFile, fail};
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = frTransferCore;
 // Alles in offenen Formaten mitnehmen: jede Fahrt als FIT, eine Übersicht als CSV, eigene Workouts als ZWO.
@@ -8743,9 +8908,10 @@ async function frTransferLocal(){
  await frTransferDb.tx(['checkpoint'],'readwrite',s=>{
   const store=s('checkpoint'),req=store.get(FR_SYNC);
   req.onsuccess=()=>{
-   const old=req.result,ledger=old?{device:old.device,clock:old.clock,items:old.items}:frTransferCore.newLedger(frNewDeviceId());
+   const old=req.result,ledger=old?frLedgerOf(old):frTransferCore.newLedger(frNewDeviceId());
    // Fehlt der Speicher eines Bereichs ganz, wurde er verloren und nicht vom Nutzer geleert.
-   const lost=Object.keys(ledger.items).filter(key=>missing.some(prefix=>key.startsWith(prefix)));
+   // Was hier nie lesbar war, stand auch nie dort.
+   const lost=Object.keys(ledger.items).filter(key=>missing.some(prefix=>key.startsWith(prefix))&&!(ledger.items[key][3]===''&&frTransferCore.foreignOf(ledger,key)));
    for(const key of lost)delete ledger.items[key];
    // Beim allerersten Mal ist unbekannt, wann etwas geändert wurde: Zeit 0.
    const next=frTransferCore.stamp(ledger,values,old?Date.now():0);
@@ -8755,7 +8921,32 @@ async function frTransferLocal(){
  });
  return {record,values,skipped};
 }
-function frLedgerOf(record){return {device:record.device,clock:record.clock,items:record.items};}
+function frLedgerOf(record){return {device:record.device,clock:record.clock,items:record.items,foreign:record.foreign||{}};}
+// Was diese Version nur teilweise lesen kann, bleibt im Original liegen, mit dem Prüfwert dessen, was sie daraus liest.
+const frReadHash=(key,raw)=>{const value=frCleanStateItem(key,raw);return value===undefined?'':frTransferCore.digest(value);};
+function frKeepForeign(ledger){
+ return Object.fromEntries(Object.entries(frTransferCore.currentForeign(ledger)).filter(([key,[,,raw]])=>frTransferCore.digest(raw)!==ledger.items[key][3])
+  .map(([key,[device,n,raw]])=>[key,[device,n,raw,frReadHash(key,raw)]]));
+}
+// Nach einer Aktualisierung: Was eine frühere Version hier nicht lesen konnte, gehört jetzt zum Stand.
+async function frReadForeign(){
+ const news=record=>Object.entries(frTransferCore.currentForeign(record)).filter(([key,[,,raw,read]])=>frReadHash(key,raw)!==read);
+ const old=await frTransferDb.get('checkpoint',FR_SYNC);
+ if(!old||!news(old).length)return 0;
+ return frTransferLock(async()=>{
+  const {record,values}=await frTransferLocal(),next={...values},list=news(record);
+  if(!list.length)return 0;
+  const ledger={...frLedgerOf(record),items:{...record.items}};
+  for(const [key,[device,n,raw]] of list){
+   const value=frCleanStateItem(key,raw);
+   if(value!==undefined)next[key]=value;
+   ledger.items[key]=[device,n,record.items[key][2],Object.hasOwn(next,key)?frTransferCore.digest(next[key]):''];
+  }
+  await frAdoptState(next,ledger,values);
+  await frAfterTransfer();
+  return list.length;
+ });
+}
 function frUpdateSync(change){
  return frTransferDb.tx(['checkpoint'],'readwrite',s=>{
   const store=s('checkpoint'),req=store.get(FR_SYNC);
@@ -8815,11 +9006,10 @@ async function frBuildTransfer({progress=()=>{},allowed=frTransferReady,only=nul
  const current=state?frCheckpointRide(new Set(all)):null;
  if(current)try{rides.push(await frTransferCore.packRide(frCleanSession(current)));}catch{failed.push(current.name);}
  guard();
- const made=new Date().toISOString(),{clock,items}=record;
- const wire=Object.fromEntries(Object.entries(items).map(([k,v])=>[k,v.slice(0,3)]));
+ const made=new Date().toISOString();
  const blob=await frTransferCore.packFile({made,device:record.device,name:frDeviceName(),
-  state:state?{clock,items:wire,values}:{clock:{},items:{},values:{}},rides,more:all.length-ids.length});
- return {blob,made,rides:rides.length,archive:all.length,failed,skipped,clock:{...clock}};
+  state:state?frTransferCore.wire(record,values):{clock:{},items:{},values:{}},rides,more:all.length-ids.length});
+ return {blob,made,rides:rides.length,archive:all.length,failed,skipped,clock:{...record.clock}};
 }
 // elsewhere: So viele Fahrten dieses Geräts liegen nach eigenem Wissen noch an einem zweiten Ort.
 // Der Rest ginge mit diesem Browser verloren.
@@ -8874,7 +9064,7 @@ async function frPreviewTransfer(source,choose){
  }
  const {kept,doubles,covered}=await frSkipDoubles(added,have);
  const differs=Object.keys({...local.values,...source.state.values})
-  .filter(key=>frTransferCore.digest(local.values[key])!==frTransferCore.digest(source.state.values[key]));
+  .filter(key=>!source.state.foreign?.[key]&&frTransferCore.digest(local.values[key])!==frTransferCore.digest(source.state.values[key]));
  return {source,local:local.values,record,merged,have:have.size,added:kept,doubles,covered,better,onlyHere:[...have].filter(id=>!listed.has(id)),differs,
   exact:!merged.conflicts.length&&frSameValue(merged.values,source.state.values),
   same:!kept.length&&!better.length&&!merged.taken.length};
@@ -8926,15 +9116,16 @@ async function frAdoptState(values,ledger,before,change){
   try{frApplyState(before,true);}catch{}
   throw error;
  }
- const {values:stored}=frReadState(),items=Object.assign(Object.create(null),ledger.items);
+ const {values:stored}=frReadState(),items=Object.assign(Object.create(null),ledger.items),foreign=frTransferCore.currentForeign(ledger);
  for(const [key,item] of Object.entries(items)){
   const hash=Object.hasOwn(stored,key)?frTransferCore.digest(stored[key]):'';
   if(hash===item[3])continue;
-  // Von dieser Version nicht darstellbar (etwa ein unbekanntes Workout): nicht als Löschung weitergeben.
-  if(hash==='')delete items[key];
-  else items[key]=[item[0],item[1],item[2],hash];
+  // Von dieser Version nicht oder anders gespeichert: nicht als Änderung weitergeben, sondern im Original.
+  items[key]=[item[0],item[1],item[2],hash];
+  if(Object.hasOwn(values,key))foreign[key]??=[item[0],item[1],values[key]];
+  else if(hash===''&&!foreign[key])delete items[key];
  }
- await frUpdateSync(r=>{Object.assign(r,ledger,{items});change?.(r);});
+ await frUpdateSync(r=>{Object.assign(r,ledger,{items,foreign:frKeepForeign({items,foreign})});change?.(r);});
  return Object.fromEntries(Object.entries(items).map(([k,v])=>[k,v[3]]));
 }
 
@@ -8952,7 +9143,7 @@ function frTransferLock(run){
 function frNoteSameState(plan){
  const {source,merged}=plan;
  return frUpdateSync(r=>{
-  Object.assign(r,{clock:merged.ledger.clock,items:merged.ledger.items});
+  Object.assign(r,{clock:merged.ledger.clock,items:merged.ledger.items,foreign:frKeepForeign(merged.ledger)});
   if(!source.legacy&&source.device!==r.device){
    r.peers={...r.peers,[source.device]:{name:source.name,at:new Date().toISOString()}};
    frCountElsewhere(r,plan,0);
@@ -8978,8 +9169,7 @@ function frCommitTransfer(source,{mode='merge',choose,progress=()=>{}}={}){
   if(mode==='replace'){
    values=source.state.values;
    // Bewusst wiederhergestellte Werte gelten als neue Änderung dieses Geräts.
-   const base={device:record.device,clock:plan.merged.ledger.clock,items:plan.merged.ledger.items};
-   ledger=frTransferCore.stamp(base,values,Date.now()).ledger;
+   ledger=frTransferCore.restore({...plan.merged.ledger,device:record.device},source.state,Date.now());
    const keep=new Set(source.rides.map(r=>r.id));
    if(failed.length)throw frTransferCore.fail('damaged');
    for(const id of await frTransferDb.rideIds()){
@@ -9024,15 +9214,16 @@ function frUndoTransfer(){
   const undo=await frTransferDb.get('checkpoint',FR_UNDO);
   if(!undo)return false;
   const {record,values}=await frTransferLocal();
-  const next={...values},items={...record.items};
+  const next={...values},items={...record.items},foreign={...record.foreign},before=undo.ledger.foreign||{};
   if(undo.after)for(const key of new Set([...Object.keys(undo.after),...Object.keys(undo.values)])){
    const now=Object.hasOwn(values,key)?frTransferCore.digest(values[key]):'';
    if(now!==(undo.after[key]??''))continue;
    if(Object.hasOwn(undo.values,key))next[key]=undo.values[key];else delete next[key];
    if(undo.ledger.items[key])items[key]=undo.ledger.items[key];else delete items[key];
+   if(before[key])foreign[key]=before[key];else delete foreign[key];
   }
   const clock={...undo.ledger.clock,[record.device]:record.clock[record.device]||0};
-  if(undo.after)await frAdoptState(next,{device:record.device,clock,items},values,r=>{r.elsewhere=undo.elsewhere;});
+  if(undo.after)await frAdoptState(next,{device:record.device,clock,items,foreign},values,r=>{r.elsewhere=undo.elsewhere;});
   for(const id of [...undo.replaced,...undo.removed]){
    const ride=await frTransferDb.get('checkpoint',FR_UNDO_RIDE+id);
    if(ride)await frTransferDb.writeRides({put:[ride]});
@@ -9114,7 +9305,7 @@ function frStateValue(key,value){
  if(key==='profile/height')return value+' cm';
  if(key==='app/language')return 'English';
  if(key==='profile/heart')return [value.restHR,value.lthr,value.maxHR].map(v=>v??'–').join(' / ')+' bpm';
- if(key.startsWith('plan/calendar/'))return byId.get(value)?frWorkoutName(byId.get(value)):value;
+ if(key.startsWith('plan/calendar/'))return byId.get(value)?frWorkoutName(byId.get(value)):frLang('Einheit aus einer neueren Version','session from a newer version');
  if(key.startsWith('plan/custom/'))return value.name+' · '+Math.round(value.duration/60)+' min';
  if(key.startsWith('plan/day/'))return [localizedText(kindLabel(value.kind)),value.cap!=null?value.cap+' min':'',
   (value.other||[]).map(o=>o.sport).join(', ')].filter(Boolean).join(' · ')||frLang('angepasst','adjusted');
@@ -9241,7 +9432,7 @@ async function frNextSource(){
   if(plan.same&&!plan.merged.conflicts.length){
    await frNoteSameState(plan);
    same={text:source.imported?frLang('Alles davon ist hier schon vorhanden.','Everything in this selection is already here.'):
-     frLang('Hier ist schon alles auf diesem Stand.','This device is already up to date.'),warn:frImportNotes(plan).join(' · '),back:frMissingThere(plan)};
+     frLang('Hier ist schon alles auf diesem Stand.','This device is already up to date.'),warn:[...frImportNotes(plan),frUnreadNote(plan)].filter(Boolean).join(' · '),back:frMissingThere(plan)};
    v.replace=frCanReplace(plan)?source:null;
   }else{Object.assign(v,{source,plan,replace:null});return;}
  }
@@ -9322,7 +9513,7 @@ function frConflictPanel(plan){
    list.slice(0,200).map((c,i)=>{
     const chosen=v.picks[c.key]||v.bulk||c.newer;
     return frEl('fieldset',{},frEl('legend',{},frStateLabel(c.key)),
-     option('transferPick'+i,'remote',other+': '+frStateValue(c.key,c.remote),chosen==='remote',()=>{v.picks[c.key]='remote';}),
+     option('transferPick'+i,'remote',other+': '+(c.unread?frLang('Angabe aus einer neueren Version','entry from a newer version'):frStateValue(c.key,c.remote)),chosen==='remote',()=>{v.picks[c.key]='remote';}),
      option('transferPick'+i,'local',here+': '+frStateValue(c.key,c.local),chosen==='local',()=>{v.picks[c.key]='local';}));
    })));
 }
@@ -9340,6 +9531,14 @@ function frRideSpan(rides){
  const days=rides.map(ride=>ride.created).sort(),day=iso=>new Date(iso).toLocaleDateString(frLang('de-DE','en-GB'),{day:'numeric',month:'short',year:'numeric'});
  return [...new Set([days[0],days.at(-1)].map(day))].join(frLang(' bis ',' to '));
 }
+// Geräte haben oft verschiedene Versionen. Was hier noch nicht zu lesen ist, geht trotzdem nicht verloren.
+function frUnreadNote({source,merged}){
+ const kept=merged.unread?.length||0,{dropped}=source.state;
+ return [kept?frCount(kept,'Angabe kennt erst eine neuere Version von FreeRide. Sie bleibt erhalten und erscheint nach der Aktualisierung.',
+   'Angaben kennt erst eine neuere Version von FreeRide. Sie bleiben erhalten und erscheinen nach der Aktualisierung.',
+   'entry needs a newer version of FreeRide. It is kept and appears after the update.','entries need a newer version of FreeRide. They are kept and appear after the update.'):'',
+  dropped?frCount(dropped,'Angabe konnte nicht gelesen werden.','Angaben konnten nicht gelesen werden.','entry could not be read.','entries could not be read.'):''].filter(Boolean).join(' ');
+}
 function frPreviewPanel(){
  const v=frTransferView,{plan,source}=v;
  if(!plan)return null;
@@ -9355,7 +9554,7 @@ function frPreviewPanel(){
   frEl('h3',{id:'transferPreviewTitle'},title),
   frEl('ul',{},lines.map(text=>frEl('li',{},text))),
   ...frImportNotes(plan).map(text=>frEl('p',{className:'muted'},text)),
-  source.state.dropped?frEl('p',{className:'muted'},frCount(source.state.dropped,'Angabe kennt diese Version nicht.','Angaben kennt diese Version nicht.','entry is unknown to this version.','entries are unknown to this version.')):null,
+  frUnreadNote(plan)?frEl('p',{className:'muted'},frUnreadNote(plan)):null,
   source.more>plan.onlyHere.length?frEl('p',{className:'muted'},frLang('Ältere Fahrten fehlen hier noch. Du bekommst sie über „Senden“ auf dem anderen Gerät oder aus den Jahresdateien im selben Ordner.',
    'Older rides are not included yet. Get them with Send on the other device, or from the yearly files in the same folder.')):null,
   frConflictPanel(plan),
@@ -9505,6 +9704,7 @@ async function frStartTransfer(){
  try{
   if((await frTransferDb.get('checkpoint',FR_UNDO))?.phase==='running')
    $('stateStatus').textContent=frLang('Eine Übernahme wurde unterbrochen. Öffne „Geräte & Sicherung“.','A transfer was interrupted. Open Devices & backup.');
+  else await frReadForeign().catch(()=>{});
   await frRemindBackup();
  }catch{}
  // Erst jetzt ist der Speicher bereit; der Browser hält gestartete Dateien bis dahin zurück.
@@ -11885,6 +12085,7 @@ function build(source, {replan = false, keep = () => false} = {}) {
     if (Object.keys(day).length) days[date] = day;
   }
   // Tests and own workouts are appointments of the athlete: they count, but are never moved or replaced.
+  // So is a session from a newer version, whose length is not known here.
   const saved = [], fixed = [];
   const pin = (entry, duration, profile) => fixed.push({date: entry.date, id: entry.key, minutes: duration / 60, load: profile?.load, key: KEY_CLASSES.includes(profile?.demandClass)});
   for (const entry of calendar) {
@@ -11892,7 +12093,8 @@ function build(source, {replan = false, keep = () => false} = {}) {
     const test = tests.get(entry.key), own = custom[entry.key], known = workout(entry.key);
     if (test) fixed.push({date: entry.date, id: entry.key, minutes: test.duration / 60, key: maximal(entry.key)});
     else if (own) pin(entry, own.duration, L.profileBlocks(own.blocks));
-    else if (replan && known && keep(entry)) pin(entry, known.duration, L.profileWorkout(known));
+    else if (!known) fixed.push({date: entry.date, id: entry.key, key: false});
+    else if (replan && keep(entry)) pin(entry, known.duration, L.profileWorkout(known));
     else saved.push({date: entry.date, id: entry.key});
   }
   return {
@@ -12093,7 +12295,7 @@ function frStoreProfileCaches(profile, digests) {
     id: d.id, date: d.date, created: d.created, seconds: d.seconds, ftp: d.ftp, load: d.load, np: d.np,
     intensity: d.intensity, zones: d.zones, workoutId: d.workoutId, planned: d.planned, test: d.test,
     coverage: d.coverage, adherence: d.adherence, hr: d.hr, drift: d.drift, kj: d.kj,
-    ...(d.assumed ? {assumed: true} : null),
+    ...(d.assumed ? {assumed: true} : null), ...(d.by ? {by: d.by} : null),
   }));
   try {
     localStorage.setItem(FR_PROFILE_CACHE_KEY, JSON.stringify(profile));
@@ -12898,8 +13100,8 @@ function frTodayCoach(){
 }
 function frTodayModel(){
  const today=frUiToday(),coach=frTodayCoach();
- const entry=DATA.days.find(d=>d.date===today),planned=entry?byId.get(entry.key):null;
- const suggested=!planned&&coach?.status==='suggested'&&coach.workoutId?byId.get(coach.workoutId):null;
+ const entry=DATA.days.find(d=>d.date===today),planned=entry?byId.get(entry.key):null,unknown=!!entry&&!planned;
+ const suggested=!entry&&coach?.status==='suggested'&&coach.workoutId?byId.get(coach.workoutId):null;
  const next=DATA.days.filter(d=>d.date>today&&byId.has(d.key)).sort((a,b)=>a.date.localeCompare(b.date))[0]||null;
  const ride=frUiDayRide(today),recorded=frUiDayDone(today),begun=!recorded&&!!planned&&ride?.free===false;
  // Half an hour or more beside the plan counts as today's training for the coach. The planned session stays available.
@@ -12907,7 +13109,7 @@ function frTodayModel(){
  const resting=(isBlocked(today)||coach?.status==='rest')&&!planned;
  // The saved session does not suit today any more: Today shows what does. The calendar keeps the session until the athlete decides.
  const instead=planned&&!recorded&&!begun&&!beside&&!frCalendarReloadRequired&&['suggested','rest'].includes(coach?.status),better=instead?byId.get(coach.workoutId)??null:null;
- const kind=recorded||beside?'done':instead?better?'instead':'pause':planned?'planned':resting?'rest':suggested?'suggested':'open';
+ const kind=recorded||beside?'done':instead?better?'instead':'pause':planned?'planned':unknown?'unknown':resting?'rest':suggested?'suggested':'open';
  return {today,kind,begun,planned,beside,ride:recorded||beside?ride:null,workout:instead?better:planned||suggested||null,selection:planned?today:suggested?.id??null,coach,next,
   overLimit:!!planned&&!recorded&&(isBlocked(today)||planned.duration/60>dayLimit(today))};
 }
@@ -12916,6 +13118,7 @@ function frTodayReason(m){
  if(m.kind==='done')return m.next?frLang('Für heute bist du fertig. Als Nächstes: ','You are done for today. Next up: ')+
   frUiLabel(byId.get(m.next.key))+frLang(' am ',' on ')+frUiDate(m.next.date,{weekday:'long'})+'.':
   frLang('Für heute bist du fertig.','You are done for today.');
+ if(m.kind==='unknown')return frPlanUnknownText();
  if(m.begun)return frLang('Heute schon begonnen, aber nicht zu Ende gefahren. Du kannst neu starten.','Started today but not finished. You can start again.');
  if(m.overLimit&&m.kind==='instead')return frLang('Geplant sind '+frUiMinutes(m.planned)+'. Heute hast du '+dayLimit(m.today)+'\u00a0min Zeit.',frUiMinutes(m.planned)+' are planned. Today you have '+dayLimit(m.today)+' min.');
  if(m.overLimit&&m.planned&&isBlocked(m.today))return frLang('Heute hast du keine Zeit zum Fahren.','You have no time to ride today.');
@@ -12939,12 +13142,12 @@ function frTodayPurpose(w){
 function frPaintToday(){
  if(document.body.dataset.workspace!=='today'||frPaintWelcome())return;
  const m=frTodayModel(),field=$('todayField'),rode=m.ride?.free?m.ride.head:null;
- field.dataset.tone=rode?frRideToneOf(rode,rode.stats||{}):['rest','pause','open'].includes(m.kind)?0:frUiWorkoutTone(m.workout);
+ field.dataset.tone=rode?frRideToneOf(rode,rode.stats||{}):['rest','pause','open','unknown'].includes(m.kind)?0:frUiWorkoutTone(m.workout);
  document.body.dataset.tone=field.dataset.tone;
  frUiThemeColor();
  $('todayView').dataset.kind=m.kind;
  frUiText($('todayDate'),frUiDate(m.today,{weekday:'long',day:'numeric',month:'long'}));
- const before=m.beside||['instead','pause'].includes(m.kind)?frUiTitle(m.planned):'',titles={done:frLang('Geschafft','Done'),rest:frLang('Ruhetag','Rest day'),pause:frLang('Lieber Pause','Better rest'),open:frLang('Noch frei','Nothing planned')};
+ const before=m.beside||['instead','pause'].includes(m.kind)?frUiTitle(m.planned):'',titles={done:frLang('Geschafft','Done'),rest:frLang('Ruhetag','Rest day'),pause:frLang('Lieber Pause','Better rest'),open:frLang('Noch frei','Nothing planned'),unknown:frLang('Geplant','Planned')};
  frUiText($('todayTitle'),rode?frRideName(rode):m.kind==='done'&&m.workout?frUiTitle(m.workout):titles[m.kind]||frUiTitle(m.workout));
  frUiText($('todayShape'),m.kind==='done'?(rode||m.workout?frLang('gefahren','ridden'):''):m.kind==='pause'?frLang('statt ','instead of ')+before:m.workout?frUiShape(m.workout):'');
  frTodayHill??=new FrHill($('todayHill'),{radius:15});
@@ -12953,7 +13156,7 @@ function frPaintToday(){
  go.disabled=locked()||frCalendarReloadRequired;
  frUiText($('todayGoLabel'),m.kind==='done'?frLang('Fahrt ansehen','View ride'):m.kind==='rest'?frLang('Plan ansehen','View plan'):
   m.kind==='pause'?frLang('Heute ausfallen lassen','Skip today'):
-  m.workout?frLang('Losfahren','Ride'):frLang('Einheit wählen','Choose a session'));
+  m.kind==='unknown'?frLang('Neu laden','Reload'):m.workout?frLang('Losfahren','Ride'):frLang('Einheit wählen','Choose a session'));
  frUiText($('todayGoTime'),m.workout&&m.kind!=='done'?frUiMinutes(m.workout):'');
  frUiText($('todayReason'),frTodayReason(m));
  const link=(de,en,run)=>frUiEl('button',{type:'button',text:frLang(de,en),onclick:run});
@@ -12964,7 +13167,8 @@ function frPaintToday(){
   links.push(link('Weniger Zeit','Less time',()=>frWorkoutOpen(m.workout,{date:m.kind==='planned'?m.today:undefined,panel:'shorter'})));
   links.push(link('Andere Einheit','Other session',()=>frWorkoutsFor(m.today)));
   if(!m.coach?.adapt)links.push(link('Nicht fit?','Tired or ill?',frWeekOpen));
- }else if(m.kind==='open')links.push(link('Woche planen','Plan the week',()=>frTodayPlanWeek()));
+ }else if(m.kind==='unknown')links.push(link('Andere Einheit','Other session',()=>frWorkoutsFor(m.today)));
+ else if(m.kind==='open')links.push(link('Woche planen','Plan the week',()=>frTodayPlanWeek()));
  // With a session on the table, a free ride waits one step further, among the workouts.
  if(m.kind!=='pause'&&!m.beside&&(!m.workout||m.kind==='done'))links.push(link('Frei fahren','Free ride',frFreeRide));
  $('todayLinks').replaceChildren(...links);
@@ -12977,6 +13181,7 @@ $('todayGo').onclick=()=>{
  const m=frTodayModel();
  if(m.kind==='done')return frRideOpen(m.ride.head);
  if(m.kind==='rest')return goWorkspace('calendar');
+ if(m.kind==='unknown')return location.reload();
  if(m.kind==='pause')return void frPlanWrite(DATA.days.filter(d=>d.date!==m.today),frLang('Heute ist frei.','Today is free.'));
  if(!m.workout)return frWorkoutsFor(m.today);
  frMove(()=>{if(m.kind==='instead')return frUiStart(m.workout.id,{date:m.today,key:m.planned.id});frTodaySelect(m);goWorkspace('live');},[$('todayField'),$('todayHill')],[$('rideView'),$('rideHill')]);
@@ -12986,6 +13191,9 @@ document.addEventListener('freeride:coach',frPaintToday);
 let frPlanMove=null,frPlanFormOpen=false;
 const frPlanEntry=date=>DATA.days.find(d=>d.date===date)||null;
 const frPlanWorkout=date=>byId.get(frPlanEntry(date)?.key)||null;
+// Planned by a newer version of FreeRide on another device: kept, but not to be shown or ridden here.
+const frPlanUnknown=date=>!!frPlanEntry(date)&&!frPlanWorkout(date);
+const frPlanUnknownText=()=>frLang('Diese Einheit hat eine neuere Version von FreeRide geplant. Lade FreeRide neu, sobald du online bist.','A newer version of FreeRide planned this session. Reload FreeRide once you are online.');
 const frPlanRidden=date=>frCalendarEvidenceCurrent()&&marks.has(date);
 // The ride a day without a session stands for: a recorded one, or an imported or spontaneous one.
 const frPlanFree=date=>frPlanWorkout(date)?null:frUiDayRide(date);
@@ -13064,7 +13272,7 @@ function frPlanFacts(date,w){
  if(info.kind&&kindLabel(info.kind))facts.push(localizedText(kindLabel(info.kind)));
  else if(isBlocked(date))facts.push(frLang('keine Radzeit','no cycling time'));
  const ride=frUiDayRide(date);
- facts.push(w?frUiLabel(w):ride?frRideName(ride.head):frLang('keine Einheit','no session'));
+ facts.push(w?frUiLabel(w):ride?frRideName(ride.head):frPlanUnknown(date)?frLang('geplant','planned'):frLang('keine Einheit','no session'));
  if(frPlanRidden(date)||!w&&ride)facts.push(frLang('gefahren','ridden'));
  if(frPlanConflict(date,w))facts.push(frLang('passt nicht in deine Zeit','does not fit your time'));
  for(const a of info.other||[])facts.push(frCalendarActivityText(a,true));
@@ -13073,11 +13281,12 @@ function frPlanFacts(date,w){
 function frPlanCell(date,longest){
  const w=frPlanWorkout(date),info=dayInfo(date),today=frUiToday(),ridden=frPlanRidden(date);
  const ride=frPlanFree(date),seconds=w?w.duration:ride?.seconds||0;
- const block=frUiEl('span',{class:'day-block'+(w||ridden||ride?'':' none')+(ridden||ride?' ridden':'')+(frPlanConflict(date,w)?' conflict':''),data:{tone:ride?frRideToneOf(ride.head,ride.head.stats||{}):frUiWorkoutTone(w)}});
+ const block=frUiEl('span',{class:'day-block'+(w||ridden||ride||frPlanUnknown(date)?'':' none')+(ridden||ride?' ridden':'')+(frPlanConflict(date,w)?' conflict':''),data:{tone:ride?frRideToneOf(ride.head,ride.head.stats||{}):frUiWorkoutTone(w)}});
  if(seconds)block.style.setProperty('--fill',Math.min(1,Math.max(.12,seconds/longest)).toFixed(3));
  const text=frUiEl('span',{class:'day-text'});
  if(w)text.append(frUiTitle(w),frUiEl('span',{text:frUiMinutes(w)}));
  else if(ride)text.append(frRideName(ride.head),frUiEl('span',{text:frUiDuration(ride.seconds)}));
+ else if(frPlanUnknown(date))text.append(frLang('Geplant','Planned'));
  else if(info.kind&&info.kind!=='limited')text.append(frUiEl('span',{text:localizedText(kindLabel(info.kind))}));
  else if(info.other?.length)text.append(frUiEl('span',{text:info.other.map(a=>frCalendarActivityText(a)).join(', ')}));
  return frUiEl('button',{type:'button',class:'day'+(date.slice(0,7)!==dayISO(month).slice(0,7)?' outside':'')+(frPlanMove===date?' lift':''),
@@ -13154,7 +13363,7 @@ function frPlanActivities(date){
  }},sport,minutes,effort,frUiEl('button',{type:'submit',text:frLang('Hinzufügen','Add')}))];
 }
 function frPlanDay(){
- const date=chosenDate,today=frUiToday(),w=frPlanWorkout(date),ridden=frPlanRidden(date),free=frPlanFree(date),past=date<today;
+ const date=chosenDate,today=frUiToday(),w=frPlanWorkout(date),ridden=frPlanRidden(date),free=frPlanFree(date),past=date<today,unknown=!ridden&&!free&&frPlanUnknown(date);
  const host=$('planDay'),nodes=[];
  const link=(de,en,run)=>frUiEl('button',{type:'button',text:frLang(de,en),onclick:run,disabled:frCalendarReloadRequired});
  const head=[frUiEl('p',{class:'plan-date',text:date===today?frLang('Heute','Today')+', '+frUiDate(date,{day:'numeric',month:'long'}):frUiDate(date,{weekday:'long',day:'numeric',month:'long'})})];
@@ -13167,7 +13376,7 @@ function frPlanDay(){
   return;
  }
  const info=dayInfo(date),status=info.kind&&info.kind!=='limited'?localizedText(kindLabel(info.kind)):isBlocked(date)?frLang('Keine Radzeit','No cycling time'):'';
- const title=w?[frUiTitle(w),' ',frUiShape(w)&&frUiEl('span',{class:'shape',text:frUiShape(w)})]:[free?frRideName(free.head):ridden?frLang('Gefahren','Ridden'):status||frLang('Noch frei','Nothing planned'),' ',free&&frRidePattern(free.head)&&frUiEl('span',{class:'shape',text:frRidePattern(free.head)})];
+ const title=w?[frUiTitle(w),' ',frUiShape(w)&&frUiEl('span',{class:'shape',text:frUiShape(w)})]:[free?frRideName(free.head):ridden?frLang('Gefahren','Ridden'):unknown?frLang('Geplant','Planned'):status||frLang('Noch frei','Nothing planned'),' ',free&&frRidePattern(free.head)&&frUiEl('span',{class:'shape',text:frRidePattern(free.head)})];
  nodes.push(frUiEl('div',{},...head,frUiEl('h2',{},...title.filter(Boolean))));
  // What was ridden is shown as ridden, a planned session as planned. A ride beside the session stands in the list below.
  const ride=frUiDayRide(date),beside=w&&ride?.free?ride:null,open=date===today&&!frUiDayDone(date),shown=beside||w&&open?null:ride;
@@ -13186,9 +13395,10 @@ function frPlanDay(){
   }
   else nodes.push(frUiEl('p',{class:'muted',text:frTodayPurpose(w)}));
  }
+ if(unknown)nodes.push(frUiEl('p',{class:'muted',text:frPlanUnknownText()}));
  if(date===today&&w&&!frUiDayDone(date))nodes.push(frUiEl('button',{type:'button',class:'primary',onclick:()=>frMove(()=>frUiStart(date),picture,[$('rideView'),$('rideHill')]),disabled:locked()},
   frUiEl('span',{text:frLang('Losfahren','Ride')}),frUiEl('span',{class:'num',text:frUiMinutes(w)})));
- else if(!w&&!past&&!ridden&&!free)nodes.push(frUiEl('button',{type:'button',class:'primary',onclick:()=>frWorkoutsFor(date)},frUiEl('span',{text:frLang('Einheit wählen','Choose a session')})));
+ else if(!w&&!past&&!ridden&&!free&&!unknown)nodes.push(frUiEl('button',{type:'button',class:'primary',onclick:()=>frWorkoutsFor(date)},frUiEl('span',{text:frLang('Einheit wählen','Choose a session')})));
  const besideRow=beside?[frUiEl('button',{type:'button',class:'list-row',onclick:()=>frRideOpen(beside.head)},
   frUiEl('strong',{text:frLang('Außerdem gefahren','Also ridden')}),frUiEl('span',{class:'value',text:frRideName(beside.head)+', '+frUiDuration(beside.seconds)}))]:[];
  if(ride&&!shown&&!beside)nodes.push(frUiEl('div',{class:'links'},link('Fahrt ansehen','View ride',()=>frRideOpen(ride.head))));
@@ -13196,6 +13406,7 @@ function frPlanDay(){
   link('Verschieben','Move',()=>{frPlanMove=date;renderCalendar();}),
   link('Tauschen','Replace',()=>frWorkoutsFor(date)),
   link('Entfernen','Remove',()=>frPlanWrite(DATA.days.filter(d=>d.date!==date),frUiTitle(w)+frLang(' entfernt.',' removed.')))));
+ else if(unknown&&!past)nodes.push(frUiEl('div',{class:'links'},link('Tauschen','Replace',()=>frWorkoutsFor(date)),link('Entfernen','Remove',()=>frPlanWrite(DATA.days.filter(d=>d.date!==date),frLang('Einheit entfernt.','Session removed.')))));
  if(!past)nodes.push(frUiEl('div',{class:'list'},...besideRow,frPlanTimeRow(date),...frPlanActivities(date)));
  else if(beside)nodes.push(frUiEl('div',{class:'list'},...besideRow));
  if(past&&info.other?.length)nodes.push(frUiEl('p',{class:'muted',text:info.other.map(a=>frCalendarActivityText(a,true)).join(', ')}));
@@ -14231,11 +14442,16 @@ function frRideLandscape(watts,seconds,ftp){
  const steps=Math.max(1,share.length-1);
  return {id:'ridden',duration:seconds,blocks:Array.from({length:steps},(_,i)=>[seconds/steps,share[i],share[i+1]??share[i]])};
 }
-const frRideShape=s=>frRideLandscape(s.stats?.outline||[0],Math.max(1,s.stats?.duration||1),frRideFtp(s));
+// A ride without power is drawn from its heart rate, both as shares of the threshold.
+const frRidePulse=s=>s.stats?.pulse?.some(v=>v!==null)?frHeartShares(s.stats.pulse,frStatedProfile()):null;
+function frRideShape(s){
+ const pulse=frRidePulse(s),seconds=Math.max(1,s.stats?.duration||1);
+ return pulse?frRideLandscape(pulse,seconds,1):frRideLandscape(s.stats?.outline||[0],seconds,frRideFtp(s));
+}
 // Imported rides rarely know their FTP. Colour and silhouette then measure them against today's.
 function frRideToneOf(s,metrics){
- const w=frRideWorkout(s),power=metrics.np??metrics.power;
- return w?frUiWorkoutTone(w):frUiTone(metrics.IF??(power>0?power/frRideFtp(s):null))||1;
+ const w=frRideWorkout(s),power=metrics.np??metrics.power,pulse=w?null:frRidePulse(s)?.filter(v=>v!==null);
+ return w?frUiWorkoutTone(w):frUiTone(pulse?(pulse.reduce((sum,v)=>sum+v**4,0)/pulse.length)**.25:metrics.IF??(power>0?power/frRideFtp(s):null))||1;
 }
 // "3 × 15 min": as planned, otherwise as recognised in the ride. A name that already says it is not repeated.
 const frFoundShape=pattern=>pattern?.count>1?frIntervalTitle(pattern):'';
@@ -14272,21 +14488,32 @@ function frPaintRides(list){
 new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)&&frRidesRest.length)frRidesMore(20);},{rootMargin:'900px'}).observe($('historyMore'));
 // The last seven days, and the eleven spans of seven days before them. Height is time on the bike.
 // Pointer, touch and arrow keys choose a span; the words beside the bars follow.
-function frPaintFormTop(list){
- const today=frUiToday(),start=plusDays(today,-83),weeks=Array.from({length:12},(_,i)=>({start:plusDays(start,i*7),seconds:0,rides:0,scoredSeconds:0,scoredRides:0,tss:0}));
+// Load that a ride does not state itself comes from the profile and follows once that is built.
+let frFormLoads=null;
+document.addEventListener('freeride:rides',()=>frFormLoads?.());
+function frFormWeeks(list){
+ const today=frUiToday(),start=plusDays(today,-83),weeks=Array.from({length:12},(_,i)=>({start:plusDays(start,i*7),seconds:0,rides:0,scoredSeconds:0,scoredRides:0,tss:0,assumed:false}));
+ const loads=new Map(frCachedRideDigests().filter(d=>d.assumed&&Number.isFinite(d.load)).map(d=>[d.id,d.load]));
  for(const s of list){
   if(s.demo)continue;
   const day=dayISO(new Date(s.created));
   if(day<start||day>today)continue;
-  const i=Math.floor((Date.parse(day)-Date.parse(start))/6048e5);
-  if(weeks[i])frAddRideToWeekLoad(weeks[i],s.stats);
+  const week=weeks[Math.floor((Date.parse(day)-Date.parse(start))/6048e5)],assumed=!Number.isFinite(s.stats.tss)&&loads.has(s.id);
+  if(!week)continue;
+  frAddRideToWeekLoad(week,assumed?{...s.stats,tss:loads.get(s.id),coverage:1}:s.stats);
+  week.assumed||=assumed;
  }
+ return weeks;
+}
+function frPaintFormTop(list){
+ let weeks=frFormWeeks(list);
  const longest=Math.max(3600,...weeks.map(w=>w.seconds)),host=$('formOverview');
  host.hidden=!weeks.some(w=>w.rides);
+ frFormLoads=null;
  if(host.hidden)return frPaintFormCharts(null);
  const when=frUiEl('p',{class:'eyebrow'}),time=frUiEl('p',{class:'form-big num'}),facts=frUiEl('p',{class:'muted'});
  const day=iso=>frUiDate(iso,{day:'numeric',month:'short'});
- const load=w=>!w.scoredRides?'':w.scoredRides<w.rides?', '+frUiNumber(w.tss)+' TSS '+frLang('aus ','from ')+w.scoredRides:', '+frUiNumber(w.tss)+' TSS';
+ const load=w=>!w.scoredRides?'':', '+(w.assumed?frLang('etwa ','about '):'')+frUiNumber(w.tss)+' TSS'+(w.scoredRides<w.rides?frLang(' aus ',' from ')+w.scoredRides:'');
  const words=(w,i)=>[i===11?frLang('Letzte 7 Tage','Last 7 days'):day(w.start)+' '+frLang('bis','to')+' '+day(plusDays(w.start,6)),frUiDuration(w.seconds),
   w.rides?w.rides+(w.rides===1?frLang(' Fahrt',' ride'):frLang(' Fahrten',' rides'))+load(w):frLang('Keine Fahrt','No rides')];
  const bars=weeks.map(w=>{const bar=frUiEl('span');bar.style.setProperty('--fill',(w.seconds/longest).toFixed(3));return bar;});
@@ -14304,6 +14531,7 @@ function frPaintFormTop(list){
   onpointermove:pick,onpointerdown:pick,onpointerleave:event=>{if(event.pointerType==='mouse')show(11);},
   onkeydown:event=>{const to={ArrowLeft:shown-1,ArrowDown:shown-1,ArrowRight:shown+1,ArrowUp:shown+1,Home:0,End:11}[event.key];if(to===undefined)return;event.preventDefault();show(Math.max(0,Math.min(11,to)));}},...bars);
  show(11);
+ frFormLoads=()=>{const i=shown;weeks=frFormWeeks(list);shown=-1;show(i);};
  host.replaceChildren(frFtpStatement(),frUiEl('div',{class:'form-now'},when,time,facts),slider);
  frPaintInsights(frInsightCurrent());
  if(['ftp','maxHR','lthr'].some(key=>(frInsightProfile?.inputs?.[key]??null)!==(frStatedProfile()?.[key]??null)))frRefreshProfileSoon();
@@ -14322,14 +14550,18 @@ function frRideOpen(s){
 // The list only has sixty steps per ride. The sheet reads the power of this one ride for a finer line.
 async function frRideDetail(s){
  try{
-  const [series,threshold]=await Promise.all([frArchive.series(s.id,['elapsed','power','hr','cadence','target']),frRideThreshold(s)]);
+  const [series,{threshold,placed}]=await Promise.all([frArchive.series(s.id,['elapsed','power','hr','cadence','target']),frRideContext(s)]);
   if(frRideSheet!==s)return;
   if(!series)throw Error('Keine Messdaten');
   const {elapsed,power}=series,digest=frUnpackRideDigest(s),body=$('rideSheetBody');
-  if(digest&&threshold&&threshold.from!=='ride')body.querySelector('.facts').replaceChildren(...frRideFacts({...s.stats,tss:frAssumedLoad(digest,threshold.watts)?.load??null}));
+  if(Number.isFinite(placed?.load)){
+   const facts=body.querySelector('.facts');
+   facts.replaceChildren(...frRideFacts({...s.stats,tss:placed.load}));
+   if(placed.by==='heart')facts.after(frUiEl('p',{class:'muted',text:frHeartLoadNote(placed)}));
+  }
   frShowRideDetail(body.querySelector('.ride-detail'),{series,digest,threshold});
-  const rows=Array.from(elapsed,(t,i)=>({elapsed:t,power:power[i]}));
-  frRideSheetHill.show(frRideLandscape(frRideOutline(rows,220),Math.max(1,s.stats.duration),frRideFtp(s)));
+  const rows=Array.from(elapsed,(t,i)=>({elapsed:t,power:power[i],hr:series.hr[i]})),seconds=Math.max(1,s.stats.duration);
+  frRideSheetHill.show(frRidePulse(s)?frRideLandscape(frHeartShares(frRideOutline(rows,220,'hr'),frStatedProfile()),seconds,1):frRideLandscape(frRideOutline(rows,220),seconds,frRideFtp(s)));
  }catch{}
  // Without readable samples the place kept for them closes again.
  const host=$('rideSheetBody').querySelector('.ride-detail');
@@ -14354,12 +14586,15 @@ function frPaintRideSheet(){
   if(!s.demo&&(s.testResult.ftp||s.testResult.lthr))nodes.push(frUiEl('button',{type:'button',text:frLang('Ins Profil übernehmen','Use in profile'),onclick:()=>{$('rideDialog').close();openProfileProposal(s.testResult);}}));
  }
  nodes.push(frUiEl('div',{class:'ride-detail'})); // filled by frRideDetail
- if(a.coverage<.995)nodes.push(frUiEl('p',{class:'muted',text:frLang('Leistung wurde in ','Power was recorded for ')+Math.round(a.coverage*100)+frLang(' % der Zeit gemessen. Lücken werden nicht aufgefüllt.',' % of the time. Gaps are not filled.')}));
+ if(!a.coverage)nodes.push(frUiEl('p',{class:'muted',text:frLang('Diese Fahrt hat keine Leistungsmessung.','This ride has no power data.')}));
+ else if(a.coverage<.995)nodes.push(frUiEl('p',{class:'muted',text:frLang('Leistung wurde in ','Power was recorded for ')+Math.round(a.coverage*100)+frLang(' % der Zeit gemessen. Lücken werden nicht aufgefüllt.',' % of the time. Gaps are not filled.')}));
  const labels={power:frLang('Leistung','Power'),cadence:frLang('Kadenz','Cadence'),hr:frLang('Puls','Heart rate'),speed:frLang('Tempo','Speed')};
  const sources=Object.entries(s.sources||{}).filter(([k,v])=>v?.name&&labels[k]);
  if(sources.length)nodes.push(frUiEl('p',{class:'muted',text:frLang('Gemessen mit ','Measured with ')+[...new Set(sources.map(([,v])=>v.name))].join(', ')+'.'}));
  $('rideSheetBody').replaceChildren(...nodes);
- const links=[!s.demo&&frUiEl('button',{type:'button',text:frLang('Als Bild teilen','Share as a picture'),onclick:()=>void frShareRide({created:s.created,name:frRideName(s),shape:frRidePattern(s),metrics:s.stats,tone:frRideToneOf(s,s.stats),land:frRideSheetHill.workout})}),
+ const links=[!s.demo&&frUiEl('button',{type:'button',text:frLang('Als Bild teilen','Share as a picture'),onclick:()=>void frShareRide({created:s.created,name:frRideName(s),shape:frRidePattern(s),metrics:s.stats,
+  // Heart rate stays out of the picture.
+  ...(frRidePulse(s)?{tone:1,land:frRideLandscape([.5],1,1)}:{tone:frRideToneOf(s,s.stats),land:frRideSheetHill.workout})})}),
   frUiEl('button',{type:'button',text:'FIT',onclick:async()=>{const ride=await frArchive.ride(s.id);if(ride)dl('freeride-'+s.id+'.fit',makeFIT(ride.rows),'application/octet-stream');}})];
  if(cloud.connected&&!s.demo){
   const state=s.upload?.state;
@@ -14530,6 +14765,7 @@ function frReviewNodes(review){
   ...(f.scored&&f.scored<f.rides?[frUiEl('p',{class:'muted',text:frLang('Belastung aus ','Load from ')+f.scored+frLang(' von ',' of ')+f.rides+frLang(' Fahrten.',' rides.')})]:[]),
   ...(f.assumed?[frUiEl('p',{class:'muted',text:(f.assumed===f.rides?frLang('Die Fahrten nennen keine FTP. ','The rides state no FTP. '):f.assumed+frLang(f.assumed===1?' Fahrt nennt':' Fahrten nennen',f.assumed===1?' ride states':' rides state')+frLang(' keine FTP. ',' no FTP. '))+
    frLang('Ihre Belastung ist mit der geschätzten Schwelle jener Zeit berechnet.','Their load uses the threshold estimated for that time.')})]:[]),
+  ...(f.heart?[frUiEl('p',{class:'muted',text:(f.heart===1?frLang('Bei einer Fahrt','One ride lacks'):frLang('Bei ','')+f.heart+frLang(' Fahrten',' rides lack'))+frLang(' fehlen Leistungswerte. Die Belastung ist dort aus dem Puls geschätzt.',' power data. The load there is estimated from heart rate.')})]:[]),
   ...review.findings.map(frInsightItem)];
 }
 // All years: what was ridden, how the threshold moved, the best efforts of each year.
@@ -14597,15 +14833,18 @@ const frIntervalTitle=p=>(p.count>1?p.count+' × ':'')+frIntervalLength(p.second
 // Recognised ones are named by their round length, as they were probably meant.
 const frIntervalOf=({planned,pattern},x)=>frIntervalLength(pattern?.seconds??(planned?x:frEffortPattern([x])).seconds);
 
-// What the ride is measured against, {watts, from}: its own FTP ('ride'), otherwise the threshold
-// that the rides of its time prove ('rides') or the FTP of the profile ('profile'); null when nothing is known.
-async function frRideThreshold(s){
- const own=num(s.ftp,30,800);
- if(own)return {watts:own,from:'ride'};
- const digests=await frLoadRideDigests(),profile=frStatedProfile(),stated=profile?.ftp??null;
- const watts=frAssumedThreshold(frStateAt(frThresholdHistory(digests,{now:Date.now(),profile}),s.created),stated);
- return watts?{watts,from:watts===stated?'profile':'rides'}:null;
+// What the archive adds to a ride that does not say everything itself:
+//   threshold  {watts, from}: its own FTP ('ride'), otherwise the threshold that the rides of its time
+//              prove ('rides') or the FTP of the profile ('profile'); null when nothing is known
+//   placed     its digest with the load that follows from there or from heart rate; null when it has its own
+async function frRideContext(s){
+ const own=num(s.ftp,30,800),known=Number.isFinite(s.stats?.tss);
+ if(own&&known)return {threshold:{watts:own,from:'ride'},placed:null};
+ const digests=await frLoadRideDigests(),profile=frStatedProfile(),stated=profile?.ftp??null,options={now:Date.now(),profile};
+ const watts=own?null:frAssumedThreshold(frStateAt(frThresholdHistory(digests,options),s.created),stated);
+ return {threshold:own?{watts:own,from:'ride'}:watts?{watts,from:watts===stated?'profile':'rides'}:null,placed:known?null:frPlaceRides(digests,options).find(d=>d.id===s.id)??null};
 }
+const frHeartLoadNote=placed=>frLang('Belastung aus dem Puls geschätzt, vermutlich ','Load estimated from heart rate, probably ')+placed.low+frLang(' bis ',' to ')+placed.high+' TSS.';
 // The rider's own zones, moved to the threshold of the ride where that differs from today's.
 function frRideZones(kind,threshold){
  if(kind==='hr')return riderProfile&&!frProfileUnset()?hrZones(riderProfile).map((z,i,all)=>({...z,tone:all.length>5?i+1:[1,2,3,5,6][i]??6})):[];
@@ -14618,7 +14857,7 @@ function frRideZones(kind,threshold){
 // host stays; its content is built once per ride.
 //   series     {elapsed, power, hr, cadence, target}, NaN = not measured
 //   digest     of the same ride, for the intervals
-//   threshold  from frRideThreshold
+//   threshold  from frRideContext
 function frShowRideDetail(host,{series,digest,threshold}){
  const course=frRideCourse(series),intervals=course.kinds.includes('power')?frRideIntervals(digest):null;
  host.hidden=!course.kinds.length||course.seconds<60;
