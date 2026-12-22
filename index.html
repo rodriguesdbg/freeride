@@ -5840,6 +5840,7 @@ var frCheckpointLatest = null, frCheckpointQueue = Promise.resolve(), frCheckpoi
 const FR_CHECKPOINT_BLOCK = 300;
 const frCheckpointKey = index => 'current:' + String(index).padStart(5, '0');
 const frCheckpointBlocks = () => IDBKeyRange.bound('current:', 'current;', false, true);
+let frCheckpointLocal = false;
 let frCheckpointStored = null;
 function frStoreCheckpoint(mode, fn) {
 return dbPromise.then(db => new Promise((resolve, reject) => {
@@ -5864,12 +5865,14 @@ store.put({...head, rowCount: rows.length, stamp}, 'current');
 frCheckpointStored = {stamp, count: rows.length, last: rows.at(-1)};
 }
 function frCheckpointWrite(snap) {
+if (frCheckpointLocal && snap.checkpoint?.finalized && frStoredRide === snap.id) return frCheckpointQueue;
 frCheckpointLatest = snap;
 const generation = ++frCheckpointGeneration;
 frCheckpointQueue = frCheckpointQueue.catch(() => {}).then(async () => {
 if (generation !== frCheckpointGeneration) return;
 try {
-await frStoreCheckpointRows(snap);
+if (frCheckpointLocal) throw frDbSilent();
+await frInTime(frStoreCheckpointRows(snap), 8000);
 if (generation === frCheckpointGeneration) {
 frCheckpointError = false;
 try { localStorage.removeItem('girona-last'); } catch {}
@@ -5889,7 +5892,7 @@ async function frClearCheckpointImpl() {
 frCheckpointGeneration++;
 frCheckpointLatest = null;
 await frCheckpointQueue.catch(() => {});
-try { await frStoreCheckpoint('readwrite', store => { store.delete('current'); store.delete(frCheckpointBlocks()); }); }
+try { await frInTime(frStoreCheckpoint('readwrite', store => { store.delete('current'); store.delete(frCheckpointBlocks()); })); }
 catch (error) { if (!frCheckpointError) throw error; }
 try { localStorage.removeItem('girona-last'); } catch {}
 }
@@ -5929,7 +5932,44 @@ throw error;
 }
 if (!Array.isArray(stored?.rows) || !stored.rows.length) return legacy;
 const time = x => Date.parse(x?.checkpoint?.updated || '');
-return time(legacy) > (time(stored) || 0) ? legacy : stored;
+if (!(time(legacy) > (time(stored) || 0))) return stored;
+if (frIsInterrupted(stored) && stored.id && stored.id !== legacy.id) frParkRide(frRideOfCheckpoint(stored));
+return legacy;
+}
+async function frCheckpointInTime(ms = FR_DB_WAIT) {
+try {
+await frInTime(dbPromise.catch(error => { if (error?.silent) throw error; }), ms);
+const found = await frInTime(frReadCheckpoint(), ms);
+frCheckpointLocal = false;
+return found;
+} catch (error) {
+if (!error?.silent) throw error;
+frCheckpointLocal = frCheckpointError = true;
+const legacy = frReadLegacyCheckpoint();
+if (!frIsFinalCheckpoint(legacy) || !frParkRide(frRideOfCheckpoint(legacy))) return legacy;
+try { localStorage.removeItem('girona-last'); } catch {}
+return null;
+}
+}
+const FR_PARKED = 'freeride-parked:';
+function frParkRide(ride) {
+try { localStorage.setItem(FR_PARKED + ride.id, JSON.stringify(ride)); return true; }
+catch { return false; }
+}
+async function frUnparkRides() {
+let keys = [], done = 0;
+try { keys = Object.keys(localStorage).filter(key => key.startsWith(FR_PARKED)); } catch {}
+for (const key of keys) {
+if (rideControlsNeeded()) break;
+try {
+const ride = JSON.parse(localStorage.getItem(key));
+if (!(await frInTime(frArchive.ride(ride.id)))?.finished) await frInTime(putSession(ride), 15000);
+localStorage.removeItem(key);
+done++;
+} catch (error) { console.warn('Fahrt wartet weiter auf den Verlauf', error); break; }
+}
+if (done) for (const listener of frArchive.listeners) listener();
+return done;
 }
 const frDbName = 'girona-studio-v4', frDbVersion = 4;
 let frDbIncompatible = false, frDbUpdateWaiting = false;
@@ -5998,26 +6038,66 @@ if (!rides.indexNames.contains('byCreated')) rides.createIndex('byCreated', 'cre
 if (!rides.indexNames.contains('byDate')) rides.createIndex('byDate', 'date');
 if (!names.contains('sessions')) db.createObjectStore('sessions', {keyPath: 'id'});
 }
-const dbPromise = new Promise((resolve, reject) => {
-const refuse = error => {
+const FR_DB_WAIT = 5000, FR_DB_RETRY = 1500;
+const frDbSilent = () => Object.assign(Error(frLang('Der Speicher antwortet nicht.', 'Storage does not answer.')), {silent: true});
+function frInTime(promise, ms = FR_DB_WAIT) {
+let timer;
+return Promise.race([promise, new Promise((_, reject) => { timer = setTimeout(() => reject(frDbSilent()), ms); })])
+.finally(() => clearTimeout(timer));
+}
+const frDbBack = new Set();
+let dbPromise;
+function frConnectDb() {
+let settled = false, held = false, late = false, tries = 0;
+const opened = new Promise((resolve, reject) => {
+const fail = error => {
+if (settled) return;
+settled = true;
+if (error?.name === 'VersionError') {
 frDbIncompatible = true;
 frSetDbNotice('Diese FreeRide-Version kann das gespeicherte Format nicht öffnen. Aufzeichnungen wurden nicht verändert. Öffne den aktuellen Stand.',
 'This FreeRide build cannot use the saved storage format. The recordings were not changed. Open the current build.');
+}
 reject(error);
 };
+const attempt = () => {
 const req = indexedDB.open(frDbName, frDbVersion);
-req.onupgradeneeded = () => frUpgradeDb(req.result, req.transaction);
-req.onblocked = () => frSetDbNotice(
+req.onupgradeneeded = () => { held = true; frUpgradeDb(req.result, req.transaction); };
+req.onblocked = () => {
+held = true;
+frSetDbNotice(
 'Der Datenspeicher wartet auf einen anderen FreeRide-Tab. Lass eine Fahrt dort erst zu Ende laufen oder schließe ihn, wenn er nicht trainiert.',
 'Storage is waiting for another FreeRide tab. Let any ride there finish or close that tab if it is idle.');
-req.onerror = () => req.error?.name === 'VersionError' ? refuse(req.error) : reject(req.error);
-req.onsuccess = () => {
-frWatchDbVersion(req.result);
-if (!frDbUpdateWaiting) frSetDbNotice();
-resolve(req.result);
 };
+req.onerror = () => fail(req.error);
+req.onsuccess = () => {
+const db = req.result;
+if (settled) return db.close();
+settled = true;
+frWatchDbVersion(db);
+db.onclose = frConnectDb;
+if (!frDbUpdateWaiting) frSetDbNotice();
+resolve(db);
+};
+setTimeout(() => {
+if (settled || held) return;
+indexedDB.databases?.().catch(() => {});
+attempt();
+}, Math.min(15000, FR_DB_RETRY * 2 ** tries++));
+};
+attempt();
+});
+dbPromise = new Promise((resolve, reject) => {
+opened.then(db => {
+if (!late) return resolve(db);
+dbPromise = opened;
+for (const listener of frDbBack) listener();
+}, reject);
+setTimeout(() => { if (!settled && !held) { late = true; reject(frDbSilent()); } }, FR_DB_WAIT);
 });
 dbPromise.catch(() => {});
+}
+frConnectDb();
 const FR_ENDURANCE_STEP = 28;
 const FR_ENDURANCE_WINDOW = 56;
 const FR_ENDURANCE_NEAR = 25;
@@ -6317,7 +6397,7 @@ $('saveConfig').onclick=async()=>{try{await api('config',{id:$('clientId').value
 $('connectStrava').onclick=async()=>{if(active||paused||busy){info('Bitte erst Training beenden.');return}try{let r=await api('connect',{});location.assign(r.url)}catch(e){info(e.message)}};
 $('disconnectStrava').onclick=async()=>{try{await api('disconnect',{});$('autoUpload').checked=false;pref('girona-auto','no');await cloudRefresh();info('Lokale Tokens gelöscht. Zugriff bei Bedarf auch in Strava widerrufen.')}catch(e){info(e.message)}};
 function analyze(session){return frAnalyzeSession(session)}
-async function archiveCurrent(final){if(archival||!rows.length)return;archival=true;try{let meta=frCheckpointLatest||{};try{if(!frCheckpointLatest)meta=JSON.parse(localStorage.getItem('girona-last'))||{}}catch{}let isCurrent=!!startedAt;let id=sessionId||meta.id||('recovered-'+Date.parse(rows[0].time));let old=await frArchive.ride(id);if(old&&(old.finished||!final||old.upload)){if(old.finished)frStoredRide=id;info('Einheit bereits in Historie gesichert.',true);return}let s={id,workoutId:isCurrent?workout.id:meta.workoutId||null,name:isCurrent?workout.name:meta.name||'Wiederhergestellte Einheit',date:isCurrent?sessionDate:meta.date||null,ftp:isCurrent?sessionFTP:meta.ftp||null,planned:isCurrent?frRidePlanned():meta.planned||null,sources:isCurrent?publicSources(sessionSources):publicSources(meta.sources),rows:rows.slice(),demo:!!rows[0].demo,finished:!!final,created:rows[0].time,upload:null,testId:isCurrent?runTest:meta.testId||null,rampStopped:isCurrent?rampStopped:!!meta.rampStopped,testRecovery:isCurrent?testRecovery:meta.testRecovery,...(isCurrent?frRouteRecord():{})};s.testResult=evaluateTest(s);await putSession(s);if(final){frStoredRide=id;await frCheckpointFlush();}if(final)frRideArchived(s);info('Training lokal gespeichert.',true);await showHistory();if(final&&!s.demo&&s.rows.length>=30&&$('autoUpload').checked&&cloud.connected)void syncSession(s)}catch(e){info('Historie konnte nicht gesichert werden: '+e.message+' – FIT manuell exportieren.')}finally{archival=false}}
+async function archiveCurrent(final){if(archival||!rows.length)return;archival=true;try{let meta=frCheckpointLatest||{};try{if(!frCheckpointLatest)meta=JSON.parse(localStorage.getItem('girona-last'))||{}}catch{}let isCurrent=!!startedAt;let id=sessionId||meta.id||('recovered-'+Date.parse(rows[0].time));let old,silent=false;try{old=await frInTime(frArchive.ride(id))}catch(e){if(!e?.silent||!final)throw e;silent=true}if(old&&(old.finished||!final||old.upload)){if(old.finished)frStoredRide=id;info('Einheit bereits in Historie gesichert.',true);return}let s={id,workoutId:isCurrent?workout.id:meta.workoutId||null,name:isCurrent?workout.name:meta.name||'Wiederhergestellte Einheit',date:isCurrent?sessionDate:meta.date||null,ftp:isCurrent?sessionFTP:meta.ftp||null,planned:isCurrent?frRidePlanned():meta.planned||null,sources:isCurrent?publicSources(sessionSources):publicSources(meta.sources),rows:rows.slice(),demo:!!rows[0].demo,finished:!!final,created:rows[0].time,upload:null,testId:isCurrent?runTest:meta.testId||null,rampStopped:isCurrent?rampStopped:!!meta.rampStopped,testRecovery:isCurrent?testRecovery:meta.testRecovery,...(isCurrent?frRouteRecord():{})};s.testResult=evaluateTest(s);if(!silent)try{await frInTime(putSession(s),15000)}catch(e){if(!e?.silent||!final)throw e;silent=true}if(final)await frCheckpointFlush();if(silent&&(s.demo||!frParkRide(s)))throw frDbSilent();if(silent||frCheckpointLocal)try{localStorage.removeItem('girona-last')}catch{}if(final){frStoredRide=id;frRideArchived(s);}info(silent?frLang('Fahrt gesichert. Sie kommt in den Verlauf, sobald der Speicher wieder antwortet.','Ride saved. It joins your history as soon as storage answers again.'):'Training lokal gespeichert.',true);await frInTime(showHistory()).catch(()=>{});if(final&&!s.demo&&s.rows.length>=30&&$('autoUpload').checked&&cloud.connected)void syncSession(s)}catch(e){info('Historie konnte nicht gesichert werden: '+e.message+' – FIT manuell exportieren.')}finally{archival=false}void frUnparkRides();}
 $('recover').onclick=()=>{if(active||paused||busy){info('Training zuerst beenden.');return}void archiveCurrent(false)};
 function base64(bytes){let s='';for(let i=0;i<bytes.length;i+=8192)s+=String.fromCharCode(...bytes.subarray(i,i+8192));return btoa(s)}
 async function syncSession(head){if(head.demo||syncing.has(head.id))return;syncing.add(head.id);let s=head;try{s=await frArchive.ride(head.id);if(!s)throw Error('Fahrt nicht gefunden');let v=await api('upload',{id:s.id,name:s.name,demo:s.demo,fit:base64(makeFIT(s.rows))});s.upload=v;await putSession(s);for(let n=0;n<12&&v.state==='pending';n++){await new Promise(r=>setTimeout(r,2000));v=await api('poll',{id:s.id});s.upload=v;await putSession(s)}info(v.state==='done'?'Strava hat die Aktivität erstellt. Wahoo separat kontrollieren.':v.message||'Uploadstatus aktualisiert.')}catch(e){info('Upload: '+e.message+' – FIT bleibt lokal verfügbar.')}finally{syncing.delete(head.id);await showHistory()}}
@@ -8234,8 +8314,11 @@ await new Promise(resolve => setTimeout(resolve));
 frStatsWorker.stop();
 if (outdated.length) for (const listener of frArchive.listeners) listener();
 }
+function frPrepareArchive() {
 frArchive.ready = frConvertArchive().catch(error => { frArchive.progress = null; console.warn('Fahrtenspeicher nicht umgestellt', error); });
 void frArchive.ready.then(frRefreshRideStats).catch(() => {});
+}
+frPrepareArchive();
 async function frWriteSessionRecord(db, makeRide, finalRecovery) {
 let done = false;
 if (finalRecovery && (await frArchiveTransaction(db, 'readonly', stores => frReadStoredHead(stores, finalRecovery.id)))?.finished === true) return;
@@ -9686,30 +9769,39 @@ render();
 }
 async function frPendingFinalCheckpoint(x){
 if(!frIsFinalCheckpoint(x))return false;
-try{return (await frArchive.ride(x.id))?.finished!==true;}
+try{return (await frInTime(frArchive.ride(x.id)))?.finished!==true;}
 catch{return true;}
 }
 async function frInitStorage() {
 try {
-const x=await frReadCheckpoint();
+const x=await frCheckpointInTime();
 frPresentCheckpoint(x,await frPendingFinalCheckpoint(x));
 }
 catch { frCheckpointError = true; }
 finally {
-if (frCheckpointError) $('stateStatus').textContent = frLang('IndexedDB nicht verfügbar. Export nach jeder Fahrt empfohlen.', 'IndexedDB unavailable. Export after each ride.');
+if (frCheckpointLocal) $('stateStatus').textContent = frLang('Der Speicher antwortet gerade nicht. Du kannst trotzdem fahren, die Fahrt wird gesichert.', 'Storage is not answering right now. You can ride anyway, the ride will be saved.');
+else if (frCheckpointError) $('stateStatus').textContent = frLang('IndexedDB nicht verfügbar. Export nach jeder Fahrt empfohlen.', 'IndexedDB unavailable. Export after each ride.');
 frStorageReady = true;
+render();
 frPaintLiveStartControl();
 }
 }
-async function frArchiveFinalCheckpoint(x){
-await frWriteSessionRecord(await dbPromise,()=>{
+frDbBack.add(async()=>{
+frPrepareArchive();
+if(!frStorageReady)return;
+if(!rideControlsNeeded()&&!rows.length&&!recoverable)await frInitStorage();
+if(!await frUnparkRides())for(const listener of frArchive.listeners)listener();
+});
+function frRideOfCheckpoint(x){
 const ride={id:x.id,workoutId:x.workoutId||null,name:x.name||frLang('Wiederhergestellte Einheit','Recovered ride'),
 date:x.date||null,ftp:x.ftp||null,planned:x.planned||null,sources:publicSources(x.sources),
 rows:x.rows,created:x.rows[0].time,demo:false,finished:true,upload:null,testId:x.testId||null,
 rampStopped:!!x.rampStopped,testRecovery:x.testRecovery};
 ride.testResult=evaluateTest(ride);
 return ride;
-},{
+}
+async function frArchiveFinalCheckpoint(x){
+await frWriteSessionRecord(await dbPromise,()=>frRideOfCheckpoint(x),{
 id:x.id,
 uploadConflict:()=>Error(frLang('Ein vorhandener Archiveintrag wird nicht überschrieben.','An existing archive entry will not be overwritten.')),
 abortError:()=>Error(frLang('Archiv nicht verfügbar.','Archive unavailable.')),
@@ -9762,7 +9854,7 @@ try {
 if (!await frAcquireLease()) return frRecoveryStatus(frLang('In einem anderen FreeRide-Tab ist eine Einheit geöffnet. Dort zuerst beenden.', 'Another FreeRide tab has a ride open. Finish it there first.'));
 ownLease = true;
 if (locked()) return;
-const latest = await frReadCheckpoint();
+const latest = await frCheckpointInTime();
 if (!frRecoveryMatches(proposed, latest)) {
 frPresentCheckpoint(latest);
 return frRecoveryStatus(frLang('Der gespeicherte Stand hat sich geändert. Prüfe ihn vor dem nächsten Schritt.', 'The saved ride changed. Review it before continuing.'));
@@ -9788,7 +9880,7 @@ frRecoveryBusy = false;
 }
 $('recoverRide').onclick = () => frManageRecovery(false);
 $('discardRecovery').onclick = () => frManageRecovery(true);
-var frLeaseRelease=null,frLeasePending=false;async function frAcquireLease(){if(!navigator.locks?.request||frLeaseRelease)return true;if(frLeasePending)return false;frLeasePending=true;return new Promise(resolve=>{navigator.locks.request('freeride-trainer-control',{ifAvailable:true},lock=>{frLeasePending=false;if(!lock){resolve(false);return}return new Promise(done=>{frLeaseRelease=()=>{frLeaseRelease=null;done()};resolve(true)})}).catch(()=>{frLeasePending=false;resolve(false)})})}
+var frLeaseRelease=null,frLeasePending=false;async function frAcquireLease(){if(!navigator.locks?.request||frLeaseRelease)return true;if(frLeasePending)return false;frLeasePending=true;return new Promise(resolve=>{setTimeout(()=>{frLeasePending=false;resolve(true)},3000);navigator.locks.request('freeride-trainer-control',{ifAvailable:true},lock=>{frLeasePending=false;if(!lock){resolve(false);return}return new Promise(done=>{frLeaseRelease=()=>{frLeaseRelease=null;done()};resolve(true)})}).catch(()=>{frLeasePending=false;resolve(false)})})}
 const frOriginalStart = $('start').onclick;
 let frStartingCheck = false;
 $('start').onclick = async event => {
@@ -9798,7 +9890,7 @@ frAbortArchiveViewReads();
 try {
 if (!await frAcquireLease()) return say(frLang('Ein anderer freeride-Tab steuert bereits einen Trainer.','Another freeride tab already owns trainer control.'));
 if (!paused) {
-const found = await frReadCheckpoint();
+const found = await frCheckpointInTime(frCheckpointLocal ? 1000 : FR_DB_WAIT);
 if (frIsInterrupted(found)) {
 frPresentCheckpoint(found);
 return frRecoveryStatus(frLang('Eine unterbrochene Einheit wurde gefunden. Erst wiederherstellen oder sichern.','An interrupted ride was found. Recover or export it first.'));
@@ -13620,7 +13712,7 @@ attributes:true,attributeFilter:['data-workspace','data-ride-controls']
 });
 document.addEventListener('visibilitychange',frSyncArchiveWorkspace);
 Object.assign(FR_TRANSLATIONS,{"Erholung":"Recovery","Keine Angabe":"Not specified","Gut erholt":"Well recovered","Serie":"Series","Individuell":"Personal","Auto":"Auto"});
-frLoadCoach();void frInitStorage().then(frStartTransfer);void frRefreshCalendarMarks();
+frLoadCoach();void frInitStorage().then(()=>{void frUnparkRides();return frStartTransfer();});void frRefreshCalendarMarks();
 const frCoachDraft = (() => {
 'use strict';
 const NODE = typeof module !== 'undefined' && module.exports;
