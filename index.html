@@ -159,10 +159,6 @@ dialog::backdrop{background:rgb(10 11 12/.42)}
  dialog{margin:auto 0 0;width:100vw;border-radius:20px 20px 0 0;max-height:90dvh}
  .dialogGrid{grid-template-columns:1fr 1fr}
 }
-@media(prefers-reduced-motion:no-preference){
- dialog[open]{animation:sheet .32s var(--ease)}
- @keyframes sheet{from{transform:translateY(28px);opacity:0}}
-}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 .dialog-act{position:sticky;bottom:calc((var(--s5) + var(--safe-b))*-1);display:flex;justify-content:flex-end;gap:var(--s3);margin:var(--s5) 0 calc((var(--s5) + var(--safe-b))*-1);padding:var(--s3) 0 calc(var(--s4) + var(--safe-b));background:var(--raised)}
 .dialog-act button{min-height:52px}
@@ -170,8 +166,8 @@ dialog::backdrop{background:rgb(10 11 12/.42)}
 .ask p{margin-top:var(--s2)}
 .ask-act{display:grid;grid-template-columns:1fr 1fr;gap:var(--s2);margin-top:var(--s5)}
 .ask-act button{min-height:52px}
-.availability{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:var(--s2);margin-block:var(--s3)}
-.availability input{padding-inline:8px;text-align:center}
+.availability{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:clamp(4px,1.8vw,var(--s2));margin-block:var(--s3)}
+.availability input{padding-inline:2px;text-align:center}
 @media(max-width:640px){
  .dialog-act{flex-wrap:wrap}.dialog-act .primary{flex:1}
  .dialog-act .quiet{order:1;flex:1 0 100%;min-height:44px;margin:-6px 0 -10px}
@@ -271,7 +267,8 @@ body[data-ride-controls] .app-header,body[data-workspace=live] .app-nav{display:
 #setupDialog .ftp{display:block}
 #setupDialog .ftp-value{font-size:clamp(4rem,18vw,5.5rem)}
 #setupDialog .ftp-value input::placeholder{color:var(--line);opacity:1}
-#setupDialog .ftp+p{margin-top:var(--s3);max-width:34em}
+#setupDialog .ftp~p{margin-top:var(--s3);max-width:34em}
+#setupDialog .list-row :is(strong,.muted){display:block}
 #setupDialog .list{margin-top:var(--s5)}
 .setup-guess{margin-top:var(--s5)}
 .setup-guess p{margin-block:4px var(--s3)}
@@ -284,31 +281,32 @@ body[data-ride-controls] .app-header,body[data-workspace=live] .app-nav{display:
 .faint{color:var(--ink-3)}
 .stepper{display:flex;align-items:center;gap:var(--s2);margin:0 -11px -6px 0}
 @media(max-width:359px){.stepper{gap:0;margin-right:0}#planTitle{font-size:1.875rem}}
-.plan{display:grid;grid-template-columns:minmax(0,1fr) 336px;gap:clamp(36px,5vw,80px);align-items:start}
-.month{display:grid;grid-template-columns:repeat(7,minmax(0,1fr)) 58px;column-gap:clamp(4px,.9vw,14px)}
+.plan{display:grid;grid-template:auto 1fr/minmax(0,1fr) 336px;column-gap:clamp(36px,5vw,80px);align-items:start}
+.month{display:grid;grid-template-columns:repeat(7,minmax(0,1fr)) 58px;column-gap:clamp(4px,.9vw,14px);touch-action:pan-y pinch-zoom}
+#planView{overflow-x:clip}
 .month-head{font-size:.8125rem;color:var(--ink-3);padding-bottom:var(--s2)}
 .month-week{border-top:1px solid var(--line);padding-top:12px;text-align:right;font-size:.8125rem;color:var(--ink-3);font-feature-settings:'tnum'}
 .day{display:grid;grid-template:auto 1fr auto/minmax(0,1fr);align-items:end;justify-items:stretch;gap:0;min-height:132px;padding:8px 0 10px;background:none;border-top:1px solid var(--line);border-radius:0;text-align:left;font-weight:440;transition:none}
 .day:hover:not(:disabled){background:none}
 .day:active:not(:disabled){transform:none}
-.day-num{justify-self:start;display:grid;place-items:center;min-width:28px;height:28px;margin-left:-6px;border-radius:14px;font-size:.9375rem;font-feature-settings:'tnum'}
-@media(hover:hover){.day:hover:not(:disabled) .day-num{background:var(--surface)}}
+.day-num{justify-self:start;display:grid;align-items:center;justify-items:start;min-width:28px;height:28px;padding-left:6px;margin-left:-6px;border-radius:14px;font-size:.9375rem;font-feature-settings:'tnum'}
+@media(hover:hover){.day:hover:not(:disabled) .day-num{padding-left:0;justify-items:center;background:var(--surface)}}
 .day[aria-current] .day-num{font-weight:680}
-.day[aria-pressed=true] .day-num{background:var(--ink)!important;color:var(--bg)}
+.day[aria-pressed=true] .day-num{padding-left:0;justify-items:center;background:var(--ink)!important;color:var(--bg)}
 .day.outside .day-num,.day.outside .day-text{color:var(--ink-3)}
 .day.outside .day-block{opacity:.45}
 .day-block{display:block;position:relative;height:max(3px,calc(var(--fill,0)*44px));background:var(--m)}
 .day-block.ridden::before{content:'';position:absolute;left:50%;bottom:100%;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--ink)}
 .day-block.none{height:0;background:none}
 .day-block.conflict{outline:1.5px solid var(--danger);outline-offset:2px}
-.day-text{display:block;padding-top:7px;min-height:42px;font-size:.8125rem;line-height:1.28;color:var(--ink);overflow:hidden;text-overflow:ellipsis}
+.day-text{display:block;padding-top:7px;min-height:42px;font-size:.8125rem;line-height:1.28;color:var(--ink);hyphens:auto;overflow:hidden;text-overflow:ellipsis}
 .day-text span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink-2)}
-.day.drop .day-num{box-shadow:0 0 0 1.5px var(--ink)}
+.day.drop .day-num{padding-left:0;justify-items:center;box-shadow:0 0 0 1.5px var(--ink)}
 .day.range{background:var(--surface)}
 .day.lift .day-block{opacity:.4}
 .month.moving .day:disabled{opacity:.3}
 .plan-links{margin-top:var(--s3);border-top:1px solid var(--line);padding-top:var(--s3)}
-.plan-day{position:sticky;top:var(--s5);display:grid;gap:var(--s4)}
+.plan-day{grid-area:1/2/span 2;position:sticky;top:var(--s5);display:grid;gap:var(--s4)}
 .plan-day>*{min-width:0}
 .plan-date{font-size:.9375rem;color:var(--ink-2)}
 .plan-day h2{line-height:1.08}
@@ -329,17 +327,20 @@ body[data-ride-controls] .app-header,body[data-workspace=live] .app-nav{display:
 .season-phase.now{border-color:var(--ink);color:var(--ink);font-weight:560}
 .season-phase>span{display:block;overflow:hidden;text-overflow:ellipsis}
 @media(max-width:760px){.season-phase.short>span{opacity:0}}
-@media(max-width:1040px){.plan{grid-template-columns:minmax(0,1fr);gap:var(--s6)}.plan-day{position:static;border-top:1px solid var(--line);padding-top:var(--s5)}}
+/* In one column the chosen day follows the month directly. What concerns the whole plan comes last. */
+@media(max-width:1040px){
+ .plan{grid-template:none/minmax(0,1fr);row-gap:var(--s6)}
+ .plan-month{display:contents}
+ .season{margin:0}
+ .plan-day{grid-area:auto;position:static;border-top:1px solid var(--line);padding-top:var(--s5)}
+}
 @media(max-width:760px){
  .month{grid-template-columns:repeat(7,minmax(0,1fr))}.month-week,.month-head:nth-child(8){display:none}
- .plan{grid-template-columns:minmax(0,1fr);gap:var(--s5)}
- .plan-month{display:contents}
- .season{order:-2;margin:0}
- .month{order:-1;column-gap:5px}
- .plan-day{position:static;border-top:1px solid var(--line);padding-top:var(--s5)}
+ .plan{row-gap:var(--s4)}
+ .month{column-gap:5px}
  .day{min-height:0;height:68px;padding:3px 0 7px;grid-template-rows:auto 1fr}
  .day-text{display:none}
- .day-num{margin-left:-3px;min-width:26px;height:26px}
+ .day-num{margin-left:-3px;padding-left:3px;min-width:26px;height:26px}
  .day-block{height:max(3px,calc(var(--fill,0)*24px))}
  .day-block.ridden::before{width:8px;height:8px;margin-left:-4px}
  .day-block.none{height:0}
@@ -378,6 +379,7 @@ body[data-ride-controls] .app-header,body[data-workspace=live] .app-nav{display:
 #transferSection>h2{font-size:clamp(2.15rem,1.7rem + 2vw,3.25rem);letter-spacing:-.04em;line-height:1.02;margin-bottom:clamp(20px,2.6vw,36px)}
 .transfer-actions{display:grid;grid-template-columns:1fr 1fr;gap:var(--s3)}
 .transfer-actions button{min-height:58px;font-size:1.0625rem}
+.transfer-first{grid-template-columns:1fr}
 #transferLine{margin-top:var(--s3);font-feature-settings:'tnum'}
 #transferLine:empty{display:none}
 .transfer-panel{margin-top:var(--s6);padding-top:var(--s5);border-top:1px solid var(--line)}
@@ -410,6 +412,7 @@ body[data-ride-controls] .app-header,body[data-workspace=live] .app-nav{display:
 .kinds button:active:not(:disabled){transform:none}
 .kinds [data-tone]::before{content:'';width:10px;height:10px;background:var(--m)}
 .kinds-row select{width:auto;flex:none;background-color:transparent;color:var(--ink-2);font-size:.9375rem;padding:0 26px 0 0;background-position:right 0 center}
+.own-way{margin:calc(var(--s4)*-1) 0 var(--s4)}
 .kind{margin-bottom:clamp(36px,5vw,72px)}
 .kind-head{display:flex;align-items:baseline;justify-content:space-between;gap:var(--s4);margin-bottom:var(--s4)}
 .kind-head p{color:var(--ink-2);margin-top:4px}
@@ -477,7 +480,12 @@ body[data-ride-controls] .app-header,body[data-workspace=live] .app-nav{display:
 .chips [aria-pressed=true],.chips [aria-pressed=true]:hover:not(:disabled){background:var(--ink);color:var(--bg)}
 .sheet-scroll .tiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s2)}
 @media(max-width:640px){.sheet{max-height:94dvh}.sheet-scroll .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-height:520px) and (orientation:landscape){.sheet-field{height:150px}.sheet[open]{max-height:100dvh}}
+/* Phone turned sideways: the picture stands beside the text instead of above it. */
+@media(max-height:520px) and (orientation:landscape){
+ .sheet[open]{max-height:100dvh}
+ .sheet[open]:has(>.sheet-field){display:grid;grid-template:minmax(0,1fr) auto/minmax(0,2fr) minmax(0,3fr);width:min(860px,100vw);height:100dvh}
+ .sheet-field{grid-row:1/span 2;height:auto;padding-left:max(var(--s5),env(safe-area-inset-left,0px))}
+}
 
 /* Workout editor */
 .edit-hill{height:110px;margin-block:var(--s3) var(--s2);background:var(--t);border-radius:var(--r-s);overflow:hidden;position:relative}
@@ -490,7 +498,9 @@ body[data-ride-controls] .app-header,body[data-workspace=live] .app-nav{display:
 .edit-head{font-size:.8125rem;color:var(--ink-2);text-align:right}
 .edit-add{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:var(--s2);align-items:end;margin-block:var(--s4)}
 /* The ride: one screen in the colour of the current effort. Big numbers, big buttons, nothing else. */
-.ride{min-height:100dvh;height:100dvh;overflow:hidden;display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr);user-select:none;-webkit-user-select:none;transition:background-color .8s}
+.ride{min-height:100dvh;height:100dvh;overflow:hidden;display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr);user-select:none;-webkit-user-select:none}
+/* The colour only drifts from effort to effort. Entering the ride it is there at once. */
+.ride[data-phase=running],.ride[data-phase=running] .ride-act{transition:background-color .8s}
 .ride-top{grid-area:1/1;z-index:2;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;min-height:calc(var(--bar) + var(--safe-t));padding:var(--safe-t) max(var(--gutter),env(safe-area-inset-right,0px)) 0 max(var(--gutter),env(safe-area-inset-left,0px))}
 .ride-top>:last-child{justify-self:end;color:inherit;max-width:42vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ride-top .icon{justify-self:start;margin-left:-11px}
@@ -498,7 +508,7 @@ body[data-ride-controls] .app-header,body[data-workspace=live] .app-nav{display:
 #rideClock{grid-column:2;grid-row:1;font-size:1.0625rem;font-weight:500;text-align:center}
 .ride-plan{grid-area:2/1;align-self:start;padding-top:clamp(10px,3vh,40px)}
 /* The ground the rider rolls on carries everything you can press. */
-.ride-act{grid-area:3/1;z-index:2;display:grid;gap:var(--s3);padding-block:var(--s4) calc(var(--s5) + var(--safe-b));background:linear-gradient(var(--ridden),var(--ridden)) 0 0/calc(var(--at,0)*100%) 100% no-repeat var(--h);transition:background-color .8s}
+.ride-act{grid-area:3/1;z-index:2;display:grid;gap:var(--s3);padding-block:var(--s4) calc(var(--s5) + var(--safe-b));background:linear-gradient(var(--ridden),var(--ridden)) 0 0/calc(var(--at,0)*100%) 100% no-repeat var(--h)}
 .ride{--ridden:color-mix(in srgb,var(--i) 20%,transparent)}
 #rideHill{grid-area:2/1;align-self:end;margin-bottom:-1px;height:clamp(90px,28dvh,320px)}
 .hill-trace{fill:none;stroke:var(--i);stroke-width:1.5;stroke-linejoin:round;vector-effect:non-scaling-stroke;opacity:.75}
@@ -523,13 +533,14 @@ body[data-workspace=live]:has(#rideView:not([hidden]) #rideMessage[data-warning]
 #liveIntensity{min-width:4.4em;text-align:center;font-weight:560;font-size:1.0625rem}
 .ride-tune .quiet{margin-left:auto;padding-inline:var(--s2)}
 .ride-now{grid-area:2/1;align-self:start;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(8px,2.2vh,22px) var(--s4);padding-top:clamp(2px,1.4vh,20px)}
-.ride-now dt{font-size:.9375rem;font-weight:500;opacity:.8}
+.ride-now dt{font-size:.9375rem;font-weight:500;opacity:.8;font-feature-settings:'tnum'}
+:is(.ride-left,.ride-next) dt,.result .facts dt{white-space:nowrap}
 .ride-now dd{font-feature-settings:'tnum';font-weight:520;letter-spacing:-.045em;line-height:1;font-size:clamp(1.75rem,8.4vw,2.6rem)}
 .ride-power{grid-column:1/-1}
 .ride-power dd{font-size:min(44vw,29dvh);font-weight:560;letter-spacing:-.07em;line-height:.84;margin-left:-.045em}
 .ride-left,.ride-target{grid-column:span 3}
 .ride-left dd,.ride-target dd{font-size:clamp(3rem,15vw,5.5rem);letter-spacing:-.055em}
-.ride-hr,.ride-cadence,.ride-next{grid-column:span 2}
+.ride-hr,.ride-cadence,.ride-next{grid-column:span 2;align-self:end}
 .ride-next dd{letter-spacing:-.035em;white-space:nowrap}
 .ride-next.soon dd{animation:soon 1s ease-in-out infinite alternate}
 @keyframes soon{to{opacity:.35}}
@@ -582,7 +593,10 @@ body[data-workspace=live] .app-header{display:none}
  .ride-hr{grid-column:6/span 2}.ride-cadence{grid-column:8/span 2}.ride-next{grid-column:10/span 3}
  .ride-hr dd,.ride-cadence dd,.ride-next dd{font-size:min(4.4vw,11dvh)}
  .ride-now dt{font-size:.8125rem}
- .ride-act{gap:8px;padding-bottom:calc(10px + var(--safe-b))}
+ /* Low ground: the rider never rolls through the numbers. */
+ #rideHill{height:14dvh}
+ .ride-act{gap:8px 28px;padding-bottom:calc(10px + var(--safe-b))}
+ .ride[data-phase=running] .ride-controls{min-width:min(30vw,280px)}
  .ride[data-phase=running] .ride-act{grid-template-columns:minmax(0,1fr) auto;align-items:center}
  .ride:is([data-phase=paused],[data-phase=stopping]) .ride-tune{display:none}
  .ride .primary,.ride-controls #end{min-height:52px}
@@ -596,7 +610,7 @@ body[data-workspace=live] .app-header{display:none}
 .result-field{height:clamp(340px,54dvh,560px);padding-top:calc(var(--safe-t) + clamp(28px,7vh,84px))}
 #rideResultHill{position:absolute;inset:auto 0 0;height:46%}
 .result{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,4fr);gap:var(--s6) clamp(40px,6vw,96px);padding-block:clamp(26px,4vw,52px) calc(var(--s7) + var(--safe-b))}
-.result .facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}
+.result .facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
 .result .facts dd{font-size:clamp(1.75rem,1.4rem + 1vw,2.25rem)}
 .result h2{margin-block:var(--s6) var(--s3);font-size:1.25rem}
 .result .chips{margin-bottom:var(--s3)}
@@ -638,7 +652,7 @@ body[data-ride-controls] .recovery{display:none}
  #liveIntensity{min-width:3.7em}
  .ride-tune .quiet{padding-inline:0}
 }
-@media(max-height:600px) and (orientation:portrait){#rideHill{height:14dvh}.ride-act{padding-block:var(--s3) calc(var(--s3) + var(--safe-b))}.ride-power dd{font-size:min(36vw,21dvh)}}
+@media(max-height:600px) and (orientation:portrait){#rideHill{height:11dvh}#rideResultHill{height:38%}.ride-act{padding-block:var(--s3) calc(var(--s3) + var(--safe-b))}.ride-power dd{font-size:min(36vw,21dvh)}}
 /* Form: the week in one number, then every ride as the landscape it was. */
 .form-top{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,3fr) minmax(0,5fr);gap:var(--s5) clamp(28px,4vw,72px);align-items:start;margin-bottom:clamp(32px,4vw,56px)}
 .form-top .muted{max-width:22em}
@@ -693,8 +707,10 @@ body[data-ride-controls] .recovery{display:none}
 .rides>:not(.ride-row){grid-column:1/-1}
 .rides h3{font-size:.9375rem;font-weight:500;letter-spacing:-.01em;color:var(--ink-2);padding:var(--s5) 0 var(--s2)}
 .rides>h3:first-child{padding-top:0}
-.rides h3 button{background:none;padding:0;min-height:44px;font:inherit;color:inherit;letter-spacing:inherit;border-radius:0;gap:2px}
+:is(.rides h3,.form-charts h2) button{background:none;padding:0;min-height:44px;font:inherit;color:inherit;letter-spacing:inherit;border-radius:0;gap:2px}
 .rides h3 .ic{width:18px;height:18px}
+.form-charts h2 button{min-height:0}
+.form-charts h2 .ic{width:22px;height:22px}
 .ride-row{display:grid;grid-template-columns:clamp(84px,18vw,168px) minmax(0,1fr) auto;gap:var(--s4);align-items:center;width:100%;min-height:72px;padding:12px 0;background:none;border-radius:0;border-top:1px solid var(--line);text-align:left;justify-content:initial}
 .ride-row:hover:not(:disabled){background:none}
 .ride-row:active:not(:disabled){transform:none;opacity:.6}
@@ -729,6 +745,13 @@ body[data-ride-controls] .recovery{display:none}
 .review-bars button:disabled{opacity:1}
 .review-col{display:flex;align-items:flex-end}
 .review-name{font-size:.8125rem;font-weight:500;color:var(--ink-2);padding-bottom:8px}
+#reviewBody h3:not(.insight h3){margin:var(--s5) 0 0;font-size:1.0625rem;font-weight:560;letter-spacing:-.02em}
+.review-bests{width:100%;border-collapse:collapse;font-size:.9375rem;font-feature-settings:'tnum'}
+.review-bests :is(th,td){text-align:right;font-weight:440;padding:0;height:44px;border-top:1px solid var(--line)}
+.review-bests thead th{color:var(--ink-2);border-top:0;font-size:.875rem;height:32px}
+.review-bests :is(th,td):first-child{text-align:left}
+.review-bests strong{font-weight:640}
+.review-bests button{background:none;border-radius:0;padding:0 var(--s3) 0 0;min-height:44px;font:inherit;font-weight:560;color:inherit}
 #reviewDialog .sheet-foot .links{justify-content:flex-start;margin:0}
 #reviewDialog .sheet-foot .links button:last-child:not(:first-child){margin-left:auto}
 /* Settings, profile and help */
@@ -770,6 +793,52 @@ fieldset{border:0;margin:0;padding:0;min-width:0}
 .save-bar{position:sticky;z-index:5;bottom:calc(var(--tabs) + var(--safe-b));display:flex;justify-content:flex-end;gap:var(--s5);margin:var(--s5) calc(var(--gutter)*-1) 0;padding:var(--s3) var(--gutter);background:var(--bg);border-top:1px solid var(--line)}
 @media(max-width:760px){.profile-cols{grid-template-columns:minmax(0,1fr);gap:var(--s7)}.save-bar .primary{flex:1}}
 label.list-row:not(:has(>small))>:is(strong,input,.unit){grid-row:1}
+/* Movement: short, along the way things actually go, and gone when the system asks for less of it. */
+dialog:not([open]){pointer-events:none}
+@media(max-width:640px){:is(.dialogHead,.sheet-field){touch-action:none}}
+@media(prefers-reduced-motion:no-preference){
+ dialog[open]{animation:sheet .32s var(--ease)}
+ @keyframes sheet{from{transform:translateY(28px);opacity:0}}
+ @supports(transition-behavior:allow-discrete){
+  dialog,dialog[open]{--away:translateY(14px) scale(.985);animation:none;transition:transform .36s var(--ease),opacity .22s,display .36s allow-discrete,overlay .36s allow-discrete}
+  dialog::backdrop{transition:background-color .36s,display .36s allow-discrete,overlay .36s allow-discrete}
+  dialog:not([open]){transform:var(--away);opacity:0}
+  dialog:not([open])::backdrop{background-color:transparent}
+  @starting-style{
+   dialog[open]{transform:var(--away);opacity:0}
+   dialog[open]::backdrop{background-color:transparent}
+  }
+  @media(max-width:640px){
+   dialog:not(.ask),dialog[open]:not(.ask){--away:translateY(100%)}
+   dialog:not(.ask):not([open]){opacity:1}
+   @starting-style{dialog[open]:not(.ask){opacity:1}}
+  }
+ }
+ .moving,.moving *,.moving::backdrop,dialog[open].moving{animation:none!important;transition:none!important}
+
+ /* The screen behind changes quickly, the training itself takes its time. */
+ ::view-transition{pointer-events:none}
+ ::view-transition-group(*){animation-duration:.46s;animation-timing-function:var(--ease)}
+ ::view-transition-old(root),::view-transition-new(root){animation-duration:.24s}
+ ::view-transition-group(fr-field){z-index:1}
+ ::view-transition-group(fr-hill){z-index:2}
+ ::view-transition-group(fr-field){overflow:hidden;border-radius:20px 20px 0 0}
+ [data-full]::view-transition-group(fr-field){border-radius:0}
+ ::view-transition-old(fr-field),::view-transition-new(fr-field){height:100%;object-fit:cover;object-position:0 0;animation-duration:.3s}
+ ::view-transition-old(fr-hill),::view-transition-new(fr-hill){height:100%;object-fit:fill;animation-duration:.3s}
+
+ /* The sheet itself comes from below and leaves the same way. */
+ ::view-transition-new(fr-sheet):only-child{animation:rise .46s var(--ease)}
+ ::view-transition-old(fr-sheet):only-child{animation:rise .3s ease-in reverse}
+ @keyframes rise{from{transform:translateY(64px);opacity:0}}
+ @media(max-width:640px){@keyframes rise{from{transform:translateY(100%)}}}
+
+ /* A finished ride lands as its result. */
+ .result-field{animation:land .7s var(--ease)}
+ @keyframes land{from{height:100dvh}}
+ .view.on:is(#profileSection,#settingsSection,#transferSection,#testsPane){animation:enter .3s var(--ease)}
+ @keyframes enter{from{transform:translateX(18px);opacity:0}}
+}
 </style>
 </head>
 <body data-workspace="today">
@@ -805,9 +874,9 @@ label.list-row:not(:has(>small))>:is(strong,input,.unit){grid-row:1}
 <div class="plan-month">
 <div id="planSeason" class="season" hidden></div>
 <div id="calendarGrid" class="month" role="group"></div>
-<div class="links plan-links"><button id="frAdaptive" type="button" data-t="Woche anpassen|Adjust the week"></button><button id="plannerOpen" type="button" data-t="Neuer Plan|New plan"></button><button id="rangeActions" type="button" data-t="Abwesenheit eintragen|Add time away"></button></div>
 </div>
 <aside id="planDay" class="plan-day" aria-live="polite"></aside>
+<div class="links plan-links"><button id="frAdaptive" type="button" data-t="Woche anpassen|Adjust the week"></button><button id="plannerOpen" type="button" data-t="Neuer Plan|New plan"></button><button id="rangeActions" type="button" data-t="Abwesenheit eintragen|Add time away"></button></div>
 </div>
 </section>
 <section id="workoutsView" class="page view" data-view="catalog" aria-labelledby="workoutsTitle" data-fr-localized>
@@ -824,11 +893,11 @@ label.list-row:not(:has(>small))>:is(strong,input,.unit){grid-row:1}
 </div>
 <dl class="ride-now field-copy">
 <div class="ride-power"><dt data-t="Watt|Watts"></dt><dd id="ridePower">–</dd></div>
-<div class="ride-left"><dt data-t="Noch|Left"></dt><dd id="rideLeft">–</dd></div>
+<div class="ride-left"><dt id="rideLeftLabel"></dt><dd id="rideLeft">–</dd></div>
 <div class="ride-target"><dt data-t="Ziel|Target"></dt><dd id="rideTarget">–</dd></div>
 <div class="ride-hr"><dt id="rideHrLabel"></dt><dd id="rideHr">–</dd></div>
 <div class="ride-cadence"><dt id="rideCadenceLabel"></dt><dd id="rideCadence">–</dd></div>
-<div class="ride-next"><dt data-t="Danach|Next"></dt><dd id="rideNext">–</dd></div>
+<div class="ride-next"><dt id="rideNextLabel"></dt><dd id="rideNext">–</dd></div>
 </dl>
 <div id="rideHill" aria-hidden="true"></div>
 <div class="ride-act field-copy">
@@ -852,8 +921,9 @@ label.list-row:not(:has(>small))>:is(strong,input,.unit){grid-row:1}
 <div id="rideDebrief" class="debrief" hidden></div>
 <div id="feedbackPanel" hidden><h2 data-t="Wie war es?|How did it feel?"></h2><div id="feedbackChoice" class="chips" role="group"></div><p id="feedbackMessage" class="muted" role="status"></p></div></div>
 <div class="result-act"><button id="rideResultDone" class="primary" type="button" data-t="Fertig|Done"></button>
-<div class="links"><button id="fit" type="button" data-t="FIT-Datei|FIT file"></button><button id="tcx" type="button">TCX</button><button id="csv" type="button">CSV</button><button id="jsonExport" type="button">JSON</button></div>
-<p class="muted"><small data-t="Die FIT-Datei nehmen Strava, Garmin Connect und Wahoo an.|Strava, Garmin Connect and Wahoo accept the FIT file."></small></p></div>
+<div class="links"><button id="rideShare" type="button" data-t="Als Bild teilen|Share as a picture"></button><button id="fit" type="button" data-t="FIT-Datei|FIT file"></button></div>
+<details class="formats"><summary data-t="Weitere Formate|Other formats"></summary><div><div class="links"><button id="tcx" type="button">TCX</button><button id="csv" type="button">CSV</button><button id="jsonExport" type="button">JSON</button></div>
+<p class="muted"><small data-t="Strava, Garmin Connect und Wahoo nehmen am besten die FIT-Datei.|Strava, Garmin Connect and Wahoo work best with the FIT file."></small></p></div></details></div>
 </div>
 </section>
 <aside id="recoveryPanel" class="recovery" hidden><p id="recoveryText"></p><div class="controls"><button id="recoverRide" class="primary" type="button">Aufzeichnung wiederherstellen</button><button id="saveFinalRecovery" type="button" hidden>Beendete Einheit lokal speichern</button><button id="exportFinalRecovery" type="button" hidden>FIT exportieren</button><button id="discardRecovery" class="quiet" type="button">Verwerfen</button></div></aside>
@@ -863,7 +933,7 @@ label.list-row:not(:has(>small))>:is(strong,input,.unit){grid-row:1}
 <div id="formInsights" class="insights" data-fr-localized hidden></div>
 <div id="formCharts" class="form-charts" data-fr-localized hidden>
 <section id="formCurve" aria-labelledby="formCurveTitle"><h2 id="formCurveTitle" data-t="Leistungskurve|Power curve"></h2><div id="formCurveChart"></div></section>
-<section id="formTrend" aria-labelledby="formTrendTitle"><h2 id="formTrendTitle" data-t="FTP im Verlauf|FTP over time"></h2><div id="formTrendChart"></div></section>
+<section id="formTrend" aria-labelledby="formTrendTitle"><h2 id="formTrendTitle"></h2><div id="formTrendChart"></div></section>
 </div>
 <div class="rides-head" data-fr-localized><h2 data-t="Fahrten|Rides"></h2>
 <div class="links"><button id="testsOpen" type="button" data-t="Leistungstests|Power tests"></button><button id="backup" type="button"><span data-t="Sichern|Back up"></span><span class="value"></span></button></div></div>
@@ -896,7 +966,7 @@ label.list-row:not(:has(>small))>:is(strong,input,.unit){grid-row:1}
 </div>
 </section>
 <dialog id="rideDialog" class="sheet" aria-labelledby="rideSheetTitle" data-fr-localized>
-<div id="rideSheetField" class="field sheet-field" data-tone="0"><button type="button" class="icon sheet-close" data-close="rideDialog" data-label="Schließen|Close">×</button><p id="rideSheetDate" class="field-date"></p><h2 autofocus tabindex="-1" id="rideSheetTitle"></h2><div id="rideSheetHill" class="sheet-hill" aria-hidden="true"></div></div>
+<div id="rideSheetField" class="field sheet-field" data-tone="0"><button id="rideSheetClose" type="button" class="icon sheet-close" data-label="Schließen|Close"></button><p id="rideSheetDate" class="field-date"></p><h2 autofocus tabindex="-1" id="rideSheetTitle"></h2><div id="rideSheetHill" class="sheet-hill" aria-hidden="true"></div></div>
 <div id="rideSheetBody" class="sheet-scroll"></div>
 <div id="rideSheetFoot" class="sheet-foot"></div></dialog>
 <dialog id="reviewDialog" class="sheet" aria-labelledby="reviewTitle" data-fr-localized>
@@ -929,6 +999,7 @@ label.list-row:not(:has(>small))>:is(strong,input,.unit){grid-row:1}
 <div class="list">
 <label class="list-row"><strong data-t="Automatisch pausieren|Pause automatically"></strong><input id="autoPause" type="checkbox" checked><small data-t="Wenn du aufhörst zu treten|When you stop pedalling"></small></label>
 <label class="list-row"><strong data-t="Kadenz vorschlagen|Suggest a cadence"></strong><input id="cadGuide" type="checkbox"></label>
+<label class="list-row"><strong data-t="Töne vor jedem Wechsel|Tones before each change"></strong><input id="rideTones" type="checkbox"><small data-t="Hoch heißt härter, tief heißt leichter|High means harder, low means easier"></small></label>
 <label class="list-row"><strong data-t="Ansagen|Spoken cues"></strong><input id="frVoiceOn" type="checkbox"><small data-t="Neue Abschnitte werden angesagt|New steps are announced"></small></label>
 <label class="list-row"><strong data-t="Bildschirm wach halten|Keep the screen awake"></strong><input id="keepAwake" type="checkbox" checked></label>
 <label class="list-row"><strong data-t="Höchste Zielleistung|Highest target power"></strong><span class="unit"><input id="maxPower" type="number" min="50" max="2200" step="1" value="2200" inputmode="numeric"><span>W</span></span><small data-t="Der Trainer bekommt nie ein höheres Ziel|The trainer never receives a higher target"></small></label>
@@ -1021,6 +1092,7 @@ label.list-row:not(:has(>small))>:is(strong,input,.unit){grid-row:1}
 <div class="dialog-act"><button id="applyRange" class="primary" type="button" data-t="Eintragen|Save"></button></div></dialog>
 <dialog id="plannerDialog" aria-labelledby="plannerTitle" data-fr-localized>
 <div class="dialogHead"><h2 autofocus tabindex="-1" id="plannerTitle" data-t="Trainingsplan|Training plan"></h2><button type="button" data-close="plannerDialog" data-label="Schließen|Close">×</button></div>
+<p id="planSource" class="muted" hidden data-t="Deine übliche Woche aus den letzten zwölf Wochen ist schon eingetragen. Ändere, was nicht mehr passt.|Your usual week from the last twelve weeks is already filled in. Change whatever no longer fits."></p>
 <div class="dialogGrid">
 <label class="wide"><span data-t="Worauf trainierst du hin?|What are you working towards?"></span><select id="planGoal"><option value="balanced" data-t="Rundum stärker werden|Get stronger all round"></option><option value="base" data-t="Ausdauer aufbauen|Build endurance"></option><option value="ftp" data-t="Schwelle anheben|Raise my threshold"></option><option value="vo2" data-t="VO₂max verbessern|Improve VO₂max"></option><option value="durability" data-t="Lange Ausfahrten schaffen|Handle long rides"></option><option value="event" data-t="Ein Event an einem festen Tag|An event on a fixed day"></option></select></label>
 <label id="planEventDateLabel"><span data-t="Datum|Date"></span><input id="planEventDate" type="date"></label>
@@ -1076,10 +1148,11 @@ label.list-row:not(:has(>small))>:is(strong,input,.unit){grid-row:1}
 <div class="dialogHead"><h2 autofocus tabindex="-1" id="setupTitle" data-t="Deine Werte|Your numbers"></h2><button type="button" data-close="setupDialog" data-label="Schließen|Close">×</button></div>
 <form id="setupForm" novalidate>
 <label class="ftp"><span data-t="FTP|FTP"></span><span class="ftp-value"><input type="number" id="setupFTP" min="30" max="800" step="1" inputmode="numeric" placeholder="200"><span>W</span></span></label>
-<p class="muted" data-t="Die Leistung, die du etwa eine Stunde halten kannst. Alle Ziele richten sich danach.|The power you can hold for about an hour. Every target follows from it."></p>
+<p id="setupOrigin" class="muted" hidden></p>
+<p id="setupMeaning" class="muted" data-t="Die Leistung, die du etwa eine Stunde halten kannst. Alle Ziele richten sich danach.|The power you can hold for about an hour. Every target follows from it."></p>
 <div class="list">
 <label class="list-row"><strong data-t="Gewicht in kg|Weight in kg"></strong><span class="unit"><input id="setupWeight" type="number" min="25" max="250" step="0.1" inputmode="decimal" placeholder="–"></span></label>
-<label class="list-row"><strong data-t="Maximalpuls|Maximum heart rate"></strong><span class="unit"><input id="setupMaxHR" type="number" min="80" max="250" step="1" inputmode="numeric" placeholder="–"></span></label>
+<label class="list-row"><div><strong data-t="Maximalpuls|Maximum heart rate"></strong><span id="setupHeartOrigin" class="muted" hidden></span></div><span class="unit"><input id="setupMaxHR" type="number" min="80" max="250" step="1" inputmode="numeric" placeholder="–"></span></label>
 </div>
 <div id="setupGuess" class="setup-guess"><h3 data-t="FTP unbekannt?|FTP unknown?"></h3>
 <p class="muted" data-t="Trag dein Gewicht ein und wähle, was passt. Das ist nur ein vorsichtiger Startwert, ein Test zeigt später mehr.|Enter your weight and pick what fits. It is only a careful starting value; a test will tell more later."></p>
@@ -1145,8 +1218,50 @@ if (typeof module !== 'undefined' && module.exports) {
 const FR_EFFORT_DURATIONS = Object.freeze([5, 10, 15, 20, 30, 45, 60, 90, 120, 150, 180, 240, 300,
   360, 420, 480, 600, 720, 900, 1200, 1500, 1800, 2400, 3000, 3600, 5400, 7200, 10800, 14400]);
 
-// Same continuity rule as frBestMeanPower, but also reports where the best
-// window ended and how it was ridden:
+// Longest dropout in seconds that does not end an effort, and the share of a
+// window that may be missing. A pause always ends it: there the clock runs on
+// while the ride time stands still.
+const FR_EFFORT_DROPOUT = 30;
+const FR_EFFORT_MISSING = 0.01;
+const FR_LATE_SECONDS = Object.freeze([300, 1200]);
+const FR_LATE_WORK = Object.freeze([1000, 1500, 2000, 2500, 3000]);
+
+// The ride as running sums over its seconds, the common ground of all best
+// windows below. Short dropouts keep their place and add nothing to the work.
+function frEffortLine(rows) {
+  const line = {work: [0], heart: [0], heartSeen: [0], targeted: [0], missing: [0], ends: [0], runs: [0]};
+  const {work, heart, heartSeen, targeted, missing, ends, runs} = line;
+  // `at` counts seconds; `run` is where the current unbroken run began.
+  let at = 0, run = 0, previousElapsed = -1, previousWall = 0;
+  const add = (elapsed, watts, pulse, target, lost) => {
+    work.push(work[at] + watts);
+    heart.push(heart[at] + (pulse ?? 0));
+    heartSeen.push(heartSeen[at] + (pulse === null ? 0 : 1));
+    targeted.push(targeted[at] + target);
+    missing.push(missing[at] + lost);
+    ends.push(elapsed);
+    runs.push(run);
+    at++;
+  };
+  for (const row of Array.isArray(rows) ? rows : []) {
+    const elapsed = row?.elapsed, watts = row?.power;
+    const wall = typeof row?.time === 'string' ? Date.parse(row.time) : NaN;
+    if (!(Number.isSafeInteger(elapsed) && elapsed >= 0 && Number.isFinite(wall) &&
+      Number.isFinite(watts) && watts >= 0 && watts <= 3500)) continue;
+    const step = elapsed - previousElapsed;
+    if (at > run) {
+      if (step < 1 || step > FR_EFFORT_DROPOUT + 1 || Math.abs(wall - previousWall - step * 1000) > 750) run = at;
+      else for (let lost = 1; lost < step; lost++) add(previousElapsed + lost, 0, null, 0, 1);
+    }
+    previousElapsed = elapsed;
+    previousWall = wall;
+    add(elapsed, watts, Number.isFinite(row.hr) && row.hr >= 25 && row.hr <= 255 ? row.hr : null,
+      Number.isFinite(row.target) && row.target > 0 ? 1 : 0, 0);
+  }
+  return line;
+}
+
+// Best windows of a ride and how they were ridden:
 //   hr    heart rate at its end (mean of the last 30 s at most)
 //   even  lowest 30 s mean inside the window as a share of the window mean
 //   free  true when most of the window had no prescribed target
@@ -1156,43 +1271,22 @@ const FR_EFFORT_DURATIONS = Object.freeze([5, 10, 15, 20, 30, 45, 60, 90, 120, 1
 //         prescribed elsewhere are recognised only by this.
 // These describe how hard and how deliberate an effort was. They are evidence
 // for later interpretation and never change a power value.
-function frBestEfforts(rows, durations = FR_EFFORT_DURATIONS) {
+//
+// A dropped second does not hide an effort of an hour: up to 1 % of a window may
+// be missing. It counts as no work, so the mean is what was at least ridden.
+function frBestEfforts(rows, durations = FR_EFFORT_DURATIONS, line = frEffortLine(rows)) {
   const requested = [...new Set(durations)].sort((a, b) => a - b);
   if (requested.some((duration) => !Number.isSafeInteger(duration) || duration < 1)) {
     throw new RangeError('Power-duration windows must be positive whole seconds');
   }
   const best = Object.fromEntries(requested.map((duration) => [duration, null]));
-  const count = Array.isArray(rows) ? rows.length : 0;
-  if (!count || requested[0] > count) return best;
-  const power = new Float64Array(count + 1);
-  const heart = new Float64Array(count + 1);
-  const heartSeen = new Uint32Array(count + 1);
-  const targeted = new Uint32Array(count + 1);
-  const ends = new Int32Array(count + 1), runs = new Int32Array(count + 1);
-  // `at` counts accepted samples; `run` is where the current unbroken run began.
-  let at = 0, run = 0, previousElapsed = -1, previousWall = 0;
-  for (const row of rows) {
-    const elapsed = row?.elapsed, watts = row?.power;
-    const wall = typeof row?.time === 'string' ? Date.parse(row.time) : NaN;
-    const valid = Number.isSafeInteger(elapsed) && elapsed >= 0 && Number.isFinite(wall) &&
-      Number.isFinite(watts) && watts >= 0 && watts <= 3500;
-    const delta = wall - previousWall;
-    if (!valid || (at > run && (elapsed !== previousElapsed + 1 || delta < 250 || delta > 1750))) run = at;
-    if (!valid) continue;
-    previousElapsed = elapsed;
-    previousWall = wall;
-    const pulse = Number.isFinite(row.hr) && row.hr >= 25 && row.hr <= 255 ? row.hr : null;
-    at++;
-    power[at] = power[at - 1] + watts;
-    heart[at] = heart[at - 1] + (pulse ?? 0);
-    heartSeen[at] = heartSeen[at - 1] + (pulse === null ? 0 : 1);
-    targeted[at] = targeted[at - 1] + (Number.isFinite(row.target) && row.target > 0 ? 1 : 0);
-    ends[at] = elapsed;
-    runs[at] = run;
+  const {work, heart, heartSeen, targeted, missing, ends, runs} = line, count = work.length - 1;
+  for (let at = 1; at <= count; at++) {
     for (const duration of requested) {
-      if (duration > at - run) break;
-      const mean = (power[at] - power[at - duration]) / duration;
-      if (best[duration] === null || mean > best[duration].power) best[duration] = {power: mean, index: at};
+      if (duration > at - runs[at]) break;
+      const mean = (work[at] - work[at - duration]) / duration;
+      if ((best[duration] === null || mean > best[duration].power) &&
+        missing[at] - missing[at - duration] <= duration * FR_EFFORT_MISSING) best[duration] = {power: mean, index: at};
     }
   }
   for (const duration of requested) {
@@ -1202,15 +1296,18 @@ function frBestEfforts(rows, durations = FR_EFFORT_DURATIONS) {
     const seen = heartSeen[last] - heartSeen[last - tail];
     let floor = effort.power;
     for (let stop = first + 30; duration >= 60 && stop <= last; stop += 10) {
-      floor = Math.min(floor, (power[stop] - power[stop - 30]) / 30);
+      const there = 30 - missing[stop] + missing[stop - 30];
+      if (there >= 15) floor = Math.min(floor, (work[stop] - work[stop - 30]) / there);
     }
     const free = (targeted[last] - targeted[first]) * 2 < duration;
     let again = null;
     if (free && duration >= 120 && duration <= 1800 && effort.power > 0) {
-      for (let stop = duration; stop <= at; stop++) {
+      for (let stop = duration; stop <= count; stop++) {
         if (stop > first && stop < last + duration) stop = last + duration;
-        if (stop > at) break;
-        if (duration <= stop - runs[stop]) again = Math.max(again ?? 0, (power[stop] - power[stop - duration]) / duration / effort.power);
+        if (stop > count) break;
+        if (duration <= stop - runs[stop] && missing[stop] - missing[stop - duration] <= duration * FR_EFFORT_MISSING) {
+          again = Math.max(again ?? 0, (work[stop] - work[stop - duration]) / duration / effort.power);
+        }
       }
     }
     best[duration] = {
@@ -1225,8 +1322,31 @@ function frBestEfforts(rows, durations = FR_EFFORT_DURATIONS) {
   return best;
 }
 
+// Best 5 and 20 minutes that began after a given amount of work in the same
+// ride: [kJ before, seconds, watts, heart rate at the end]. What a rider can
+// still do when tired is only seen in long rides, and only if they tried.
+function frLateEfforts(rows, line = frEffortLine(rows)) {
+  const {work, heart, heartSeen, missing, runs} = line, count = work.length - 1, late = [];
+  for (const kj of FR_LATE_WORK) {
+    if (work[count] < kj * 1000) break;
+    for (const seconds of FR_LATE_SECONDS) {
+      let power = 0, index = 0;
+      for (let at = seconds; at <= count; at++) {
+        if (work[at - seconds] < kj * 1000 || seconds > at - runs[at] ||
+          missing[at] - missing[at - seconds] > seconds * FR_EFFORT_MISSING) continue;
+        const mean = (work[at] - work[at - seconds]) / seconds;
+        if (mean > power) { power = mean; index = at; }
+      }
+      if (!index) continue;
+      const seen = heartSeen[index] - heartSeen[index - 30];
+      late.push([kj, seconds, power, seen >= 15 ? (heart[index] - heart[index - 30]) / seen : null]);
+    }
+  }
+  return late;
+}
+
 if (typeof module !== 'undefined' && module.exports) {
-  Object.assign(module.exports, {frBestEfforts, FR_EFFORT_DURATIONS});
+  Object.assign(module.exports, {frBestEfforts, frLateEfforts, frEffortLine, FR_EFFORT_DURATIONS});
 }
 // Verlustfreie Spaltenablage für Messdaten einer Fahrt. Rein, ohne DOM, Datenbank oder Uhr.
 // Eine Fahrt belegt so rund ein Zwanzigstel des früheren Objektformats. Was in kein
@@ -1373,7 +1493,7 @@ if (typeof module !== 'undefined' && module.exports)
 // Ride digest: everything later analysis needs from one recorded ride, without
 // its samples. Pure and renewable: it can always be rebuilt from the raw ride.
 // Nothing here is a physiological verdict; thresholds are data-quality policy.
-const FR_DIGEST_VERSION = 3;
+const FR_DIGEST_VERSION = 4;
 // Upper limits of the intensity classes as a share of FTP (seven classes).
 const FR_DIGEST_ZONE_LIMITS = Object.freeze([0.55, 0.75, 0.90, 1.05, 1.20, 1.50]);
 
@@ -1436,9 +1556,10 @@ function frMeasurementQuality(rows) {
 // Stretches of even power with heart rate, for the heart-rate/power relation.
 // One-minute blocks are joined while their mean stays within 5 % (at least 8 W)
 // of the stretch; the first three minutes are left out of the heart-rate mean.
+// A dropout of up to three seconds is passed over, a pause ends the stretch.
 function frSteadySegments(rows, {minSeconds = 480, settle = 180, limit = 6} = {}) {
   const segments = [];
-  let block = [], current = null, previous = null;
+  let block = [], current = null, previous = null, before = 0;
   const close = () => {
     if (current && current.seconds >= minSeconds && current.heartSeconds >= 120) {
       segments.push([current.start, current.seconds, frDigestRound(current.power / current.seconds),
@@ -1468,9 +1589,11 @@ function frSteadySegments(rows, {minSeconds = 480, settle = 180, limit = 6} = {}
   for (const row of Array.isArray(rows) ? rows : []) {
     const usable = Number.isSafeInteger(row?.elapsed) && frDigestNumber(row.power, 0, 3500) &&
       frDigestNumber(row.hr, 25, 255);
-    if (!usable || (previous !== null && row.elapsed !== previous + 1)) { close(); block = []; }
-    previous = usable ? row.elapsed : null;
     if (!usable) continue;
+    const step = previous === null ? 1 : row.elapsed - previous, wall = Date.parse(row.time);
+    if (step < 1 || step > 4 || (previous !== null && wall - before > step * 1000 + 1500)) { close(); block = []; }
+    previous = row.elapsed;
+    before = wall;
     block.push(row);
     if (block.length === 60) flush();
   }
@@ -1537,7 +1660,7 @@ function frRideDigest(session, {metrics = null} = {}) {
   const rows = Array.isArray(session?.rows) ? session.rows : [];
   metrics ??= frAnalyzeSession({rows, ftp: session?.ftp});
   const quality = frMeasurementQuality(rows);
-  const efforts = frBestEfforts(rows);
+  const line = frEffortLine(rows), efforts = frBestEfforts(rows, FR_EFFORT_DURATIONS, line);
   const mmp = [];
   for (const duration of FR_EFFORT_DURATIONS) {
     const effort = efforts[duration];
@@ -1600,12 +1723,20 @@ function frRideDigest(session, {metrics = null} = {}) {
     coverage: frDigestRound(metrics.coverage, 3),
     zones,
     mmp,
+    late: frLateEfforts(rows, line).map(([kj, seconds, watts, hr]) => [kj, seconds, frDigestRound(watts), frDigestRound(hr, 0)]),
     steady: frSteadySegments(rows),
     intervals: frIntervalQuality(rows, ftp),
     adherence: targeted.length >= 60 ? frDigestRound(within / targeted.length, 3) : null,
     quality,
     sources: {power: session?.sources?.power?.name ?? null, hr: session?.sources?.hr?.name ?? null},
   };
+}
+
+// Load and intensity of a ride recorded without an FTP, judged by a stated one; null when it cannot be known.
+function frAssumedLoad({np, seconds}, ftp) {
+  if (!(np > 0) || !(seconds > 0) || !frDigestNumber(ftp, 30, 800)) return null;
+  const share = np / ftp;
+  return {intensity: frDigestRound(share, 3), load: frDigestRound(seconds / 36 * share * share), assumed: true};
 }
 
 // Number inside a finished text: decimal comma in German, no negative zero.
@@ -1631,13 +1762,25 @@ function frUnpackRideDigest(head) {
     demo: digest.demo || head.demo === true, samples: head.sampleCount,
     sources: {power: head.sources?.power?.name ?? null, hr: head.sources?.hr?.name ?? null}};
 }
+// The same power meter has two names: files from bike computers give maker and
+// radio number ("Favero 17287"), Bluetooth its own ("ASSIOMA17287L"). Where the
+// number is the same it is one meter, and the Bluetooth name counts.
+function frUnifyPowerMeters(digests) {
+  const names = [...new Set(digests.map((d) => d.sources?.power).filter(Boolean))], other = new Map();
+  for (const name of names) {
+    const number = / (\d{4,5})$/.exec(name)?.[1];
+    const twin = number && names.find((x) => x !== name && !x.endsWith(' ' + number) && (x.match(/\d+/g) ?? []).includes(number));
+    if (twin) other.set(name, twin);
+  }
+  return other.size ? digests.map((d) => (other.has(d.sources?.power) ? {...d, sources: {...d.sources, power: other.get(d.sources.power)}} : d)) : digests;
+}
 
 if (typeof module !== 'undefined' && module.exports) {
   const efforts = require('./04-power-duration.js');
-  globalThis.frBestEfforts ??= efforts.frBestEfforts;
+  for (const name of ['frBestEfforts', 'frLateEfforts', 'frEffortLine']) globalThis[name] ??= efforts[name];
   globalThis.FR_EFFORT_DURATIONS ??= efforts.FR_EFFORT_DURATIONS;
   globalThis.frAnalyzeSession ??= require('./04-session-metrics.js').analyze;
-  module.exports = {frDecimal, frRideDigest, frPackRideDigest, frUnpackRideDigest, frMeasurementQuality, frSteadySegments, frIntervalQuality, FR_DIGEST_VERSION, FR_DIGEST_ZONE_LIMITS};
+  module.exports = {frDecimal, frRideDigest, frAssumedLoad, frPackRideDigest, frUnpackRideDigest, frUnifyPowerMeters, frMeasurementQuality, frSteadySegments, frIntervalQuality, FR_DIGEST_VERSION, FR_DIGEST_ZONE_LIMITS};
 }
 // Kennzahlen je Fahrt, einmal beim Speichern berechnet und im Kopfsatz abgelegt. Rein.
 // Listen, Kalender, Planung und Auswertung lesen nur diese Werte statt der Messdaten.
@@ -3512,6 +3655,7 @@ const frActivityFiles=(()=>{
   5:[4,'getInt32',2147483647],6:[4,'getUint32',4294967295],7:[1,'string'],10:[1,'getUint8',0],11:[2,'getUint16',0],12:[4,'getUint32',0],13:[1,'getUint8',255]};
  // Benötigte Felder je Nachricht (FIT-Profil).
  const FIT_FIELDS={0:{0:'type',8:'product'},12:{3:'name'},18:{2:'start',5:'sport',6:'kind',45:'ftp',253:'time'},19:{253:'time'},21:{0:'event',1:'kind',253:'time'},
+  23:{0:'index',1:'kind',2:'maker',3:'serial',21:'radio',25:'link',27:'label'},
   20:{253:'time',3:'hr',4:'cadence',5:'distance',6:'speed',7:'power',73:'fastSpeed'}};
 
  let fitTable;
@@ -3574,6 +3718,21 @@ const frActivityFiles=(()=>{
   }
   return out;
  }
+ // Hersteller von Wattmessern und Rollen im FIT-Profil (SDK 21.223).
+ const FIT_MAKERS={1:'Garmin',6:'SRM',7:'Quarq',9:'PowerTap',32:'Wahoo',41:'Shimano',45:'Xplova',48:'Pioneer',51:'4iiii',60:'Rotor',63:'Specialized',69:'Stages',73:'Wattbike',86:'Elite',89:'Tacx',99:'Look',
+  107:'Magene',108:'Giant',115:'iGPSPORT',116:'ThinkRider',120:'InPeak',121:'Kinetic',132:'CYCPLUS',134:'SIGEYI',260:'Zwift',261:'Watteam',263:'Favero',268:'SRAM',290:'Kinetic',293:'JetBlack'};
+ // Der Leistungsmesser der Fahrt: Hersteller und Funkkennung. Wattmesser haben Vorrang vor Rollen. Angaben zu einem Gerät
+ // stehen oft erst in späteren Nachrichten; zwei Wattmesser zugleich lassen offen, welcher die Leistung lieferte.
+ function fitPowerMeter(messages){
+  const devices=new Map(),found=[[],[]];
+  for(const {global,...m} of messages)if(global===23&&m.index!==undefined)devices.set(m.index,{...devices.get(m.index),...m});
+  for(const {kind,link,maker,label,radio,serial} of devices.values()){
+   const place=kind===11||link===3&&kind===2?0:kind===17||link===3&&kind===7?1:-1,id=radio??(serial===undefined?undefined:serial%65536);
+   if(place>=0)found[place].push([label||FIT_MAKERS[maker]||'',id].filter(x=>x!==''&&x!==undefined).join(' ').trim());
+  }
+  const names=[...new Set(found[0].length?found[0]:found[1])];
+  return names.length===1?names[0].slice(0,80):'';
+ }
  const fitTime=t=>(t+FIT_EPOCH)*1000;
  function readFit(bytes){
   const messages=fitMessages(bytes),id=messages.find(m=>m.global===0);
@@ -3591,7 +3750,7 @@ const frActivityFiles=(()=>{
    samples.push({t:fitTime(m.time),power:m.power,hr:m.hr,cadence:m.cadence,speed:speed===undefined?undefined:speed*.0036,distance:m.distance===undefined?undefined:m.distance/100});
   }
   const sessions=messages.filter(m=>m.global===18&&m.start&&m.time);
-  const common={type:'fit',device:id?.product||'',name:messages.find(m=>m.global===12)?.name||'',laps,pauses};
+  const common={type:'fit',device:id?.product||'',name:messages.find(m=>m.global===12)?.name||'',laps,pauses,meter:fitPowerMeter(messages)};
   if(sessions.length<2)return [{...common,sport:fitSport(sessions[0]),ftp:sessions[0]?.ftp,samples}];
   return sessions.map(s=>({...common,sport:fitSport(s),ftp:s.ftp,samples:samples.filter(x=>x.t>=fitTime(s.start)&&x.t<=fitTime(s.time))}));
  }
@@ -3715,6 +3874,7 @@ const frActivityFiles=(()=>{
   const created=rows[0].time;
   return {id:'import-'+created.slice(0,19).replace(/\D/g,''),name:(activity.name||fallbackName).slice(0,250),created,date:null,
    ftp:bound(activity.ftp,800,30),planned:null,finished:true,demo:false,rows,upload:null,workoutId:null,testId:null,rampStopped:false,
+   ...(activity.meter&&rows.some(row=>row.power!==null)?{sources:{power:{role:'pedals',name:activity.meter}}}:{}),
    imported:{type:activity.type,device:(activity.device||'').slice(0,80)}};
  }
  // Art einer FIT-Datei aus der ersten Nachricht (4 = Aufzeichnung), ohne den Rest zu lesen; sonst undefined.
@@ -4387,6 +4547,164 @@ $('keepAwake').onchange=()=>{$('keepAwake').checked?void requestWake():void rele
 const stateKeys=['ftp','maxPower','intensity','cadGuide','autoPause','keepAwake'];function stateSettings(){return Object.fromEntries(stateKeys.map(k=>[k,$(k).type==='checkbox'?$(k).checked:Number($(k).value)]))}function applySettings(st){for(let k of stateKeys){let v=st?.[k],el=$(k);if(el.type==='checkbox'){if(typeof v==='boolean')el.checked=v}else if(typeof v==='number'&&Number.isFinite(v))el.value=Math.max(+el.min,Math.min(+el.max,v))}try{localStorage.setItem('freeride-ftp',$('ftp').value);localStorage.setItem('freeride-settings-v1',JSON.stringify(stateSettings()))}catch{}}for(let k of stateKeys)$(k).addEventListener('change',()=>{try{localStorage.setItem('freeride-settings-v1',JSON.stringify(stateSettings()))}catch{}});try{applySettings(JSON.parse(localStorage.getItem('freeride-settings-v1')||'{}'))}catch{}
 function validCustom(w){return w&&typeof w.id==='string'&&/^[A-Za-z0-9_-]{1,100}$/.test(w.id)&&!w.id.startsWith('TEST-')&&typeof w.name==='string'&&typeof w.category==='string'&&typeof w.intensity==='number'&&Number.isFinite(w.intensity)&&typeof w.tss==='number'&&Number.isFinite(w.tss)&&Array.isArray(w.blocks)&&w.blocks.length>0&&w.blocks.length<1000&&w.blocks.every(b=>Array.isArray(b)&&b.length===3&&Number.isFinite(b[0])&&b[0]>0&&b[0]<=16200&&b.slice(1).every(v=>typeof v==='number'&&Number.isFinite(v)&&v>=0&&v<=2.5))&&w.duration===w.blocks.reduce((a,b)=>a+b[0],0)&&w.duration<=16200;}
 
+// Performance over all years: the threshold at any date, what each year held.
+// Pure and rebuilt from the ride digests every time; nothing of it is stored.
+//
+// Most months of an archive prove nothing about the threshold, because nobody
+// rides all-out all the time. Between proven states `level` is interpolated,
+// with one assumption for the range: a threshold moves by at most 15 % a year.
+// What rides demonstrated at least is never undercut. Five weeks without any
+// training cost young racers 12 % (eprints.glos.ac.uk/3765, 10 riders), so a
+// long break can fall below the range; then there are few rides to place either.
+const FR_HISTORY_STEP = 28;
+const FR_HISTORY_CHANGE = 0.15;
+// Maximum heart rate falls by about 0.7 beats a year (Tanaka 2001), so the one
+// stated today was higher in the past.
+const FR_HISTORY_HEART = 0.7;
+const FR_HISTORY_BESTS = Object.freeze([5, 60, 300, 1200, 3600]);
+
+// States every four weeks from the first ride until now, oldest first:
+//   ftp, low, high   estimate of the 90 days before `at`; `known` when it was proven, otherwise it is a lower bound
+//   proven           day of the latest effort it rests on
+//   level, from, to  threshold to assume for this date and its range, see above; `to` is null while nothing was ever proven
+function frThresholdHistory(digests, {now, profile = null, windowDays = 90} = {}) {
+  if (!Number.isFinite(now)) throw new TypeError('frThresholdHistory needs an explicit time');
+  const rides = frProfileRides(digests).filter((ride) => ride.time <= now), states = [];
+  if (!rides.length) return states;
+  const step = FR_HISTORY_STEP * FR_PROFILE_DAY, stated = Number.isFinite(profile?.maxHR) ? profile.maxHR : null;
+  let from = rides.length, to = rides.length, soon = rides.length;
+  for (let at = now; at > rides[0].time; at -= step) {
+    while (to && rides[to - 1].time > at) to--;
+    while (soon && rides[soon - 1].time > at + 365 * FR_PROFILE_DAY) soon--;
+    while (from && rides[from - 1].time > at - windowDays * FR_PROFILE_DAY) from--;
+    const years = (now - at) / (365 * FR_PROFILE_DAY);
+    const heart = frProfileHeartMax(rides.slice(0, soon), stated === null ? null : stated + FR_HISTORY_HEART * years, at).value;
+    const {ftp, cpError, anchors, rides: used} = frProfileModel(rides.slice(from, to), at, windowDays, heart);
+    states.push({at, date: new Date(at).toISOString().slice(0, 10), ftp: ftp.value, low: ftp.low, high: ftp.high, grade: ftp.grade,
+      known: ftp.value !== null && ftp.bound !== 'lower' && (ftp.grade === 'high' || ftp.grade === 'medium'), bound: ftp.bound, basis: ftp.basis[0] ?? null, error: ftp.basis[0] === 'ftp20' ? FR_EFFORT_ERROR : ftp.basis[0] === 'cp' ? cpError : null, rides: used,
+      proven: anchors.length ? anchors.reduce((a, b) => b.time > a.time ? b : a).date : null,
+      source: anchors.length && anchors.every((p) => p.source === anchors[0].source) ? anchors[0].source : anchors.length ? 'mixed' : null});
+  }
+  states.reverse();
+  const known = states.filter((x) => x.known), drift = (a, b) => FR_HISTORY_CHANGE * Math.abs(a.at - b.at) / (365 * FR_PROFILE_DAY);
+  // An unproven estimate counts with what it is worth: a lower bound with its value, a vague one with its lower end.
+  const least = states.filter((x) => x.ftp !== null && !x.known).map((x) => ({at: x.at, power: x.bound === 'lower' ? x.ftp : x.low}));
+  let next = 0;
+  for (const state of states) {
+    const shown = Math.max(0, ...least.map((x) => x.power * (1 - drift(x, state))));
+    while (next < known.length && known[next].at < state.at) next++;
+    const before = known[next - 1], after = known[next];
+    if (!before && !after) { state.level = shown ? Math.round(shown) : null; state.from = state.level; state.to = null; continue; }
+    const a = before ?? after, b = after ?? before, share = a === b ? 0 : (state.at - a.at) / (b.at - a.at);
+    // Only the neighbours count: across a real leap no single line could meet all proven states.
+    let from = Math.max(a.low * (1 - drift(a, state)), b.low * (1 - drift(b, state)));
+    let to = Math.min(a.high * (1 + drift(a, state)), b.high * (1 + drift(b, state)));
+    const level = state.known ? state.ftp : Math.max(shown, a.ftp + share * (b.ftp - a.ftp));
+    if (state.known) { from = state.low; to = state.high; }
+    state.level = Math.round(level);
+    state.from = Math.round(Math.min(level, Math.max(from, Math.min(shown, level))));
+    state.to = Math.round(Math.max(level, to));
+  }
+  return states;
+}
+
+// Threshold to assume for a ride of any date: the first state that contains it.
+function frStateAt(history, time) {
+  const at = typeof time === 'string' ? Date.parse(time) : time;
+  if (!history?.length || !Number.isFinite(at)) return null;
+  return history.find((x) => x.at >= at) ?? history.at(-1);
+}
+const frThresholdAt = (history, time) => frStateAt(history, time)?.level ?? null;
+
+// Load and intensity for rides recorded without an FTP, judged by the threshold
+// of their time. While nothing was ever proven, the stated FTP counts unless
+// rides already showed more, and without one the load stays unknown: a mere
+// lower bound would make every ride look hard. The digests stay as they are.
+function frPlaceRides(digests, {now, profile = null} = {}) {
+  if (!digests.some((d) => d.ftp === null && d.np > 0)) return digests;
+  const history = frThresholdHistory(digests, {now, profile}), stated = Number.isFinite(profile?.ftp) ? profile.ftp : null;
+  return digests.map((d) => {
+    if (d.ftp !== null) return d;
+    const state = frStateAt(history, d.created);
+    return {...d, ...frAssumedLoad(d, state && state.to !== null ? state.level : stated && Math.max(state?.level ?? 0, stated))};
+  });
+}
+
+// All years at a glance: volume, best efforts of each year, how the threshold moved.
+function frPerformanceYears(digests, {now, today, profile = null, history = frThresholdHistory(digests, {now, profile})}) {
+  const rides = digests.filter((d) => d && !d.demo && d.date && d.date <= today && d.seconds > 0), byYear = new Map();
+  if (!rides.length) return null;
+  const sum = (list, key) => list.reduce((total, d) => total + (d[key] ?? 0), 0);
+  for (const d of rides) (byYear.get(d.date.slice(0, 4)) ?? byYear.set(d.date.slice(0, 4), []).get(d.date.slice(0, 4))).push(d);
+  const first = Math.min(...[...byYear.keys()].map(Number)), last = Number(today.slice(0, 4)), years = [];
+  for (let year = first; year <= last; year++) {
+    const list = byYear.get(String(year)) ?? [], bests = {};
+    let effort = 0;
+    for (const d of list) {
+      effort += (Number.isFinite(d.np) ? d.np / (frThresholdAt(history, d.created) || Infinity) : 0) * d.seconds;
+      if (d.quality?.grade === 'poor') continue;
+      for (const [seconds, power] of d.mmp ?? []) {
+        if (FR_HISTORY_BESTS.includes(seconds) && power > 0 && !(bests[seconds]?.power >= power)) bests[seconds] = {power, id: d.id, date: d.date, source: d.sources?.power ?? null};
+      }
+    }
+    const powered = sum(list.filter((d) => Number.isFinite(d.np)), 'seconds');
+    const proven = history.filter((x) => x.known && x.proven.slice(0, 4) === String(year));
+    years.push({year, rides: list.length, seconds: sum(list, 'seconds'), kj: sum(list, 'kj'), bests, intensity: powered ? effort / powered : null,
+      ftp: proven.length ? proven.reduce((a, b) => b.ftp > a.ftp ? b : a).ftp : null});
+  }
+  const longest = rides.reduce((a, b) => b.seconds > a.seconds ? b : a);
+  const facts = {rides: rides.length, seconds: sum(rides, 'seconds'), kj: sum(rides, 'kj'), longest: {id: longest.id, date: longest.date, seconds: longest.seconds}};
+  const top = Object.fromEntries(FR_HISTORY_BESTS.map((seconds) => [seconds, Math.max(0, ...years.map((y) => y.bests[seconds]?.power ?? 0)) || null]));
+
+  const findings = [];
+  const add = (priority, code, evidence, de, en) => findings.push({code, priority, evidence, title: {de: de[0], en: en[0]}, text: {de: de[1], en: en[1]}});
+  const month = (iso, language) => new Intl.DateTimeFormat(language, {month: 'long', year: 'numeric', timeZone: 'UTC'}).format(Date.parse(iso));
+
+  // The highest proven threshold against today's, compared within one power meter only.
+  const known = history.filter((x) => x.known), current = history.at(-1)?.known ? history.at(-1) : null;
+  const same = current ? known.filter((x) => x.source !== 'mixed' && frSamePowerMeter(x.source, current.source)) : [];
+  if (current && current.source !== 'mixed' && history.length >= 14 && same.length >= 3) {
+    const peak = same.reduce((a, b) => b.ftp > a.ftp ? b : a), gap = peak.ftp - current.ftp;
+    // Two estimates of the same kind share what their ranges allow for differences between riders.
+    const clear = gap > (current.error && peak.error && current.basis === peak.basis ? FR_RANGE * Math.hypot(current.error * current.ftp, peak.error * peak.ftp)
+      : Math.hypot(current.high - current.low, peak.high - peak.low) / 2);
+    const de = 'Geschätzt ' + Math.round(peak.ftp) + ' W im ' + month(peak.proven, 'de') + ', heute ' + Math.round(current.ftp) + ' W.';
+    const en = 'Estimated ' + Math.round(peak.ftp) + ' W in ' + month(peak.proven, 'en') + ', ' + Math.round(current.ftp) + ' W today.';
+    const note = current.source === null || peak.source === null ? [' Das gilt, wenn es derselbe Wattmesser war.', ' This holds if it was the same power meter.'] : ['', ''];
+    if (current.at - peak.at < 60 * FR_PROFILE_DAY) add(95, 'peak_now', 'estimate', ['Dein bester Stand aller Jahre', 'Die FTP liegt geschätzt bei ' + Math.round(current.ftp) + ' W.' + note[0]], ['Your best level of all years', 'Your FTP is estimated at ' + Math.round(current.ftp) + ' W.' + note[1]]);
+    else if (clear) add(95, 'peak_past', 'estimate', ['Dein bester Stand war ' + peak.proven.slice(0, 4), de + note[0]], ['Your best level was in ' + peak.proven.slice(0, 4), en + note[1]]);
+    else add(95, 'peak_near', 'estimate', ['Nah an deinem besten Stand', de + ' Der Unterschied liegt im Rahmen der Schätzung.' + note[0]], ['Close to your best level', en + ' The difference is within the error of the estimate.' + note[1]]);
+  }
+
+  // The first and the current year are rarely complete, so they do not count as the lowest or the highest by accident.
+  const hours = (seconds) => Math.round(seconds / 3600), full = years.filter((y) => y.rides);
+  if (full.length >= 3) {
+    const most = full.reduce((a, b) => b.seconds > a.seconds ? b : a), now = years.at(-1);
+    add(60, 'volume', 'measured', ['Am meisten gefahren ' + most.year, hours(most.seconds) + ' Stunden in ' + most.rides + ' Fahrten.' + (most === now ? '' : ' Dieses Jahr sind es bisher ' + hours(now.seconds) + '.')],
+      ['Most riding in ' + most.year, hours(most.seconds) + ' hours in ' + most.rides + ' rides.' + (most === now ? '' : ' This year so far: ' + hours(now.seconds) + '.')]);
+  }
+
+  // Weeks in a row with at least one ride, from Monday.
+  const week = (iso) => Math.floor((Date.parse(iso + 'T00:00:00Z') / 86400000 + 3) / 7);
+  const weeks = [...new Set(rides.map((d) => week(d.date)))].sort((a, b) => a - b);
+  let streak = {length: 0, end: 0}, run = 0;
+  weeks.forEach((w, i) => { run = i && w === weeks[i - 1] + 1 ? run + 1 : 1; if (run >= streak.length) streak = {length: run, end: w}; });
+  if (streak.length >= 8) {
+    const running = streak.end >= week(today) - 1, end = new Date(((streak.end + 1) * 7 - 4) * 86400000).toISOString().slice(0, 10);
+    add(50, 'streak', 'measured', [streak.length + ' Wochen in Folge gefahren', running ? 'Deine längste Serie, und sie läuft noch.' : 'Deine längste Serie, bis ' + month(end, 'de') + '.'],
+      [streak.length + ' weeks in a row', running ? 'Your longest streak, and it is still going.' : 'Your longest streak, until ' + month(end, 'en') + '.']);
+  }
+  findings.sort((a, b) => b.priority - a.priority);
+  return {years, top, facts, history, streak: streak.length, findings};
+}
+
+if (typeof module !== 'undefined' && module.exports) {
+  const profile = require('./04-performance-profile.js');
+  for (const name of ['frProfileRides', 'frProfileHeartMax', 'frProfileModel', 'FR_PROFILE_DAY', 'FR_RANGE', 'FR_EFFORT_ERROR']) globalThis[name] ??= profile[name];
+  globalThis.frSamePowerMeter ??= require('./04-wprime-balance.js').frSamePowerMeter;
+  globalThis.frAssumedLoad ??= require('./04-ride-digest.js').frAssumedLoad;
+  module.exports = {frThresholdHistory, frThresholdAt, frPlaceRides, frPerformanceYears};
+}
 // Performance profile from ride digests. Pure: no DOM, storage, clock or devices.
 //
 // What is measured: best mean powers that were actually ridden.
@@ -4395,7 +4713,7 @@ function validCustom(w){return w&&typeof w.id==='string'&&/^[A-Za-z0-9_-]{1,100}
 // What is an estimate: FTP from CP or a 20-minute effort, the ranges, the
 // strengths and the heart-rate comparison. Ranges are plausibility spans built
 // from stated rules, not statistical confidence intervals.
-const FR_PROFILE_VERSION = 3;
+const FR_PROFILE_VERSION = 4;
 const FR_PROFILE_DAY = 86400000;
 // How far one all-out effort scatters around what the rider can do: day form,
 // pacing and the meter together, as a share of its power. Ranges span 1.28
@@ -4613,7 +4931,10 @@ function frProfileModel(rides, to, windowDays, heartMax) {
   let longProven = false, shortProven = false;
   if (fit) {
     const near = (p) => Math.abs((fit.cp * p.seconds + fit.wPrime) / (p.power * p.seconds) - 1) <= 0.02;
-    const long = efforts.filter((p) => p.seconds >= 600 && p.seconds <= 1800 && p.maximal && near(p));
+    // A reserve beyond 35 kJ hardly exists. The long effort then fell short of
+    // the short one, however high the heart rate was, and proves nothing.
+    const beyond = fit.wPrime > 35000 && !(fit.short.maximal === 'test' && fit.long.maximal === 'test');
+    const long = beyond ? [] : efforts.filter((p) => p.seconds >= 600 && p.seconds <= 1800 && p.maximal && near(p));
     longProven = long.length > 0;
     result.proof = long.some((p) => p.maximal === 'test') ? 'test' : longProven ? 'hr' : null;
     shortProven = efforts.some((p) => p.seconds >= 120 && p.seconds <= 480 && p.maximal && near(p));
@@ -4629,6 +4950,7 @@ function frProfileModel(rides, to, windowDays, heartMax) {
       const caps = efforts.filter((p) => p.seconds >= 120 && p.seconds <= 480 && p.maximal && near(p))
         .map((p) => p.power - 6000 / p.seconds);
       high = Math.max(high, caps.length ? Math.min(...caps) * 1.015 : fit.cp * 1.15);
+      if (beyond) high = Math.max(high, (fit.short.power - 8000 / fit.short.seconds) * (1 + FR_RANGE * FR_EFFORT_ERROR));
       reserveLow = Math.min(reserveLow, 5000);
       basis.push('long_unverified');
     }
@@ -4718,6 +5040,28 @@ function frProfilePhenotype(points, ftp) {
   const strength = ranked.length && ranked[0][1] >= 1 ? ranked[0][0] : null;
   const limiter = ranked.length && ranked.at(-1)[1] <= -1 ? ranked.at(-1)[0] : null;
   return {strength, limiter, scores, ratios, untested};
+}
+
+// What was still possible after hours of work, as a share of the best effort of
+// the same length. Only next to an effort proven all-out: beside an easy one
+// everything looks durable. A low share counts only when heart rate shows that
+// the tired effort was all-out too; most late efforts are simply ridden easier.
+// Amateurs lost 6 to 13 % over 20 minutes after 1,000 kJ (PMC12116599, 14 riders).
+const FR_DURABLE = Object.freeze({strong: 0.95, weak: 0.88});
+function frProfileDurability(rides, now, windowDays, points, heartMax) {
+  let strong = null, weak = null;
+  for (const {digest, time} of rides) {
+    if (time <= now - windowDays * FR_PROFILE_DAY || time > now || digest.quality?.grade === 'poor') continue;
+    for (const [kj, seconds, power, hr] of digest.late ?? []) {
+      const fresh = points.find((p) => p.seconds === seconds);
+      if (!fresh?.maximal || fresh.source !== (digest.sources?.power ?? null)) continue;
+      const entry = {kj, seconds, power: frProfileRound(power), fresh: frProfileRound(fresh.power), share: frProfileRound(power / fresh.power, 3), date: digest.created, id: digest.id};
+      const better = (a) => !a || kj > a.kj || (kj === a.kj && (seconds > a.seconds || (seconds === a.seconds && entry.share > a.share)));
+      if (entry.share >= FR_DURABLE.strong) { if (better(strong)) strong = entry; }
+      else if (heartMax !== null && hr >= 0.92 * heartMax && (!weak || seconds > weak.seconds || (seconds === weak.seconds && entry.share > weak.share))) weak = entry;
+    }
+  }
+  return strong ? {...strong, verdict: 'strong'} : weak ? {...weak, verdict: weak.share <= FR_DURABLE.weak ? 'weak' : 'usual'} : null;
 }
 
 // Which power meters the window contains, and how far two of them disagree:
@@ -4925,6 +5269,8 @@ function frPerformanceProfile(digests, {now, profile = null, windowDays = 90, tr
     anchors: model.anchors.map((p) => ({seconds: p.seconds, power: frProfileRound(p.power), date: p.date, id: p.id, maximal: p.maximal})),
     phenotype: frProfilePhenotype(model.efforts, ftp),
     aerobic,
+    // Power after 1,000 kJ and more in the same ride; null while no ride shows it.
+    durability: frProfileDurability(rides, now, windowDays, model.efforts, heartMax),
     sources: frProfileSources(rides, now, windowDays, model.anchors, steady.samples, aerobic.slope),
     trend,
     change: frProfileChange(states, windowDays),
@@ -4953,6 +5299,13 @@ function frPerformanceInsights(profile, {limit = 3} = {}) {
   const {ftp, cp, wPrime, setFtp, gaps} = profile;
   const span = ftp.low + '–' + ftp.high + ' W';
   const firm = ftp.grade === 'high' || ftp.grade === 'medium';
+  if (setFtp === null) {
+    const lower = ftp.bound === 'lower';
+    add(96, 'ftp_unset', 'estimate',
+      ['Deine FTP ist noch nicht eingestellt', 'Bis dahin rechnen alle Ziele mit einem Platzhalter. Deine Fahrten sprechen für ' + (lower ? 'mindestens ' + ftp.value + ' W.' : 'etwa ' + ftp.value + ' W (' + span + ').')],
+      ['Your FTP is not set yet', 'Until then every target uses a placeholder. Your rides point to ' + (lower ? 'at least ' + ftp.value + ' W.' : 'about ' + ftp.value + ' W (' + span + ').')],
+      {label: {de: 'Werte ansehen', en: 'See the numbers'}, setup: true});
+  }
   // Fitness moves within weeks: older efforts ask for a new test, not for a new FTP.
   const fresh = profile.stale !== null && profile.stale <= 56;
   if (setFtp !== null && profile.ftpStatus === 'below' && fresh) {
@@ -5044,6 +5397,16 @@ function frPerformanceInsights(profile, {limit = 3} = {}) {
       ['Der Puls läuft in langen Fahrten davon', 'In ' + aerobic.decoupling.rides + ' gleichmäßigen Fahrten sank Leistung je Pulsschlag in der zweiten Hälfte im Mittel um ' + frDecimal(aerobic.decoupling.median) + ' %. Üblich gelten bis etwa 5 % als stabil.'],
       ['Heart rate drifts on long rides', 'In ' + aerobic.decoupling.rides + ' steady rides power per heartbeat fell by a median of ' + frDecimal(aerobic.decoupling.median, 'en') + '% in the second half. Up to about 5% is commonly considered stable.']);
   }
+  const tired = profile.durability;
+  if (tired && tired.verdict !== 'usual') {
+    const strong = tired.verdict === 'strong', minutes = tired.seconds / 60, pct = Math.round(Math.abs(1 - tired.share) * 100);
+    const kj = (language) => new Intl.NumberFormat(language).format(tired.kj) + ' kJ';
+    add(strong ? 48 : 54, strong ? 'durable' : 'fading', 'measured',
+      strong ? ['Auch müde noch stark', 'Nach ' + kj('de') + ' in derselben Fahrt bist du ' + minutes + ' Minuten mit ' + tired.power + ' W gefahren. Ausgeruht waren es ' + tired.fresh + ' W.']
+        : ['Nach langer Arbeit lässt die Leistung nach', 'Nach ' + kj('de') + ' waren über ' + minutes + ' Minuten noch ' + tired.power + ' W möglich, ' + pct + ' % weniger als ausgeruht. Lange ruhige Fahrten und genug Kohlenhydrate unterwegs helfen dagegen.'],
+      strong ? ['Still strong when tired', 'After ' + kj('en') + ' in the same ride you held ' + tired.power + ' W for ' + minutes + ' minutes. Fresh it was ' + tired.fresh + ' W.']
+        : ['Power fades after long work', 'After ' + kj('en') + ' you could still hold ' + tired.power + ' W for ' + minutes + ' minutes, ' + pct + '% less than fresh. Long easy rides and enough carbohydrate on the way help.']);
+  }
   const {list: meters, mixed, offset} = profile.sources;
   if (meters.length > 1 && (mixed || offset)) {
     const pair = offset ? [offset.to, offset.from] : [meters[0].name, meters[1].name];
@@ -5082,7 +5445,7 @@ function frPerformanceInsights(profile, {limit = 3} = {}) {
 if (typeof module !== 'undefined' && module.exports) {
   globalThis.frDecimal ??= require('./04-ride-digest.js').frDecimal;
   globalThis.frHeartThreshold ??= require('./04-heart-threshold.js').frHeartThreshold;
-  module.exports = {frPerformanceProfile, frPerformanceInsights, frFitPowerEnvelope, FR_PROFILE_VERSION, FR_MAXIMAL_TESTS, FR_RANGE, FR_EFFORT_ERROR, frFinishedTestEntry};
+  module.exports = {frPerformanceProfile, frPerformanceInsights, frProfileRides, frProfileHeartMax, frProfileModel, FR_PROFILE_DAY, frFitPowerEnvelope, FR_PROFILE_VERSION, FR_MAXIMAL_TESTS, FR_RANGE, FR_EFFORT_ERROR, frFinishedTestEntry};
 }
 // What one ride showed, in a few findings, and what it cost in energy.
 // Pure: takes the recorded ride and, when available, the performance profile.
@@ -5311,6 +5674,18 @@ if (typeof module !== 'undefined' && module.exports) {
   globalThis.frTestReport ??= require('./04-test-report.js').frTestReport;
   module.exports = {frRideDebrief, frFuelPlan, frRideEnergy};
 }
+// Tones before the effort changes, so nobody has to watch the screen: three short ones, then a long one.
+// High means harder, low means easier. Pure: 25-ui-ride-sound.js plays them.
+const FR_TONE_TICKS=3,FR_TONE_SHORT_STEP=15;
+// seconds: length of the running step. from, to: share of FTP at its end and at the start of the next one,
+// null for an open target. next: false at the end of the ride. Returns tones by the seconds left when they sound.
+function frRideTones({seconds,from,to,next=true}){
+ // A ramp that simply goes on is no change.
+ if(next&&from!==null&&to!==null&&Math.abs(to-from)<.05)return [];
+ const kind=!next?'end':to===null||from!==null&&to>from?'up':'down';
+ return [...(seconds<FR_TONE_SHORT_STEP?[]:Array.from({length:FR_TONE_TICKS},(_,i)=>({left:FR_TONE_TICKS-i,kind:'tick'}))),{left:0,kind}];
+}
+if(typeof module!=='undefined'&&module.exports)module.exports={frRideTones};
 // Fahrtenarchiv. Alle Zugriffe auf gespeicherte Fahrten laufen über diese Datei.
 //
 //   await frArchive.heads({from, to})        Kopfsätze (ohne Messdaten), neueste zuerst; from/to: Kalendertage
@@ -5780,7 +6155,7 @@ function frTrainingReview(digests, {from, to, today, before = null, after = null
   const scored = rides.filter((x) => Number.isFinite(x.d.load));
   const longest = rides.reduce((best, x) => x.d.seconds > best.d.seconds ? x : best).d;
   const facts = {rides: rides.length, seconds: sum(rides, 'seconds'), days: new Set(rides.map((x) => x.day)).size, kj: sum(rides, 'kj'),
-    load: scored.length ? sum(scored, 'load') : null, scored: scored.length, longest: {id: longest.id, date: longest.date, seconds: longest.seconds}};
+    load: scored.length ? sum(scored, 'load') : null, scored: scored.length, assumed: scored.filter((x) => x.d.assumed).length, longest: {id: longest.id, date: longest.date, seconds: longest.seconds}};
   const findings = [];
   const add = (priority, code, evidence, de, en) => findings.push({code, priority, evidence, title: {de: de[0], en: en[0]}, text: {de: de[1], en: en[1]}});
   const hours = (seconds) => { const m = Math.round(seconds / 60); return m < 60 ? m + ' min' : Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0') + ' h'; };
@@ -5977,12 +6352,6 @@ function dayLimit(k,availability=planExtra.availability){let d=dayInfo(k);return
 function isBlocked(k,availability=planExtra.availability){return ['rest','blocked','vacation'].includes(dayInfo(k).kind)||dayLimit(k,availability)===0}
 function otherLoad(k){return (dayInfo(k).other||[]).reduce((a,b)=>a+(Number(b.minutes)||0),0)}
 function kindLabel(k){return ({rest:'Ruhetag',blocked:'Nicht verfügbar',vacation:'Urlaub',limited:'Wenig Zeit',camp:'Trainingslager'})[k]||''}
-// Render only positive date-assignment evidence from the existing Calendar mark map.
-function frCalendarRecordingLabel(mark){
- if(mark===true)return frLang('Aufgezeichnet · mindestens 95 % der Sollzeit','Recorded · at least 95% of planned duration');
- if(mark===false)return frLang('Aufgezeichnet · Zeitvorgabe nicht belegt','Recorded · duration target not confirmed');
- return '';
-}
 function frCalendarActivityText(activity,detail=false){
  // This can run during bootstrap, before the translation registry is populated.
  // Sport and effort keys remain fixed in storage; unknown user labels are displayed verbatim.
@@ -8016,7 +8385,7 @@ function frUndoTransfer(){
 }
 // Ansicht „Geräte & Sicherung“: senden, empfangen, zusammenführen, rückgängig machen.
 const frTransferView={pack:null,packing:null,round:0,progress:0,source:null,plan:null,queue:[],bulk:null,picks:Object.create(null),pasting:false,
- result:null,error:'',busy:'',undo:null,record:null,rides:0};
+ result:null,error:'',busy:'',undo:null,record:null,rides:null};
 const frTransferErrors={
  format:['Diese Datei kann FreeRide nicht lesen.','FreeRide cannot read this file.'],
  activity:['Diese Datei enthält keine Trainingsaufzeichnung.','This file contains no recorded activity.'],
@@ -8235,6 +8604,12 @@ async function frAcceptTransfer(mode){
     parts.length?frLang('Übernommen: ','Applied: ')+parts.join(frLang(' und ',' and '))+'.':frLang('Abgeglichen.','Synchronised.'),
    warn:done.failed?frRides(done.failed)+frLang(' in der Datei nicht lesbar. Alles andere ist übernommen.',' in the file could not be read. Everything else was applied.'):'',
    back:mode==='merge'?frMissingThere(await frPreviewTransfer(source)):''};
+  // Wer noch nichts eingerichtet hat, bekommt aus den Fahrten gleich Startwerte vorgeschlagen.
+  if(frProfileUnset()){
+   await frLoadPerformanceProfile().catch(()=>{});
+   v.result.next=!!frCachedHistoryStart();
+   if(v.result.next&&done.added)frWelcomeRides();
+  }
   Object.assign(v,{source:null,plan:null,replace:null});
   await frNextSource();
  }catch(error){Object.assign(v,{error:frTransferMessage(error),source:null,plan:null,replace:null,queue:[]});}
@@ -8258,6 +8633,7 @@ async function frRevertTransfer(){
 function frTransferLine(){
  const v=frTransferView,percent=v.progress?' '+Math.round(v.progress*100)+' %':'';
  if(v.busy)return v.busy+percent;
+ if(v.plan||frTransferNext()||frNothingHere()&&frTransferReady())return '';
  if(v.packing)return frLang('Wird vorbereitet …','Preparing …')+percent;
  if(!frTransferReady())return frLang(...frTransferErrors.busy);
  if(v.pack)return frRides(v.pack.rides)+frLang(', Planung und Profil · ',', planning and profile · ')+frFileSize(v.pack.blob.size);
@@ -8336,28 +8712,43 @@ async function frRemindBackup(){
  const hint=n>=5?frRides(n)+frLang(' nur hier',' only here'):'';
  for(const id of ['transferOpen','backup'])$(id).querySelector('.value').textContent=hint;
 }
-function frTransferRows(){
- const {record,undo,rides,busy}=frTransferView,rows=[];
+// Vor der ersten Fahrt und der ersten Eingabe gibt es nichts zu senden, nur etwas mitzubringen.
+function frNothingHere(){
+ const {record,rides}=frTransferView;
+ return !(rides??frCachedHistoryStart()?.rides)&&!record?.sent&&!Object.keys(record?.peers||{}).length&&frProfileUnset()&&!DATA.days.length;
+}
+// Nach dem ersten Import zählt nur der nächste Schritt; alles andere steht beim nächsten Öffnen wieder da.
+const frTransferNext=()=>!!frTransferView.result?.next&&!frTransferView.plan&&frProfileUnset();
+// step: Dann genügen weitere Dateien und das Zurücknehmen.
+function frTransferRows(step){
+ const {record,undo,rides,busy}=frTransferView,rows=[],nothing=frNothingHere();
  const row=(title,text,...end)=>rows.push(frEl('li',{className:'list-row'},frEl('div',{},frEl('strong',{},title),frEl('span',{className:'muted'},text)),...end));
- const sent=record?.sent;
- if(rides||sent){
-  const newRides=frOnlyHere(rides,record),edited=sent&&(record.clock[record.device]||0)>sent.n;
-  const open=[newRides>0?frRides(newRides):'',edited?frLang('Planung oder Profil','planning or profile'):''].filter(Boolean).join(frLang(' und ',' and '));
-  row(frLang('Zuletzt gesichert','Last backup'),sent?frWhen(sent.at)+(open?frLang(' · seitdem neu: ',' · new since then: ')+open:''):
-   newRides?frLang('Noch nie','Never'):frLang('Alle Fahrten liegen auch auf einem anderen Gerät','All rides are also on another device'));
- }
- for(const peer of Object.values(record?.peers||{}).sort((a,b)=>b.at.localeCompare(a.at)).slice(0,4))
-  row(peer.name||frLang('Anderes Gerät','Other device'),frLang('Übernommen ','Received ')+frWhen(peer.at));
  const ready=frTransferReady()&&!busy;
- row(frLang('Zwischenablage','Clipboard'),frLang('Zwischen Apple-Geräten in der Nähe, ohne Datei','Between nearby Apple devices, without a file'),
-  frEl('div',{className:'transfer-pair'},
-   frEl('button',{type:'button',className:'btn quiet',id:'transferCopy',disabled:!ready,onclick:()=>void frCopyTransfer()},frLang('Kopieren','Copy')),
-   frEl('button',{type:'button',className:'btn quiet',id:'transferInsert',disabled:!ready,onclick:()=>void frPasteTransfer()},frLang('Einfügen','Paste'))));
- const folder=frFolderRow();
- if(folder)row(...folder);
- row(frLang('Aus anderen Apps','From other apps'),'FIT, TCX, GPX, ZIP · ZWO, ERG, MRC',
+ if(!step){
+  const sent=record?.sent;
+  if(rides||sent){
+   const newRides=frOnlyHere(rides,record),edited=sent&&(record.clock[record.device]||0)>sent.n;
+   const open=[newRides>0?frRides(newRides):'',edited?frLang('Planung oder Profil','planning or profile'):''].filter(Boolean).join(frLang(' und ',' and '));
+   row(frLang('Zuletzt gesichert','Last backup'),sent?frWhen(sent.at)+(open?frLang(' · seitdem neu: ',' · new since then: ')+open:''):
+    newRides?frLang('Noch nie','Never'):frLang('Alle Fahrten liegen auch auf einem anderen Gerät','All rides are also on another device'));
+  }
+  for(const peer of Object.values(record?.peers||{}).sort((a,b)=>b.at.localeCompare(a.at)).slice(0,4))
+   row(peer.name||frLang('Anderes Gerät','Other device'),frLang('Übernommen ','Received ')+frWhen(peer.at));
+  if(nothing){
+   row(frLang('Andere App oder Radcomputer','Another app or bike computer'),frLang('Lade dort deine Fahrten herunter, am besten alle auf einmal als ZIP. Einzelne FIT-, TCX- und GPX-Dateien gehen auch.',
+    'Download your rides there, ideally all at once as a ZIP. Single FIT, TCX and GPX files work too.'));
+   row(frLang('FreeRide auf einem anderen Gerät','FreeRide on another device'),frLang('Öffne dort in den Einstellungen „Geräte & Sicherung“ und tippe auf „Senden“.','Open Devices & backup in the settings there and tap Send.'));
+  }
+  row(frLang('Zwischenablage','Clipboard'),frLang('Zwischen Apple-Geräten in der Nähe, ohne Datei','Between nearby Apple devices, without a file'),
+   frEl('div',{className:'transfer-pair'},
+    nothing?null:frEl('button',{type:'button',className:'btn quiet',id:'transferCopy',disabled:!ready,onclick:()=>void frCopyTransfer()},frLang('Kopieren','Copy')),
+    frEl('button',{type:'button',className:'btn quiet',id:'transferInsert',disabled:!ready,onclick:()=>void frPasteTransfer()},frLang('Einfügen','Paste'))));
+  const folder=frFolderRow();
+  if(folder)row(...folder);
+ }
+ if(!nothing)row(frLang('Aus anderen Apps','From other apps'),'FIT, TCX, GPX, ZIP · ZWO, ERG, MRC',
   frEl('button',{type:'button',className:'btn quiet',id:'transferImport',disabled:!ready,onclick:()=>$('transferFile').click()},frLang('Importieren','Import')));
- if(rides)row(frLang('Für andere Apps','For other apps'),frLang('Alle Fahrten als FIT, Übersicht als CSV','All rides as FIT, summary as CSV'),
+ if(rides&&!step)row(frLang('Für andere Apps','For other apps'),frLang('Alle Fahrten als FIT, Übersicht als CSV','All rides as FIT, summary as CSV'),
   frEl('button',{type:'button',className:'btn quiet',id:'transferExport',disabled:!ready,onclick:()=>void frExportAll()},frLang('Exportieren','Export')));
  if(undo)row(undo.phase==='running'?frLang('Übernahme wurde unterbrochen','Transfer was interrupted'):frLang('Letzte Übernahme','Last transfer'),
   undo.phase==='running'?frLang('Öffne die Datei noch einmal, um fortzufahren.','Open the file again to continue.'):frWhen(undo.at),
@@ -8368,26 +8759,31 @@ function frPaintTransfer(){
  const host=$('transferSection'),v=frTransferView;
  if(document.body.dataset.workspace!=='transfer')return;
  const focus=host.contains(document.activeElement)?document.activeElement.id:'',ready=frTransferReady()&&!v.busy;
+ const next=frTransferNext(),nothing=!next&&frNothingHere();
  const share=v.pack&&frShareFile(v.pack),problems=v.pack?[...v.pack.failed.map(name=>frLang('Fahrt nicht enthalten: ','Ride not included: ')+name),
   ...(v.pack.skipped.length?[frCount(v.pack.skipped.length,'Angabe konnte nicht gelesen werden.','Angaben konnten nicht gelesen werden.','entry could not be read.','entries could not be read.')]:[])]:[];
  host.replaceChildren(...[
-  frEl('h2',{id:'transferTitle',tabIndex:-1},frLang('Geräte & Sicherung','Devices & backup')),
-  v.plan?null:frEl('div',{className:'transfer-actions'},
+  frEl('h2',{id:'transferTitle',tabIndex:-1},nothing||next?frLang('Fahrten mitbringen','Bring your rides'):frLang('Geräte & Sicherung','Devices & backup')),
+  v.plan||next?null:nothing?frEl('div',{className:'transfer-actions transfer-first'},
+   frEl('button',{type:'button',id:'transferReceive',className:'primary btn',disabled:!ready,onclick:()=>$('transferFile').click()},frLang('Datei wählen','Choose file')))
+  :frEl('div',{className:'transfer-actions'},
    frEl('button',{type:'button',id:'transferSend',className:'primary btn',disabled:!ready||!v.pack,onclick:()=>void frSendTransfer(false)},frLang('Senden','Send')),
    frEl('button',{type:'button',id:'transferReceive',className:'btn',disabled:!ready,onclick:()=>$('transferFile').click()},frLang('Empfangen','Receive'))),
-  frEl('p',{id:'transferLine',className:'muted',role:'status'},v.plan&&!v.busy?'':frTransferLine()),
+  frEl('p',{id:'transferLine',className:'muted',role:'status'},frTransferLine()),
   v.pasting&&!v.plan?frEl('textarea',{id:'transferPaste',rows:2,'aria-label':frLang('Stand hier einfügen','Paste data here'),placeholder:frLang('Hier gedrückt halten und „Einfügen“ wählen','Press and hold here, then choose Paste')}):null,
   // Kein accept: iOS blendet sonst Dateien mit eigener Endung aus.
   frEl('input',{type:'file',id:'transferFile',multiple:true,hidden:true,onchange:e=>{const files=[...e.target.files];e.target.value='';void frReceiveTransfer(...files);}}),
   v.error?frEl('p',{className:'notice transfer-error',role:'alert'},v.error):null,
    ...problems.map(text=>frEl('p',{className:'notice'},text)),
    v.result&&!v.plan?frEl('div',{id:'transferPanel',tabIndex:-1,className:'transfer-panel',role:'status'},frEl('p',{},v.result.text),
+     next?frEl('p',{className:'muted'},frLang('Aus deinen Fahrten kann FreeRide dir jetzt Startwerte und einen passenden Plan vorschlagen.','From your rides, FreeRide can now suggest starting values and a plan that fits.')):null,
+     next?frEl('div',{className:'controls'},frEl('button',{type:'button',className:'primary btn',id:'transferNext',disabled:!!v.busy,onclick:()=>{goWorkspace('today');frSetupOpen();}},frLang('Weiter','Continue'))):null,
      v.result.warn?frEl('p',{},v.result.warn):null,
      v.result.back?frEl('p',{className:'muted'},frLang('Dem anderen Gerät fehlen noch: ','Still missing on the other device: ')+v.result.back+frLang('. Sende deinen Stand zurück.','. Send your data back.')):null,
      v.replace&&!v.busy?frReplaceOption(0):null):null,
    v.busy?null:frPreviewPanel(),
-   v.plan?null:frTransferRows(),
-   share&&!v.plan?frEl('button',{type:'button',id:'transferSave',className:'btn quiet',disabled:!ready,onclick:()=>void frSendTransfer(true)},frLang('Als Datei sichern','Save as file')):null,
+   v.plan?null:frTransferRows(next),
+   share&&!v.plan&&!nothing&&!next?frEl('button',{type:'button',id:'transferSave',className:'btn quiet',disabled:!ready,onclick:()=>void frSendTransfer(true)},frLang('Als Datei sichern','Save as file')):null,
  ].filter(Boolean));
  if(focus)$(focus)?.focus({preventScroll:true});
 }
@@ -10368,17 +10764,27 @@ function frReduceCalendarMark(previous, meta) {
   return meta.date === null ? undefined : meta.done || previous === true;
 }
 
+// Imported and spontaneous rides belong to no calendar entry. They are shown on the day they were ridden.
+function frRiddenDay(ride) {
+  const at = new Date(ride.created);
+  return ride.demo || Number.isNaN(+at) ? null
+    : [String(at.getFullYear()).padStart(4, '0'), String(at.getMonth() + 1).padStart(2, '0'), String(at.getDate()).padStart(2, '0')].join('-');
+}
+
 function frCalendarMarksOf(rides) {
   const marks = new Map();
-  // Beside the marks: the ride that got furthest on each day, for display only.
+  // Beside the marks: the longest ride of each day, for display only. A ride with a calendar entry goes first,
+  // a free one counts from ten minutes and never completes a planned session.
   marks.rides = new Map();
   for (const ride of rides) {
     const meta = frProjectCalendarMeta(ride), mark = frReduceCalendarMark(marks.get(meta.date), meta);
-    if (mark === undefined) continue;
-    marks.set(meta.date, mark);
     const seconds = Math.max(0, +(ride.stats?.duration ?? ride.rows?.at(-1)?.elapsed) || 0);
-    if (seconds > (marks.rides.get(meta.date)?.seconds ?? -1))
-      marks.rides.set(meta.date, {seconds, share: ride.planned ? seconds / ride.planned : 0, head: ride});
+    const free = mark === undefined, day = free ? frRiddenDay(ride) : meta.date;
+    if (!free) marks.set(meta.date, mark);
+    else if (!day || seconds < 600) continue;
+    const known = marks.rides.get(day), total = (known?.total ?? 0) + seconds;
+    const first = !known || (known.free === free ? seconds > known.seconds : known.free);
+    marks.rides.set(day, first ? {seconds, total, free, share: !free && ride.planned ? seconds / ride.planned : 0, head: ride} : {...known, total});
   }
   return marks;
 }
@@ -10619,6 +11025,102 @@ function season(result) {
 return Object.freeze({changes, nextCalendar, weekEntries, isCoachEntry, mondayOf, trigger, triggerText, keepOwn, focus, words, notable, today, season});
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = frCoachDraft;
+// Was die vorhandenen Fahrten über Gewohnheiten und Leistung sagen: Startwerte für Profil und Planer.
+// Rein: kein DOM, Speicher und keine Uhr. Nur Vorschläge, gespeichert wird erst durch die Person.
+const frHistoryStart = (() => {
+'use strict';
+const NODE = typeof module !== 'undefined' && module.exports;
+const B = NODE ? require('./11-engine-1-base.js') : FR_ENGINE_BASE;
+const WEEKS = 12;
+const half = value => Math.round(value * 2) / 2;
+const halfUp = value => Math.ceil(value * 2 - 1e-9) / 2;
+// Anteil q der Werte liegt darunter; zwischen zwei Werten wird nicht gemittelt.
+function quantile(values, q) {
+  const list = values.slice().sort((a, b) => a - b);
+  return list[Math.min(list.length - 1, Math.max(0, Math.ceil(q * list.length) - 1))];
+}
+function median(values) {
+  const list = values.slice().sort((a, b) => a - b), mid = list.length >> 1;
+  return list.length % 2 ? list[mid] : (list[mid - 1] + list[mid]) / 2;
+}
+
+// Harte Arbeit an den Bestwerten der Fahrt erkannt, denn Zonen und Intensität gibt es nur mit gesetztem FTP.
+const HARD = Object.freeze([[180, 1.1], [300, 1.02], [480, 0.93], [1200, 0.88]]);
+function isHard(ride, fallback) {
+  const ftp = fallback ?? ride.ftp;
+  if (!(ftp > 0) || !Array.isArray(ride.mmp)) return false;
+  const best = new Map(ride.mmp);
+  return HARD.some(([seconds, share]) => (best.get(seconds) ?? 0) >= share * ftp);
+}
+
+// Startwert für die FTP. Woher er kommt, gehört dazu:
+//   stated   zuletzt in den Dateien eingestellt und von den Fahrten nicht widerlegt
+//   estimate aus Bestleistungen geschätzt, low bis high
+//   atLeast  nur eine Untergrenze: vorsichtiger Start, kein Messwert
+function ftpStart(profile, rides, now) {
+  const known = profile?.ftp?.value > 0 ? profile.ftp : null, heart = profile?.byHeart ?? null;
+  const least = !known || known.bound === 'lower';
+  const value = least ? heart?.low || known?.value : known.value;
+  // Eigene Fahrten vor dem Einrichten tragen nur den Platzhalter, deshalb zählen allein importierte.
+  const last = rides.findLast(r => now - r.day < 365 && r.ride.ftp > 0 && String(r.ride.id).startsWith('import-'))?.ride.ftp ?? null;
+  const low = known?.low ?? heart?.low ?? null, high = Math.max(known?.high ?? 0, heart?.high ?? 0) || null;
+  if (last !== null && (!value || last >= low && last <= high)) return {value: last, low, high, kind: 'stated', stated: last};
+  return value ? {value: Math.round(value), low, high, kind: least ? 'atLeast' : 'estimate', stated: last} : null;
+}
+
+//   digests: Fahrten-Digests, profile: frPerformanceProfile, today: 'JJJJ-MM-TT'
+// → null ohne Fahrten, sonst {rides, from, to, ftp, heartMax, heartPeak, habits}
+//   ftp       {value, low, high, kind, stated} oder null
+//   heartMax  Maximalpuls, nur aus einem ausbelastenden Test
+//   heartPeak höchster Puls über 30 s, den mindestens zwei Fahrten erreichen: eine Untergrenze, nie ein Vorschlag
+//   habits    {hours, recent, availability [Montag zuerst, Stunden], experience, hard, rides, weeks} oder null bei zu wenig Verlauf
+function suggest(digests, profile, today) {
+  const now = B.dayNumber(today);
+  const rides = (Array.isArray(digests) ? digests : [])
+    .filter(d => d && !d.demo && B.isDay(d.date) && d.seconds > 0 && B.dayNumber(d.date) <= now)
+    .map(d => ({ride: d, day: B.dayNumber(d.date), hours: d.seconds / 3600}))
+    .sort((a, b) => a.day - b.day);
+  if (!rides.length) return null;
+  const ftp = ftpStart(profile, rides, now);
+  const peaks = rides.filter(r => now - r.day < 730).map(r => r.ride.hrPeak).filter(v => B.finite(v, 80, 250)).sort((a, b) => b - a);
+  return {rides: rides.length, from: rides[0].ride.date, to: rides.at(-1).ride.date, ftp, heartMax: profile?.heartMax ?? null, heartPeak: peaks[1] ?? null, habits: habits(rides, ftp?.value, now)};
+}
+
+function habits(rides, ftp, now) {
+  // Woche 0 sind die letzten sieben Tage, damit eine angebrochene Kalenderwoche nicht als schwache Woche zählt.
+  const weekOf = r => Math.floor((now - r.day) / 7);
+  const lately = rides.filter(r => weekOf(r) < WEEKS), weeks = new Array(WEEKS).fill(0);
+  for (const r of lately) weeks[weekOf(r)] += r.hours;
+  const active = weeks.filter(h => h > 0);
+  if (lately.length < 8 || active.length < 4) return null;
+  const hours = Math.min(30, Math.max(1, half(median(active))));
+
+  const year = new Set(rides.filter(r => now - r.day < 364).map(weekOf)).size, typical = median(active);
+  let experience = typical < 3 || year < 12 ? 'new' : typical >= 8 && year >= 40 ? 'advanced' : 'trained';
+  if (experience === 'advanced' && now - rides.at(-1).day > 56) experience = 'trained';
+
+  const hardDays = new Set(lately.filter(r => isHard(r.ride, ftp)).map(r => r.day)).size;
+  const hard = Math.min(2, Math.max(1, Math.round(hardDays / active.length)));
+
+  // Je Wochentag: Dauer aller Fahrten eines Tages zusammen. Seltene Tage bleiben frei.
+  const days = new Map();
+  for (const r of lately) days.set(r.day, (days.get(r.day) ?? 0) + r.hours);
+  const byWeekday = Array.from({length: 7}, () => []);
+  for (const [day, value] of days) byWeekday[B.weekdayOf(day)].push(value);
+  const usual = byWeekday.map(list => list.length >= active.length / 4);
+  if (!usual.some(Boolean)) usual[byWeekday.reduce((best, list, i) => list.length > byWeekday[best].length ? i : best, 0)] = true;
+  const availability = byWeekday.map((list, i) => usual[i] ? Math.min(10, halfUp(quantile(list, 0.75))) : 0);
+  // Wer an wechselnden Tagen fährt, braucht an den häufigsten mehr Platz, sonst passt die Woche nicht hinein.
+  const order = [0, 1, 2, 3, 4, 5, 6].filter(i => usual[i]).sort((a, b) => byWeekday[b].length - byWeekday[a].length || a - b);
+  for (let i = 0; B.sum(availability) < hours && order.some(d => availability[d] < 10); i++) {
+    const day = order[i % order.length];
+    availability[day] = Math.min(10, availability[day] + 0.5);
+  }
+  return {hours, recent: half(B.sum(weeks.slice(0, 4)) / 4), availability, experience, hard, rides: lately.length, weeks: active.length};
+}
+return Object.freeze({suggest});
+})();
+if (typeof module !== 'undefined' && module.exports) module.exports = frHistoryStart;
 // Translates what the app stores into the input of the training engine. Pure: no DOM, no storage.
 //   source: {today, plan: planExtra, calendar: DATA.days, custom: DATA.workouts, rides: ride digests, events, checkins,
 //            weeks: week targets, evidence, workout(id), maximal(id) -> boolean, tests: Map(id -> test)}
@@ -10859,20 +11361,28 @@ const FR_REGISTER_CACHE_KEY = 'freeride-ride-register-v1';
 // A ride without a current digest is left out until the archive has
 // recalculated it in the background.
 async function frLoadRideDigests() {
-  return (await frArchive.heads()).map(frUnpackRideDigest).filter(Boolean);
+  return frUnifyPowerMeters((await frArchive.heads()).map(frUnpackRideDigest).filter(Boolean));
 }
+
+// The profile as far as the rider stated it. The 200 W before the first setup are a placeholder:
+// nothing may be compared with them or derived from them.
+const frStatedProfile = () => riderProfile && frProfileUnset() ? {...riderProfile, ftp: null} : riderProfile;
 
 // Small projections for other modules, kept where they can be read at once.
 function frStoreProfileCaches(profile, digests) {
   const since = Date.now() - 180 * 86400000;
-  const register = digests.filter((d) => !d.demo && Date.parse(d.created) >= since).map((d) => ({
+  // Rides of other apps often come without an FTP. The threshold of their time stands in, marked as assumed;
+  // two years around it are enough to place the last six months.
+  const recent = frPlaceRides(digests.filter((d) => !d.demo && Date.parse(d.created) >= since - 550 * 86400000), {now: Date.now(), profile: frStatedProfile()});
+  const register = recent.filter((d) => Date.parse(d.created) >= since).map((d) => ({
     id: d.id, date: d.date, created: d.created, seconds: d.seconds, ftp: d.ftp, load: d.load, np: d.np,
     intensity: d.intensity, zones: d.zones, workoutId: d.workoutId, planned: d.planned, test: d.test,
     coverage: d.coverage, adherence: d.adherence, hr: d.hr, drift: d.drift, kj: d.kj,
+    ...(d.assumed ? {assumed: true} : null),
   }));
   try {
     localStorage.setItem(FR_PROFILE_CACHE_KEY, JSON.stringify(profile));
-    localStorage.setItem(FR_REGISTER_CACHE_KEY, JSON.stringify({asOf: profile.asOf, rides: register}));
+    localStorage.setItem(FR_REGISTER_CACHE_KEY, JSON.stringify({asOf: profile.asOf, rides: register, start: frHistoryStart.suggest(digests, profile, dayISO(new Date()))}));
   } catch { /* A full or blocked localStorage only costs the shortcut. */ }
   document.dispatchEvent(new CustomEvent('freeride:rides'));
 }
@@ -10883,20 +11393,24 @@ function frCachedPerformanceProfile() {
   } catch { return null; }
 }
 // Rides of the last 180 days without samples; empty until the profile was built once.
+const frCachedRegister = () => {
+  try { return JSON.parse(localStorage.getItem(FR_REGISTER_CACHE_KEY) || 'null'); } catch { return null; }
+};
 function frCachedRideDigests() {
-  try {
-    const stored = JSON.parse(localStorage.getItem(FR_REGISTER_CACHE_KEY) || 'null');
-    return Array.isArray(stored?.rides) ? stored.rides : [];
-  } catch { return []; }
+  const stored = frCachedRegister();
+  return Array.isArray(stored?.rides) ? stored.rides : [];
 }
+// What the stored rides suggest for profile and planner (13-coach-history.js); null without rides.
+const frCachedHistoryStart = () => frCachedRegister()?.start ?? null;
 
 function frBuildPerformanceProfile(digests) {
-  const profile = frPerformanceProfile(digests, {now: Date.now(), profile: riderProfile});
+  const profile = frPerformanceProfile(digests, {now: Date.now(), profile: frStatedProfile()});
   // Without any ride there is nothing to keep, only an older copy to replace.
   if (digests.length || frCachedPerformanceProfile()) frStoreProfileCaches(profile, digests);
   return profile;
 }
 async function frLoadPerformanceProfile() {
+  clearTimeout(frProfileRefreshTimer);
   if (!frArchiveViewAvailable()) throw new DOMException('Analyse unterbrochen', 'AbortError');
   const digests = await frLoadRideDigests();
   if (!frArchiveViewAvailable()) throw new DOMException('Analyse unterbrochen', 'AbortError');
@@ -10947,7 +11461,7 @@ async function frLoadRideDebrief(id) {
   const digest = frRideDigest(session), until = Date.parse(session.created) + digest.seconds * 1000;
   const digests = (await frLoadRideDigests()).filter((d) => Date.parse(d.created) <= until);
   const profile = Number.isFinite(until)
-    ? frPerformanceProfile(digests, {now: until, profile: {...riderProfile, ftp: session.ftp ?? riderProfile?.ftp}, trendSteps: 1}) : null;
+    ? frPerformanceProfile(digests, {now: until, profile: {...riderProfile, ftp: session.ftp ?? frStatedProfile()?.ftp ?? null}, trendSteps: 1}) : null;
   return frRideDebrief(session, {profile, weight: riderProfile?.weight, digest, history: digests, test: frTestProtocol(session)});
 }
 
@@ -11254,7 +11768,9 @@ class FrChart{
   });
   new ResizeObserver(()=>{if(this.spec&&Math.round(this.svg.clientWidth)!==this.width)this.draw();}).observe(this.svg);
  }
+ // New numbers in the background never move the finger off what is being read.
  show(spec){
+  const read=this.spec&&this.index!==this.spec.rest?this.spec.stops[this.index]?.x:null,kept=spec.stops.findIndex(stop=>stop.x===read);
   this.spec=spec;this.svg.setAttribute('aria-label',spec.label);
   this.svg.setAttribute('aria-valuemin',0);this.svg.setAttribute('aria-valuemax',spec.stops.length-1);
   this.legend.hidden=!spec.legend;
@@ -11262,7 +11778,7 @@ class FrChart{
   frUiText(this.more,frLang('Als Tabelle','As a table'));frUiText(this.open,frLang('Fahrt ansehen','View ride'));
   this.table.replaceChildren(frUiEl('thead',{},frUiEl('tr',{},...spec.table.head.map(text=>frUiEl('th',{scope:'col',text})))),
    frUiEl('tbody',{},...spec.table.rows.map(([first,...rest])=>frUiEl('tr',{},frUiEl('th',{scope:'row',text:first}),...rest.map(text=>frUiEl('td',{text}))))));
-  this.width=0;this.draw();this.go(spec.rest);
+  this.width=0;this.draw();this.go(kept<0?spec.rest:kept);
  }
  draw(){
   const w=Math.round(this.svg.clientWidth),h=Math.round(this.svg.clientHeight),{x,y,ground,band,line,other,dots,rule}=this.spec,p=FR_CHART_PAD;
@@ -11278,7 +11794,7 @@ class FrChart{
   this.ridge=ground?line.map(([a,b])=>[this.x(a),this.y(b)]):null;
   if(ground)nodes.push(frUiSvg('path',{class:'ground',d:`M${this.x(line[0][0])} ${this.y(low)}L`+this.ridge.map(at=>at.join(' ')).join('L')+`V${this.y(low)}Z`}));
   for(const v of y.ticks)nodes.push(frUiSvg('path',{class:'grid',d:`M${p.left} ${this.y(v)}H${w-p.right}`}),text(p.left-10,this.y(v)+4,frUiNumber(v),'end'));
-  x.ticks.forEach(([at,label],i)=>nodes.push(text(this.x(at),h-6,label,i===x.ticks.length-1?'end':i||at>x.min?'middle':'start')));
+  x.ticks.forEach(([at,label],i)=>nodes.push(text(this.x(at),h-6,label,this.x(at)>w-24?'end':this.x(at)<p.left+24&&!i?'start':'middle')));
   if(band?.length>1)nodes.push(frUiSvg('path',{class:'band',d:'M'+[...band.map(([a,,hi])=>[a,hi]),...band.map(([a,lo])=>[a,lo]).reverse()].map(([a,b])=>this.x(a)+' '+this.y(b)).join('L')+'Z'}));
   if(rule)nodes.push(frUiSvg('path',{class:'rule',d:`M${p.left} ${this.y(rule)}H${w-p.right}`}));
   if(other)nodes.push(frUiSvg('path',{class:'other',d:path(other)}));
@@ -11430,7 +11946,9 @@ function frUiShape(w){
  const [seconds,count]=[...counts].sort((a,b)=>b[1]*b[0]-a[1]*a[0])[0];
  return count===1?frUiSpan(seconds):count+' × '+frUiSpan(seconds);
 }
-const frUiMinutes=w=>Math.round(w.duration/60)+' min';
+// One way to write a duration everywhere: minutes up to an hour and a half, then hours.
+function frUiDuration(seconds){const m=Math.round(seconds/60);return seconds>0&&seconds<59.5?Math.round(seconds)+' s':m<=90?m+' min':Math.floor(m/60)+':'+String(m%60).padStart(2,'0')+' h';}
+const frUiMinutes=w=>frUiDuration(w.duration);
 function frUiLabel(w){const shape=frUiShape(w);return frUiTitle(w)+(shape?', '+shape:'')+', '+frUiMinutes(w);}
 // Outline of a workout as points in a 0…1 box, x by time and y by share of FTP.
 function frUiOutline(w,top){
@@ -11455,6 +11973,18 @@ function frUiHillMark(w,top){
  const svg=frUiSvg('svg',{viewBox:'0 0 1000 100',preserveAspectRatio:'none','aria-hidden':'true',class:'hill-mark'});
  svg.append(frUiSvg('path',{d:frUiHillPath(w,top)}));
  return svg;
+}
+// Height of a disc centre above the base: a ball resting on the outline, so steps become smooth arcs.
+function frHillRest(points,r,x,width,height){
+ let best=r,index=0;
+ for(let dx=-r;dx<=r;dx+=1){
+  const at=Math.max(0,Math.min(1,(x+dx)/width));
+  while(index<points.length-2&&points[index+1][0]<at)index++;
+  const a=points[index],b=points[index+1],span=b[0]-a[0];
+  const y=(span>0?a[1]+(b[1]-a[1])*(at-a[0])/span:Math.max(a[1],b[1]))*height;
+  best=Math.max(best,y+Math.sqrt(r*r-dx*dx));
+ }
+ return best;
 }
 // The landscape of a ride with the rider as a disc rolling over it.
 class FrHill{
@@ -11483,26 +12013,12 @@ class FrHill{
   }
   this.at=at;this.place();
  }
- // Height of the disc centre above the base: a ball resting on the ground, so steps become smooth arcs.
- rest(x,width,height){
-  const r=this.radius;
-  let best=r,index=0;
-  const points=this.outline;
-  for(let dx=-r;dx<=r;dx+=1){
-   const at=Math.max(0,Math.min(1,(x+dx)/width));
-   while(index<points.length-2&&points[index+1][0]<at)index++;
-   const a=points[index],b=points[index+1],span=b[0]-a[0];
-   const y=(span>0?a[1]+(b[1]-a[1])*(at-a[0])/span:Math.max(a[1],b[1]))*height;
-   best=Math.max(best,y+Math.sqrt(r*r-dx*dx));
-  }
-  return best;
- }
  place(){
   const {width,height}=this.host.getBoundingClientRect();
   if(!width||!this.workout||this.at===null){this.rider.hidden=true;return;}
   this.rider.hidden=false;
   const r=this.radius,x=Math.max(r,Math.min(width-r,this.at*width));
-  this.rider.style.transform='translate('+(x-r).toFixed(1)+'px,'+(height-this.rest(x,width,height)-r).toFixed(1)+'px)';
+  this.rider.style.transform='translate('+(x-r).toFixed(1)+'px,'+(height-frHillRest(this.outline,r,x,width,height)-r).toFixed(1)+'px)';
   this.window.setAttribute('width',(this.at*1000).toFixed(2));
  }
 }
@@ -11518,7 +12034,7 @@ function frUiWeek(start,{onpick,selected=null}={}){
  const longest=Math.max(5400,...rows.map(d=>d.workout?.seconds||0));
  return frUiEl('div',{class:'week',role:'group','aria-label':frLang('Trainingswoche','Training week')},...rows.map(day=>{
   const w=day.workout?byId.get(day.workout.id):null;
-  const ride=frUiDayRide(day.date),recorded=!!ride&&(ride.seconds>=600||frUiDayDone(day.date));
+  const ride=frUiDayRide(day.date),recorded=!!ride&&!(ride.free&&w)&&(ride.seconds>=600||frUiDayDone(day.date));
   const facts=[frUiDate(day.date,{weekday:'long',day:'numeric',month:'long'}),
    w?frUiLabel(w):recorded?frRideName(ride.head):day.blocked?frSeasonDayStatus(day):frLang('Keine Einheit','No ride')];
   if(recorded)facts.push(frLang('gefahren','ridden'));
@@ -11554,6 +12070,92 @@ function frUiSay(text,action){
  clearTimeout(frUiSayTimer);
  frUiSayTimer=setTimeout(()=>node.classList.remove('show'),action?9000:4500);
 }
+// Movement. A training keeps its picture while the screen changes around it: its field and its silhouette travel
+// from the tile to the sheet and from the sheet to the ride. Browsers that cannot do this simply switch.
+const FR_STILL=window.matchMedia('(prefers-reduced-motion:reduce)');
+let frMoving=null;
+// from and to: [field, silhouette], the same two things before and after the change. Without a counterpart a part stays
+// with its surroundings. Never while a trainer is under control.
+function frMove(change,from,to){
+ if(!document.startViewTransition||FR_STILL.matches||document.hidden||rideControlsNeeded())return change();
+ frMoving?.end();
+ const both=nodes=>nodes.map((node,i)=>from[i]&&to[i]?node:null),start=both(from),end=both(to);
+ const sheet=nodes=>nodes.map(node=>node?.closest('dialog')).find(Boolean),before=sheet(from),after=sheet(to);
+ const name=(nodes,dialog,on)=>[...nodes,dialog].forEach((node,i)=>{if(node)node.style.viewTransitionName=on?['fr-field','fr-hill','fr-sheet'][i]:'';});
+ // What moves here has no second movement of its own, neither the sheet nor a changing colour.
+ const all=[...from,...to,before,after].filter(Boolean),still=on=>{for(const node of all)node.classList.toggle('moving',on);};
+ name(start,before,true);
+ document.documentElement.toggleAttribute('data-full',[...from,...to].includes($('rideView')));
+ let over=false;
+ const view=document.startViewTransition(()=>{
+  name(start,before,false);
+  if(!over)still(true);
+  change();
+  if(!over)name(end,after,true);
+ });
+ const settle=()=>{
+  if(over)return;
+  over=true;
+  name(start,before,false);name(end,after,false);still(false);
+  if(frMoving===moving)frMoving=null;
+ };
+ // Whoever is in a hurry ends the movement; the change itself always happens.
+ const moving=frMoving={end(){settle();view.skipTransition();}};
+ view.ready.catch(()=>{});
+ view.finished.then(settle,settle);
+}
+// New content comes from the side one turned to: 1 is forward, -1 is back.
+function frSlide(node,direction){
+ if(FR_STILL.matches||!node.animate)return;
+ node.animate([{transform:'translateX('+direction*32+'px)',opacity:0},{transform:'none',opacity:1}],{duration:280,easing:'cubic-bezier(.2,.7,.2,1)'});
+}
+const frOnScreen=node=>{
+ if(!node?.isConnected||!node.checkVisibility?.())return false;
+ const box=node.getBoundingClientRect();
+ return box.bottom>0&&box.top<innerHeight&&box.right>0&&box.left<innerWidth;
+};
+// A sheet that grows out of the picture it was opened from, and returns to it when that is still on screen.
+function frPictureSheet(dialog,field,hill){
+ const picture=[field,hill];
+ let source=null;
+ const sheet={picture,
+  from(nodes,open){frMove(()=>{open();source=nodes;},nodes,picture);},
+  close(){
+   const back=source?.map(node=>frOnScreen(node)?node:null),leave=()=>dialog.close();
+   if(dialog.open&&back?.some(Boolean))frMove(leave,picture,back);else leave();
+  }};
+ dialog.addEventListener('close',()=>{source=null;});
+ dialog.addEventListener('cancel',event=>{event.preventDefault();sheet.close();});
+ dialog.addEventListener('click',event=>{if(event.target===dialog)sheet.close();});
+ frPullToClose(dialog,field);
+ return sheet;
+}
+// On phones a sheet follows the finger down from its head and closes when it was pulled far or fast enough.
+function frPullToClose(dialog,handle){
+ let pull=null;
+ handle.addEventListener('pointerdown',event=>{
+  if(event.pointerType==='mouse'||innerWidth>640||event.target.closest('button,input,select,a,.sheet-hill'))return;
+  pull={id:event.pointerId,y:event.clientY,at:event.timeStamp,by:0};
+  handle.setPointerCapture(event.pointerId);
+ });
+ handle.addEventListener('pointermove',event=>{
+  if(event.pointerId!==pull?.id)return;
+  pull.by=Math.max(0,event.clientY-pull.y);
+  dialog.style.transition='none';
+  dialog.style.transform=pull.by?'translateY('+pull.by+'px)':'';
+ });
+ const end=event=>{
+  if(event.pointerId!==pull?.id)return;
+  const {by,at}=pull,fast=by/Math.max(1,event.timeStamp-at);
+  pull=null;
+  dialog.style.transition='';
+  // From where the finger left it, the sheet either drops away or returns.
+  void dialog.offsetWidth;
+  if(event.type==='pointerup'&&(by>dialog.offsetHeight*.28||(by>24&&fast>.5)))dialog.close();
+  dialog.style.transform='';
+ };
+ for(const name of ['pointerup','pointercancel'])handle.addEventListener(name,end);
+}
 // Read-only week snapshot from the calendar and availability. Painting never starts or changes a plan.
 function frSeasonWeekSnapshot(start,today){
  const days=[];
@@ -11583,12 +12185,14 @@ function frTodayModel(){
  const entry=DATA.days.find(d=>d.date===today),planned=entry?byId.get(entry.key):null;
  const suggested=!planned&&coach?.status==='suggested'&&coach.workoutId?byId.get(coach.workoutId):null;
  const next=DATA.days.filter(d=>d.date>today&&byId.has(d.key)).sort((a,b)=>a.date.localeCompare(b.date))[0]||null;
- const recorded=frUiDayDone(today),begun=!recorded&&!!planned&&!!frUiDayRide(today);
+ const ride=frUiDayRide(today),recorded=frUiDayDone(today),begun=!recorded&&!!planned&&ride?.free===false;
+ // Half an hour or more beside the plan counts as today's training for the coach. The planned session stays available.
+ const beside=!!planned&&!recorded&&!!ride?.free&&ride.total>=1800&&coach?.status==='done';
  const resting=(isBlocked(today)||coach?.status==='rest')&&!planned;
- // The saved session does not suit today any more: the coach offers something else, the athlete decides.
- const instead=planned&&!recorded&&['suggested','rest'].includes(coach?.status)?{workout:byId.get(coach.workoutId)??null}:null;
- const kind=recorded?'done':planned?'planned':resting?'rest':suggested?'suggested':'open';
- return {today,kind,begun,workout:planned||suggested||null,selection:planned?today:suggested?.id??null,coach,next,instead,
+ // The saved session does not suit today any more: Today shows what does. The calendar keeps the session until the athlete decides.
+ const instead=planned&&!recorded&&!begun&&!beside&&!frCalendarReloadRequired&&['suggested','rest'].includes(coach?.status),better=instead?byId.get(coach.workoutId)??null:null;
+ const kind=recorded||beside?'done':instead?better?'instead':'pause':planned?'planned':resting?'rest':suggested?'suggested':'open';
+ return {today,kind,begun,planned,beside,ride:recorded||beside?ride:null,workout:instead?better:planned||suggested||null,selection:planned?today:suggested?.id??null,coach,next,
   overLimit:!!planned&&!recorded&&(isBlocked(today)||planned.duration/60>dayLimit(today))};
 }
 function frTodayReason(m){
@@ -11597,8 +12201,11 @@ function frTodayReason(m){
   frUiLabel(byId.get(m.next.key))+frLang(' am ',' on ')+frUiDate(m.next.date,{weekday:'long'})+'.':
   frLang('Für heute bist du fertig.','You are done for today.');
  if(m.begun)return frLang('Heute schon begonnen, aber nicht zu Ende gefahren. Du kannst neu starten.','Started today but not finished. You can start again.');
+ if(m.overLimit&&m.kind==='instead')return frLang('Geplant sind '+frUiMinutes(m.planned)+'. Heute hast du '+dayLimit(m.today)+'\u00a0min Zeit.',frUiMinutes(m.planned)+' are planned. Today you have '+dayLimit(m.today)+' min.');
+ if(m.overLimit&&m.planned&&isBlocked(m.today))return frLang('Heute hast du keine Zeit zum Fahren.','You have no time to ride today.');
  if(m.overLimit)return frLang('Diese Einheit ist länger als deine Zeit heute.','This session is longer than the time you have today.');
- if(m.coach?.reason){
+ // A reason that belongs to a session which is no longer there says nothing.
+ if(m.coach?.reason&&(m.workout?m.coach.status!=='done':m.coach.status!=='planned')){
   const adapt=m.coach.adapt?.reason;
   return frLang(m.coach.reason.de,m.coach.reason.en)+(adapt?' '+frLang(adapt.de,adapt.en):'');
  }
@@ -11615,34 +12222,35 @@ function frTodayPurpose(w){
 }
 function frPaintToday(){
  if(document.body.dataset.workspace!=='today'||frPaintWelcome())return;
- const m=frTodayModel(),field=$('todayField');
- field.dataset.tone=m.kind==='rest'||m.kind==='open'?0:frUiWorkoutTone(m.workout);
+ const m=frTodayModel(),field=$('todayField'),rode=m.ride?.free?m.ride.head:null;
+ field.dataset.tone=rode?frRideToneOf(rode,rode.stats||{}):['rest','pause','open'].includes(m.kind)?0:frUiWorkoutTone(m.workout);
  document.body.dataset.tone=field.dataset.tone;
  frUiThemeColor();
  $('todayView').dataset.kind=m.kind;
  frUiText($('todayDate'),frUiDate(m.today,{weekday:'long',day:'numeric',month:'long'}));
- const titles={done:frLang('Geschafft','Done'),rest:frLang('Ruhetag','Rest day'),open:frLang('Noch frei','Nothing planned')};
- frUiText($('todayTitle'),m.kind==='done'&&m.workout?frUiTitle(m.workout):titles[m.kind]||frUiTitle(m.workout));
- frUiText($('todayShape'),m.kind==='done'?(m.workout?frLang('gefahren','ridden'):''):m.workout?frUiShape(m.workout):'');
+ const before=m.beside||['instead','pause'].includes(m.kind)?frUiTitle(m.planned):'',titles={done:frLang('Geschafft','Done'),rest:frLang('Ruhetag','Rest day'),pause:frLang('Lieber Pause','Better rest'),open:frLang('Noch frei','Nothing planned')};
+ frUiText($('todayTitle'),rode?frRideName(rode):m.kind==='done'&&m.workout?frUiTitle(m.workout):titles[m.kind]||frUiTitle(m.workout));
+ frUiText($('todayShape'),m.kind==='done'?(rode||m.workout?frLang('gefahren','ridden'):''):m.kind==='pause'?frLang('statt ','instead of ')+before:m.workout?frUiShape(m.workout):'');
  frTodayHill??=new FrHill($('todayHill'),{radius:15});
- frTodayHill.show(m.workout,m.workout?m.kind==='done'?1:0:null);
+ frTodayHill.show(rode?frRideShape(rode):m.workout,rode||m.workout?m.kind==='done'?1:0:null);
  const go=$('todayGo');
  go.disabled=locked()||frCalendarReloadRequired;
  frUiText($('todayGoLabel'),m.kind==='done'?frLang('Fahrt ansehen','View ride'):m.kind==='rest'?frLang('Plan ansehen','View plan'):
+  m.kind==='pause'?frLang('Heute ausfallen lassen','Skip today'):
   m.workout?frLang('Losfahren','Ride'):frLang('Einheit wählen','Choose a session'));
  frUiText($('todayGoTime'),m.workout&&m.kind!=='done'?frUiMinutes(m.workout):'');
  frUiText($('todayReason'),frTodayReason(m));
  const link=(de,en,run)=>frUiEl('button',{type:'button',text:frLang(de,en),onclick:run});
- const links=[],coach=m.kind!=='done'&&!frCalendarReloadRequired;
- if(coach&&m.instead)links.push(m.instead.workout?link('Stattdessen '+frUiLabel(m.instead.workout),'Ride '+frUiLabel(m.instead.workout)+' instead',()=>frPlanSchedule(m.instead.workout,m.today)):
-  link('Heute ausfallen lassen','Skip today',()=>frPlanWrite(DATA.days.filter(d=>d.date!==m.today),frLang('Heute ist frei.','Today is free.'))));
- if(coach&&m.coach?.adapt)links.push(link('Woche anpassen','Adjust the week',frWeekOpen));
+ const links=[],known=(m.kind!=='done'||m.beside)&&!frCalendarReloadRequired&&m.coach;
+ if(before)links.push(link('Trotzdem '+before,before+' anyway',()=>frWorkoutOpen(m.planned,{date:m.today})));
+ if(known&&(m.coach.adapt||before))links.push(link('Woche anpassen','Adjust the week',frWeekOpen));
  if(m.kind==='planned'||m.kind==='suggested'){
-  if(!m.instead)links.push(link('Weniger Zeit','Less time',()=>frWorkoutOpen(m.workout,{date:m.kind==='planned'?m.today:undefined,panel:'shorter'})));
+  links.push(link('Weniger Zeit','Less time',()=>frWorkoutOpen(m.workout,{date:m.kind==='planned'?m.today:undefined,panel:'shorter'})));
   links.push(link('Andere Einheit','Other session',()=>frWorkoutsFor(m.today)));
-  if(!m.coach?.adapt)links.push(link('Müde oder krank?','Tired or ill?',frWeekOpen));
+  if(!m.coach?.adapt)links.push(link('Nicht fit?','Tired or ill?',frWeekOpen));
  }else if(m.kind==='open')links.push(link('Woche planen','Plan the week',()=>frTodayPlanWeek()));
- links.push(link('Frei fahren','Free ride',frFreeRide));
+ // With a session on the table, a free ride waits one step further, among the workouts.
+ if(m.kind!=='pause'&&!m.beside&&(!m.workout||m.kind==='done'))links.push(link('Frei fahren','Free ride',frFreeRide));
  $('todayLinks').replaceChildren(...links);
  $('todayWeek').replaceChildren(frUiWeek(monday(m.today),{onpick:frPlanOpen}));
 }
@@ -11651,10 +12259,11 @@ function frTodayPlanWeek(){frPlannerOpen();}
 $('todayGo').onclick=()=>{
  if(frFirstVisit())return frSetupOpen();
  const m=frTodayModel();
- if(m.kind==='done')return goWorkspace('history');
+ if(m.kind==='done')return frRideOpen(m.ride.head);
  if(m.kind==='rest')return goWorkspace('calendar');
+ if(m.kind==='pause')return void frPlanWrite(DATA.days.filter(d=>d.date!==m.today),frLang('Heute ist frei.','Today is free.'));
  if(!m.workout)return frWorkoutsFor(m.today);
- frTodaySelect(m);goWorkspace('live');
+ frMove(()=>{if(m.kind==='instead')return frUiStart(m.workout.id,{date:m.today,key:m.planned.id});frTodaySelect(m);goWorkspace('live');},[$('todayField'),$('todayHill')],[$('rideView'),$('rideHill')]);
 };
 document.addEventListener('freeride:coach',frPaintToday);
 // Plan: the month as a chart and one day beside it. Every change to the calendar goes through frPlanWrite.
@@ -11662,6 +12271,8 @@ let frPlanMove=null,frPlanFormOpen=false;
 const frPlanEntry=date=>DATA.days.find(d=>d.date===date)||null;
 const frPlanWorkout=date=>byId.get(frPlanEntry(date)?.key)||null;
 const frPlanRidden=date=>frCalendarEvidenceCurrent()&&marks.has(date);
+// The ride a day without a session stands for: a recorded one, or an imported or spontaneous one.
+const frPlanFree=date=>frPlanWorkout(date)?null:frUiDayRide(date);
 function frPlanConflict(date,w){return !!w&&!frPlanRidden(date)&&date>=frUiToday()&&(isBlocked(date)||w.duration/60>dayLimit(date));}
 // Writes the calendar and offers one step back while nothing else has changed it.
 // restore: puts back whatever else was saved together with this calendar change.
@@ -11738,19 +12349,19 @@ function frPlanFacts(date,w){
  else if(isBlocked(date))facts.push(frLang('keine Radzeit','no cycling time'));
  const ride=frUiDayRide(date);
  facts.push(w?frUiLabel(w):ride?frRideName(ride.head):frLang('keine Einheit','no session'));
- if(frPlanRidden(date))facts.push(frLang('gefahren','ridden'));
+ if(frPlanRidden(date)||!w&&ride)facts.push(frLang('gefahren','ridden'));
  if(frPlanConflict(date,w))facts.push(frLang('passt nicht in deine Zeit','does not fit your time'));
  for(const a of info.other||[])facts.push(frCalendarActivityText(a,true));
  return facts.join(', ');
 }
 function frPlanCell(date,longest){
  const w=frPlanWorkout(date),info=dayInfo(date),today=frUiToday(),ridden=frPlanRidden(date);
- const ride=w||!ridden?null:frUiDayRide(date),seconds=w?w.duration:ride?.seconds||0;
- const block=frUiEl('span',{class:'day-block'+(w?'':ridden?'':' none')+(ridden?' ridden':'')+(frPlanConflict(date,w)?' conflict':''),data:{tone:ride?frRideToneOf(ride.head,ride.head.stats||{}):frUiWorkoutTone(w)}});
+ const ride=frPlanFree(date),seconds=w?w.duration:ride?.seconds||0;
+ const block=frUiEl('span',{class:'day-block'+(w||ridden||ride?'':' none')+(ridden||ride?' ridden':'')+(frPlanConflict(date,w)?' conflict':''),data:{tone:ride?frRideToneOf(ride.head,ride.head.stats||{}):frUiWorkoutTone(w)}});
  if(seconds)block.style.setProperty('--fill',Math.min(1,Math.max(.12,seconds/longest)).toFixed(3));
  const text=frUiEl('span',{class:'day-text'});
  if(w)text.append(frUiTitle(w),frUiEl('span',{text:frUiMinutes(w)}));
- else if(ride)text.append(frRideName(ride.head),frUiEl('span',{text:frRideHours(ride.seconds)}));
+ else if(ride)text.append(frRideName(ride.head),frUiEl('span',{text:frUiDuration(ride.seconds)}));
  else if(info.kind&&info.kind!=='limited')text.append(frUiEl('span',{text:localizedText(kindLabel(info.kind))}));
  else if(info.other?.length)text.append(frUiEl('span',{text:info.other.map(a=>frCalendarActivityText(a)).join(', ')}));
  return frUiEl('button',{type:'button',class:'day'+(date.slice(0,7)!==dayISO(month).slice(0,7)?' outside':'')+(frPlanMove===date?' lift':''),
@@ -11769,7 +12380,7 @@ function frPlanMonth(){
  for(let i=0;i<weeks;i++){
   const week=dates.slice(i*7,i*7+7);
   nodes.push(...week.map(d=>frPlanCell(d,longest)),
-   frUiEl('span',{class:'month-week',text:frPlanHours(week.reduce((n,d)=>n+(frPlanWorkout(d)?.duration||0)/60,0))}));
+   frUiEl('span',{class:'month-week',text:frPlanHours(week.reduce((n,d)=>n+(frPlanWorkout(d)?.duration??frPlanFree(d)?.total??0)/60,0))}));
  }
  const grid=$('calendarGrid'),focused=grid.contains(document.activeElement)?document.activeElement.dataset.date:null;
  grid.classList.toggle('moving',!!frPlanMove);
@@ -11827,7 +12438,7 @@ function frPlanActivities(date){
  }},sport,minutes,effort,frUiEl('button',{type:'submit',text:frLang('Hinzufügen','Add')}))];
 }
 function frPlanDay(){
- const date=chosenDate,today=frUiToday(),w=frPlanWorkout(date),ridden=frPlanRidden(date),past=date<today;
+ const date=chosenDate,today=frUiToday(),w=frPlanWorkout(date),ridden=frPlanRidden(date),free=frPlanFree(date),past=date<today;
  const host=$('planDay'),nodes=[];
  const link=(de,en,run)=>frUiEl('button',{type:'button',text:frLang(de,en),onclick:run,disabled:frCalendarReloadRequired});
  const head=[frUiEl('p',{class:'plan-date',text:date===today?frLang('Heute','Today')+', '+frUiDate(date,{day:'numeric',month:'long'}):frUiDate(date,{weekday:'long',day:'numeric',month:'long'})})];
@@ -11840,28 +12451,38 @@ function frPlanDay(){
   return;
  }
  const info=dayInfo(date),status=info.kind&&info.kind!=='limited'?localizedText(kindLabel(info.kind)):isBlocked(date)?frLang('Keine Radzeit','No cycling time'):'';
- const title=w?[frUiTitle(w),frUiShape(w)&&frUiEl('span',{class:'shape',text:' '+frUiShape(w)})]:[ridden?(frUiDayRide(date)?frRideName(frUiDayRide(date).head):frLang('Gefahren','Ridden')):status||frLang('Noch frei','Nothing planned')];
+ const title=w?[frUiTitle(w),frUiShape(w)&&frUiEl('span',{class:'shape',text:' '+frUiShape(w)})]:[free?frRideName(free.head):ridden?frLang('Gefahren','Ridden'):status||frLang('Noch frei','Nothing planned')];
  nodes.push(frUiEl('div',{},...head,frUiEl('h2',{},...title.filter(Boolean))));
- if(w){
-  const tile=frUiEl('button',{type:'button',class:'plan-tile',data:{tone:frUiWorkoutTone(w)},'aria-label':frLang('Einheit ansehen','View session'),onclick:()=>frWorkoutOpen(w,{date})},frUiHillMark(w));
-  if(ridden)tile.append(frUiEl('span',{class:'disc','aria-hidden':'true'}));
+ // What was ridden is shown as ridden, a planned session as planned. A ride beside the session stands in the list below.
+ const ride=frUiDayRide(date),beside=w&&ride?.free?ride:null,open=date===today&&!frUiDayDone(date),shown=beside||w&&open?null:ride;
+ let picture=[null,null];
+ if(w||shown){
+  const tile=shown?frUiEl('button',{type:'button',class:'plan-tile',data:{tone:frRideToneOf(shown.head,shown.head.stats||{})},'aria-label':frLang('Fahrt ansehen','View ride'),onclick:()=>frRideSheetMotion.from(picture,()=>frRideOpen(shown.head))},frUiHillMark(frRideShape(shown.head)),frUiEl('span',{class:'disc','aria-hidden':'true'})):
+   frUiEl('button',{type:'button',class:'plan-tile',data:{tone:frUiWorkoutTone(w)},'aria-label':frLang('Einheit ansehen','View session'),onclick:()=>frWorkoutSheet.from(picture,()=>frWorkoutOpen(w,{date}))},frUiHillMark(w));
+  picture=[tile,tile.firstChild];
   nodes.push(tile);
-  const facts=[frUiMinutes(w),ridden?frCalendarRecordingLabel(marks.get(date)):''].filter(Boolean).join(' · ');
-  if(frPlanConflict(date,w))nodes.push(frUiEl('p',{class:'muted',text:frLang('Dauert ','Takes ')+frUiMinutes(w)+frLang('. Du hast an diesem Tag ','. You have ')+(isBlocked(date)?frLang('keine Radzeit eingetragen.','no cycling time that day.'):dayLimit(date)+frLang(' min.',' min that day.'))}));
-  else if(ridden||past)nodes.push(frUiEl('p',{class:'muted',text:facts}));
+  if(!w)nodes.push(frUiEl('p',{class:'muted',text:frUiDuration(shown.seconds)}));
+  else if(frPlanConflict(date,w))nodes.push(frUiEl('p',{class:'muted',text:frLang('Dauert ','Takes ')+frUiMinutes(w)+frLang('. Du hast an diesem Tag ','. You have ')+(isBlocked(date)?frLang('keine Radzeit eingetragen.','no cycling time that day.'):dayLimit(date)+frLang(' min.',' min that day.'))}));
+  else if(ridden||past){
+   const planned=frUiMinutes(w);
+   nodes.push(frUiEl('p',{class:'muted',text:!ride||beside?planned+(frCalendarEvidenceCurrent()?frLang(' geplant, keine Fahrt dazu aufgezeichnet',' planned, no ride recorded for it'):''):
+    frUiDuration(ride.seconds)+(ride.share>=.95?'':frLang(' von geplanten ',' of the planned ')+planned)}));
+  }
   else nodes.push(frUiEl('p',{class:'muted',text:frTodayPurpose(w)}));
  }
- if(date===today&&w&&!frUiDayDone(date))nodes.push(frUiEl('button',{type:'button',class:'primary',onclick:()=>frUiStart(date),disabled:locked()},
+ if(date===today&&w&&!frUiDayDone(date))nodes.push(frUiEl('button',{type:'button',class:'primary',onclick:()=>frMove(()=>frUiStart(date),picture,[$('rideView'),$('rideHill')]),disabled:locked()},
   frUiEl('span',{text:frLang('Losfahren','Ride')}),frUiEl('span',{class:'num',text:frUiMinutes(w)})));
- else if(!w&&!past&&!ridden)nodes.push(frUiEl('button',{type:'button',class:'primary',onclick:()=>frWorkoutsFor(date)},frUiEl('span',{text:frLang('Einheit wählen','Choose a session')})));
- const rideHead=ridden&&frUiDayRide(date)?.head;
- if(rideHead)nodes.push(frUiEl('div',{class:'links'},link('Fahrt ansehen','View ride',()=>frRideOpen(rideHead))));
+ else if(!w&&!past&&!ridden&&!free)nodes.push(frUiEl('button',{type:'button',class:'primary',onclick:()=>frWorkoutsFor(date)},frUiEl('span',{text:frLang('Einheit wählen','Choose a session')})));
+ const besideRow=beside?[frUiEl('button',{type:'button',class:'list-row',onclick:()=>frRideOpen(beside.head)},
+  frUiEl('strong',{text:frLang('Außerdem gefahren','Also ridden')}),frUiEl('span',{class:'value',text:frRideName(beside.head)+', '+frUiDuration(beside.seconds)}))]:[];
+ if(ride&&!shown&&!beside)nodes.push(frUiEl('div',{class:'links'},link('Fahrt ansehen','View ride',()=>frRideOpen(ride.head))));
  if(w&&!past&&!ridden)nodes.push(frUiEl('div',{class:'links'},
   link('Verschieben','Move',()=>{frPlanMove=date;renderCalendar();}),
   link('Tauschen','Replace',()=>frWorkoutsFor(date)),
   link('Entfernen','Remove',()=>frPlanWrite(DATA.days.filter(d=>d.date!==date),frUiTitle(w)+frLang(' entfernt.',' removed.')))));
- if(!past)nodes.push(frUiEl('div',{class:'list'},frPlanTimeRow(date),...frPlanActivities(date)));
- else if(info.other?.length)nodes.push(frUiEl('p',{class:'muted',text:info.other.map(a=>frCalendarActivityText(a,true)).join(', ')}));
+ if(!past)nodes.push(frUiEl('div',{class:'list'},...besideRow,frPlanTimeRow(date),...frPlanActivities(date)));
+ else if(beside)nodes.push(frUiEl('div',{class:'list'},...besideRow));
+ if(past&&info.other?.length)nodes.push(frUiEl('p',{class:'muted',text:info.other.map(a=>frCalendarActivityText(a,true)).join(', ')}));
  host.replaceChildren(...nodes);
 }
 function frPaintPlan(){
@@ -11871,13 +12492,31 @@ function frPaintPlan(){
  frUiText($('planYear'),String(month.getFullYear()));
  frPlanSeason();frPlanMonth();frPlanDay();
 }
+function frPlanTurn(step){
+ month=new Date(month.getFullYear(),month.getMonth()+step,1,12);
+ frPaintPlan();
+ for(const id of ['planTitle','calendarGrid'])frSlide($(id),step);
+}
 for(const [id,icon,de,en,step] of [['prevMonth','back','Vorheriger Monat','Previous month',-1],['nextMonth','chevron','Nächster Monat','Next month',1]]){
  $(id).append(frUiIcon(icon));
- $(id).onclick=()=>{month=new Date(month.getFullYear(),month.getMonth()+step,1,12);frPaintPlan();};
+ $(id).onclick=()=>frPlanTurn(step);
  $(id).dataset.label=de+'|'+en;
 }
 $('planNow').onclick=()=>frPlanOpen(frUiToday());
 $('rangeActions').onclick=()=>{if(!locked())openRange(chosenDate,chosenDate);};
+// Touch: swipe across the month to turn it.
+{
+ const grid=$('calendarGrid');
+ let start=null;
+ grid.addEventListener('pointerdown',event=>{start=event.pointerType==='mouse'?null:{id:event.pointerId,x:event.clientX,y:event.clientY};});
+ grid.addEventListener('pointercancel',()=>{start=null;});
+ grid.addEventListener('pointerup',event=>{
+  if(event.pointerId!==start?.id)return;
+  const across=event.clientX-start.x,down=event.clientY-start.y;
+  start=null;
+  if(Math.abs(across)>48&&Math.abs(across)>2*Math.abs(down))frPlanTurn(across<0?1:-1);
+ });
+}
 // Mouse: drag a planned session to another day, or drag across empty days to mark time away. Touch uses the buttons.
 {
  const grid=$('calendarGrid');
@@ -11983,17 +12622,23 @@ function frPlannerFields(){
  const event=frPlannerEventMode();
  for(const id of ['planEventDateLabel','planEventKindLabel','planEventNameLabel'])$(id).hidden=!event;
 }
+// Before the first plan, the usual week of the stored rides replaces the fixed defaults.
+function frPlannerHabits(){
+ const untouched=!DATA.days.length&&['hours','recent','experience','hard','availability'].every(key=>frSameValue(planExtra[key],FR_PLAN_DEFAULTS[key]));
+ return untouched?frCachedHistoryStart()?.habits??null:null;
+}
 function frPlannerOpen(){
  if(rideControlsNeeded()||locked()||frImportBusy)return;
- const event=frCoachMainEvent(),soon=plusDays(frUiToday(),1);
+ const event=frCoachMainEvent(),soon=plusDays(frUiToday(),1),habits=frPlannerHabits(),usual=habits||planExtra;
  $('planGoal').value=event?'event':planExtra.goal==='next'?'balanced':planExtra.goal;
  $('planEventDate').min=soon;
  $('planEventDate').value=event?.date??'';$('planEventKind').value=event?.kind??'endurance';$('planEventName').value=event?.name??'';
- $('weekHours').value=planExtra.hours;$('recentHours').value=planExtra.recent;$('experience').value=planExtra.experience;$('hardMax').value=planExtra.hard;
+ $('weekHours').value=usual.hours;$('recentHours').value=usual.recent;$('experience').value=usual.experience;$('hardMax').value=usual.hard;
+ $('planSource').hidden=!habits;
  // With enough recorded training nobody has to estimate it.
  $('recentHoursLabel').hidden=new Set(frCachedRideDigests().filter(r=>!r.demo&&r.date>=plusDays(frUiToday(),-42)).map(r=>r.date)).size>=6;
  $('availability').replaceChildren(...Array.from({length:7},(_,i)=>frUiEl('label',{},frPlannerDay(plusDays('2024-01-01',i)),
-  frUiEl('input',{id:'avail'+i,type:'number',min:0,max:10,step:.25,inputmode:'decimal',value:String(planExtra.availability[i]??0)}))));
+  frUiEl('input',{id:'avail'+i,type:'number',min:0,max:10,step:.25,inputmode:'decimal',value:String(usual.availability[i]??0)}))));
  $('planKeep').checked=true;$('planKeepLabel').hidden=true;
  $('planPreview').replaceChildren();frUiText($('plannerStatus'),'');
  frPlannerFields();
@@ -12139,7 +12784,7 @@ let frGalleryPaint=0,frGalleryKind=null,frGalleryRest=[];
 const frOwnWorkouts=()=>Object.values(DATA.workouts);
 function frWorkoutTile(w,{done=false}={}){
  const shape=frUiShape(w);
- return frUiEl('button',{type:'button',class:'tile',data:{tone:frUiWorkoutTone(w),workoutId:w.id},'aria-label':frUiLabel(w)+(done?', '+frLang('geschafft','done'):''),onclick:()=>frWorkoutOpen(w)},
+ return frUiEl('button',{type:'button',class:'tile',data:{tone:frUiWorkoutTone(w),workoutId:w.id},'aria-label':frUiLabel(w)+(done?', '+frLang('geschafft','done'):''),onclick:event=>frWorkoutSheet.from([event.currentTarget,event.currentTarget.querySelector('.hill-mark')],()=>frWorkoutOpen(w))},
   frUiHillMark(w),frUiEl('span',{class:'tile-copy'},frUiTitle(w),shape&&frUiEl('span',{class:'shape',text:shape})),
   frUiEl('span',{class:'tile-min',text:frUiMinutes(w)}),done&&frUiEl('span',{class:'disc','aria-hidden':'true'}));
 }
@@ -12231,8 +12876,8 @@ function frPaintWorkouts(){
  if(overview){
   // The first screen appears at once, the rest a moment later.
   const [first,...rest]=frGalleryOverview(),paint=++frGalleryPaint;
-  host.replaceChildren(first());
-  requestAnimationFrame(()=>setTimeout(()=>{if(paint===frGalleryPaint)host.append(...rest.map(build=>build()),frGalleryCreate());}));
+  host.replaceChildren(frGalleryOwnWay(),first());
+  requestAnimationFrame(()=>setTimeout(()=>{if(paint===frGalleryPaint)host.append(...rest.map(build=>build()));}));
   return;
  }
  frGalleryPaint++;
@@ -12241,6 +12886,13 @@ function frPaintWorkouts(){
  host.replaceChildren(matches.length?frUiEl('div',{class:'tiles',id:'workoutTiles'},...matches.slice(0,24).map(w=>frWorkoutTile(w,{done:!!planExtra.seriesDone?.[w.id]}))):
   frUiEl('p',{class:'empty-note',text:frLang('Dazu passt kein Workout. Versuche einen anderen Begriff oder eine andere Dauer.','No workout matches. Try another word or duration.')}),
   ...(frGalleryKind==='own'?[frGalleryCreate()]:[]));
+}
+// For everyone who does not want to choose from the gallery.
+function frGalleryOwnWay(){
+ const links=frGalleryCreate();
+ if(!frPlanTarget)links.prepend(frUiEl('button',{type:'button',text:frLang('Frei fahren','Free ride'),onclick:frFreeRide}));
+ links.classList.add('own-way');
+ return links;
 }
 function frGalleryCreate(){
  return frUiEl('div',{class:'links'},frUiEl('button',{type:'button',id:'newWorkout',text:frLang('Eigenes Workout erstellen','Create your own workout'),onclick:()=>frEditorOpen(null)}));
@@ -12300,6 +12952,7 @@ function frWorkoutScience(w){
 
 // The sheet. context: {date} when opened from the plan, {original} after choosing something shorter.
 let frSheet=null,frSheetHill=null;
+const frWorkoutSheet=frPictureSheet($('workoutDialog'),$('workoutField'),$('workoutSheetHill'));
 function frWorkoutOpen(w,context={}){
  if(!w)return;
  frSheet={w,...context,panel:context.panel||null};
@@ -12332,7 +12985,7 @@ function frPaintSheet(){
  // Foot: one clear action, the rest as quiet words.
  const target=frPlanTarget,go=(label,run)=>frUiEl('button',{type:'button',class:'primary',id:'workoutGo',disabled:locked(),onclick:run},frUiEl('span',{text:label}),frUiEl('span',{text:frUiMinutes(w)}));
  const toggle=(name,de,en)=>frUiEl('button',{type:'button',text:frLang(de,en),'aria-pressed':String(panel===name),onclick:()=>{frSheet.panel=panel===name?null:name;frPaintSheet();$('workoutSheetScroll').scrollTop=0;}});
- const ride=()=>{$('workoutDialog').close();if(original&&date)frUiStart(w.id,{date,key:original.id});else frUiStart(date&&!original?date:w.id);};
+ const ride=()=>frMove(()=>{$('workoutDialog').close();if(original&&date)frUiStart(w.id,{date,key:original.id});else frUiStart(date&&!original?date:w.id);},frWorkoutSheet.picture,[$('rideView'),$('rideHill')]);
  const links=[];
  let primary;
  if(target&&!w.type){
@@ -12400,8 +13053,7 @@ async function frWorkoutDelete(w){
  hill.addEventListener('pointerleave',()=>{if(frSheet){frSheetHill.show(frSheet.w,0);frUiText($('workoutSheetRead'),frUiMinutes(frSheet.w));}});
 }
 $('workoutSheetClose').append(frUiIcon('close'));
-$('workoutSheetClose').onclick=()=>$('workoutDialog').close();
-$('workoutDialog').addEventListener('click',event=>{if(event.target===$('workoutDialog'))$('workoutDialog').close();});
+$('workoutSheetClose').onclick=frWorkoutSheet.close;
 
 function frSeriesOpen(s){
  const steps=s.ids.map(id=>byId.get(id)).filter(Boolean),host=$('seriesDialogBody');
@@ -12510,6 +13162,56 @@ $('editorSave').onclick=()=>{
   $('workoutEditor').close();frPaintWorkouts();frWorkoutOpen(w);
  }catch(e){frUiText($('editorStatus'),e.message);}
 };
+// Plays the tones of 04-ride-tones.js at the right moment. Nothing here touches the ride or the trainer.
+const FR_TONE_KEY='freeride-tones';
+const FR_TONE_NOTES={tick:[[880,0,.07]],up:[[1174.7,0,.42]],down:[[587.3,0,.42]],end:[[587.3,0,.2],[880,.16,.2],[1174.7,.32,.6]]};
+let frToneContext=null,frTonesPlanned={step:null,nodes:[]};
+const frTonesOn=()=>{try{return localStorage.getItem(FR_TONE_KEY)!=='off';}catch{return true;}};
+// Browsers only allow sound after a tap. Starting the ride is that tap.
+function frToneReady(){
+ if(!frTonesOn())return null;
+ try{
+  frToneContext??=new (window.AudioContext||window.webkitAudioContext)();
+  if(frToneContext.state!=='running')void frToneContext.resume().catch(()=>{});
+ }catch{frToneContext=null;}
+ return frToneContext;
+}
+function frTonePlay(kind,wait=0){
+ const audio=frToneContext;
+ if(!audio)return [];
+ return FR_TONE_NOTES[kind].map(([pitch,after,length])=>{
+  const at=audio.currentTime+wait+after,tone=audio.createOscillator(),level=audio.createGain();
+  tone.type='sine';tone.frequency.value=pitch;
+  level.gain.setValueAtTime(0,at);
+  level.gain.linearRampToValueAtTime(.22,at+.008);
+  level.gain.exponentialRampToValueAtTime(.0008,at+length);
+  tone.connect(level).connect(audio.destination);
+  tone.start(at);tone.stop(at+length+.02);
+  return {tone,at};
+ });
+}
+// Pausing, skipping and finishing take back what has not sounded yet.
+function frTonesCancel(){
+ for(const {tone,at} of frTonesPlanned.nodes)if(at>frToneContext.currentTime+.05)try{tone.stop();tone.disconnect();}catch{}
+ frTonesPlanned={step:null,nodes:[]};
+}
+frOnRideState(s=>{
+ if(s.phase!=='running'||!workout||!frToneContext){if(frTonesPlanned.nodes.length)frTonesCancel();return;}
+ const step=at(s.elapsed),block=workout.blocks[step.i],next=workout.blocks[step.i+1],key=sessionId+' '+step.i+' '+workout.blocks.length+' '+total();
+ // The ride counts in whole seconds. Between two of them the clock runs on.
+ const left=step.left-Math.max(0,Math.min(1,(performance.now()-lastTick)/1000));
+ if(frTonesPlanned.step===key||left>FR_TONE_TICKS+.5||workout.id==='FREE-RIDE')return;
+ if(frTonesPlanned.nodes.some(n=>n.at>frToneContext.currentTime+1.2))frTonesCancel();
+ if(!frTonesOn()){frTonesPlanned={step:key,nodes:[]};return;}
+ frTonesPlanned={step:key,nodes:frRideTones({seconds:block[0],from:block[2],to:next?.[1]??null,next:!!next})
+  .filter(tone=>tone.left<=left+.05).flatMap(tone=>frTonePlay(tone.kind,Math.max(0,left-tone.left)))};
+});
+$('start').addEventListener('click',frToneReady);
+$('rideTones').checked=frTonesOn();
+$('rideTones').onchange=()=>{
+ try{localStorage.setItem(FR_TONE_KEY,$('rideTones').checked?'on':'off');}catch{}
+ if($('rideTones').checked&&frToneReady())frTonePlay('up',.05);
+};
 // The ride screen. It shows the state of the ride and forwards taps; it never decides about the trainer.
 let frRideShown='',frRideResultAnyway=false;
 function frUiRide(){
@@ -12520,6 +13222,8 @@ function frUiRide(){
  return s;
 }
 let frRideHill=null,frRideTrace=null;
+// Minutes and seconds without a leading zero: 8:58.
+const frRideTime=seconds=>fmt(seconds).replace(/^0(?=\d)/,'');
 const frRideWatts=v=>v===null?frLang('frei','free'):String(Math.round(v));
 // Measured power over the profile. Columns keep it light even after four hours.
 function frRidePaintTrace(){
@@ -12616,15 +13320,19 @@ function frPaintRidePrep(s){
 }
 function frPaintRideNumbers(s){
  const a=at(s.elapsed),free=workout.id==='FREE-RIDE',next=workout.blocks[a.i+1];
- frUiText($('rideClock'),free?fmt(s.elapsed):fmt(s.elapsed)+' / '+fmt(total()));
+ frUiText($('rideClock'),free?frRideTime(s.elapsed):frRideTime(s.elapsed)+' / '+frRideTime(total()));
  frUiText($('ridePower'),s.power===null?'–':String(Math.round(s.power)));
  // While the ride is being stopped and stored, the last target stays: nothing new is asked of the rider.
  if(s.phase!=='stopping'||s.target!==null)frUiText($('rideTarget'),frRideWatts(s.target));
- frUiText($('rideLeft'),free?fmt(s.elapsed):fmt(Math.ceil(a.left)));
+ frUiText($('rideLeft'),frRideTime(free?s.elapsed:Math.ceil(a.left)));
+ // Which effort of the session this is, and how long the next step lasts.
+ const efforts=workout.type||free?[]:frUiEfforts(workout),effort=efforts.findIndex(e=>s.elapsed>=e.start&&s.elapsed<e.start+e.seconds);
+ frUiText($('rideLeftLabel'),free?frLang('Zeit','Time'):frLang('Noch','Left')+(effort<0||efforts.length<2?'':' · '+(effort+1)+frLang(' von ',' of ')+efforts.length));
+ frUiText($('rideNextLabel'),frLang('Danach','Next')+(next?' · '+frRideTime(next[0]):''));
  frUiText($('rideHr'),s.hr===null?'–':String(Math.round(s.hr)));
  frUiText($('rideCadence'),s.cadence===null?'–':String(Math.round(s.cadence)));
  const zones=hrZones(riderProfile),z=zones.length&&s.hr!==null?zoneIndex(zones,s.hr):-1,goal=cadenceGoal();
- frUiText($('rideHrLabel'),frLang('Puls','Heart rate')+(z>=0?' · '+zones[z].code:''));
+ frUiText($('rideHrLabel'),frLang('Puls','HR')+(z>=0?' · '+zones[z].code:''));
  frUiText($('rideCadenceLabel'),frLang('Kadenz','Cadence')+(goal?' · '+goal.join('–'):''));
  const nextWatts=next?(next[1]===null?frLang('frei','free'):Math.round(target(Math.min(total()-.001,s.elapsed+a.left+.001)))+' W'):frLang('Ende','End');
  frUiText($('rideNext'),nextWatts);
@@ -12636,29 +13344,22 @@ function frPaintRideNumbers(s){
  $('rampEnd').hidden=!(workout.type&&!free&&(active||paused)&&!testRecovery&&s.elapsed>=workout.window?.[0]&&s.elapsed<workout.window?.[1]);
  frRidePaintTrace();
 }
-function frRideTotals(list){
- let work=0,n=0,hr=0,hn=0,cad=0,cn=0;
- for(const r of list){if(Number.isFinite(r.power)){work+=r.power;n++;}if(Number.isFinite(r.hr)){hr+=r.hr;hn++;}if(Number.isFinite(r.cadence)&&r.cadence>0){cad+=r.cadence;cn++;}}
- return {seconds:list.at(-1)?.elapsed||0,power:n?work/n:null,kj:n?work/1000:null,hr:hn?hr/hn:null,cadence:cn?cad/cn:null};
-}
 const FR_RPE=[['easy','Leicht','Easy'],['moderate','Moderat','Moderate'],['hard','Anstrengend','Hard'],['veryhard','Sehr anstrengend','Very hard'],['failed','Nicht geschafft','Could not finish']];
 function frPaintResult(){
- const s=frRideTotals(rows),planned=total(),complete=s.seconds>=planned*.95||workout.id==='FREE-RIDE';
+ const a=frAnalyzeSession({rows,ftp:sessionFTP}),free=workout.id==='FREE-RIDE',complete=free||a.duration>=total()*.95,ftp=sessionFTP||riderProfile?.ftp||200;
  frUiText($('rideResultTitle'),demo?frLang('Demo beendet','Demo finished'):complete?frLang('Geschafft','Done'):frLang('Fahrt beendet','Ride finished'));
- const host=$('rideResultHill');
- $('rideResultField').dataset.tone=frUiWorkoutTone(workout);
- const hill=host.frHill??=(()=>{const h=new FrHill(host,{radius:15});h.trace=frUiSvg('path',{class:'hill-trace'});h.svg.append(h.trace);return h;})();
- hill.show(workout,Math.min(1,s.seconds/Math.max(1,planned)));
- const keep=frRideHill;
- if(keep){frRideHill=hill;frRideTrace=null;frRidePaintTrace();frRideHill=keep;frRideTrace=null;}
+ // The picture is the ride as it was ridden, up to where it ended.
+ $('rideResultField').dataset.tone=free?frUiTone(a.np===null?null:a.np/ftp)||1:frUiWorkoutTone(workout);
+ const hill=$('rideResultHill').frHill??=new FrHill($('rideResultHill'),{radius:15});
+ hill.show(rows.length?frRideLandscape(frRideOutline(rows,220),Math.max(1,a.duration),ftp):workout,rows.length?1:0);
  frUiText($('rideResultText'),frUiTitle(workout)+(frUiShape(workout)?' '+frUiShape(workout).replaceAll(' ','\u00a0'):''));
- $('rideResultFacts').replaceChildren(...[[frLang('Zeit','Time'),frStepTime(Math.round(s.seconds/60)*60||s.seconds)],[frLang('Leistung','Power'),s.power===null?'–':Math.round(s.power)+' W'],[frLang('Arbeit','Work'),s.kj===null?'–':frUiNumber(s.kj)+' kJ'],[frLang('Puls','Heart rate'),s.hr===null?'–':String(Math.round(s.hr))],[frLang('Kadenz','Cadence'),s.cadence===null?'–':String(Math.round(s.cadence))]]
-  .map(([k,v])=>frUiEl('div',{},frUiEl('dt',{text:k}),frUiEl('dd',{text:v}))));
+ $('rideResultFacts').replaceChildren(...frRideFacts(a));
  $('feedbackPanel').hidden=demo||!rows.length;
  frUiText($('feedbackMessage'),'');
  frPaintFeedback();
  frPaintDebrief();
- for(const id of ['fit','tcx','csv','jsonExport'])$(id).disabled=!rows.length;
+ $('rideShare').hidden=demo;
+ for(const id of ['rideShare','fit','tcx','csv','jsonExport'])$(id).disabled=!rows.length;
 }
 function frPaintFeedback(){
  const chosen=planExtra.feedback?.[sessionId]?.value;
@@ -12666,7 +13367,7 @@ function frPaintFeedback(){
 }
 $('rideBack').append(frUiIcon('back'));
 $('liveMinus').append(frUiIcon('minus'));$('livePlus').append(frUiIcon('plus'));
-$('rideBack').onclick=()=>{if(!rideControlsNeeded())goWorkspace('today');};
+$('rideBack').onclick=()=>{if(!rideControlsNeeded())frMove(()=>goWorkspace('today'),[$('rideView'),$('rideHill')],[$('todayField'),$('todayHill')]);};
 $('rideResultAnyway').onclick=()=>{frRideResultAnyway=true;frPaintRide();};
 $('rideDevices').onclick=()=>frDevicesOpen();
 // Without Bluetooth in this browser the same button leads to the way that works.
@@ -12739,7 +13440,7 @@ const frTrendKnown=p=>Number.isFinite(p.ftp)&&['high','medium'].includes(p.grade
 function frTrendChartSpec(profile){
  const from=profile.trend.findIndex(frTrendKnown);
  const trend=profile.trend.slice(from).map(p=>({at:Date.parse(p.date),date:p.date,ftp:frTrendKnown(p)?p.ftp:null,low:frChartFinite(p.low),high:frChartFinite(p.high)}));
- const known=trend.filter(p=>p.ftp!==null),set=frChartFinite(riderProfile?.ftp);
+ const known=trend.filter(p=>p.ftp!==null),set=frChartFinite(frStatedProfile()?.ftp);
  const values=[...known.flatMap(p=>[p.ftp,p.low??p.ftp,p.high??p.ftp]),...(set?[set]:[])];
  const month=(iso,year)=>frUiDate(iso,{month:'short',...(year?{year:'2-digit'}:{})}),step=Math.max(1,Math.ceil((trend.length-1)/4));
  const range=p=>p.low!==null&&p.high!==null&&p.high>p.low?frUiNumber(p.low)+' '+frLang('bis','to')+' '+frUiNumber(p.high)+' W':'';
@@ -12765,6 +13466,9 @@ function frPaintFormCharts(profile){
  $('formCharts').hidden=!curve&&!trend;
  $('formCurve').hidden=!curve;$('formTrend').hidden=!trend;
  if(curve)(frPowerChart??=new FrChart($('formCurveChart'),'')).show(frPowerChartSpec(profile));
+ // More than a year of rides: the heading leads on to all of them.
+ const title=frLang('FTP im Verlauf','FTP over time');
+ $('formTrendTitle').replaceChildren((profile?.trend||[]).length>12?frUiEl('button',{type:'button',onclick:()=>void frReviewOpen(FR_REVIEW_ALL)},title,frUiIcon('chevron')):title);
  if(trend)(frTrendChart??=new FrChart($('formTrendChart'),'')).show(frTrendChartSpec(profile));
 }
 // Form: what you have ridden and what it shows. Reads the archive and never changes a ride.
@@ -12775,20 +13479,24 @@ function frRideName(s){
  const w=frRideWorkout(s);
  return w?frUiTitle(w):s.workoutId==='FREE-RIDE'?frLang('Freie Fahrt','Free ride'):s.name;
 }
-// The ridden power as a landscape, drawn like a workout. Missing readings stay flat.
+// The ridden power as a landscape, drawn like a workout: a line from reading to reading. Missing readings stay flat.
 function frRideLandscape(watts,seconds,ftp){
- return {id:'ridden',duration:seconds,blocks:watts.map(v=>{const share=(v??0)/ftp;return [seconds/watts.length,share,share];})};
+ const share=watts.map(v=>(v??0)/ftp),steps=Math.max(1,share.length-1);
+ return {id:'ridden',duration:seconds,blocks:Array.from({length:steps},(_,i)=>[seconds/steps,share[i],share[i+1]??share[i]])};
 }
 const frRideShape=s=>frRideLandscape(s.stats?.outline||[0],Math.max(1,s.stats?.duration||1),frRideFtp(s));
-function frRideToneOf(s,metrics){const w=frRideWorkout(s);return w?frUiWorkoutTone(w):frUiTone(metrics.IF)||1;}
-function frRideHours(seconds){const m=Math.round(seconds/60);return m<60?m+' min':Math.floor(m/60)+':'+String(m%60).padStart(2,'0')+' h';}
+// Imported rides rarely know their FTP. Colour and silhouette then measure them against today's.
+function frRideToneOf(s,metrics){
+ const w=frRideWorkout(s),power=metrics.np??metrics.power;
+ return w?frUiWorkoutTone(w):frUiTone(metrics.IF??(power>0?power/frRideFtp(s):null))||1;
+}
 function frRideRow(s){
  const a=s.stats,w=frRideWorkout(s),shape=w?frUiShape(w):'',day=dayISO(new Date(s.created));
  const facts=[frUiDate(day,{weekday:'short',day:'numeric',month:'short'}),a.power===null?null:Math.round(a.power)+' W',s.demo?'Demo':null].filter(Boolean);
- return frUiEl('button',{type:'button',class:'ride-row',data:{tone:frRideToneOf(s,a),historyRide:s.id},onclick:()=>frRideOpen(s)},
+ return frUiEl('button',{type:'button',class:'ride-row',data:{tone:frRideToneOf(s,a),historyRide:s.id},onclick:event=>frRideSheetMotion.from([null,event.currentTarget.querySelector('.hill-mark')],()=>frRideOpen(s))},
   frUiHillMark(frRideShape(s)),
   frUiEl('span',{class:'ride-copy'},frUiEl('strong',{},frRideName(s),shape&&frUiEl('span',{class:'shape',text:' '+shape})),frUiEl('small',{text:facts.join(' · ')})),
-  frUiEl('span',{class:'ride-time num',text:frRideHours(a.duration)}));
+  frUiEl('span',{class:'ride-time num',text:frUiDuration(a.duration)}));
 }
 function frRidesMore(count){
  const host=$('historyList');
@@ -12826,7 +13534,7 @@ function frPaintFormTop(list){
  const when=frUiEl('p',{class:'eyebrow'}),time=frUiEl('p',{class:'form-big num'}),facts=frUiEl('p',{class:'muted'});
  const day=iso=>frUiDate(iso,{day:'numeric',month:'short'});
  const load=w=>!w.scoredRides?'':w.scoredRides<w.rides?', '+frUiNumber(w.tss)+' TSS '+frLang('aus ','from ')+w.scoredRides:', '+frUiNumber(w.tss)+' TSS';
- const words=(w,i)=>[i===11?frLang('Letzte 7 Tage','Last 7 days'):day(w.start)+' '+frLang('bis','to')+' '+day(plusDays(w.start,6)),frRideHours(w.seconds),
+ const words=(w,i)=>[i===11?frLang('Letzte 7 Tage','Last 7 days'):day(w.start)+' '+frLang('bis','to')+' '+day(plusDays(w.start,6)),frUiDuration(w.seconds),
   w.rides?w.rides+(w.rides===1?frLang(' Fahrt',' ride'):frLang(' Fahrten',' rides'))+load(w):frLang('Keine Fahrt','No rides')];
  const bars=weeks.map(w=>{const bar=frUiEl('span');bar.style.setProperty('--fill',(w.seconds/longest).toFixed(3));return bar;});
  let shown=-1;
@@ -12845,9 +13553,12 @@ function frPaintFormTop(list){
  show(11);
  host.replaceChildren(frFtpStatement(),frUiEl('div',{class:'form-now'},when,time,facts),slider);
  frPaintInsights(frInsightCurrent());
- if(['ftp','maxHR','lthr'].some(key=>(frInsightProfile?.inputs?.[key]??null)!==(riderProfile?.[key]??null)))frRefreshProfileSoon();
+ if(['ftp','maxHR','lthr'].some(key=>(frInsightProfile?.inputs?.[key]??null)!==(frStatedProfile()?.[key]??null)))frRefreshProfileSoon();
 }
 let frRideSheet=null,frRideSheetHill=null;
+const frRideSheetMotion=frPictureSheet($('rideDialog'),$('rideSheetField'),$('rideSheetHill'));
+$('rideSheetClose').append(frUiIcon('close'));
+$('rideSheetClose').onclick=frRideSheetMotion.close;
 function frRideOpen(s){
  if(!frArchiveViewAvailable())return;
  frRideSheet=s;frPaintRideSheet();
@@ -12864,6 +13575,12 @@ async function frRideDetail(s){
   frRideSheetHill.show(frRideLandscape(frRideOutline(rows,220),Math.max(1,s.stats.duration),frRideFtp(s)));
  }catch{}
 }
+// The same six facts after the ride and in every later look at it.
+function frRideFacts(a){
+ const value=(v,unit='')=>v===null||!Number.isFinite(v)?'–':frUiNumber(v,0)+unit;
+ return [[frLang('Zeit','Time'),frUiDuration(a.duration)],[frLang('Leistung','Power'),value(a.power,' W')],[frLang('Normalisiert','Normalized'),value(a.np,' W')],[frLang('Belastung','Load'),value(a.tss,' TSS')],[frLang('Puls','Heart rate'),value(a.hr)],[frLang('Kadenz','Cadence'),value(a.cad)]]
+  .map(([k,v])=>frUiEl('div',{},frUiEl('dt',{text:k}),frUiEl('dd',{text:v})));
+}
 function frPaintRideSheet(){
  const s=frRideSheet,a=s.stats,w=frRideWorkout(s),shape=w?frUiShape(w):'',when=new Date(s.created);
  $('rideSheetField').dataset.tone=frRideToneOf(s,a);
@@ -12871,9 +13588,7 @@ function frPaintRideSheet(){
  $('rideSheetTitle').replaceChildren(frRideName(s),shape?frUiEl('span',{class:'shape',text:shape}):'');
  frRideSheetHill??=new FrHill($('rideSheetHill'),{radius:11});
  frRideSheetHill.show(frRideShape(s));
- const value=(v,unit='',digits=0)=>v===null||!Number.isFinite(v)?'–':frUiNumber(v,digits)+unit;
- const facts=[[frLang('Zeit','Time'),frRideHours(a.duration)],[frLang('Leistung','Power'),value(a.power,' W')],[frLang('Normalisiert','Normalized'),value(a.np,' W')],[frLang('Belastung','Load'),value(a.tss,' TSS')],[frLang('Puls','Heart rate'),value(a.hr)],[frLang('Kadenz','Cadence'),value(a.cad)]];
- const nodes=[frUiEl('dl',{class:'facts'},...facts.map(([k,v])=>frUiEl('div',{},frUiEl('dt',{text:k}),frUiEl('dd',{text:v}))))];
+ const nodes=[frUiEl('dl',{class:'facts'},...frRideFacts(a))];
  if(s.testResult){
   nodes.push(frUiEl('div',{class:'test-result'})); // filled by frRideFindings
   if(!s.demo&&(s.testResult.ftp||s.testResult.lthr))nodes.push(frUiEl('button',{type:'button',text:frLang('Ins Profil übernehmen','Use in profile'),onclick:()=>{$('rideDialog').close();openProfileProposal(s.testResult);}}));
@@ -12883,7 +13598,8 @@ function frPaintRideSheet(){
  const sources=Object.entries(s.sources||{}).filter(([k,v])=>v?.name&&labels[k]);
  if(sources.length)nodes.push(frUiEl('p',{class:'muted',text:frLang('Gemessen mit ','Measured with ')+[...new Set(sources.map(([,v])=>v.name))].join(', ')+'.'}));
  $('rideSheetBody').replaceChildren(...nodes);
- const links=[frUiEl('button',{type:'button',text:'FIT',onclick:async()=>{const ride=await frArchive.ride(s.id);if(ride)dl('freeride-'+s.id+'.fit',makeFIT(ride.rows),'application/octet-stream');}})];
+ const links=[!s.demo&&frUiEl('button',{type:'button',text:frLang('Als Bild teilen','Share as a picture'),onclick:()=>void frShareRide({created:s.created,name:frRideName(s),shape:w?frUiShape(w):'',metrics:s.stats,tone:frRideToneOf(s,s.stats),land:frRideSheetHill.workout})}),
+  frUiEl('button',{type:'button',text:'FIT',onclick:async()=>{const ride=await frArchive.ride(s.id);if(ride)dl('freeride-'+s.id+'.fit',makeFIT(ride.rows),'application/octet-stream');}})];
  if(cloud.connected&&!s.demo){
   const state=s.upload?.state;
   links.push(frUiEl('button',{type:'button',disabled:syncing.has(s.id),text:state==='done'?frLang('Bei Strava öffnen','Open in Strava'):state==='pending'?frLang('Upload prüfen','Check upload'):frLang('An Strava senden','Send to Strava'),
@@ -12894,7 +13610,7 @@ function frPaintRideSheet(){
   }}));
  }
  $('rideSheetFoot').replaceChildren(frUiEl('div',{class:'links'},
-  frUiEl('span',{class:'muted',text:frLang('Exportieren','Export')}),...links,
+  ...links,
   w&&!w.type&&frUiEl('button',{type:'button',text:frLang('Noch einmal fahren','Ride again'),onclick:()=>{$('rideDialog').close();frWorkoutOpen(w);}})));
 }
 function frPaintTests(){
@@ -12909,7 +13625,8 @@ const FR_EVIDENCE={measured:['Gemessen','Measured'],estimate:['Schätzung','Esti
 const FR_GRADES={high:['hoch','high'],medium:['mittel','medium'],low:['gering','low']};
 function frInsightAct(action,text){
  if(locked())return;
- if(action.ftp||action.maxHR)openProfileProposal({ftp:action.ftp,maxHR:action.maxHR,text:frInsightWords(text)});
+ if(action.setup)frSetupOpen();
+ else if(action.ftp||action.maxHR)openProfileProposal({ftp:action.ftp,maxHR:action.maxHR,text:frInsightWords(text)});
  else frWorkoutOpen(TESTS.find(t=>t.id===action.workoutId)||byId.get(action.workoutId));
 }
 function frInsightItem({title,text,evidence,action}){
@@ -12921,11 +13638,11 @@ function frInsightItem({title,text,evidence,action}){
 const frInsightCurrent=()=>frInsightProfile??=frCachedPerformanceProfile();
 function frFtpStatement(){
  const p=frInsightCurrent(),ftp=p?.ftp,known=!!ftp&&ftp.value!==null,lower=ftp?.bound==='lower';
- const set=riderProfile?.ftp,parts=[];
+ const set=frStatedProfile()?.ftp,parts=[];
  if(known&&!lower)parts.push(ftp.low+' '+frLang('bis','to')+' '+ftp.high+' W, '+frLang('Sicherheit ','confidence ')+frLang(...FR_GRADES[ftp.grade]||FR_GRADES.low));
  if(known&&lower)parts.push(frLang('So viel belegen deine Fahrten','Proven by your rides'));
  if(known&&set)parts.push(frLang('Eingestellt: ','Set to ')+set+' W');
- if(!known)parts.push(frLang('Eingestellt. Für eine Einschätzung fehlen passende Fahrten','As set. There are no suitable rides for an estimate yet'));
+ if(!known)parts.push((set?frLang('Eingestellt. ','As set. '):'')+frLang('Für eine Einschätzung fehlen passende Fahrten','There are no suitable rides for an estimate yet'));
  return frUiEl('div',{class:'form-ftp'},
   frUiEl('p',{class:'eyebrow',text:!known?'FTP':lower?frLang('FTP, mindestens','FTP, at least'):frLang('FTP, geschätzt','FTP, estimated')}),
   frUiEl('p',{class:'form-big num',text:(known?ftp.value:set||'–')+' W'}),
@@ -12981,31 +13698,40 @@ function frPaintDebrief(){
  if(d.outcome&&!$('testResult').hidden)nodes.push(frTestValues(frTestText));
  host.replaceChildren(...nodes);
 }
-// Review of a month or a year, opened from the month above its rides: the days (or months)
-// as blocks, a few facts, what changed. Everything comes from the heads of the rides.
-let frReviewShown=null;
+// Review of a month, a year or all years, opened from the month above its rides or from the threshold in Form: the days,
+// months or years as blocks, a few facts, what changed. Everything comes from the heads of the rides.
+const FR_REVIEW_ALL='all';
+let frReviewShown=null,frReviewSpan=null;
 const frReviewMonth=(day,step=0)=>{const [y,m]=day.split('-').map(Number),at=n=>dayISO(new Date(y,n,1,12));return [at(m-1+step),plusDays(at(m+step),-1)];};
 const frReviewYear=year=>[year+'-01-01',year+'-12-31'];
 const frReviewIsYear=([from,to])=>from.slice(0,7)!==to.slice(0,7);
-const frReviewName=span=>frReviewIsYear(span)?span[0].slice(0,4):frUiDate(span[0],{month:'long',year:'numeric'});
+const frReviewName=span=>span===FR_REVIEW_ALL?frLang('Alle Jahre','All years'):frReviewIsYear(span)?span[0].slice(0,4):frUiDate(span[0],{month:'long',year:'numeric'});
 async function frReviewOpen(span){
  if(!frArchiveViewAvailable())return;
  const shown=frReviewShown={span},digests=(await frLoadRideDigests()).filter(d=>!d.demo&&d.date);
  if(frReviewShown!==shown||!frArchiveViewAvailable())return;
- const [from,to]=span,year=frReviewIsYear(span);
- const profileOn=day=>frPerformanceProfile(digests,{now:Math.min(Date.now(),Date.parse(plusDays(day,1)+'T00:00:00')),profile:riderProfile,trendSteps:1});
- const review=frTrainingReview(digests,{from,to,today:frUiToday(),before:year?profileOn(plusDays(from,-1)):null,after:profileOn(to)});
- frUiText($('reviewDate'),frLang('Rückblick','Review')+(review?.ongoing?frLang(' bis heute',' until today'):''));
+ const all=span===FR_REVIEW_ALL,before=$('reviewDialog').open?frReviewSpan:null;
+ frReviewSpan=span;
+ if(all)frReviewAll(frPerformanceYears(digests,{now:Date.now(),today:frUiToday(),profile:frStatedProfile()}));else frReviewPeriod(span,digests);
  frUiText($('reviewTitle'),frReviewName(span));
- frPaintReviewBars(review);
- $('reviewBody').replaceChildren(...frReviewNodes(review));
- $('reviewLinks').replaceChildren(...frReviewLinks(span,digests));
+ const links=frReviewLinks(span,digests);
+ $('reviewLinks').replaceChildren(...links);$('reviewLinks').parentElement.hidden=!links.length;
  if(!$('reviewDialog').open)$('reviewDialog').showModal();
  $('reviewBody').scrollTop=0;
+ if(before&&!all&&before!==FR_REVIEW_ALL&&frReviewIsYear(before)===frReviewIsYear(span)&&before[0]!==span[0])frSlide($('reviewBars'),before[0]<span[0]?1:-1);
+}
+function frReviewPeriod(span,all){
+ const digests=frPlaceRides(all,{now:Date.now(),profile:frStatedProfile()});
+ const [from,to]=span,year=frReviewIsYear(span);
+ const profileOn=day=>frPerformanceProfile(digests,{now:Math.min(Date.now(),Date.parse(plusDays(day,1)+'T00:00:00')),profile:frStatedProfile(),trendSteps:1});
+ const review=frTrainingReview(digests,{from,to,today:frUiToday(),before:year?profileOn(plusDays(from,-1)):null,after:profileOn(to)});
+ frUiText($('reviewDate'),frLang('Rückblick','Review')+(review?.ongoing?frLang(' bis heute',' until today'):''));
+ frPaintReviewBars(review);
+ $('reviewBody').replaceChildren(...frReviewNodes(review));
 }
 // Height is time on the bike, colour the intensity of the hardest ride. A month of the year opens on its own.
 function frPaintReviewBars(review){
- const host=$('reviewBars'),months=new Map();
+ const months=new Map();
  let bars=review?.days??[];
  if(review?.year){
   for(const d of bars){
@@ -13015,31 +13741,83 @@ function frPaintReviewBars(review){
   }
   bars=[...months.values()].map(m=>({...m,intensity:m.seconds?m.share/m.seconds:null}));
  }
- const top=Math.max(1,...bars.map(b=>b.seconds));
- host.classList.toggle('year',!!review?.year);
+ frReviewBlocks(bars,review?.year?b=>[frReviewMonth(b.date),frUiDate(b.date,{month:'narrow'})]:null);
+}
+// open: what a block leads to and the short name below it.
+function frReviewBlocks(bars,open){
+ const host=$('reviewBars'),top=Math.max(1,...bars.map(b=>b.seconds));
+ host.classList.toggle('year',!!open);
  host.replaceChildren(...bars.map(b=>{
   const block=frUiEl('span',{class:'review-block',data:{tone:b.seconds?frUiTone(b.intensity)||1:0}});
   block.style.setProperty('--fill',(b.seconds/top).toFixed(3));
-  if(!review.year)return block;
-  const span=frReviewMonth(b.date);
-  return frUiEl('button',{type:'button',disabled:!b.seconds,'aria-label':frReviewName(span)+', '+frRideHours(b.seconds),onclick:()=>void frReviewOpen(span)},
-   frUiEl('span',{class:'review-col'},block),frUiEl('span',{class:'review-name',text:frUiDate(b.date,{month:'narrow'})}));
+  if(!open)return block;
+  const [span,name]=open(b);
+  return frUiEl('button',{type:'button',disabled:!b.seconds,'aria-label':frReviewName(span)+', '+frUiDuration(b.seconds),onclick:()=>void frReviewOpen(span)},
+   frUiEl('span',{class:'review-col'},block),frUiEl('span',{class:'review-name',text:name}));
  }));
 }
 function frReviewNodes(review){
  if(!review)return [frUiEl('p',{class:'muted',text:frLang('In diesem Zeitraum gibt es keine Fahrt.','There is no ride in this period.')})];
  const f=review.facts,weeks=Math.max(1,review.days.filter(d=>d.date<=frUiToday()).length/7);
- const facts=[[frLang('Zeit','Time'),frRideHours(f.seconds)],[frLang('Je Woche','Per week'),frRideHours(f.seconds/weeks)],[frLang('Fahrten','Rides'),frUiNumber(f.rides)],
-  [frLang('Längste Fahrt','Longest ride'),frRideHours(f.longest.seconds)],[frLang('Belastung','Load'),f.load===null?'–':frUiNumber(f.load)+' TSS']];
- return [frUiEl('dl',{class:'facts'},...facts.map(([k,v])=>frUiEl('div',{},frUiEl('dt',{text:k}),frUiEl('dd',{text:v})))),
+ const facts=[[frLang('Zeit','Time'),frUiDuration(f.seconds)],[frLang('Je Woche','Per week'),frUiDuration(f.seconds/weeks)],[frLang('Fahrten','Rides'),frUiNumber(f.rides)],
+  [frLang('Längste Fahrt','Longest ride'),frUiDuration(f.longest.seconds)],[frLang('Belastung','Load'),f.load===null?'–':frUiNumber(f.load)+' TSS']];
+ return [frReviewFacts(facts),
   ...(f.scored&&f.scored<f.rides?[frUiEl('p',{class:'muted',text:frLang('Belastung aus ','Load from ')+f.scored+frLang(' von ',' of ')+f.rides+frLang(' Fahrten.',' rides.')})]:[]),
+  ...(f.assumed?[frUiEl('p',{class:'muted',text:(f.assumed===f.rides?frLang('Die Fahrten nennen keine FTP. ','The rides state no FTP. '):f.assumed+frLang(f.assumed===1?' Fahrt nennt':' Fahrten nennen',f.assumed===1?' ride states':' rides state')+frLang(' keine FTP. ',' no FTP. '))+
+   frLang('Ihre Belastung ist mit der geschätzten Schwelle jener Zeit berechnet.','Their load uses the threshold estimated for that time.')})]:[]),
   ...review.findings.map(frInsightItem)];
 }
+// All years: what was ridden, how the threshold moved, the best efforts of each year.
+function frReviewAll(review){
+ frUiText($('reviewDate'),frLang('Rückblick','Review'));
+ const short=(review?.years.length??0)>7;
+ frReviewBlocks(review?.years??[],y=>[frReviewYear(y.year),short?'’'+String(y.year).slice(2):String(y.year)]);
+ if(!review){$('reviewBody').replaceChildren(...frReviewNodes(null));return;}
+ const f=review.facts,facts=[[frLang('Zeit','Time'),frUiNumber(f.seconds/3600)+' h'],[frLang('Fahrten','Rides'),frUiNumber(f.rides)],[frLang('Längste Fahrt','Longest ride'),frUiDuration(f.longest.seconds)]];
+ const chart=review.history.filter(x=>x.level!==null).length>2?frUiEl('div'):null;
+ $('reviewBody').replaceChildren(frReviewFacts(facts),...(chart?[frUiEl('h3',{text:frLang('FTP über die Jahre','FTP over the years')}),chart]:[]),
+  ...review.findings.slice(0,3).map(frInsightItem),...frReviewBests(review));
+ if(chart)new FrChart(chart,'').show(frLevelChartSpec(review.history));
+}
+const frReviewFacts=facts=>frUiEl('dl',{class:'facts'},...facts.map(([k,v])=>frUiEl('div',{},frUiEl('dt',{text:k}),frUiEl('dd',{text:v}))));
+// The strongest value of every duration stands out. A year opens on its own.
+function frReviewBests({years,top}){
+ const columns=FR_HISTORY_BESTS.filter(s=>top[s]);
+ if(!columns.length)return [];
+ return [frUiEl('h3',{id:'reviewBestsTitle',text:frLang('Bestwerte je Jahr in Watt','Best efforts per year in watts')}),
+  frUiEl('table',{class:'review-bests','aria-labelledby':'reviewBestsTitle'},
+   frUiEl('thead',{},frUiEl('tr',{},frUiEl('th',{scope:'col',text:frLang('Jahr','Year')}),...columns.map(s=>frUiEl('th',{scope:'col',text:frChartDuration(s)})))),
+   frUiEl('tbody',{},...years.filter(y=>y.rides).toReversed().map(y=>frUiEl('tr',{},
+    frUiEl('th',{scope:'row'},frUiEl('button',{type:'button',text:String(y.year),onclick:()=>void frReviewOpen(frReviewYear(y.year))})),
+    ...columns.map(s=>{const best=y.bests[s],text=best?frUiNumber(best.power):'–';return frUiEl('td',{},best?.power===top[s]?frUiEl('strong',{text}):text);})))))];
+}
+// Dots mark all-out efforts. Between them the line is an assumption, and the range widens.
+function frLevelChartSpec(history){
+ const states=history.filter(x=>x.level!==null),first=states[0],last=states.at(-1),known=states.filter(x=>x.known);
+ const values=states.flatMap(x=>[x.from,x.to??x.level]),years=[];
+ for(let year=new Date(first.at).getFullYear()+1;new Date(year,0,1)<=last.at;year++)years.push([+new Date(year,0,1),String(year)]);
+ const step=Math.ceil(years.length/5),fresh=known.filter((x,i)=>i===0||x.proven!==known[i-1].proven);
+ const range=x=>x.to===null?frLang('mindestens','at least'):frUiNumber(x.from)+' '+frLang('bis','to')+' '+frUiNumber(x.to)+' W'+(x.known?'':', '+frLang('angenommen','assumed'));
+ return {
+  label:frLang('Geschätzte FTP über alle Jahre','Estimated FTP over all years'),
+  x:{min:first.at,max:last.at,ticks:years.filter((_,i)=>(years.length-1-i)%step===0)},
+  y:{ticks:frChartTicks(Math.max(0,Math.min(...values)-5),Math.max(...values)+5)},
+  line:states.map(x=>[x.at,x.level]),
+  band:known.length?states.map(x=>[x.at,x.from,x.to]):null,
+  dots:fresh.map(x=>[x.at,x.level]),
+  stops:states.map(x=>({x:x.at,y:x.level,title:frUiDate(x.date,{month:'long',year:'numeric'}),value:frUiNumber(x.level)+' W',note:range(x)})),
+  rest:states.length-1,
+  legend:[['line',known.length?frLang('Schätzung','Estimate'):frLang('Mindestens','At least')],known.length&&['band',frLang('Spanne','Range')],known.length&&['dot',frLang('Belegt','Proven')]].filter(Boolean),
+  table:{head:[frLang('Stand','As of'),'FTP',frLang('Spanne','Range')],rows:states.toReversed().map(x=>[frUiDate(x.date,{day:'numeric',month:'short',year:'numeric'}),frUiNumber(x.level)+' W',range(x)])}
+ };
+}
 function frReviewLinks(span,digests){
+ const link=(to,label)=>frUiEl('button',{type:'button',text:label??frReviewName(to),onclick:()=>void frReviewOpen(to)});
+ if(span===FR_REVIEW_ALL)return [];
  const year=span[0].slice(0,4),whole=frReviewIsYear(span);
  const [earlier,later]=whole?[frReviewYear(+year-1),frReviewYear(+year+1)]:[frReviewMonth(span[0],-1),frReviewMonth(span[0],1)];
- const link=(to,label)=>frUiEl('button',{type:'button',text:label??frReviewName(to),onclick:()=>void frReviewOpen(to)});
- return [digests.some(d=>d.date<=earlier[1])&&link(earlier),digests.some(d=>d.date>=later[0])&&link(later),!whole&&link(frReviewYear(year),frLang('Jahr ','Year ')+year)].filter(Boolean);
+ const several=digests.some(d=>d.date.slice(0,4)!==digests[0].date.slice(0,4));
+ return [digests.some(d=>d.date<=earlier[1])&&link(earlier),digests.some(d=>d.date>=later[0])&&link(later),whole?several&&link(FR_REVIEW_ALL):link(frReviewYear(year),frLang('Jahr ','Year ')+year)].filter(Boolean);
 }
 // Help: short answers in both languages. Links are the studies the planning rules lean on.
 const FR_HELP=[
@@ -13081,6 +13859,60 @@ function frPaintHelp(){
 $('helpOpen').onclick=()=>frHelpOpen();
 $('installOpen').onclick=()=>frHelpOpen('install');
 $('aboutOpen').onclick=()=>frHelpOpen('science');
+// A ride as a picture to share: field, silhouette and a few numbers, drawn on this device.
+// It leaves the device only through the share sheet or as a file. No heart rate and no place in it.
+const FR_PICTURE={width:1080,height:1350,edge:84};
+function frRidePicture({tone,date,title,shape,facts,land}){
+ const {width,height,edge}=FR_PICTURE,canvas=frUiEl('canvas',{width,height}),c=canvas.getContext('2d');
+ // The colours are those on screen, light or dark.
+ const probe=frUiEl('span',{data:{tone},hidden:true});
+ document.body.append(probe);
+ const css=getComputedStyle(probe),[field,hill,ink]=['--t','--h','--i'].map(name=>css.getPropertyValue(name).trim());
+ probe.remove();
+ const font=(size,weight)=>{c.font=weight+' '+size+"px 'FreeRide Sans',-apple-system,'Segoe UI',Roboto,Arial,sans-serif";c.letterSpacing=(size>60?-.045:-.012)*size+'px';};
+ const write=(text,x,y,size,weight,alpha=1)=>{font(size,weight);c.globalAlpha=alpha;c.fillText(text,x,y);c.globalAlpha=1;};
+ // Long names shrink before they break the picture.
+ const fitted=(text,size,weight)=>{font(size,weight);return Math.min(size,Math.floor(size*(width-2*edge)/Math.max(1,c.measureText(text).width)));};
+ c.fillStyle=field;c.fillRect(0,0,width,height);
+ // The hill fills the lower part, the disc rests where the ride ended.
+ const top=frUiTop(land),rise=430,ground=300,radius=44;
+ c.save();c.translate(0,height-ground-rise);c.scale(width/1000,rise/100);
+ c.fillStyle=hill;c.fill(new Path2D(frUiHillPath(land,top)));c.restore();
+ c.fillStyle=hill;c.fillRect(0,height-ground-1,width,ground+1);
+ c.fillStyle=ink;
+ c.beginPath();c.arc(width-radius,height-ground-frHillRest(frUiOutline(land,top),radius,width-radius,width,rise),radius,0,7);c.fill();
+ write(date,edge,150,38,500,.8);
+ const big=fitted(title,132,600);
+ write(title,edge-6,150+big*1.12,big,600);
+ if(shape){const size=fitted(shape,Math.min(big,112),420);write(shape,edge-4,150+big*1.12+size*1.08,size,420,.66);}
+ facts.forEach(([label,value],i)=>{
+  const x=edge+i*(width-2*edge)/3;
+  write(label,x,height-196,32,500,.8);write(value,x,height-124,64,540);
+ });
+ // The sign: a disc on a rise.
+ c.save();c.translate(width-edge-62,96);c.scale(2,2);
+ c.fill(new Path2D('M1 27.5 31 17v10.5Z'));c.beginPath();c.arc(14.2,13.1,8.6,0,7);c.fill();c.restore();
+ return canvas;
+}
+async function frShareRide({created,name,metrics,shape,tone,land}){
+ try{await document.fonts?.load("600 100px 'FreeRide Sans'");}catch{}
+ const day=dayISO(new Date(created)),number=(v,unit)=>v===null||!Number.isFinite(v)?'–':frUiNumber(v,0)+' '+unit;
+ const canvas=frRidePicture({tone,land,title:name,shape,date:frUiDate(day,{day:'numeric',month:'long',year:'numeric'}),
+  facts:[[frLang('Zeit','Time'),frUiDuration(metrics.duration)],[frLang('Leistung','Power'),number(metrics.power,'W')],[frLang('Belastung','Load'),number(metrics.tss,'TSS')]]});
+ const blob=await new Promise(done=>canvas.toBlob(done,'image/png'));
+ if(!blob)return;
+ const file=new File([blob],'FreeRide '+day+'.png',{type:'image/png'});
+ // On a computer the picture is more useful as a file than in a share sheet.
+ if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[file]})){
+  try{return void await navigator.share({files:[file]});}catch(error){if(error.name==='AbortError')return;}
+ }
+ frSaveBlob(blob,file.name);
+}
+$('rideShare').onclick=()=>{
+ const metrics=frAnalyzeSession({rows,ftp:sessionFTP}),free=workout.id==='FREE-RIDE';
+ void frShareRide({created:rows[0]?.time||startedAt,name:free?frLang('Freie Fahrt','Free ride'):frUiTitle(workout),shape:frUiShape(workout),metrics,
+  tone:Number($('rideResultField').dataset.tone),land:frRideLandscape(frRideOutline(rows,220),Math.max(1,metrics.duration),frRideFtp({ftp:sessionFTP}))});
+};
 // Profile: values are edited in a draft and only change training once they are saved.
 let profileDraft=null,profileProposal=null;
 const FR_PROFILE_FIELDS=[['ftp','profileFTP'],['maxHR','profileMaxHR'],['lthr','profileLTHR'],['restHR','profileRestHR'],['weight','profileWeight']];
@@ -13166,6 +13998,7 @@ function saveProfileDraft(){
  $('ftp').value=riderProfile.ftp;
  persistProfile();closeProposal();loadProfileDraft();render();
  frArchiveRendered=-1; // Form shows the set FTP beside the estimate.
+ frRefreshProfileSoon(); // The load of rides without an own FTP follows the profile.
  frUiSay(frLang('Profil gespeichert.','Profile saved.'));
 }
 function frProfileProblem(p){
@@ -13205,38 +14038,55 @@ const FR_WELCOME_SLOPE={blocks:Array.from({length:24},(_,i)=>{
  return [1,height(i/24),height((i+1)/24)];
 })};
 function frFirstVisit(){
- try{if(localStorage.getItem(FR_WELCOME_KEY))return false;}catch{return false;}
- if(!frProfileUnset()||DATA.days.length)return false;
- if(!(marks.rides?.size>0))return true;
+ let known;
+ try{known=localStorage.getItem(FR_WELCOME_KEY);}catch{return false;}
+ if(known&&known!=='rides'||!frProfileUnset()||DATA.days.length)return false;
+ if(known==='rides'||!(marks.rides?.size>0))return true;
  try{localStorage.setItem(FR_WELCOME_KEY,'seen');}catch{} // Known from now on, before the archive answers.
  return false;
 }
+// Rides came in before anything was set up: the welcome goes on, now with what they suggest.
+function frWelcomeRides(){try{localStorage.setItem(FR_WELCOME_KEY,'rides');}catch{}}
 function frWelcomeSeen(){try{localStorage.setItem(FR_WELCOME_KEY,'seen');}catch{}frPaintToday();}
 // Takes over Today and returns true as long as nothing is set up.
 function frPaintWelcome(){
- const first=frFirstVisit();
+ const first=frFirstVisit(),rides=first?frCachedHistoryStart()?.rides:0;
  $('todayView').toggleAttribute('data-welcome',first);
  if(!first)return false;
  $('todayField').dataset.tone=document.body.dataset.tone=3;
  frUiThemeColor();
  $('todayView').dataset.kind='welcome';
  frUiText($('todayDate'),frLang('Willkommen','Welcome'));
- frUiText($('todayTitle'),frLang('Fang an,','Start'));
- frUiText($('todayShape'),frLang('wo du stehst','where you are'));
+ frUiText($('todayTitle'),rides?frLang('Deine Fahrten','Your rides'):frLang('Fang an,','Start'));
+ frUiText($('todayShape'),rides?frLang(rides===1?'eine ist da':rides.toLocaleString('de-DE')+' sind da',rides.toLocaleString('en-GB')+(rides===1?' is here':' are here')):frLang('wo du stehst','where you are'));
  frTodayHill??=new FrHill($('todayHill'),{radius:15});
  frTodayHill.show(FR_WELCOME_SLOPE,.36);
  $('todayGo').disabled=locked()||frCalendarReloadRequired;
  frUiText($('todayGoLabel'),frLang('Einrichten','Set up'));frUiText($('todayGoTime'),'');
- frUiText($('todayReason'),frLang('FreeRide plant dein Training nach deiner Leistung und deiner Zeit. Alles bleibt auf diesem Gerät.','FreeRide plans your training around your power and your time. Everything stays on this device.'));
+ frUiText($('todayReason'),rides?frLang('FreeRide schlägt dir daraus Startwerte und einen Plan vor. Du entscheidest, was gilt.','FreeRide suggests starting values and a plan from them. You decide what counts.'):frLang('FreeRide plant dein Training nach deiner Leistung und deiner Zeit. Alles bleibt auf diesem Gerät.','FreeRide plans your training around your power and your time. Everything stays on this device.'));
  const link=(de,en,run)=>frUiEl('button',{type:'button',text:frLang(de,en),onclick:run});
- $('todayLinks').replaceChildren(link('Stand übernehmen','Bring my data',()=>goWorkspace('transfer')),link('Erst umsehen','Look around first',frWelcomeSeen));
+ $('todayLinks').replaceChildren(...rides?[]:[link('Fahrten mitbringen','Bring my rides',()=>goWorkspace('transfer'))],link('Erst umsehen','Look around first',frWelcomeSeen));
  $('todayWeek').replaceChildren();
  return true;
 }
+// What the stored rides suggest, only while nothing is set. It fills the fields and counts once it is saved.
+let frSetupStart=null;
+function frSetupOrigin({kind,low,high,stated}){
+ const other=stated&&kind!=='stated'?frLang(' In deinen Dateien standen zuletzt '+stated+' W.',' Your files last said '+stated+' W.'):'';
+ if(kind==='stated')return low?frLang('Zuletzt in deinen Dateien eingestellt. Deine besten Belastungen passen dazu.','Last set in your files. Your best efforts agree with it.'):
+  frLang('Zuletzt in deinen Dateien eingestellt.','Last set in your files.');
+ if(kind==='estimate')return frLang('Aus deinen besten Belastungen der letzten 90 Tage geschätzt, '+low+' bis '+high+' W.','Estimated from your best efforts of the last 90 days, '+low+' to '+high+' W.')+other;
+ return frLang('So viel zeigen deine Fahrten der letzten 90 Tage mindestens. Ein Test zeigt später mehr.','Your rides of the last 90 days show at least this much. A test will tell more later.')+other;
+}
 function frSetupOpen(){
  if(locked()||!riderProfile)return;
- $('setupFTP').value=frProfileUnset()?'':riderProfile.ftp;
- $('setupWeight').value=riderProfile.weight??'';$('setupMaxHR').value=riderProfile.maxHR??'';
+ const start=frSetupStart=frProfileUnset()?frCachedHistoryStart():null;
+ $('setupFTP').value=frProfileUnset()?start?.ftp?.value??'':riderProfile.ftp;
+ $('setupWeight').value=riderProfile.weight??'';$('setupMaxHR').value=riderProfile.maxHR??start?.heartMax??'';
+ $('setupOrigin').hidden=!start?.ftp;$('setupMeaning').hidden=$('setupGuess').hidden=!!start?.ftp;$('setupHeartOrigin').hidden=!(start?.heartMax||start?.heartPeak);
+ frUiText($('setupOrigin'),start?.ftp?frSetupOrigin(start.ftp):'');
+ // Easy rides never reach the maximum: what they show is a hint, not a value to save.
+ frUiText($('setupHeartOrigin'),start?.heartMax?frLang('Aus deinem Test','From your test'):start?.heartPeak?frLang('In deinen Fahrten mindestens\u00a0','At least\u00a0')+start.heartPeak+frLang('',' in your rides'):'');
  frUiText($('setupStatus'),'');
  frPaintSetup();
  $('setupDialog').showModal();
@@ -13262,7 +14112,13 @@ function frSetupSave(){
  frPaintToday();
  return true;
 }
-$('setupForm').onsubmit=event=>{event.preventDefault();if(frSetupSave())frTodayPlanWeek();};
+$('setupForm').onsubmit=event=>{
+ event.preventDefault();
+ if(!frSetupSave())return;
+ frTodayPlanWeek();
+ // The load of earlier rides follows from the FTP just set; the open planner takes it over by itself.
+ if(frSetupStart)void frLoadPerformanceProfile().then(frPaintInsights).catch(()=>{});
+};
 $('setupLater').onclick=()=>{if(frSetupSave())goWorkspace('today');};
 for(const id of ['setupWeight','setupFTP'])$(id).addEventListener('input',frPaintSetup);
 // Shell: navigation, browser history, appearance and short messages. Runs last, once all views exist.
@@ -13308,6 +14164,7 @@ function frPaintView(){
  if(parent)$('viewBack').replaceChildren(frUiIcon('back'),parent==='settings'?frLang('Einstellungen','Settings'):'Form');
 }
 for(const button of document.querySelectorAll('[data-close]')){button.replaceChildren(frUiIcon('close'));button.onclick=()=>$(button.dataset.close).close();}
+for(const id of ['seriesDialog','devicesDialog','helpDialog','reviewDialog'])frPullToClose($(id),$(id).querySelector('.dialogHead,.sheet-field'));
 $('navToday').onclick=()=>goWorkspace('today');
 $('navPlan').onclick=()=>frPlanOpen(document.body.dataset.workspace==='calendar'?frUiToday():chosenDate);
 $('catalogTile').onclick=()=>{if(document.body.dataset.workspace==='catalog'){frPlanTarget=null;$('search').value='';$('workoutTime').value='0';frGalleryPick(null);}else goWorkspace('catalog');};
