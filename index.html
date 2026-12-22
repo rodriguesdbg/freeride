@@ -104,12 +104,14 @@ svg.ic{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;strok
 label{display:grid;gap:6px;font-size:.875rem;color:var(--ink-2);min-width:0}
 label:has(>input[type=checkbox]),label:has(>input[type=radio]){display:flex;align-items:center;gap:12px;color:var(--ink);font-size:.9375rem;min-height:44px}
 input,select,textarea{font:inherit;font-size:1rem;color:var(--ink);background:var(--surface);border:1px solid transparent;border-radius:var(--r-s);min-height:48px;padding:10px 14px;width:100%;min-width:0;letter-spacing:-.01em}
-select{appearance:none;padding-right:38px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23808588' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4.5 6.5 3.5 3.5 3.5-3.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;background-size:16px}
+select{appearance:none;overflow:hidden;text-overflow:ellipsis;padding-right:38px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23808588' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4.5 6.5 3.5 3.5 3.5-3.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;background-size:16px}
 input:focus-visible,select:focus-visible,textarea:focus-visible{outline:none;border-color:var(--ink);border-radius:var(--r-s)}
 input::placeholder,textarea::placeholder{color:var(--ink-3)}
 input:disabled,select:disabled{opacity:.5}
 input[type=file]{padding:9px 12px}
-input[type=number]{font-feature-settings:'tnum'}
+/* Numbers are typed. The stepper of desktop browsers would cover them in narrow fields. */
+input[type=number]{font-feature-settings:'tnum';appearance:textfield;-moz-appearance:textfield}
+input[type=number]::-webkit-inner-spin-button{display:none}
 /* Every check is a switch: it takes effect at once. */
 input[type=checkbox]{appearance:none;flex:none;width:44px;height:26px;min-height:0;padding:0;border:0;border-radius:13px;background:var(--ink-3);position:relative;cursor:pointer;transition:background-color .18s}
 input[type=checkbox]::before{content:'';position:absolute;inset:3px auto auto 3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .2s var(--ease)}
@@ -158,6 +160,7 @@ dialog::backdrop{background:rgb(10 11 12/.42)}
 @media(max-width:640px){
  dialog{margin:auto 0 0;width:100vw;border-radius:20px 20px 0 0;max-height:90dvh}
  .dialogGrid{grid-template-columns:1fr 1fr}
+ #rangeDialog .dialogGrid{grid-template-columns:repeat(auto-fit,minmax(min(100%,9.5rem),1fr))}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 .dialog-act{position:sticky;bottom:calc((var(--s5) + var(--safe-b))*-1);display:flex;justify-content:flex-end;gap:var(--s3);margin:var(--s5) 0 calc((var(--s5) + var(--safe-b))*-1);padding:var(--s3) 0 calc(var(--s4) + var(--safe-b));background:var(--raised)}
@@ -173,7 +176,12 @@ dialog::backdrop{background:rgb(10 11 12/.42)}
  .dialog-act .quiet{order:1;flex:1 0 100%;min-height:44px;margin:-6px 0 -10px}
  #plannerDialog .dialogGrid :is(label:first-child,.wide){grid-column:1/-1}
 }
-@media(max-width:359px){.seg button{padding-inline:10px}}
+.list-row:has(>.seg){display:flex;flex-wrap:wrap;justify-content:space-between}
+@media(max-width:359px){
+ .seg button{padding-inline:10px}
+ input,textarea{padding-inline:10px}
+}
+@media(max-height:520px) and (orientation:landscape){dialog{max-height:calc(100dvh - 12px)}.dialogHead{padding-block:var(--s3) var(--s2)}}
 /* Shell: a quiet bar on large screens, a text-only tab bar at the thumb on phones. */
 .app-header{position:absolute;inset:0 0 auto;z-index:20;height:calc(var(--bar) + var(--safe-t));padding:var(--safe-t) max(var(--gutter),env(safe-area-inset-right,0px),calc((100% - var(--page))/2)) 0 max(var(--gutter),env(safe-area-inset-left,0px),calc((100% - var(--page))/2));display:grid;grid-template-columns:1fr auto 1fr;align-items:center;color:var(--ink)}
 .wordmark{display:inline-flex;align-items:center;gap:10px;justify-self:start;text-decoration:none;font-size:1.1875rem;font-weight:620;letter-spacing:-.045em;min-height:44px}
@@ -279,7 +287,9 @@ body[data-ride-controls] .app-header,body[data-workspace=live] .app-nav{display:
 .setup-status:empty{display:none}
 /* Plan: the month as a quiet chart. Height is duration, colour is load. */
 .faint{color:var(--ink-3)}
-.stepper{display:flex;align-items:center;gap:var(--s2);margin:0 -11px -6px 0}
+.view-head:has(.stepper){flex-wrap:wrap}
+#planTitle{flex:1 1 0;min-width:min-content}
+.stepper{display:flex;align-items:center;gap:var(--s2);margin:0 -11px -6px auto}
 @media(max-width:359px){.stepper{gap:0;margin-right:0}#planTitle{font-size:1.875rem}}
 .plan{display:grid;grid-template:auto 1fr/minmax(0,1fr) 336px;column-gap:clamp(36px,5vw,80px);align-items:start}
 .month{display:grid;grid-template-columns:repeat(7,minmax(0,1fr)) 58px;column-gap:clamp(4px,.9vw,14px);touch-action:pan-y pinch-zoom}
@@ -332,6 +342,7 @@ body[data-ride-controls] .app-header,body[data-workspace=live] .app-nav{display:
  .plan{grid-template:none/minmax(0,1fr);row-gap:var(--s6)}
  .plan-month{display:contents}
  .season{margin:0}
+ .plan-links{margin:0;padding:0;border:0}
  .plan-day{grid-area:auto;position:static;border-top:1px solid var(--line);padding-top:var(--s5)}
 }
 @media(max-width:760px){
@@ -340,7 +351,7 @@ body[data-ride-controls] .app-header,body[data-workspace=live] .app-nav{display:
  .month{column-gap:5px}
  .day{min-height:0;height:68px;padding:3px 0 7px;grid-template-rows:auto 1fr}
  .day-text{display:none}
- .day-num{margin-left:-3px;padding-left:3px;min-width:26px;height:26px}
+ .day-num{margin-left:-3px;padding-left:3px;min-width:1.625rem;height:1.625rem}
  .day-block{height:max(3px,calc(var(--fill,0)*24px))}
  .day-block.ridden::before{width:8px;height:8px;margin-left:-4px}
  .day-block.none{height:0}
@@ -393,7 +404,7 @@ body[data-ride-controls] .app-header,body[data-workspace=live] .app-nav{display:
 .transfer-conflicts label{display:flex;align-items:center;gap:var(--s2);min-height:44px;color:var(--ink);overflow-wrap:anywhere}
 .transfer-error{color:var(--danger)}
 .transfer-list{margin-block:var(--s6) var(--s3)}
-.transfer-list .list-row{flex-wrap:wrap}
+.transfer-list .list-row{display:flex;flex-wrap:wrap}
 .transfer-list .list-row>div:first-child{flex:1 1 160px;min-width:0}
 .transfer-pair{display:flex;gap:var(--s2) var(--s4)}
 #transferPaste{width:100%;min-height:72px;margin-top:var(--s3)}
@@ -497,6 +508,14 @@ body[data-ride-controls] .app-header,body[data-workspace=live] .app-nav{display:
 .edit-row .icon{width:40px;color:var(--ink-2)}
 .edit-head{font-size:.8125rem;color:var(--ink-2);text-align:right}
 .edit-add{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:var(--s2);align-items:end;margin-block:var(--s4)}
+@media(max-width:359px){
+ .edit-row{gap:4px;grid-template-columns:12px minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr) 36px 36px}
+ .edit-row input{padding-inline:6px}
+ .edit-row .icon{width:36px}
+ .daypick{gap:3px}.daypick button{letter-spacing:-.04em}
+ .search{width:50vw}.search input{background-position:9px center;padding:10px 4px 10px 36px}
+}
+@media(max-height:520px) and (orientation:landscape){.edit-hill{height:64px}}
 /* The ride: one screen in the colour of the current effort. Big numbers, big buttons, nothing else. */
 .ride{min-height:100dvh;height:100dvh;overflow:hidden;display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr);user-select:none;-webkit-user-select:none}
 /* The colour only drifts from effort to effort. Entering the ride it is there at once. */
@@ -609,6 +628,7 @@ body[data-workspace=live] .app-header{display:none}
 /* After the ride */
 .result-field{height:clamp(340px,54dvh,560px);padding-top:calc(var(--safe-t) + clamp(28px,7vh,84px))}
 #rideResultHill{position:absolute;inset:auto 0 0;height:46%}
+#rideResultHill .hill-done{display:none}
 .result{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,4fr);gap:var(--s6) clamp(40px,6vw,96px);padding-block:clamp(26px,4vw,52px) calc(var(--s7) + var(--safe-b))}
 .result .facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
 .result .facts dd{font-size:clamp(1.75rem,1.4rem + 1vw,2.25rem)}
@@ -719,7 +739,7 @@ body[data-ride-controls] .recovery{display:none}
 @media(hover:hover){.ride-row .hill-mark path{transition:transform .5s var(--ease);transform-origin:bottom}.ride-row:hover .hill-mark path{transform:scaleY(1.14)}}
 .ride-copy{display:grid;gap:3px;min-width:0}
 .ride-copy strong{font-size:1.0625rem;font-weight:560;letter-spacing:-.02em;line-height:1.2}
-.shape{font-weight:420;opacity:.82;font-feature-settings:'tnum'}
+.shape{display:inline-block;font-weight:420;opacity:.82;font-feature-settings:'tnum'}
 .ride-copy small{color:var(--ink-2);font-weight:440}
 .ride-time{font-size:1.0625rem;font-weight:500}
 .tests-note{max-width:44em;margin-bottom:var(--s6)}
@@ -732,7 +752,7 @@ body[data-ride-controls] .recovery{display:none}
 #rideDialog .sheet-foot .links button:last-child:not(:nth-child(2)){margin-left:auto}
 @media(max-width:900px){.rides,.form-charts{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:760px){
- .form-top{grid-template-columns:1fr 1fr;gap:var(--s5) var(--s4)}
+ .form-top{grid-template-columns:repeat(auto-fit,minmax(8rem,1fr));gap:var(--s5) var(--s4)}
  .form-weeks{grid-column:1/-1}
  .ride-row{gap:var(--s3)}
  #testsPane .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -794,8 +814,7 @@ fieldset{border:0;margin:0;padding:0;min-width:0}
 .profile-cols{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:var(--s6) clamp(40px,8vw,128px);align-items:start}
 .ftp{gap:0}
 .ftp-value{display:flex;align-items:baseline;gap:.14em;font-size:clamp(4.5rem,3rem + 6vw,8rem);font-weight:540;letter-spacing:-.065em;line-height:1;color:var(--ink)}
-.ftp-value input{font:inherit;letter-spacing:-.035em;color:inherit;width:2.05em;padding:0;min-height:0;border:0;border-radius:0;background:none;box-shadow:inset 0 -2px 0 var(--line);appearance:textfield;-moz-appearance:textfield}
-.ftp-value input::-webkit-inner-spin-button{display:none}
+.ftp-value input{font:inherit;letter-spacing:-.035em;color:inherit;width:2.05em;padding:0;min-height:0;border:0;border-radius:0;background:none;box-shadow:inset 0 -2px 0 var(--line)}
 @supports(field-sizing:content){.ftp-value input{field-sizing:content;width:auto;min-width:1.1em;max-width:2.05em}}
 .ftp-value input:focus{box-shadow:inset 0 -2px 0 var(--ink);outline:none}
 .ftp-value>span{font-size:.34em;letter-spacing:-.03em;color:var(--ink-2)}
@@ -944,6 +963,7 @@ dialog:not([open]){pointer-events:none}
 <div class="links"><button id="rideShare" type="button" data-t="Als Bild teilen|Share as a picture"></button><button id="fit" type="button" data-t="FIT-Datei|FIT file"></button></div>
 <details class="formats"><summary data-t="Weitere Formate|Other formats"></summary><div><div class="links"><button id="tcx" type="button">TCX</button><button id="csv" type="button">CSV</button><button id="jsonExport" type="button">JSON</button></div>
 <p class="muted"><small data-t="Strava, Garmin Connect und Wahoo nehmen am besten die FIT-Datei.|Strava, Garmin Connect and Wahoo work best with the FIT file."></small></p></div></details></div>
+<div id="rideResultDetail" class="ride-detail"></div>
 </div>
 </section>
 <aside id="recoveryPanel" class="recovery" hidden><p id="recoveryText"></p><div class="controls"><button id="recoverRide" class="primary" type="button">Aufzeichnung wiederherstellen</button><button id="saveFinalRecovery" type="button" hidden>Beendete Einheit lokal speichern</button><button id="exportFinalRecovery" type="button" hidden>FIT exportieren</button><button id="discardRecovery" class="quiet" type="button">Verwerfen</button></div></aside>
@@ -2287,15 +2307,15 @@ function frParsePowerRange(view){
  const min=Math.max(0,view.getInt16(0,true)),max=Math.min(2200,view.getInt16(2,true)),step=view.getUint16(4,true);
  return max>=min&&max>0&&step>0?{min,max,step}:null;
 }
-// Nach einer Unterbrechung steigt die Vorgabe erst mit getretener Zeit wieder auf das Ziel.
-const FR_EASE_SECONDS=10, FR_EASE_FLOOR=100;
-function frEaseTarget(target,pedalled){
- if(target===null||target<=FR_EASE_FLOOR||pedalled>=FR_EASE_SECONDS)return target;
- const from=Math.max(FR_EASE_FLOOR,target/2);
- return from+(target-from)*Math.max(0,pedalled)/FR_EASE_SECONDS;
-}
-function frIsPedalling(power,cadence){
- return cadence===null?power!==null&&power>20:cadence>=40;
+// Meldungen des Trainers über Machine Status, soweit sie die Fahrt betreffen.
+function frParseMachineStatus(view){
+ if(!view||view.byteLength<1)return null;
+ const op=view.getUint8(0);
+ if(op===2)return {type:'stopped'};
+ if(op===3)return {type:'safety'};
+ if(op===8)return view.byteLength<3?null:{type:'target',watts:view.getInt16(1,true)};
+ if(op===7||op===0x12)return {type:'mode',simulation:op===0x12};   // Widerstandsstufe oder Simulation gesetzt
+ return op===1||op===0xff?{type:'control-lost'}:null;
 }
 // Wartezeit vor dem nächsten Verbindungsversuch, null beendet die Versuche. Bei offener Fahrt rund zehn Minuten.
 function frRelinkDelay(attempt,riding){
@@ -2303,8 +2323,8 @@ function frRelinkDelay(attempt,riding){
  return waits[attempt]??null;
 }
 if(typeof module!=='undefined'&&module.exports)module.exports={frAsView,frParseIndoorBike,frParseHeartRate,frParseCyclingPower,
- frParseCsc,frRevolutionRate,frParseTrainerFeatures,frParsePowerRange,frEaseTarget,frIsPedalling,
- frRelinkDelay,FR_EASE_SECONDS,FR_EASE_FLOOR};
+ frParseCsc,frRevolutionRate,frParseTrainerFeatures,frParsePowerRange,
+ frParseMachineStatus,frRelinkDelay};
 // Welcher Weg zum Trainer in diesem Browser möglich ist. Reine Entscheidung aus Fakten; Texte in beiden Sprachen.
 // Stand der Prüfung und Quellen: MOBILE_BLUETOOTH.md
 const FR_BLUEFY_STORE='https://apps.apple.com/app/id1492822055';
@@ -2360,6 +2380,213 @@ function frBluetoothGuide(facts,en=false){
   'This browser does not connect Bluetooth devices. Planning and history still work here.'));
 }
 if(typeof module!=='undefined'&&module.exports)module.exports={frBrowserFacts,frBluetoothGuide};
+// ERG-Regelung während der Fahrt, ohne Browser, Gerät und Oberfläche. Prüfung: node --test tests/erg_control.test.cjs
+// Alle Eingriffe senken die Vorgabe oder ziehen den nächsten geplanten Wert um höchstens FR_LEAD_MAX Sekunden vor.
+const FR_LEAD_MAX=4, FR_LAG_KEEP=9, FR_LAG_NEEDED=3;
+
+// Rückkehr zur Vorgabe: vom Anteil share des Ziels, mindestens floor Watt, über seconds getretene Sekunden.
+const FR_EASE_RULES={
+ resume:{seconds:10,share:.5,floor:100},   // Fortsetzen nach einer Pause
+ // Mit einem Drittel der Kadenz gibt dieselbe Kraft nur ein Drittel der Leistung her, das halbe Ziel wäre zu viel.
+ caught:{seconds:8,share:.2,floor:50},     // Kadenz ist unter Last eingebrochen
+ coast:{seconds:4,share:.5,floor:50}       // Kurz nicht getreten
+};
+function frEaseTarget(target,pedalled,rule=FR_EASE_RULES.resume){
+ if(target===null||target<=rule.floor||pedalled>=rule.seconds)return target;
+ const from=Math.max(rule.floor,target*rule.share);
+ return from+(target-from)*Math.max(0,pedalled)/rule.seconds;
+}
+function frIsPedalling(power,cadence){
+ return cadence===null?power!==null&&power>20:cadence>=40;
+}
+
+function frMedian(values){
+ const sorted=[...values].sort((a,b)=>a-b), middle=sorted.length>>1;
+ return sorted.length%2?sorted[middle]:(sorted[middle-1]+sorted[middle])/2;
+}
+// Misst, wie lange der Trainer nach einem Befehl bis zur Hälfte eines Leistungswechsels braucht.
+// Um diese Zeit früher gesendet, liegt der Wechsel mittig auf der Intervallgrenze.
+function frLagMeter(known){
+ const clean=list=>(Array.isArray(list)?list:[]).filter(v=>Number.isFinite(v)&&v>0&&v<=8).slice(-FR_LAG_KEEP);
+ const lags={up:clean(known?.up),down:clean(known?.down)};
+ let base=null, step=null, recent=[];
+ return {
+  lags,
+  reset(){base=null;step=null;recent=[];},
+  command(now,watts){
+   const jump=base?watts-base.watts:0;
+   if(step&&Math.abs(watts-step.to)>=15)step=null;
+   if(base&&Math.abs(jump)>=Math.max(30,base.watts*.15)){
+    const before=recent.filter(r=>now-r.now<=3000), from=before.reduce((sum,r)=>sum+r.power,0)/before.length;
+    // Nur aus einem ruhigen Zustand heraus ist die Messung eindeutig.
+    const settled=before.length>=2&&now-base.since>=5000&&Math.abs(from-base.watts)<=Math.max(20,base.watts*.12);
+    step=settled&&(watts-from)*jump>0?{at:now,from,to:watts,rising:jump>0}:null;
+    base={watts,since:now};
+   }else base={watts,since:base?.since??now};
+  },
+  // Liefert die gemessene Verzögerung in Sekunden, sobald ein Wechsel ausgewertet ist, sonst null.
+  reading(now,power,cadence){
+   const last=recent.at(-1);
+   if(power===null||cadence!==null&&cadence<50){step=null;recent=[];return null;}
+   recent=[...recent.filter(r=>now-r.now<=3000),{now,power}];
+   if(!step)return null;
+   if(now-step.at>8000||last&&now-last.now>2500){step=null;return null;}
+   const half=(step.from+step.to)/2, side=v=>step.rising?v-half:half-v;
+   if(side(power)<0)return null;
+   const share=last&&side(last.power)<0?side(last.power)/(side(last.power)-side(power)):1;
+   const lag=((last?last.now+(now-last.now)*share:now)-step.at)/1000, list=lags[step.rising?'up':'down'];
+   step=null;
+   if(lag<=0)return null;
+   list.push(lag);
+   if(list.length>FR_LAG_KEEP)list.shift();
+   return lag;
+  },
+  // Vorlauf in Sekunden, 0 bis genug gemessen ist.
+  lead(rising){
+   const list=lags[rising?'up':'down'];
+   return list.length<FR_LAG_NEEDED?0:Math.min(FR_LEAD_MAX,frMedian(list));
+  }
+ };
+}
+
+// Bricht die Kadenz unter Last weg, hält der Trainer die Leistung und wird dabei immer schwerer. Der Helfer senkt
+// die Vorgabe dann stark, wartet auf ruhigen Tritt und führt sie mit getretener Zeit zurück.
+const FR_STALL_LOAD=80, FR_STALL_FREE=55;
+function frErgAssist(){
+ let seen=[], low=null, still=null, caught=null, caughtAt=null, last=null, silent=null, block=-1;
+ let own=Infinity;                       // Langsamste Kadenz, die dieser Fahrer unter Last gehalten hat, etwa im Stehen
+ const forget=()=>{seen=[];low=null;still=null;caught=null;caughtAt=null;last=null;silent=null;};
+ // Meldet der Sensor zehn Sekunden lang 0, während die Leistung stimmt, ist er ausgefallen. Dann zählt die Leistung.
+ // Fällt sie unter 60 % der Vorgabe, tritt der Fahrer vielleicht nur zu langsam für den Sensor.
+ const broken=now=>silent!==null&&now-silent>=10000;
+ function judgeSensor(now,commanded,power,cadence){
+  if(cadence!==0||caught)silent=null;
+  else if(power!==null&&power>Math.max(20,commanded*.6))silent??=now;
+  else if(power>20||!broken(now))silent=null;   // Rollenlassen widerlegt einen erkannten Ausfall nicht.
+ }
+ // Wie lange eine zu niedrige Kadenz dauern darf, bis entlastet wird. Je klarer der Einbruch, desto kürzer.
+ function patience(at,cadence,deep,short){
+  const earlier=seen.filter(s=>s.at>=low.since&&at-s.at>=400).map(s=>s.cadence), sinking=cadence<=Math.min(...earlier)-3;
+  // Abgestürzt und schon sehr tief oder immer noch im Fallen. own schützt nur, wer dort schon einmal gleichmäßig fuhr.
+  if(low.fell&&cadence<own-2&&(cadence<45||sinking))return 450;
+  if(cadence<deep)return short?2000:4000;   // Beim Antreten ist eine niedrige Kadenz normal.
+  return low.fell&&cadence<Math.min(52,own-2)?4000:Infinity;   // Gefangen, aber weit unter dem eigenen Tritt.
+ }
+ // at: Zeitstempel des Kadenzwerts. Ein alter Wert zählt nicht noch einmal.
+ function observe(now,{commanded,power,cadence,at=now,planned=null}){
+  // Ohne Leistung wird nicht getreten, auch wenn die gemeldete Kadenz erst noch abklingt.
+  if(power!==null&&power<=20){
+   low=null;
+   still??={since:now,told:false};
+   if(still.told||now-still.since<1500)return null;
+   still.told=true;
+   caught=null;
+   return 'coast';
+  }
+  still=null;
+  if(cadence===null)return null;
+  if(caught){
+   if(cadence<40)caught.steady=null;
+   else caught.steady??=now;
+   caught.lowest=Math.min(caught.lowest,cadence);
+   // Wer langsam, aber gleichmäßig weiterfährt, bekommt die Last nach vier Sekunden ebenfalls zurück.
+   // Vorher wirkt die Entlastung noch nicht, und die Kadenz kann weiter fallen.
+   if(cadence>=FR_STALL_FREE&&now-caught.since>=1500||caught.steady!==null&&now-caught.steady>=4000){
+    // Unter 45 kam der Fahrer nie: kein Einbruch, sondern seine Art zu fahren. Beim nächsten Mal löst das nichts mehr aus.
+    if(caught.lowest>=45){
+     own=Math.min(own,caught.lowest);
+     assist.catches=Math.max(0,assist.catches-1);
+    }
+    caught=null;
+    seen=[{at:at-2500,cadence}];        // Ab jetzt ist die neue Kadenz der Bezug.
+   }else{
+    if(caught.steady!==null||now-caught.since<6000)return null;
+    caught=null;
+    return 'stop';
+   }
+  }
+  if(at===last)return null;
+  last=at;
+  // Null aus ruhigem Tritt bei anhaltender Leistung ist ein ausgefallener Sensor, kein Stillstand.
+  if(cadence===0&&!low?.dropping){low=null;return null;}
+  const usual=seen.filter(s=>at-s.at>=2500).map(s=>s.cadence), before=seen.findLast(s=>at-s.at>=900);
+  seen=[...seen.filter(s=>at-s.at<=30000),{at,cadence}];
+  // Bezug ist die eigene Kadenz der letzten halben Minute; ein absichtlich langsamer Abschnitt senkt die Schwelle.
+  const reference=Math.min(usual.length?frMedian(usual):85,planned??Infinity);
+  const deep=Math.min(40,(planned??50)*.8);
+  if(commanded<FR_STALL_LOAD||cadence>=Math.max(deep,Math.min(58,reference*.68))){low=null;return null;}
+  low??={since:at,count:0,fell:false,dropping:false};
+  const falling=!!before&&cadence<=before.cadence-4;
+  low.count++;
+  low.fell||=falling;
+  low.dropping=low.fell&&(falling||cadence<45);
+  // Zwei Messwerte müssen es sein.
+  if(low.count<2||at-low.since<patience(at,cadence,deep,power!==null&&power<commanded*.9))return null;
+  low=null;
+  caught={since:now,steady:null,lowest:cadence};
+  caughtAt=now;
+  return 'caught';
+ }
+ const assist={
+  ease:null,                            // getretene Sekunden der laufenden Rückkehr zum Ziel, sonst null
+  kind:null,                            // Anlass der Rückkehr: resume, caught oder coast
+  catches:0,                            // Einbrüche im laufenden Abschnitt
+  forget,
+  begin(resuming){
+   forget();
+   assist.ease=null;
+   assist.kind=null;
+   if(resuming)assist.easeFrom('resume');
+   else{assist.catches=0;block=-1;own=Infinity;}
+  },
+  easeFrom(kind){assist.ease=0;assist.kind=kind;},
+  enter(index){
+   if(index===block)return;
+   block=index;
+   assist.catches=0;
+  },
+  // Entlastet und noch nicht wieder im Tritt: Die Last bleibt unten.
+  holding:()=>caught!==null,
+  // Liefert caught, coast, stop (Entlasten half nicht, pausieren) oder null.
+  watch(now,reading){
+   judgeSensor(now,reading.commanded,reading.power,reading.cadence);
+   const event=observe(now,reading);
+   if(event==='caught'){assist.catches++;assist.easeFrom('caught');}
+   if(event==='coast'){
+    // Direkt nach der Entlastung nicht mehr getreten: Der Fahrer hat aufgehört, nicht nachgelassen.
+    if(caughtAt!==null&&still.since-caughtAt<4000)assist.catches=Math.max(0,assist.catches-1);
+    // Die längere Rückkehr nach einer Pause beginnt neu, statt durch die kurze ersetzt zu werden.
+    if(assist.kind==='resume')assist.ease=0;
+    else if(assist.level()>FR_EASE_RULES.coast.share)assist.easeFrom('coast');
+    caughtAt=null;
+   }
+   return event;
+  },
+  pedal(now,dt,power,cadence){
+   if(assist.ease===null||caught||power!==null&&power<=20)return;
+   if(!frIsPedalling(power,cadence===0&&broken(now)?null:cadence))return;
+   assist.ease+=dt;
+   if(assist.ease>=FR_EASE_RULES[assist.kind].seconds){assist.ease=null;assist.kind=null;}
+  },
+  // Wie weit die Rückkehr zum Ziel gerade ist, als Anteil der Vorgabe.
+  level(){
+   if(assist.ease===null)return 1;
+   const {share,seconds}=FR_EASE_RULES[assist.kind];
+   return share+(1-share)*assist.ease/seconds;
+  },
+  // Ab dem zweiten Einbruch im selben Abschnitt läuft er je 10 % leichter weiter.
+  share:()=>Math.max(.6,1-.1*Math.max(0,assist.catches-1)),
+  // Der Fahrer will mehr: eine Stufe der Erleichterung zurücknehmen.
+  harder(){if(assist.catches>1)assist.catches=Math.min(5,assist.catches)-1;},
+  watts(goal){
+   const own=goal*assist.share();
+   return assist.ease===null?own:frEaseTarget(own,assist.ease,FR_EASE_RULES[assist.kind]);
+  }
+ };
+ return assist;
+}
+
+if(typeof module!=='undefined'&&module.exports)module.exports={FR_LEAD_MAX,FR_EASE_RULES,frEaseTarget,frIsPedalling,frLagMeter,frErgAssist};
 /* Draw-only projection. The recording array is append-only during a ride. */
 function frRecordedPowerColumns(previous, samples, seconds, width) {
  if(!Number.isFinite(seconds)||seconds<=0||!Number.isFinite(width)||width<1)return null;
@@ -3133,7 +3360,7 @@ function renderDevices(){
 }
 // Trainersteuerung über FTMS: Befehle mit doppelter Bestätigung, Entlastung und Verbindungsaufbau.
 // Entlasten heißt: erst eine niedrige Zielleistung, dann Stopp. Ein Stopp allein nimmt nicht bei jedem Trainer die Last weg.
-const FR_COMMAND_WAIT=3000, FR_RELIEF_WATTS=60, FR_RELIEF_MAX=100;
+const FR_COMMAND_WAIT=3000, FR_RELIEF_WATTS=60, FR_RELIEF_MAX=100, FR_MACHINE_STATUS=UUID('2ada');
 let ftmsUncertain=false;
 // Trainer, die seit ihrer letzten bestätigten Entlastung eine Last bekommen haben: Kennung → {name, at}.
 // Überlebt Neuladen, einen beendeten Tab und den Wechsel auf ein anderes Gerät. Solange ein Eintrag offen ist,
@@ -3149,6 +3376,11 @@ let frTrainerLoaded=false;              // Eintrag des aktuellen Trainers
 let frTrainerReleased=false;            // Entlastung und Stopp sind bestätigt, seitdem kam kein anderer Befehl.
 let frStopOpen=false;                   // Warnung steht: Der letzte Stopp ist nicht bestätigt.
 let frStopRun=null;
+let frStopSentAt=-Infinity, frFreeSentAt=-Infinity;
+let frOwnTargets=[];                    // Zuletzt gesendete eigene Vorgaben {watts, at}
+let frDoubtAt=null;                     // Der Trainer hat zuletzt etwas anderes gemeldet als die gesendete Vorgabe.
+let frRepeats=0;                        // Wie oft die laufende Vorgabe schon wiederholt wurde
+let frTakenOver=[], frTakingBack=false; // Fremde Eingriffe der letzten Minute
 
 function frSetTrainerLoaded(loaded){
  if(frTrainerLoaded===loaded)return;
@@ -3208,6 +3440,14 @@ async function command(bytes,relief=false){
   tx.timer=setTimeout(()=>reject(Error(frLang('Keine vollständige FTMS-Bestätigung','No complete FTMS confirmation'))),FR_COMMAND_WAIT);
  });
  pending=tx;
+ if(tx.op===8)frStopSentAt=performance.now();
+ if(tx.op===0x11)frFreeSentAt=performance.now();
+ if(tx.op===5){
+  const watts=bytes[1]|bytes[2]<<8;
+  frRepeats=frOwnTargets.at(-1)?.watts===watts?frRepeats+1:0;
+  frOwnTargets=[...frRecentTargets(),{watts,at:performance.now()}];
+  frDoubtAt=null;
+ }
  const loadedBefore=frTrainerLoaded;
  if(!frIsRelief(bytes))frSetTrainerLoaded(true);
  if(!relief)frTrainerReleased=false;
@@ -3228,6 +3468,7 @@ async function command(bytes,relief=false){
   if(pending===tx)pending=null;
   finish();
  }
+ if(status===1&&tx.op===7)frStopSentAt=-Infinity;   // Nach einem bestätigten Start ist kein Echo des alten Stopps mehr zu erwarten.
  if(status!==1){
   if(!frIsRelief(bytes))frSetTrainerLoaded(loadedBefore);
   throw Object.assign(Error('FTMS Befehl '+tx.op+' abgelehnt: '+status),{status});
@@ -3266,6 +3507,7 @@ function trainerSetpoint(w){
 async function sendPower(w){
  if(Number($('maxPower').value)<limit.min)throw Error('Trainer-Mindestleistung liegt über dem gewählten Limit.');
  w=trainerSetpoint(w);
+ frLag.command(performance.now(),w);
  await command([5,w&255,(w>>8)&255]);
  lastSent=w;
  lastSendAt=performance.now();
@@ -3278,13 +3520,103 @@ async function applyTarget(w){
    await command([0x11,0,0,0,0,40,51]);
    freeMode=true;
    lastSent=null;
+   frLag.reset();
   }
   return;
  }
  await sendPower(frCommandTarget(w));
  freeMode=false;
 }
-function frCommandTarget(w){return frEase===null?pmTarget(w):frEaseTarget(w,frEase);}
+function frCommandTarget(w){
+ const watts=frAssist.watts(w);
+ return frAssist.ease===null?pmTarget(watts):watts;
+}
+
+// Reaktionszeit je Trainer. Sie bleibt auf diesem Gerät, weil Funkweg und Browser mitgemessen werden.
+const FR_LAG_KEY='freeride-trainer-lag';
+let frLag=frLagMeter(), frLagAt=0;
+function frLagStore(){try{return JSON.parse(localStorage.getItem(FR_LAG_KEY))||{}}catch{return {}}}
+function frLagLearn(){
+ const at=sourceReadings[sourceRole('power')]?.power?.at;
+ if(!at||at===frLagAt)return;
+ frLagAt=at;
+ if(frLag.reading(at,fresh('power'),fresh('cadence'))===null)return;
+ const known=Object.entries({...frLagStore(),[trainer.id]:{...frLag.lags,at:Date.now()}}).sort(([,a],[,b])=>b.at-a.at).slice(0,6);
+ try{localStorage.setItem(FR_LAG_KEY,JSON.stringify(Object.fromEntries(known)))}catch{}
+}
+
+// Vorgaben, die der Trainer noch melden kann: die der letzten zehn Sekunden und die davor gültige.
+function frRecentTargets(){
+ const now=performance.now(), older=frOwnTargets.findLastIndex(own=>now-own.at>=10000);
+ return frOwnTargets.slice(Math.max(0,older));
+}
+// Der Trainer meldet einen Eingriff, den FreeRide nicht ausgelöst hat.
+function frMachineStatus(value){
+ const status=frParseMachineStatus(value);
+ if(!status||demo)return;
+ if(status.type==='safety'){
+  safetyTrip(frLang('Not-Halt am Trainer ausgelöst.','Safety stop triggered on the trainer.'));
+  return;
+ }
+ if(status.type==='stopped'){
+  // Der eigene Stopp löst dieselbe Meldung aus. In der Auto-Pause ändert sie nichts: Der Trainer ist schon entlastet,
+  // und manche Geräte könnten sie bei jedem Stillstand senden.
+  if(performance.now()-frStopSentAt>3000&&(active||startingRide))
+   void frUserHold(frLang('Am Trainer angehalten. Zum Weiterfahren Fortsetzen wählen.','Stopped on the trainer. Choose Resume to continue.'),false);
+  return;
+ }
+ if(!active||busy||lastSent===null&&!freeMode)return;
+ // Freie Abschnitte laufen selbst als Simulation, deren Echo auch spät kommen kann.
+ if(status.type==='mode'&&status.simulation&&(freeMode||performance.now()-frFreeSentAt<10000))return;
+ // Eine Widerstandsstufe melden manche Trainer vielleicht selbst, während sie eine Leistung halten.
+ let doubt=!freeMode&&status.type==='mode'&&!status.simulation;
+ if(status.type==='target'){
+  const near=(a,b)=>Math.abs(a-b)<=Math.max(5,b*.03), recent=frRecentTargets(), own=recent.map(o=>o.watts), latest=recent.at(-1);
+  if(latest&&near(status.watts,latest.watts)){frDoubtAt=null;return;}
+  // Zwischen den letzten eigenen Werten kann es ein verspätetes Echo sein, darunter auch, was der Trainer gerade schafft.
+  doubt=!!latest&&!freeMode&&status.watts<latest.watts
+   ||own.some(w=>w>=status.watts||near(status.watts,w))&&own.some(w=>w<=status.watts||near(status.watts,w));
+ }
+ if(doubt){
+  if(!freeMode)frDoubtAt??=performance.now();
+  return;
+ }
+ void frTakeBack();
+}
+// Bleibt es zweieinhalb Sekunden bei einer zweifelhaften Meldung, wird die Vorgabe wiederholt, höchstens zweimal.
+// Danach entscheidet die Leistung: Liegt sie weit daneben, steuert jemand anderes, sonst regelt der Trainer nur auf seine Art.
+function frSettleDoubt(now){
+ if(frDoubtAt===null||now-frDoubtAt<=2500||pending)return;
+ frDoubtAt=null;
+ if(freeMode)return;
+ if(frRepeats<2){lastSent=null;return;}
+ const power=fresh('power'), asked=frOwnTargets.at(-1).watts;
+ if(power>20&&Math.abs(power-asked)>Math.max(30,asked*.25))void frTakeBack();
+}
+// Steuerung zurückholen, höchstens zweimal je Minute. Danach streiten zwei Apps um den Trainer: pausieren.
+async function frTakeBack(){
+ const now=performance.now();
+ if(frTakingBack)return;
+ frTakenOver=[...frTakenOver.filter(at=>now-at<60000),now];
+ frTakingBack=true;
+ try{
+  if(frTakenOver.length>2)throw Error('Zu viele fremde Eingriffe');
+  // Mehrere können auf denselben Befehl warten, und der erste belegt den Kanal gleich wieder. Deshalb jedes Mal neu prüfen.
+  while(pending)await pending.done;
+  if(!active)return;
+  await command([0]);
+  while(pending)await pending.done;
+  if(!active)return;
+  try{await command([7]);}catch(e){if(e.status===undefined)throw e;}   // Ein laufender Trainer darf den Start ablehnen.
+  if(!active)return;
+  lastSent=null;                        // Der nächste Takt sendet Modus und Ziel neu.
+  freeMode=false;
+ }catch{
+  if(!active)return;
+  frPauseReason='safety';
+  await hold(frLang('Eine andere App steuert den Trainer. Dort trennen, dann hier fortsetzen.','Another app is controlling the trainer. Disconnect it there, then resume here.'));
+ }finally{frTakingBack=false;}
+}
 
 // Entlastung in fester Reihenfolge. eased: niedrige Zielleistung bestätigt, stopped: Stopp bestätigt.
 async function frReliefCommand(bytes){
@@ -3418,6 +3750,7 @@ frLinkRoles.trainer={
   if(trainer!==device)frTrainerReleased=false;
   trainer=device;
   frTrainerLoaded=frLoadedTrainers.has(device.id);
+  frLag=frLagMeter(frLagStore()[device.id]);
   demo=false;
   sourceClear('trainer');
   for(const key of ['power','cadence','speed'])seen[key]=0;
@@ -3450,6 +3783,11 @@ frLinkRoles.trainer={
    frTrainerReleased=relieved;
   }
   if(!current())return;
+  // Nicht jeder Trainer meldet Eingriffe von außen. Ohne die Meldungen fährt er sich wie bisher.
+  try{
+   const status=await step(frWithin(service.getCharacteristic(FR_MACHINE_STATUS),1500));
+   await step(frWithin(DeviceManager.subscribe(status,e=>{if(valid())frMachineStatus(e.target.value);}),1500));
+  }catch(e){if(!current())throw e;}
   ready=true;
   safetyLatched=false;
   frWarnStop(!relieved);
@@ -3478,10 +3816,11 @@ function frTrainerTappable(){
 // Fahrtablauf: Start, Takt, Pause, Fortsetzen, Ende und Zwischenstand. Fortgesetzt wird nie von selbst nach einem Fehler.
 let sessionId=null, sessionDate=null, sessionFTP=null;
 let ticking=false;
-let frEase=null;                        // Getretene Sekunden seit dem Fortsetzen, null ohne laufenden Anstieg.
+const frAssist=frErgAssist();           // Entlastung bei Einbruch der Kadenz und sanfte Rückkehr zum Ziel
+let frSwitchTimer=0, frLedBlock=-1;     // Abschnitt, dessen Ende schon vorgezogen ist
 let frHoldRequest=null;                 // Pause oder Ende, während noch ein Befehl oder Start läuft.
 let frPauseReason=null;                 // user, auto oder safety
-let frCadenceDrop=null, frWakeTriedAt=0;
+let frWakeTriedAt=0;
 
 $('demo').onclick=async()=>{
  if(frStopRetryable())await frReleaseTrainer();
@@ -3605,7 +3944,9 @@ $('start').onclick=async()=>{
    sessionFTP=+$('ftp').value;
    sessionSources=demo?null:captureSources();
   }
-  frEase=resuming&&!demo?0:null;
+  frAssist.begin(resuming&&!demo);
+  frLag.reset();
+  frLedBlock=-1;
   freeMode=false;                       // Den Modus nach jeder Pause neu setzen.
   if(!demo){
    if(!sessionSources)sessionSources=captureSources();
@@ -3624,12 +3965,11 @@ $('start').onclick=async()=>{
   autoPaused=false;
   if(!demo)frWarnStop(false);           // Der Trainer hat Steuerung, Start und Ziel gerade bestätigt.
   frPauseReason=null;
-  frCadenceDrop=null;
   zeroSince=null;
   resumeSince=null;
   void requestWake();
   void renewPower(true);
-  say(demo?'Demo läuft.':frEase===null?'ERG aktiv · Ziel wird automatisch gesetzt.':
+  say(demo?'Demo läuft.':frAssist.ease===null?'ERG aktiv · Ziel wird automatisch gesetzt.':
    frLang('ERG aktiv · Die Leistung steigt in zehn getretenen Sekunden auf das Ziel.','ERG active · Power rises to the target over ten seconds of pedalling.'));
  }catch(e){
   active=false;
@@ -3649,6 +3989,7 @@ $('start').onclick=async()=>{
 function adjustIntensity(delta){
  if(workout?.type)return;
  $('intensity').value=Math.max(25,Math.min(200,Math.round(+$('intensity').value||100)+delta));
+ if(delta>0)frAssist.harder();
  $('intensity').dispatchEvent(new Event('change'));
  render();
  if(active)void tick();
@@ -3677,17 +4018,27 @@ function saveCurrent(){
  frCheckpointWrite(snap);
 }
 
-// Einbruch der Kadenz unter Last: Der Trainer würde immer schwerer. Verglichen wird mit der gesendeten Vorgabe.
-function frLowCadence(now){
- const cadence=fresh('cadence'), power=fresh('power');
- const falling=active&&!workout?.type&&!freeMode&&cadence!==null&&power!==null&&lastSent!==null&&lastSent>=100&&
-  cadence>0&&cadence<40&&power<lastSent*.85;
- if(!falling){
-  frCadenceDrop=null;
-  return false;
+// Bricht die Kadenz unter Last ein, gibt der Trainer nach. true: Das hat nicht geholfen, die Fahrt muss pausieren.
+// Testprotokolle und freie Abschnitte bleiben unverändert.
+function frGuardCadence(now){
+ if(workout.type||freeMode)frAssist.forget();
+ if(workout.type||freeMode||lastSent===null)return false;
+ const planned=workout.cadence?.[at(elapsed).i];
+ return frAssist.watch(now,{commanded:lastSent,power:fresh('power'),cadence:fresh('cadence'),
+  at:sourceReadings[sourceRole('cadence')]?.cadence?.at,planned:Array.isArray(planned)?planned[0]:null})==='stop';
+}
+// Vorgabe, die der Trainer jetzt braucht: Um seine Reaktionszeit vor einem Wechsel schon die des nächsten Abschnitts.
+function frGoal(w){
+ clearTimeout(frSwitchTimer);
+ const here=at(elapsed), next=w===null||workout.type||here.i>=workout.blocks.length-1?null:target(elapsed+here.left+1e-6);
+ if(next!==null&&next!==w&&frLedBlock!==here.i){
+  const wait=here.left-Math.min(frLag.lead(next>w),here.b[0]*.4);
+  if(wait<=0)frLedBlock=here.i;         // Einmal vorgezogen, bleibt es dabei, auch wenn die Reaktionszeit neu gelernt wird.
+  else if(wait<1)frSwitchTimer=setTimeout(tick,wait*1000+5);
  }
- frCadenceDrop??=now;
- return now-frCadenceDrop>=3000;
+ const led=next!==null&&frLedBlock===here.i;
+ frAssist.enter(led?here.i+1:here.i);
+ return led?next:w;
 }
 function frTickAutoPause(now){
  void renewPower();
@@ -3726,6 +4077,7 @@ function frRecordSample(w,now){
 async function frSendTarget(w){
  try{await applyTarget(w)}catch(e){
   if(!active)return;                    // Pause, Abriss oder Sicherheitspause haben schon übernommen.
+  if(e.status===5&&!frHoldRequest)return frTakeBack(); // Steuerrecht verloren, etwa an eine andere App.
   if(!frHoldRequest)frPauseReason='safety';
   await hold('ERG-Befehl fehlgeschlagen: '+e.message);
  }
@@ -3748,15 +4100,12 @@ async function frTickRide(){
   }else zeroSince=null;
  }
  if(safetyLatched)return;
- if(!demo&&frLowCadence(now)){
+ if(!demo&&frGuardCadence(now)){
   frPauseReason='safety';
   await hold(frLang('Kadenz stark abgefallen. Der Trainer wird entlastet; manuell fortsetzen.','Cadence dropped sharply. Releasing the trainer; resume manually.'));
   return;
  }
- if(frEase!==null&&frIsPedalling(fresh('power'),fresh('cadence'))){
-  frEase+=dt;
-  if(frEase>=FR_EASE_SECONDS)frEase=null;
- }
+ if(!demo)frAssist.pedal(now,dt,fresh('power'),fresh('cadence'));
  elapsed=Math.min(total(),elapsed+dt);
  if(workout.type&&workout.type!=='free'&&workout.window&&elapsed>=workout.window[1]&&!testRecovery)
   testRecovery={end:workout.window[1],reason:['ramp','step'].includes(workout.type)?'Leistungsgrenze':'Regulär',window:workout.window.slice()};
@@ -3775,8 +4124,11 @@ async function frTickRide(){
    await hold('Trainer getrennt oder keine aktuellen Messpakete.');
    return;
   }
-  const changed=(w===null)!==freeMode||w!==null&&(lastSent===null||now-lastSendAt>1000&&trainerSetpoint(frCommandTarget(w))!==lastSent);
-  if(changed&&!pending)void frSendTarget(w);
+  frLagLearn();
+  frSettleDoubt(now);
+  const goal=frGoal(w);
+  const changed=(goal===null)!==freeMode||goal!==null&&(lastSent===null||(now-lastSendAt>1000||frAssist.holding())&&trainerSetpoint(frCommandTarget(goal))!==lastSent);
+  if(changed&&!pending&&!frTakingBack)void frSendTarget(goal);
   // Der Browser kann die Sperre ablehnen oder aufheben, etwa bei wenig Akku. Danach regelmäßig neu anfordern.
   if(!wake&&now-frWakeTriedAt>15000)void requestWake();
  }
@@ -3864,7 +4216,12 @@ function frRideState(){
   phase, pauseReason:phase==='paused'?autoPaused?'auto':frPauseReason:null, demo, elapsed,
   total:workout?total():0, target:workout&&!finished?target(elapsed):null,
   power:fresh('power'), cadence:fresh('cadence'), hr:fresh('hr'), speed:fresh('speed'),
-  easing:active&&frEase!==null?Math.min(1,frEase/FR_EASE_SECONDS):null,
+  easing:active&&frAssist.ease!==null?Math.min(1,frAssist.ease/FR_EASE_RULES[frAssist.kind].seconds):null,
+  easingFor:active?frAssist.kind:null,  // resume, caught (Kadenz eingebrochen) oder coast (kurz nicht getreten)
+  // Anteil der Vorgabe, mit dem ein Abschnitt nach wiederholtem Einbruch weiterläuft
+  share:active?frAssist.share():1,
+  // Was der Trainer gerade halten soll; weicht bei Entlastung, Vorlauf und Rückkehr vom Ziel ab
+  commanded:active&&!demo&&!freeMode?lastSent:null,
   devices:{trainer:device('trainer',sourceConnected('trainer')),heart:device('heart',sourceConnected('heart')),pedals:device('pedals',sourceConnected('pedals')),csc:device('csc',sourceConnected('csc'))},
   warning:warning?{code:'stop-unconfirmed',text:warning}:null,
   canStart:!$('start').disabled, canPause:frCanPause(), canEnd:frCanEnd(),
@@ -6719,7 +7076,7 @@ function configureRamp(w){if(!w||!['ramp','step'].includes(w.type))return;let a=
 function totalFor(w){return w.blocks.reduce((n,b)=>n+b[0],0)}
 for(let w of TESTS)if(['ramp','step'].includes(w.type))configureRamp(w);
 $('rampConfig').onclick=()=>{if(locked())return;for(let w of TESTS)if(['ramp','step'].includes(w.type))configureRamp(w);if(['ramp','step'].includes(workout?.type))select();say('Testprofil aktualisiert.')};
-async function finishEffort(){if(busy||!workout?.type||!workout.window||testRecovery||(!active&&!paused))return;let end=Math.floor(elapsed);if(end<workout.window[0])return;let wasActive=active;let original=workout;let out=[],abs=[];let remaining=end;for(let i=0;i<original.blocks.length&&remaining>0;i++){let b=original.blocks[i],n=Math.min(remaining,b[0]),f=n/b[0];out.push([n,b[1],b[1]===null?null:b[1]+(b[2]-b[1])*f]);abs.push(original.absolute?.[i]??null);remaining-=n}out.push([600,.35,.30]);abs.push(null);testRecovery={end,reason:['ramp','step'].includes(original.type)?'Ausbelastung':'Vorzeitig beendet',window:original.window.slice()};rampStopped=original.type==='ramp';workout={...original,blocks:out,absolute:abs,duration:end+600};elapsed=end;zeroSince=null;resumeSince=null;autoPaused=false;lastTick=performance.now();saveCurrent();showTestResult();if(wasActive){busy=true;try{if(!demo){await pending?.done;if(active&&!frHoldRequest)await applyTarget(target(elapsed));}if(active)say('Testbelastung beendet · 10 min aktive Erholung. Bei Beschwerden sofort stoppen.')}catch(e){busy=false;await hold('Entlastung nicht bestätigt. Bitte nicht weiter gegen Widerstand treten.');}finally{busy=false};await frRunHoldRequest()}else say('Test beendet. Fortsetzen startet das Ausrollen.');render()}
+async function finishEffort(){if(busy||!workout?.type||!workout.window||testRecovery||(!active&&!paused))return;let end=Math.floor(elapsed);if(end<workout.window[0])return;let wasActive=active;let original=workout;let out=[],abs=[];let remaining=end;for(let i=0;i<original.blocks.length&&remaining>0;i++){let b=original.blocks[i],n=Math.min(remaining,b[0]),f=n/b[0];out.push([n,b[1],b[1]===null?null:b[1]+(b[2]-b[1])*f]);abs.push(original.absolute?.[i]??null);remaining-=n}out.push([600,.35,.30]);abs.push(null);testRecovery={end,reason:['ramp','step'].includes(original.type)?'Ausbelastung':'Vorzeitig beendet',window:original.window.slice()};rampStopped=original.type==='ramp';workout={...original,blocks:out,absolute:abs,duration:end+600};elapsed=end;zeroSince=null;resumeSince=null;autoPaused=false;lastTick=performance.now();saveCurrent();showTestResult();if(wasActive){busy=true;try{if(!demo){while(pending)await pending.done;if(active&&!frHoldRequest)await applyTarget(target(elapsed));}if(active)say('Testbelastung beendet · 10 min aktive Erholung. Bei Beschwerden sofort stoppen.')}catch(e){busy=false;await hold('Entlastung nicht bestätigt. Bitte nicht weiter gegen Widerstand treten.');}finally{busy=false};await frRunHoldRequest()}else say('Test beendet. Fortsetzen startet das Ausrollen.');render()}
 let originalEvaluate=evaluateTest;evaluateTest=function(s){let t=TESTS.find(x=>x.id===s.testId);if(!t||s.demo)return null;let meta=s.testRecovery, lo=meta?.window?.[0]??t.window[0],hi=meta?.end??t.window[1],rs=s.rows.filter(x=>x.elapsed>lo&&x.elapsed<=hi);let result;if(t.type==='step'){let a=[];for(let i=0;i<rs.length;i+=180){let q=rs.slice(i,i+180);if(q.length<171)continue;let ps=q.filter(x=>Number.isFinite(x.power)),hs=q.slice(-60).filter(x=>Number.isFinite(x.hr));if(ps.length>=171)a.push(`${Math.round(ps.reduce((n,x)=>n+x.power,0)/ps.length)} W / ${hs.length?Math.round(hs.reduce((n,x)=>n+x.hr,0)/hs.length):'–'} bpm`)}result={ftp:null,text:a.length?'Stufen (Ø Leistung / HF letzte Minute): '+a.join(' · ')+'. Keine Laktatschwellenbestimmung.':'Keine vollständige Stufe.'}}else if(t.type==='sprint'){let best=n=>{let v=0;for(let i=n-1;i<rs.length;i++){let a=rs.slice(i-n+1,i+1);if(a.every(x=>Number.isFinite(x.power))&&a.at(-1).elapsed-a[0].elapsed===n-1)v=Math.max(v,a.reduce((z,x)=>z+x.power,0)/n)}return v?Math.round(v)+' W':'–'};result={ftp:null,text:'Beste 5 / 10 / 15 s: '+[5,10,15].map(best).join(' · ')}}else if(t.type==='ramp'){let best=0;for(let i=59;i<rs.length;i++){let a=rs.slice(i-59,i+1);if(a.every(x=>Number.isFinite(x.power))&&a.at(-1).elapsed-a[0].elapsed===59&&Date.parse(a.at(-1).time)-Date.parse(a[0].time)<=62000)best=Math.max(best,a.reduce((n,x)=>n+x.power,0)/60)}let valid=!!s.rampStopped&&best>0;result={ftp:valid?Math.round(best*.75):null,text:best?'Beste vollständige 60 s: '+Math.round(best)+' W. '+(valid?'FTP-Schätzung '+Math.round(best*.75)+' W (75 %, individuell variabel).':'Keine bestätigte Ausbelastung; keine FTP-Schätzung.'):'Zu wenige Messdaten.'}}else if(t.type==='free')return null;else if(t.type==='cp'){let n=t.window[1]-t.window[0],v=rs.filter(x=>Number.isFinite(x.power));let valid=hi>=t.window[1]&&rs.length===n&&v.length===n&&rs.every((x,i)=>x.elapsed===lo+i+1&&(!i||Math.abs(Date.parse(x.time)-Date.parse(rs[i-1].time)-1000)<=750));let mean=valid?v.reduce((a,x)=>a+x.power,0)/n:null;result={ftp:null,cpTrial:valid?{seconds:n,power:mean}:null,text:valid?'CP-Test '+n/60+' min: Ø '+mean.toFixed(1)+' W. In CP-Auswertung mit zwei weiteren maximalen Tests kombinieren.':'CP-Test ungültig: vollständige, zusammenhängende Belastung erforderlich.'}}else if(meta&&meta.end<t.window[1])result={ftp:null,text:'Vorzeitig beendet; keine gültige Standard-Testschätzung.'};else result=originalEvaluate(s);if(!result)return null;let end=meta?.end??t.window[1],hf=rs.filter(x=>Number.isFinite(x.hr)&&x.hr>0);if(hf.length){let peak=Math.max(...hf.map(x=>x.hr)),last=hf.at(-1);result.text+=' · HFpeak '+peak+' bpm';if(Math.abs(last.elapsed-end)<=3){for(let n of [60,120,300]){let at=s.rows.find(x=>Math.abs(x.elapsed-end-n)<=2&&Number.isFinite(x.hr)&&x.hr>0);if(at)result.text+=' · HRR '+n+' s: '+(last.hr-at.hr)+' bpm'}result.text+=' (aktive Erholung, keine medizinische Bewertung).'}}if(riderProfile?.weight&&rs.length){let p=rs.filter(x=>Number.isFinite(x.power));if(p.length)result.text+=' · Ø '+(p.reduce((n,x)=>n+x.power,0)/p.length/riderProfile.weight).toFixed(2)+' W/kg'}return result};
 // Free ride & safe workout navigation (no skipping during diagnostic tests).
 function frFreeRide(){
@@ -12810,7 +13167,7 @@ function frPlanDay(){
   return;
  }
  const info=dayInfo(date),status=info.kind&&info.kind!=='limited'?localizedText(kindLabel(info.kind)):isBlocked(date)?frLang('Keine Radzeit','No cycling time'):'';
- const title=w?[frUiTitle(w),frUiShape(w)&&frUiEl('span',{class:'shape',text:' '+frUiShape(w)})]:[free?frRideName(free.head):ridden?frLang('Gefahren','Ridden'):status||frLang('Noch frei','Nothing planned')];
+ const title=w?[frUiTitle(w),' ',frUiShape(w)&&frUiEl('span',{class:'shape',text:frUiShape(w)})]:[free?frRideName(free.head):ridden?frLang('Gefahren','Ridden'):status||frLang('Noch frei','Nothing planned'),' ',free&&frRidePattern(free.head)&&frUiEl('span',{class:'shape',text:frRidePattern(free.head)})];
  nodes.push(frUiEl('div',{},...head,frUiEl('h2',{},...title.filter(Boolean))));
  // What was ridden is shown as ridden, a planned session as planned. A ride beside the session stands in the list below.
  const ride=frUiDayRide(date),beside=w&&ride?.free?ride:null,open=date===today&&!frUiDayDone(date),shown=beside||w&&open?null:ride;
@@ -13669,10 +14026,13 @@ function frRideMessage(s,riding){
  if(s.phase==='paused')return s.pauseReason==='auto'?frLang('Automatisch pausiert.','Paused automatically.'):safetyLatched?$('status').textContent:notice;
  if(archival)return frLang('Fahrt wird gesichert.','Saving the ride.');
  if(s.phase==='stopping'&&!notice)return s.demo?'':frLang('Trainer wird entlastet.','Releasing the trainer.');
+ if(notice)return notice;
+ if(s.easingFor==='caught'&&!s.easing)return frLang('Kadenz eingebrochen. Der Trainer gibt nach, bis du wieder rund trittst.','Cadence dropped. The trainer eases off until you are pedalling smoothly again.');
+ if(s.easing!==null)return frLang('Die Leistung steigt langsam wieder auf das Ziel.','Power is rising gently back to the target.');
  // The key part is done and what follows is optional: said once, at the start of the easy riding.
- if(!notice&&s.easing===null&&workout.core&&s.elapsed>=workout.core&&s.elapsed<workout.core+90)return frLang('Der harte Teil ist geschafft. Ab jetzt darfst du jederzeit aufhören.','The hard part is done. From now on you may stop whenever you like.');
- if(s.easing!==null&&!notice)return frLang('Die Leistung steigt langsam wieder auf das Ziel.','Power is rising gently back to the target.');
- return notice;
+ if(workout.core&&s.elapsed>=workout.core&&s.elapsed<workout.core+90)return frLang('Der harte Teil ist geschafft. Ab jetzt darfst du jederzeit aufhören.','The hard part is done. From now on you may stop whenever you like.');
+ if(s.share<1)return frLang(`Dieser Abschnitt läuft ${Math.round(100-100*s.share)} % leichter. Mit + stellst du ihn zurück.`,`This section runs ${Math.round(100-100*s.share)}% easier. Press + to restore it.`);
+ return '';
 }
 function frPaintRidePrep(s){
  const plan=frLivePlannedRideContext(),planned=plan?.alternative?byId.get(plan.key):null;
@@ -13717,6 +14077,8 @@ function frPaintRideNumbers(s){
  frRidePaintTrace();
 }
 const FR_RPE=[['easy','Leicht','Easy'],['moderate','Moderat','Moderate'],['hard','Anstrengend','Hard'],['veryhard','Sehr anstrengend','Very hard'],['failed','Nicht geschafft','Could not finish']];
+// "3 × 15 min" as planned, after a free ride as recognised.
+let frResultShape='';
 function frPaintResult(){
  const a=frAnalyzeSession({rows,ftp:sessionFTP}),free=workout.id==='FREE-RIDE',complete=free||a.duration>=FR_EXTEND.needed(workout,total())*.95,ftp=sessionFTP||riderProfile?.ftp||200;
  frUiText($('rideResultTitle'),demo?frLang('Demo beendet','Demo finished'):complete?frLang('Geschafft','Done'):frLang('Fahrt beendet','Ride finished'));
@@ -13724,14 +14086,24 @@ function frPaintResult(){
  $('rideResultField').dataset.tone=free?frUiTone(a.np===null?null:a.np/ftp)||1:frUiWorkoutTone(workout);
  const hill=$('rideResultHill').frHill??=new FrHill($('rideResultHill'),{radius:15});
  hill.show(rows.length?frRideLandscape(frRideOutline(rows,220),Math.max(1,a.duration),ftp):workout,rows.length?1:0);
- frUiText($('rideResultText'),frUiTitle(workout)+(frUiShape(workout)?' '+frUiShape(workout).replaceAll(' ','\u00a0'):''));
+ let digest=null;
+ try{digest=rows.length?frRideDigest({rows,ftp:sessionFTP},{metrics:a}):null;}catch(error){console.warn('Ergebnis ohne Intervalle',error);}
+ frResultShape=free?frFoundShape(frEffortPattern((digest?.efforts||[]).map(([,seconds,power])=>({seconds,power})))):frUiShape(workout);
+ frUiText($('rideResultText'),frUiTitle(workout)+(frResultShape?' '+frResultShape.replaceAll(' ','\u00a0'):''));
  $('rideResultFacts').replaceChildren(...frRideFacts(a));
  $('feedbackPanel').hidden=demo||!rows.length;
  frUiText($('feedbackMessage'),'');
  frPaintFeedback();
  frPaintDebrief();
  $('rideShare').hidden=demo;
+ frPaintResultDetail(digest);
  for(const id of ['rideShare','fit','tcx','csv','jsonExport'])$(id).disabled=!rows.length;
+}
+// The same look inside the ride as in its sheet later on.
+function frPaintResultDetail(digest){
+ const read=key=>Float64Array.from(rows,row=>Number.isFinite(row[key])?row[key]:NaN);
+ const series=Object.fromEntries(['elapsed','power','hr','cadence','target'].map(key=>[key,read(key)]));
+ frShowRideDetail($('rideResultDetail'),{series,digest,threshold:sessionFTP?{watts:sessionFTP,from:'ride'}:null});
 }
 function frPaintFeedback(){
  const chosen=planExtra.feedback?.[sessionId]?.value;
@@ -13853,7 +14225,10 @@ function frRideName(s){
 }
 // The ridden power as a landscape, drawn like a workout: a line from reading to reading. Missing readings stay flat.
 function frRideLandscape(watts,seconds,ftp){
- const share=watts.map(v=>(v??0)/ftp),steps=Math.max(1,share.length-1);
+ // No part is shorter than ten seconds, or a short ride would show pedal strokes and gaps between samples.
+ const join=Math.ceil(watts.length*10/Math.max(10,seconds)),share=[];
+ for(let i=0;i<watts.length;i+=join){const known=watts.slice(i,i+join).filter(v=>v!==null);share.push(known.length?known.reduce((sum,v)=>sum+v,0)/known.length/ftp:0);}
+ const steps=Math.max(1,share.length-1);
  return {id:'ridden',duration:seconds,blocks:Array.from({length:steps},(_,i)=>[seconds/steps,share[i],share[i+1]??share[i]])};
 }
 const frRideShape=s=>frRideLandscape(s.stats?.outline||[0],Math.max(1,s.stats?.duration||1),frRideFtp(s));
@@ -13862,12 +14237,18 @@ function frRideToneOf(s,metrics){
  const w=frRideWorkout(s),power=metrics.np??metrics.power;
  return w?frUiWorkoutTone(w):frUiTone(metrics.IF??(power>0?power/frRideFtp(s):null))||1;
 }
+// "3 × 15 min": as planned, otherwise as recognised in the ride. A name that already says it is not repeated.
+const frFoundShape=pattern=>pattern?.count>1?frIntervalTitle(pattern):'';
+function frRidePattern(s){
+ const w=frRideWorkout(s);
+ return w?frUiShape(w):/\d\s*[x×*]\s*\d/i.test(frRideName(s))?'':frFoundShape(s.stats?.pattern);
+}
 function frRideRow(s){
- const a=s.stats,w=frRideWorkout(s),shape=w?frUiShape(w):'',day=dayISO(new Date(s.created));
+ const a=s.stats,shape=frRidePattern(s),day=dayISO(new Date(s.created));
  const facts=[frUiDate(day,{weekday:'short',day:'numeric',month:'short'}),a.power===null?null:Math.round(a.power)+' W',s.demo?'Demo':null].filter(Boolean);
  return frUiEl('button',{type:'button',class:'ride-row',data:{tone:frRideToneOf(s,a),historyRide:s.id},onclick:event=>frRideSheetMotion.from([null,event.currentTarget.querySelector('.hill-mark')],()=>frRideOpen(s))},
   frUiHillMark(frRideShape(s)),
-  frUiEl('span',{class:'ride-copy'},frUiEl('strong',{},frRideName(s),shape&&frUiEl('span',{class:'shape',text:' '+shape})),frUiEl('small',{text:facts.join(' · ')})),
+  frUiEl('span',{class:'ride-copy'},frUiEl('strong',{},frRideName(s),shape&&' ',shape&&frUiEl('span',{class:'shape',text:shape})),frUiEl('small',{text:facts.join(' · ')})),
   frUiEl('span',{class:'ride-time num',text:frUiDuration(a.duration)}));
 }
 function frRidesMore(count){
@@ -13961,7 +14342,7 @@ function frRideFacts(a){
   .map(([k,v])=>frUiEl('div',{},frUiEl('dt',{text:k}),frUiEl('dd',{text:v})));
 }
 function frPaintRideSheet(){
- const s=frRideSheet,a=s.stats,w=frRideWorkout(s),shape=w?frUiShape(w):'',when=new Date(s.created);
+ const s=frRideSheet,a=s.stats,w=frRideWorkout(s),shape=frRidePattern(s),when=new Date(s.created);
  $('rideSheetField').dataset.tone=frRideToneOf(s,a);
  frUiText($('rideSheetDate'),frUiDate(dayISO(when),{weekday:'long',day:'numeric',month:'long',year:'numeric'})+(s.demo?' · Demo':''));
  $('rideSheetTitle').replaceChildren(frRideName(s),shape?frUiEl('span',{class:'shape',text:shape}):'');
@@ -13978,7 +14359,7 @@ function frPaintRideSheet(){
  const sources=Object.entries(s.sources||{}).filter(([k,v])=>v?.name&&labels[k]);
  if(sources.length)nodes.push(frUiEl('p',{class:'muted',text:frLang('Gemessen mit ','Measured with ')+[...new Set(sources.map(([,v])=>v.name))].join(', ')+'.'}));
  $('rideSheetBody').replaceChildren(...nodes);
- const links=[!s.demo&&frUiEl('button',{type:'button',text:frLang('Als Bild teilen','Share as a picture'),onclick:()=>void frShareRide({created:s.created,name:frRideName(s),shape:w?frUiShape(w):'',metrics:s.stats,tone:frRideToneOf(s,s.stats),land:frRideSheetHill.workout})}),
+ const links=[!s.demo&&frUiEl('button',{type:'button',text:frLang('Als Bild teilen','Share as a picture'),onclick:()=>void frShareRide({created:s.created,name:frRideName(s),shape:frRidePattern(s),metrics:s.stats,tone:frRideToneOf(s,s.stats),land:frRideSheetHill.workout})}),
   frUiEl('button',{type:'button',text:'FIT',onclick:async()=>{const ride=await frArchive.ride(s.id);if(ride)dl('freeride-'+s.id+'.fit',makeFIT(ride.rows),'application/octet-stream');}})];
  if(cloud.connected&&!s.demo){
   const state=s.upload?.state;
@@ -14408,7 +14789,7 @@ async function frShareRide({created,name,metrics,shape,tone,land}){
 }
 $('rideShare').onclick=()=>{
  const metrics=frAnalyzeSession({rows,ftp:sessionFTP}),free=workout.id==='FREE-RIDE';
- void frShareRide({created:rows[0]?.time||startedAt,name:free?frLang('Freie Fahrt','Free ride'):frUiTitle(workout),shape:frUiShape(workout),metrics,
+ void frShareRide({created:rows[0]?.time||startedAt,name:free?frLang('Freie Fahrt','Free ride'):frUiTitle(workout),shape:frResultShape,metrics,
   tone:Number($('rideResultField').dataset.tone),land:frRideLandscape(frRideOutline(rows,220),Math.max(1,metrics.duration),frRideFtp({ftp:sessionFTP}))});
 };
 // Profile: values are edited in a draft and only change training once they are saved.
