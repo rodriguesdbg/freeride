@@ -14,3 +14,7 @@ Indoor-Radtraining im Browser: planen, fahren und auswerten, ohne Konto und ohne
 - **Sicherheit:** Bricht die Verbindung zum Trainer ab, kann die Seite keinen Stopp garantieren. Tritt dann nicht gegen unerwarteten Widerstand weiter und schalte den Trainer bei Bedarf aus. FreeRide ersetzt weder Coaching noch medizinische Beratung.
 
 Dieses Repository enthält nur die fertige App.
+
+## Rechte
+
+© 2026 FreeRide. Alle Rechte vorbehalten, siehe [LICENSE](LICENSE). Dieses Repository ist öffentlich, damit GitHub Pages die App ausliefern kann. Es ist kein Open-Source-Projekt. Text und Data Mining und KI-Training sind vorbehalten. Datenschutz, Haftung und Marken: in der App unter „Einstellungen → Rechtliches“.
