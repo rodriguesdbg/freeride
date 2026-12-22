@@ -1046,6 +1046,7 @@ body[data-ride-mini] :is(#todayView .field-act,#todayLinks,.plan-day>:is(.primar
 .curve-mark{position:relative;display:block;height:100%}
 .curve-mark svg{display:block;width:100%;height:100%;overflow:visible}
 .curve-mark .line{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.curve-mark .other{fill:none;stroke:var(--ink-3);stroke-width:1.5;vector-effect:non-scaling-stroke}
 .curve-mark .ground{fill:var(--t0)}
 .curve-mark .band{fill:var(--ink);opacity:.1}
 .curve-mark i{position:absolute;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:var(--ink)}
@@ -1094,6 +1095,7 @@ body[data-ride-mini] :is(#todayView .field-act,#todayLinks,.plan-day>:is(.primar
 .chart svg .band{fill:var(--ink);opacity:.1}
 .chart svg :is(.line,.other,.rule){fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
 .chart svg .other{stroke:var(--ink-3);stroke-width:1.5}
+.chart svg .past{fill:none;stroke:var(--ink-3);stroke-width:1;opacity:.4}
 .chart svg .rule{stroke-dasharray:.5 6}
 .chart svg .dot{fill:var(--ink);stroke:var(--bg);stroke-width:2}
 .chart svg .disc{fill:var(--ink);transition:transform .22s var(--ease)}
@@ -1101,6 +1103,7 @@ body[data-ride-mini] :is(#todayView .field-act,#todayLinks,.plan-day>:is(.primar
 .key{display:inline-flex;align-items:center;gap:var(--s2)}
 .key::before{content:'';width:18px;height:2px;background:var(--ink);border-radius:1px}
 .key.other::before{background:var(--ink-3);height:1.5px}
+.key.past::before{background:var(--ink-3);height:1px;opacity:.5}
 .key.band::before{height:12px;background:color-mix(in srgb,var(--ink) 14%,transparent);border-radius:3px}
 .key.dot::before{width:8px;height:8px;border-radius:50%}
 .key.dash::before{background:repeating-linear-gradient(90deg,var(--ink) 0 3px,transparent 3px 7px)}
@@ -1541,7 +1544,7 @@ input[type=checkbox]:checked::before{background:HighlightText}
 <p id="ridesDeferred" class="muted" role="status" hidden data-fr-localized data-t="Deine Fahrten erscheinen hier nach dem Training.|Your rides appear here after the workout."></p>
 <p id="historyStatus" class="sr" role="status"></p>
 <div id="rideKinds" class="kinds" role="group" data-fr-localized data-label="Art der Belastung|Kind of load" hidden></div>
-<div class="archive" data-fr-localized><div class="archive-map"><div id="rideYears" class="ride-years"></div>
+<div class="archive" data-fr-localized><div class="archive-map"><div id="rideYearsRow" class="repeats" hidden></div><div id="rideYears" class="ride-years"></div>
 <div class="links"><button id="rideYearsAll" type="button" hidden></button><button id="ridesImport" type="button" data-t="Importieren|Import"></button><button id="backup" type="button"><span data-t="Sichern|Back up"></span><span class="value"></span></button></div></div>
 <div class="archive-list"><button id="ridesNewer" type="button" hidden data-t="Neuere Fahrten|Newer rides"></button><div id="historyList" class="rides"></div><div id="historyMore"></div></div></div>
 <input id="restoreBackup" type="file" accept=".json,application/json" hidden>
@@ -1580,7 +1583,7 @@ input[type=checkbox]:checked::before{background:HighlightText}
 <div class="sheet-scroll"><div id="curveKinds" class="kinds" role="group" data-label="Verlauf|Over time"></div><div id="curveChart"></div></div></dialog>
 <dialog id="repeatsDialog" class="sheet curve-sheet" aria-labelledby="repeatsTitle" data-fr-localized>
 <div class="dialogHead"><h2 autofocus tabindex="-1" id="repeatsTitle"></h2><button type="button" data-close="repeatsDialog" data-label="Schließen|Close">×</button></div>
-<div class="sheet-scroll"><div id="repeatsKinds" class="kinds" role="group" data-label="Jedes Mal|Every time"></div><div id="repeatsChart"></div></div></dialog>
+<div class="sheet-scroll"><div id="repeatsKinds" class="kinds" role="group" data-label="Verlauf|Over time"></div><div id="repeatsChart"></div></div></dialog>
 <dialog id="reviewDialog" class="sheet wide" aria-labelledby="reviewTitle" data-fr-localized>
 <div class="field sheet-field" data-tone="0"><button type="button" class="icon sheet-close" data-close="reviewDialog" data-label="Schließen|Close">×</button><p id="reviewDate" class="field-date"></p><h2 autofocus tabindex="-1" id="reviewTitle"></h2><div id="reviewBars" class="review-bars"></div></div>
 <div id="reviewBody" class="sheet-scroll"></div>
@@ -1751,6 +1754,8 @@ input[type=checkbox]:checked::before{background:HighlightText}
 <div class="edit-line"><label for="planEnd"><span data-t="Plan bis|Plan until"></span><small id="planEndNote" hidden></small></label><input id="planEnd" type="date" required></div>
 <div class="edit-line"><label for="weekHours" data-t="Stunden pro Woche|Hours per week"></label><div class="edit-set"><button type="button" class="icon" id="weekHoursLess" data-label="Weniger Stunden|Fewer hours"></button><input id="weekHours" inputmode="decimal" autocomplete="off"><button type="button" class="icon" id="weekHoursMore" data-label="Mehr Stunden|More hours"></button></div></div>
 <div id="recentHoursLine" class="edit-line"><label for="recentHours" data-t="Bisher pro Woche|So far per week"></label><div class="edit-set"><button type="button" class="icon" id="recentHoursLess" data-label="Weniger Stunden|Fewer hours"></button><input id="recentHours" inputmode="decimal" autocomplete="off"><button type="button" class="icon" id="recentHoursMore" data-label="Mehr Stunden|More hours"></button></div></div>
+<div id="recentLongLine" class="edit-line"><label for="recentLong" data-t="Längste Fahrt zuletzt|Longest ride lately"></label><div class="edit-set"><button type="button" class="icon" id="recentLongLess" data-label="Kürzer|Shorter"></button><input id="recentLong" inputmode="decimal" autocomplete="off"><button type="button" class="icon" id="recentLongMore" data-label="Länger|Longer"></button></div></div>
+<div id="planKnownLine" class="edit-line" hidden><label for="planKnown"><span id="planKnownText"></span><small data-t="Im letzten Jahr, über mehrere Wochen. Dann wächst der Plan schneller.|Within the last year, for several weeks. Then the plan grows faster."></small></label><input id="planKnown" type="checkbox"></div>
 <div class="edit-line"><label for="hardMax" data-t="Harte Tage pro Woche|Hard days per week"></label><div class="edit-set"><button type="button" class="icon" id="hardMaxLess" data-label="Weniger harte Tage|Fewer hard days"></button><input id="hardMax" inputmode="numeric" autocomplete="off"><button type="button" class="icon" id="hardMaxMore" data-label="Mehr harte Tage|More hard days"></button></div></div>
 <div id="planBlocksLine" class="edit-line" hidden><label for="planBlocks"><span data-t="Harte Einheiten bündeln|Bundle hard sessions"></span><small id="planBlocksNote"></small></label><input id="planBlocks" type="checkbox"></div>
 <div class="edit-line"><label for="experience" data-t="Erfahrung|Experience"></label><select id="experience"><option value="new" data-t="Neu oder Wiedereinstieg|New or returning"></option><option value="trained" data-t="Regelmäßig|Regular"></option><option value="advanced" data-t="Sehr gut trainiert|Highly trained"></option></select></div>
@@ -5040,6 +5045,7 @@ if(!frPlainPlanningRecord(extra)||
 (Object.hasOwn(extra,'availability')&&(!Array.isArray(extra.availability)||extra.availability.length!==7||
 !extra.availability.every(hours=>Number.isFinite(hours)&&hours>=0&&hours<=10)))||
 ['hours','recent','hard'].some(key=>Object.hasOwn(extra,key)&&!Number.isFinite(extra[key]))||
+['longest','known'].some(key=>extra[key]!=null&&!Number.isFinite(extra[key]))||
 ['experience','goal'].some(key=>Object.hasOwn(extra,key)&&typeof extra[key]!=='string')||
 ['until','recentOn'].some(key=>extra[key]!=null&&!frDate(extra[key]))||
 (extra.sports!=null&&!Array.isArray(extra.sports))||
@@ -9562,7 +9568,25 @@ month.tones[tone] = (month.tones[tone] || 0) + seconds;
 }
 return years;
 }
-if (typeof module !== 'undefined' && module.exports) module.exports = {frRideYears};
+const frYearDay = (iso) => (Date.UTC(2024, iso.slice(5, 7) - 1, iso.slice(8)) - Date.UTC(2024, 0, 1)) / 864e5;
+function frYearCourses(rides, today, since = null) {
+const year = +today.slice(0, 4), at = frYearDay(today), days = new Map();
+for (const {date, value} of rides) {
+if (!(value > 0) || date > today) continue;
+since = !since || date < since ? date : since;
+const its = +date.slice(0, 4);
+if (!days.has(its)) days.set(its, new Float64Array(366));
+days.get(its)[frYearDay(date)] += value;
+}
+if (!days.has(year) || !days.has(year - 1) || since >= `${year - 1}-02-01`) return null;
+const years = [...days].filter(([its]) => since < `${its}-02-01`).sort(([a], [b]) => b - a).map(([its, each]) => {
+let sum = 0;
+const sums = Array.from(each, (value) => sum += value);
+return {year: its, sums, by: sums[at], whole: sum};
+});
+return {year, at, years};
+}
+if (typeof module !== 'undefined' && module.exports) module.exports = {frRideYears, frYearCourses, frYearDay};
 const FR_DEMAND_DAYS = 90;
 const FR_DEMAND_RIDES = 6;
 const FR_DEMAND_LONG = 0.8;
@@ -12480,7 +12504,7 @@ async function frExclusive(fn){if(frLeaseRelease||!navigator.locks?.request)retu
 const frNum=(x,min,max)=>typeof x==='number'&&Number.isFinite(x)&&x>=min&&x<=max;
 function frDate(k){return typeof k==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(k)&&Number.isFinite(Date.parse(k+'T12:00:00Z'))&&new Date(k+'T12:00:00Z').toISOString().slice(0,10)===k;}
 function frString(s,n=200){return typeof s==='string'&&s.length<=n;}
-function frCleanPlan(x){let out={days:{},weeks:{},availability:[1,1,1,1,1,2,2],hours:7,recent:4,experience:'new',hard:1,goal:'balanced',feedback:{},seriesDone:{}};if(!x||typeof x!=='object')return out;for(let [k,d] of Object.entries(x.days||{})){if(!frDate(k)||!d||typeof d!=='object')continue;let v={};if(['rest','blocked','vacation','limited','camp'].includes(d.kind))v.kind=d.kind;if(frNum(d.cap,0,600))v.cap=Math.round(d.cap);if(Array.isArray(d.other))v.other=d.other.slice(0,12).filter(o=>o&&frString(o.sport,80)&&frNum(o.minutes,5,600)&&['easy','moderate','hard'].includes(o.effort)).map(o=>({sport:o.sport,minutes:o.minutes,effort:o.effort}));const without=frSports.cleanWithout(d.without);if(without.length)v.without=without;out.days[k]=v;}for(let [k,v] of Object.entries(x.weeks||{}))if(frDate(k)&&['','low','medium','high','recovery'].includes(v))out.weeks[k]=v;if(Array.isArray(x.availability)&&x.availability.length===7&&x.availability.every(v=>frNum(v,0,10)))out.availability=x.availability.slice();for(let k of ['hours','recent'])if(frNum(x[k],k==='hours'?1:0,30))out[k]=x[k];if(['new','trained','advanced'].includes(x.experience))out.experience=x.experience;if([0,1,2,3].includes(x.hard))out.hard=x.hard;if(typeof x.blocks==='boolean')out.blocks=x.blocks;if(x.sports!==undefined)out.sports=frSports.clean(x.sports);if(['base','balanced','ftp','vo2','durability','next'].includes(x.goal))out.goal=x.goal;for(const key of ['until','recentOn'])if(frDate(x[key]))out[key]=x[key];for(let [k,v] of Object.entries(x.feedback||{}).slice(0,10000))if(!['__proto__','constructor','prototype'].includes(k)&&/^[\w-]{1,120}$/.test(k)&&v&&['easy','moderate','hard','veryhard','failed'].includes(v.value)&&frDate(v.date)&&frString(v.workout,100))out.feedback[k]={value:v.value,date:v.date,workout:v.workout};for(let id of SERIES.flatMap(s=>s.ids))if(x.seriesDone?.[id]===true)out.seriesDone[id]=true;if(x.cpResult&&frNum(x.cpResult.cp,10,1000)&&frNum(x.cpResult.wprime,0,200000)&&frNum(x.cpResult.r2,0,1)&&Number.isFinite(Date.parse(x.cpResult.date)))out.cpResult={cp:x.cpResult.cp,wprime:x.cpResult.wprime,r2:x.cpResult.r2,date:x.cpResult.date,...(frNum(x.cpResult.rmse,0,1000)?{rmse:x.cpResult.rmse}:{}),...(Array.isArray(x.cpResult.ids)&&x.cpResult.ids.length<=12&&x.cpResult.ids.every(id=>frString(id,120))?{ids:x.cpResult.ids.slice()}:{})};return out;}
+function frCleanPlan(x){let out={days:{},weeks:{},availability:[1,1,1,1,1,2,2],hours:7,recent:4,experience:'new',hard:1,goal:'balanced',feedback:{},seriesDone:{}};if(!x||typeof x!=='object')return out;for(let [k,d] of Object.entries(x.days||{})){if(!frDate(k)||!d||typeof d!=='object')continue;let v={};if(['rest','blocked','vacation','limited','camp'].includes(d.kind))v.kind=d.kind;if(frNum(d.cap,0,600))v.cap=Math.round(d.cap);if(Array.isArray(d.other))v.other=d.other.slice(0,12).filter(o=>o&&frString(o.sport,80)&&frNum(o.minutes,5,600)&&['easy','moderate','hard'].includes(o.effort)).map(o=>({sport:o.sport,minutes:o.minutes,effort:o.effort}));const without=frSports.cleanWithout(d.without);if(without.length)v.without=without;out.days[k]=v;}for(let [k,v] of Object.entries(x.weeks||{}))if(frDate(k)&&['','low','medium','high','recovery'].includes(v))out.weeks[k]=v;if(Array.isArray(x.availability)&&x.availability.length===7&&x.availability.every(v=>frNum(v,0,10)))out.availability=x.availability.slice();for(let k of ['hours','recent'])if(frNum(x[k],k==='hours'?1:0,30))out[k]=x[k];if(frNum(x.longest,.25,10))out.longest=x.longest;if(frNum(x.known,1,30))out.known=x.known;if(['new','trained','advanced'].includes(x.experience))out.experience=x.experience;if([0,1,2,3].includes(x.hard))out.hard=x.hard;if(typeof x.blocks==='boolean')out.blocks=x.blocks;if(x.sports!==undefined)out.sports=frSports.clean(x.sports);if(['base','balanced','ftp','vo2','durability','next'].includes(x.goal))out.goal=x.goal;for(const key of ['until','recentOn'])if(frDate(x[key]))out[key]=x[key];for(let [k,v] of Object.entries(x.feedback||{}).slice(0,10000))if(!['__proto__','constructor','prototype'].includes(k)&&/^[\w-]{1,120}$/.test(k)&&v&&['easy','moderate','hard','veryhard','failed'].includes(v.value)&&frDate(v.date)&&frString(v.workout,100))out.feedback[k]={value:v.value,date:v.date,workout:v.workout};for(let id of SERIES.flatMap(s=>s.ids))if(x.seriesDone?.[id]===true)out.seriesDone[id]=true;if(x.cpResult&&frNum(x.cpResult.cp,10,1000)&&frNum(x.cpResult.wprime,0,200000)&&frNum(x.cpResult.r2,0,1)&&Number.isFinite(Date.parse(x.cpResult.date)))out.cpResult={cp:x.cpResult.cp,wprime:x.cpResult.wprime,r2:x.cpResult.r2,date:x.cpResult.date,...(frNum(x.cpResult.rmse,0,1000)?{rmse:x.cpResult.rmse}:{}),...(Array.isArray(x.cpResult.ids)&&x.cpResult.ids.length<=12&&x.cpResult.ids.every(id=>frString(id,120))?{ids:x.cpResult.ids.slice()}:{})};return out;}
 function frCleanWorkout(w){if(!validCustom(w)||!/^CUSTOM-[\w-]+$/.test(w.id)||!frString(w.name,100)||!Object.hasOwn(frColors,w.category)||!w.blocks.every(b=>Number.isInteger(b[0]))||w.duration>14400||w.duration<60)throw Error('Ungültiges eigenes Workout / invalid custom workout');let c=Array.isArray(w.cadence)?w.cadence:[];if(c.some(v=>v!==null&&(!Array.isArray(v)||v.length!==2||!frNum(v[0],50,120)||!frNum(v[1],v[0],120))))throw Error('Ungültige Kadenz / invalid cadence');let win=[],sum=0,n=0,fourth=0;for(let [d,a,b] of w.blocks)for(let i=0;i<d;i++){let v=a+(b-a)*i/d;win.push(v);sum+=v;if(win.length>30)sum-=win.shift();if(win.length===30){fourth+=(sum/30)**4;n++}}let intensity=n?(fourth/n)**.25:0;return {id:w.id,name:w.name,category:w.category,blocks:w.blocks.map(b=>b.slice()),cadence:w.blocks.map((_,i)=>c[i]||null),duration:w.duration,intensity,tss:Math.round(w.duration/3600*intensity**2*1000)/10,family:'Eigenes Workout',notes:'Individuell erstellt',variability:w.blocks.length<5?'gering':w.blocks.length<12?'mittel':'hoch',level:5};}
 const FR_ROW_KEYS=new Set(['time','elapsed','demo','power','target','hr','cadence','speed','lap','phase']);
 const FR_RIDE_KEYS=new Set(['id','name','created','date','ftp','planned','finished','demo','rows','upload','workoutId','testId','rampStopped','testRecovery','sources','testResult']);
@@ -13491,7 +13515,7 @@ for(const key of Object.keys(from))if(key.startsWith(part.id+'/'))to[key.slice(p
 if(all||!frSameValue(own,old))part.apply(own);
 }
 }
-const FR_PLAN_DEFAULTS={availability:[1,1,1,1,1,2,2],hours:7,recent:4,experience:'new',hard:1,blocks:false,goal:'balanced',until:null,recentOn:null,cpResult:null,sports:[]};
+const FR_PLAN_DEFAULTS={availability:[1,1,1,1,1,2,2],hours:7,recent:4,longest:null,known:0,experience:'new',hard:1,blocks:false,goal:'balanced',until:null,recentOn:null,cpResult:null,sports:[]};
 const FR_SETTING_KEYS=['maxPower','cadTarget','autoPause','keepAwake','adaptOffers'];
 const frSameValue=(a,b)=>frTransferCore.stable(a)===frTransferCore.stable(b);
 function frStoredJson(key){try{return JSON.parse(localStorage.getItem(key));}catch{throw frTransferCore.fail('storage');}}
@@ -13523,7 +13547,7 @@ read(){const plan=frStoredJson('freeride-plan-v1'),extra=frStoredJson('freeride9
 clean:frCleanPlanItem,
 apply(values){
 const calendar=[],custom=[],extra={...planExtra,...copyData(FR_PLAN_DEFAULTS),days:{},weeks:{},feedback:{},seriesDone:{}};
-for(const key of ['until','recentOn','cpResult'])if(extra[key]===null)delete extra[key];
+for(const key of ['longest','until','recentOn','cpResult'])if(extra[key]===null)delete extra[key];
 const target={day:extra.days,week:extra.weeks,feedback:extra.feedback,series:extra.seriesDone,set:extra};
 for(const key of Object.keys(values).sort()){
 const cut=key.indexOf('/'),kind=key.slice(0,cut),id=key.slice(cut+1);
@@ -14917,14 +14941,14 @@ if (row.loadKnown === false && isRide(row)) day.known = false;
 }
 return days;
 }
+const hoursLoad = (hours, maxHard = STATED.sessions) => hours * 60 * STATED.rate + Math.min(STATED.sessions, maxHard, hours / STATED.every) * STATED.session;
 function statedLoad(athlete) {
 const experience = HABIT[athlete?.experience] ? athlete.experience : 'trained', hours = athlete?.recentWeeklyHours;
-if (!B.finite(hours, 0, 40)) return DEFAULT_DAILY_LOAD[experience];
-const sessions = Math.min(STATED.sessions, athlete.maxHard ?? STATED.sessions, hours / STATED.every);
-return Math.max(STATED.least[experience], (hours * 60 * STATED.rate + sessions * STATED.session) / 7);
+return B.finite(hours, 0, 40) ? Math.max(STATED.least[experience], hoursLoad(hours, athlete.maxHard) / 7) : DEFAULT_DAILY_LOAD[experience];
 }
 function statedLong(athlete) {
 const hours = athlete?.recentWeeklyHours, days = (athlete?.availability ?? []).filter(minutes => minutes > 0);
+if (B.finite(athlete?.recentLong, 1, 1440)) return Math.min(athlete.recentLong, 360);
 const share = Math.max(STATED.long, days.length ? 1 / days.length : 0);
 return Math.max(HABIT[athlete?.experience] ?? HABIT.trained, B.finite(hours, 0, 40) ? Math.min(STATED.longest, hours * 60 * share, days.length ? Math.max(...days) : Infinity) : 0);
 }
@@ -15003,6 +15027,41 @@ const usual = usualOf(memory);
 if (load < usual * USUAL.off) return memory.map(v => v * (1 - USUAL.fade));
 return meant && load < usual ? memory : [...memory, load].slice(-USUAL.weeks);
 }
+const GROW = Object.freeze({minutes: Object.freeze({new: 90, trained: 120, advanced: 120}), over: 1.25, light: 0.72,
+known: 1.5,
+weeks: 4, enough: 0.9,
+stop: -0.25, times: 2,
+back: 0.9});
+const stepOf = ({step, known}, usual) => step * (usual < known * GROW.enough ? GROW.known : 1);
+function knownFrom(rides, today) {
+const weeks = new Array(58).fill(0);
+for (const row of rides) weeks[Math.floor((today - row.day) / 7)] += row.load;
+return Math.max(...weeks.slice(0, 1 - GROW.weeks).map((_, i) => weeks.slice(i, i + GROW.weeks).sort((a, b) => a - b)[1]));
+}
+function shareOf(availability, from, to = 7) {
+const time = Array.from({length: 7}, (_, d) => Math.min(availability?.[d] ?? 60, 240)), all = B.sum(time);
+return all ? B.sum(time.slice(from, to)) / all : (to - from) / 7;
+}
+function climb(reached, load, {usual, wanted, light = false, recover = false, ...speed}) {
+if (load < reached * GROW.light) return light ? usual : reached;
+if (recover && load < reached) return reached;
+return Math.max(usual, Math.min(reached * GROW.back, wanted), Math.min(load, reached + stepOf(speed, reached) * GROW.over, wanted));
+}
+const easeOf = even => even ? Math.max(0, -ratio(even.fitness + even.other, even.fatigue + even.other)) : 0;
+const limit = (name, tolerance, ease = 0) => FORM[name] * tolerance * (1 + ease) - ease;
+const evenly = ({fitness, fatigue, other}, load, days) => ({other, fitness: load + (fitness - load) * (1 - decay(MODELS[0].fitnessDays)) ** days, fatigue: load + (fatigue - load) * (1 - decay(MODELS[0].fatigueDays)) ** days});
+function evenOf(past, first, seed, {allowed, other, availability}) {
+const spread = [];
+for (let i = 0; i < past.length;) {
+const day = first + i, from = B.weekdayOf(day), days = past.slice(i, i + 7 - from), most = allowed.get(B.isoDay(day - from)) ?? Infinity;
+const load = Math.min(B.sum(days.map(d => d.riding + d.assumed)), days.length < 7 && most < Infinity ? most * shareOf(availability, from, from + days.length) : most) / days.length;
+spread.push(...days.map(() => ({load, fitnessLoad: load, assumed: 0})));
+i += days.length;
+}
+const {fitness, fatigue} = run(MODELS[0], spread, {fitness: seed, used: seed});
+return {fitness, fatigue, other};
+}
+const lightWeeks = commitments => new Set(Object.keys(commitments ?? {}).filter(start => commitments[start]?.kind === 'recovery'));
 const EVENT_WEEKS = Object.freeze(['taper', 'race', 'transition']);
 function eventWeeks(commitments = {}) {
 const found = new Set();
@@ -15043,8 +15102,8 @@ if (back > 0) spans.push({cause: 'break', start: active[back], days: BREAK.easy}
 const [span] = spans.map(s => ({...s, end: s.start + s.days - 1})).sort(B.by(s => -s.end));
 return span ? {cause: span.cause, start: B.isoDay(span.start), until: B.isoDay(span.end)} : null;
 }
-function readinessFrom({formRatio, bandLow, tolerance, checkin, recentStruggle, gapDays, quiet, hardYesterday, hardLast3, block, hardRun, ease = 0}) {
-const strained = FORM.strained * tolerance - ease, overloaded = FORM.overloaded * tolerance - ease;
+function readinessFrom({formRatio, bandLow, tolerance, checkin, recentStruggle, gapDays, quiet, hardYesterday, hardLast3, block, hardRun, camp = 0, ease = 0}) {
+const strained = limit('strained', tolerance, ease) - camp, overloaded = limit('overloaded', tolerance, ease) - camp;
 const drivers = [];
 let level = formRatio >= FORM.fresh ? 'fresh' : formRatio >= strained ? 'ready' : formRatio >= overloaded ? 'strained' : 'overloaded';
 if (level === 'strained') drivers.push('loadAboveUsual');
@@ -15135,9 +15194,49 @@ let illLength = illDays.length ? 1 : 0;
 for (let i = 1; i < illDays.length && illDays[i - 1] - illDays[i] <= 2; i++) illLength += illDays[i - 1] - illDays[i];
 const illness = illDays.length ? {daysSince: today - illDays[0], length: illLength} : null;
 const eased = quietFrom(started && begin < (ridden[0] ?? today) ? [begin - 1, ...active] : active, illness, today, silent), quiet = eased && eased.until >= B.isoDay(B.mondayOf(today)) ? eased : null;
+const monday = B.mondayOf(today);
+const weeks = [];
+for (let start = monday - 168; start < monday; start += 7) {
+if (start < first) continue;
+const slice = all.slice(start - first, start - first + 7);
+weeks.push({start: B.isoDay(start), load: B.sum(slice.map(d => d.riding + d.assumed)), minutes: B.sum(slice.map(d => d.cyclingMinutes)),
+keyDays: slice.filter(d => d.key).length, sessions: B.sum(slice.map(d => d.sessions))});
+}
+const young = first > monday - 168, early = B.weekdayOf(first), said = share === 1 || B.finite(input.athlete?.recentWeeklyHours, 0, 40) ? assumed * 7 : Infinity;
+const begun = young && early ? {start: B.isoDay(first - early), from: early, before: riding * 7, keyDays: all.slice(0, 7 - early).filter(d => d.key).length,
+load: riding * 7 * shareOf(input.athlete?.availability, 0, early) + B.sum(all.slice(0, 7 - early).map(d => d.riding + d.assumed))} : null;
+let memory = [];
+for (const week of weeks) {
+week.before = memory.length ? usualOf(memory) : young ? Math.min(week.load, said) : week.load;
+memory = remember(memory, week.load, !!input.meant?.has(week.start));
+}
+const daily = past.reduce((mean, d) => mean + (d.riding + d.assumed - mean) * decay(MODELS[0].fitnessDays), riding);
+const shownLoad = weeks.length >= 3 ? usualOf(memory) : daily * 7;
+const plain = share * daily * 7 + (1 - share) * shownLoad;
+const time = Math.min(input.athlete?.weeklyMinutes ?? 0, B.sum((input.athlete?.availability ?? [Infinity]).map(minutes => Math.min(minutes, 360))));
+const wanted = hoursLoad(time / 60, input.athlete?.maxHard), step = GROW.minutes[HABIT[input.athlete?.experience] ? input.athlete.experience : 'trained'] * STATED.rate;
+const recorded = knownFrom(rides, today), known = Math.max(recorded, input.athlete?.knownHours ? hoursLoad(input.athlete.knownHours, input.athlete.maxHard) : 0);
+const response = responseFrom(rows, checkins, today), halted = response < GROW.stop && rows.filter(r => today - r.day <= 21 && ['veryhard', 'failed'].includes(rating(r))).length >= GROW.times;
+const otherWeek = start => B.sum(Array.from({length: Math.min(7, today - start)}, (_, i) => others(start + i)));
+const lately = Array.from({length: OTHER_WEEKS}, (_, i) => otherWeek(monday - 7 * (OTHER_WEEKS - i)));
+let usual = plain, even = null;
+if (wanted > Math.min(plain, ...weeks.slice(-USUAL.weeks).map(week => week.before))) {
+const allowed = new Map();
+let light = false, reached = riding * 7;
+for (const {start, load, before} of begun && first < monday ? [{...begun, before: plain}, ...weeks] : weeks) {
+if (input.meant?.has(start) || input.apart?.has(start)) continue;
+allowed.set(start, Math.max(reached, Math.min(reached + stepOf({step, known}, reached) * GROW.over, wanted)));
+reached = climb(reached, load, {usual: Math.min(before, plain), wanted, step, known, light, recover: !!input.light?.has(start)});
+light = load < reached * GROW.light;
+}
+usual = Math.max(plain, halted ? reached - step : reached);
+allowed.set(B.isoDay(monday), Math.min(wanted, usual + stepOf({step, known}, usual)));
+even = evenOf(past, first, riding, {allowed, other: B.mean(lately) / 7, availability: input.athlete?.availability});
+}
+const ease = easeOf(even);
 const readiness = readinessFrom({
 formRatio, bandLow: Math.min(...ratios), tolerance: tolerance.value, checkin, recentStruggle,
-gapDays: started ? gapDays : 0, quiet: !!quiet && quiet.until >= input.today, hardYesterday: !!past.at(-1)?.key, hardLast3, block: !!input.block && wearyDay < B.mondayOf(today), hardRun, ease: input.ease ?? 0,
+gapDays: started ? gapDays : 0, quiet: !!quiet && quiet.until >= input.today, hardYesterday: !!past.at(-1)?.key, hardLast3, block: !!input.block && wearyDay < B.mondayOf(today), hardRun, camp: input.ease ?? 0, ease,
 });
 const abilities = {};
 for (const ability of B.ABILITIES) abilities[ability] = {minutes28: 0, daysSince: null, sessions28: 0};
@@ -15157,24 +15256,6 @@ if (slot.daysSince === null || age < slot.daysSince) slot.daysSince = age;
 const long = rides.filter(r => r.day >= today - 42).map(r => r.minutes);
 const standIn = share ? Array(2).fill(statedLong(input.athlete) * Math.min(1, share / STATED.whole)) : [];
 const longRides = [...long, ...standIn].sort((a, b) => b - a).slice(0, 2);
-const monday = B.mondayOf(today);
-const weeks = [];
-for (let start = monday - 168; start < monday; start += 7) {
-if (start < first) continue;
-const slice = all.slice(start - first, start - first + 7);
-weeks.push({start: B.isoDay(start), load: B.sum(slice.map(d => d.riding + d.assumed)), minutes: B.sum(slice.map(d => d.cyclingMinutes)),
-keyDays: slice.filter(d => d.key).length, sessions: B.sum(slice.map(d => d.sessions))});
-}
-let memory = [];
-for (const week of weeks) {
-week.before = memory.length ? usualOf(memory) : week.load;
-memory = remember(memory, week.load, !!input.meant?.has(week.start));
-}
-const daily = past.reduce((mean, d) => mean + (d.riding + d.assumed - mean) * decay(MODELS[0].fitnessDays), riding);
-const shownLoad = weeks.length >= 3 ? usualOf(memory) : daily * 7;
-const usual = share * daily * 7 + (1 - share) * shownLoad;
-const otherWeek = start => B.sum(Array.from({length: Math.min(7, today - start)}, (_, i) => others(start + i)));
-const lately = Array.from({length: OTHER_WEEKS}, (_, i) => otherWeek(monday - 7 * (OTHER_WEEKS - i)));
 const current = all.slice(Math.max(0, monday - first));
 const knownShare = last28.length ? last28.filter(d => d.known).length / last28.length : 0;
 const confidence = historyDays >= 42 && knownShare >= 0.9 ? 'high' : historyDays >= 21 && knownShare >= 0.7 ? 'medium' : 'low';
@@ -15198,8 +15279,9 @@ ramp28: past.length >= 28 ? central.fitness - central.fitnessSeries[past.length 
 acute7,
 chronic7: central.fitness * 7,
 usual,
+plain, wanted, step, known, shown: recorded, growing: usual > plain, halted, even, ease,
+response,
 other: {weeks: lately, week: otherWeek(monday)},
-response: responseFrom(rows, checkins, today),
 monotony: sd7 > 0 ? mean7 / sd7 : null,
 key: {last7: last7.filter(d => d.key).length, last3: hardLast3, daysSince: daysSinceKey, yesterday: !!past.at(-1)?.key, run: hardRun},
 streak: {trainingDays: streak, daysSinceRest},
@@ -15214,7 +15296,8 @@ easedUntil: eased?.until ?? null,
 weary: wearyDay > -Infinity ? B.isoDay(wearyDay) : null,
 abilities,
 weeks: weeks.slice(-16),
-week: {start: B.isoDay(monday), load: B.sum(current.map(d => d.riding)), minutes: B.sum(current.map(d => d.cyclingMinutes)),
+begun: begun && first < monday ? begun : null,
+week: {start: B.isoDay(monday), from: Math.max(0, first - monday), load: B.sum(current.map(d => d.riding)), counted: first > monday ? begun.load : B.sum(current.map(d => d.riding + d.assumed)), minutes: B.sum(current.map(d => d.cyclingMinutes)),
 keyDays: current.filter(d => d.key).length, sessions: B.sum(current.map(d => d.sessions))},
 doneToday: {load: done.load, fitnessLoad: done.fitnessLoad, minutes: done.minutes, key: done.key, sessions: done.sessions},
 coverage: {historyDays, knownShare, stated: share, idle: last28.filter(d => d.idle).length, feedback: tolerance.evidence, confidence},
@@ -15243,7 +15326,7 @@ formRatio: ratios[0], formRatioLow: Math.min(...ratios), formRatioHigh: Math.max
 }
 return result;
 }
-return Object.freeze({MODELS, FORM, HABIT, HARD_RUN, endsBlock, needsRest, blockOver, MIN_FITNESS, CHECKINS, compute, stated, project, ratio, USUAL, OTHER_WEEKS, eventWeeks, usualOf, remember});
+return Object.freeze({MODELS, FORM, HABIT, HARD_RUN, endsBlock, needsRest, blockOver, MIN_FITNESS, CHECKINS, compute, stated, statedLong, project, ratio, GROW, stepOf, shareOf, climb, easeOf, evenly, limit, USUAL, OTHER_WEEKS, eventWeeks, lightWeeks, usualOf, remember});
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = FR_ENGINE_STATE;
 const FR_ENGINE_PROGRESSION = (() => {
@@ -15261,6 +15344,7 @@ const ROLLING = Object.freeze([...BY_MINUTES, 'durability']);
 const PRIOR = Object.freeze({new: 1.5, trained: 3.5, advanced: 5.5});
 const MAX_LEVEL = 12;
 const STEP = 0.4;
+const HELD = 0.25;
 const BLOCK_LESS = 0.5;
 const MAX_STEP = 0.9;
 const VO2 = Object.freeze({seconds: 900, short: 0.6, breaks: 0.75, loose: 0.9});
@@ -15287,7 +15371,7 @@ const now = B.dayNumber(today), prior = PRIOR[experience] ?? PRIOR.trained;
 const slots = {};
 for (const ability of B.ABILITIES) {
 const hint = B.finite(hints[ability], 0.5, MAX_LEVEL) ? Math.max(prior, hints[ability]) : prior;
-slots[ability] = {level: hint, sessions: 0, lastDay: null, outcome: null, struggles: 0};
+slots[ability] = {level: hint, sessions: 0, lastDay: null, outcome: null, struggles: 0, held: 0};
 }
 const floor = prior * 0.6;
 const fade = (slot, day) => {
@@ -15301,6 +15385,8 @@ const rows = activities.filter(r => r && r.ability && r.prescribed && !r.prescri
 for (const row of rows) {
 const slot = slots[row.ability];
 if (!slot) continue;
+const held = slot.held;
+slot.held = 0;
 const difficulty = levelFor(row.ability, row.prescribed.strain, row.prescribed.minutes);
 fade(slot, row.day);
 const incomplete = row.completion !== null && row.completion < 0.85;
@@ -15310,13 +15396,17 @@ if (row.feedback === 'failed' || row.feedback === 'veryhard') {
 slot.level = Math.max(0.5, Math.min(slot.level, Math.max(difficulty - 0.7, slot.level - 1.5)));
 slot.outcome = 'failed';
 slot.struggles++;
-} else continue;
+} else {
+slot.held = held;
+continue;
+}
 } else if (row.feedback === 'veryhard' || offTarget) {
 slot.level = Math.max(0.5, Math.min(slot.level, Math.max(difficulty - 0.1, slot.level - 0.8)));
 slot.outcome = 'strained';
 slot.struggles++;
 } else {
 const shown = difficulty * (incomplete ? row.completion : 1) + RATING_BONUS[row.feedback ?? 'none'];
+if (row.feedback !== 'hard' && !incomplete && shown <= slot.level + 0.1) slot.held = held + (shown >= slot.level - STEP ? 1 : 0);
 if (shown > slot.level) slot.level += slot.sessions ? Math.min(1.2, shown - slot.level) : shown - slot.level;
 slot.outcome = row.feedback === 'hard' ? 'hard' : 'controlled';
 slot.struggles = 0;
@@ -15344,7 +15434,7 @@ if (mode === 'return') return Math.max(0.5, level - 1.5);
 if (mode === 'block') return Math.max(0.5, level - (slot.outcome === 'failed' ? 1 : ability === 'vo2' ? BLOCK_LESS : 0));
 if (slot.outcome === 'failed') return Math.max(0.5, level - 0.3);
 if (slot.outcome === 'strained') return level;
-return Math.min(MAX_LEVEL, level + STEP);
+return Math.min(MAX_LEVEL, level + STEP + HELD * B.clamp((slot.held ?? 0) - 1, 0, 3));
 }
 const STEPPED = Object.freeze([...B.KEY_ABILITIES, 'durability']);
 function tooHigh(entry, levels) {
@@ -15471,6 +15561,7 @@ return list.map(c => ({...c, days: c.end - c.start + 1})).filter(c => c.days >= 
 .map(c => ({...c, rest: B.clamp(Math.round(c.days * REST.share), REST.least, REST.most)}));
 }
 const on = (camps, day) => camps.find(c => c.start <= day && day <= c.end) ?? null;
+const week = (camps, start) => Array.from({length: 7}, (_, i) => on(camps, start + i)).filter(Boolean).length > 1;
 const after = (camps, day) => camps.find(c => c.end < day && day <= c.end + c.rest) ?? null;
 const dose = days => days >= LONG.days ? LONG.load : days >= 7 ? WEEK : Math.min(DAY, (7 * WEEK - (7 - days) * BESIDE) / days);
 function dayOf(camp, day, experience) {
@@ -15486,7 +15577,7 @@ return info ? info.key ? 'K' : info.light ? 'L' : 'C' : after(camps, day) ? 'a' 
 return text === '.......' ? null : text;
 }
 const sameTrace = (a, b, from = 0) => (a ?? '.......').slice(from) === (b ?? '.......').slice(from);
-return Object.freeze({LEAST, BEFORE, traceOf, sameTrace, RHYTHM, BESIDE, FORM, REST, RIDDEN, COUNTS, spans, on, after, dose, dayOf});
+return Object.freeze({LEAST, BEFORE, traceOf, sameTrace, RHYTHM, BESIDE, FORM, REST, RIDDEN, COUNTS, spans, on, week, after, dose, dayOf});
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = FR_ENGINE_CAMP;
 const FR_ENGINE_SEASON = (() => {
@@ -15506,6 +15597,8 @@ const LOW_BASE = 0.45;
 const NOVICE_WEEKS = 4;
 const BLOCK_WEEKS = 4;
 const STEP = Object.freeze({planned: 1.05, before: 1.12});
+const LESS = 0.85;
+const HALF = 3;
 const FOCUS_WEEKS = 8;
 const COUNTS_FROM = 0.6;
 const CLOSE_EVENTS = 28;
@@ -15513,6 +15606,8 @@ const CLOSE_TAPER = 7;
 const RACE = Object.freeze({tt: [50, 75], crit: [60, 80], climbing: [180, 170], endurance: [240, 215]});
 const RACE_MOST = 2;
 const RACE_LONG = 120;
+const SPARE = 0.1;
+const AFTER_BREAK = 28;
 const BESIDE_RACE = 0.55;
 const TAPER_LOAD = Object.freeze({early: 0.8, week: 0.62, event: 0.45});
 const HABIT_ONCE = 1.5;
@@ -15522,6 +15617,7 @@ least: 70,
 any: 240, short: 150,
 enough: 0.8,
 share: 0.6, eventShare: 0.75,
+step: 30, third: 0.35,
 worth: 20,
 });
 const BLOCK = Object.freeze({
@@ -15589,13 +15685,13 @@ return B.clamp(Math.floor(Math.max(base, minutes(o => o.whole))), 0, 360);
 }
 const raceRate = minutes => B.clamp(1.5 - 0.46 * Math.log(minutes / 60), 0.8, 1.5);
 const habitOf = ([longest, next = 0], experience) => Math.max(45, longest === undefined ? S.HABIT[experience] : Math.min(longest, HABIT_ONCE * Math.max(next, S.HABIT[experience])));
-const stretch = habit => Math.max(75, habit * 1.1 + 5);
+const stretch = (habit, week = 0) => Math.max(75, habit * 1.1 + 5, Math.min(habit + LONG.step, week * LONG.third));
 function longDay(day, races) {
 const next = races.find(r => r.day >= day);
 return !next || next.day - day > (next.main ? 5 : 3);
 }
 function longRide({habit, room, endurance, aim}) {
-const steps = {day: room, week: endurance * aim.share + 15, time: stretch(habit), limit: aim.limit};
+const steps = {day: room, week: endurance * aim.share + 15, time: stretch(habit, aim.week), limit: aim.limit};
 const by = Object.keys(steps).reduce((least, k) => steps[k] < steps[least] ? k : least);
 return {minutes: B.floorTo(steps[by], 5), by};
 }
@@ -15658,7 +15754,7 @@ const o = {...DEFAULTS, ...(input.options ?? {})};
 const today = B.dayNumber(input.today), firstMonday = B.mondayOf(today);
 const experience = athlete.experience, tolerance = state.tolerance.value;
 const typical = Math.min(athlete.weeklyMinutes, B.sum(athlete.availability.map(v => Math.min(v, 360))));
-const camps = C.spans(input.days), campWeek = start => Array.from({length: 7}, (_, d) => C.on(camps, B.dayNumber(start) + d)).filter(Boolean).length > 1;
+const camps = C.spans(input.days), campWeek = start => C.week(camps, B.dayNumber(start));
 const counted = w => campWeek(w.start) ? C.COUNTS : input.commitments?.[w.start]?.block && w.keyDays > 1 ? BLOCK.counts : null;
 const special = state.weeks.findIndex(w => counted(w) !== null);
 const meant = S.eventWeeks(input.commitments);
@@ -15667,8 +15763,8 @@ for (const w of state.weeks) {
 if (counted(w) === null) memory = S.remember(memory, w.load, meant.has(w.start));
 else if (memory.length) memory = S.remember(memory, Math.min(w.load, S.usualOf(memory) * counted(w)));
 }
-const level = S.usualOf(memory), chronic = special < 0 || !level ? state.usual : Math.min(state.usual, level);
-memory = [...Array(S.USUAL.weeks - memory.length).fill(chronic), ...memory.map(load => load * chronic / level)];
+const level = S.usualOf(memory), plain = special < 0 || !level ? state.plain : Math.min(state.plain, level), chronic = state.growing ? state.usual : plain;
+memory = [...Array(S.USUAL.weeks - memory.length).fill(plain), ...memory.map(load => load * plain / level)];
 const races = racesOf(input.events, today, state.longest);
 const mains = races.filter(r => r.main).map(r => ({...r, week: (B.mondayOf(r.day) - firstMonday) / 7}));
 mains.forEach((m, k) => {
@@ -15697,10 +15793,11 @@ const calm = state.weekForm > -0.1 && state.response > -0.2;
 const buildShare = (load, usual, keys, step = STEP.planned) => load >= usual * step ? 1 : keys < 2 && calm ? o.calmWeek : o.flatWeek;
 const buildWeeks = B.clamp(Math.round(o.buildWeeks + (tolerance > 1.12 || state.response > 0.35 ? 1 : tolerance < 0.88 || state.response < -0.3 ? -1 : 0)), 1, 5);
 let sinceRecovery = 0, steady = 0;
-for (const week of state.weeks) {
+const next = Math.max(chronic, Math.min(state.wanted, chronic + state.step));
+for (const week of state.begun?.from <= HALF && input.commitments?.[state.begun.start] ? [state.begun, ...state.weeks] : state.weeks) {
 const saved = input.commitments?.[week.start], share = buildShare(week.load, week.before, week.keyDays, saved ? STEP.planned : STEP.before);
-if (week.load < week.before * (saved?.kind === 'recovery' ? 1.15 : 0.72)) sinceRecovery = steady = 0;
-else if (share < 1 && !saved) steady = Math.min(buildWeeks / 2, steady + share);
+if (week.load < (saved?.kind === 'recovery' ? Math.max(week.before, saved.load ?? 0) * 1.15 : week.before * 0.72)) sinceRecovery = steady = 0;
+else if (share < 1 && !saved) steady = Math.min(buildWeeks / 2, steady + (week.load < next * LESS ? 0 : share));
 else sinceRecovery += share;
 }
 sinceRecovery += steady;
@@ -15710,7 +15807,9 @@ const weeks = [], lately = state.weeks.slice(-2).map(w => w.load);
 const rested = state.weekForm > 0.02 && state.response > 0.2;
 const underway = state.week.load > chronic * o.recoveryFactor * 0.5;
 const log = (input.log ?? []).slice();
-let fitness = state.fitness, usual = chronic;
+const aimed = state.wanted, pace = state.halted ? 0 : B.clamp(1 + state.response / 2, 0.75, 1.25);
+const stepIn = start => { const since = state.easedUntil ? start - B.dayNumber(state.easedUntil) : Infinity; return since < 7 ? 0 : S.stepOf(since < AFTER_BREAK ? {...state, known: 0} : state, usual); };
+let fitness = state.fitness, usual = chronic, reached = chronic, light = false;
 const rode = ({start, end, days}) => B.sum((input.rides ?? []).filter(r => r.date >= B.isoDay(start) && r.date <= B.isoDay(end)).map(r => r.load)) >= chronic / 7 * days * C.dose(days) * C.RIDDEN;
 const tiring = camps.filter(c => c.end >= today || rode(c));
 const bundling = athlete.blocks && experience !== 'new' && athlete.maxHard > 1, saved = i => input.commitments?.[B.isoDay(firstMonday + i * 7)];
@@ -15721,7 +15820,7 @@ const bundle = {next: null, keys: 0, ability: null, why: null};
 let habit = habitOf(state.longRides, experience), shown = Math.max(habit, state.longest ?? 0), bound = 'late', most = 0, racedLong = false;
 const outlook = event?.known ? {need: enoughFor(event.minutes), have: state.longest, reach: shown, room: 0, by: null, race: false} : null;
 for (let i = 0; i < count; i++) {
-const start = firstMonday + i * 7;
+const start = firstMonday + i * 7, step = pace * stepIn(start);
 const caps = Array.from({length: 7}, (_, d) => dayCap(athlete, input.days, start + d));
 const campDays = Array.from({length: 7}, (_, d) => C.on(camps, start + d) && {day: start + d, ...C.dayOf(C.on(camps, start + d), start + d, experience)}).filter(Boolean), camp = campDays.length > 1;
 const afterCamp = Array.from({length: 7}, (_, d) => start + d).filter(day => C.after(tiring, day)).length >= C.REST.week;
@@ -15746,7 +15845,7 @@ else if (i === 0 && S.needsRest(state.readiness)) kind = 'recovery';
 else if (i === 0 && state.readiness.level === 'strained' && !state.readiness.passing && sinceRecovery >= 2 && today - start <= 1 && !soon) kind = 'recovery';
 else if (sinceRecovery >= (i === 0 && rested ? buildWeeks + 2 : buildWeeks) && !soon && !(i === 0 && today > start && underway)) kind = 'recovery';
 else kind = 'build';
-const heavy = Math.max(fitness * 7 * o.rampLimit, Math.max(...lately) * o.rampStep, FLOOR_LOAD[experience]);
+const heavy = Math.max(fitness * 7 * o.rampLimit, Math.max(...lately) * o.rampStep, FLOOR_LOAD[experience], (lately.length ? Math.max(...lately) : usual) + step);
 const mark = i === 0 && kind === 'build' ? saved(0)?.block ?? null : null, over = !!mark && (!bundling || S.blockOver(state, start));
 const ended = over && state.week.keyDays >= (bundling ? 1 : 2), given = over && !ended;
 const block = ended ? {keys: state.week.keyDays, ability: mark} : kind === 'build' && bundling && !given ? bundleWeek() : null;
@@ -15772,6 +15871,10 @@ reasons.push(B.reason('lowChosen'));
 }
 const begun = camp && B.isoDay(B.mondayOf(C.on(camps, campDays[0].day).start)), base = camp && begun < B.isoDay(start) ? weeks.find(w => w.start === begun)?.usual ?? state.weeks.find(w => w.start === begun)?.before ?? usual : usual;
 let load = Math.max(base * factor, block ? block.keys * KEY_LOAD : 0, kind === 'build' ? FLOOR_LOAD[experience] : 0);
+if ((kind === 'build' && !block && !minor.length && label !== 'low' || kind === 'camp' && sinceBlock !== 1) && step && aimed > usual) {
+const worn = !!state.weary && start - B.dayNumber(state.weary) < WEARY_APART;
+load = worn ? Math.min(load, Math.max(usual, FLOOR_LOAD[experience])) : Math.max(load, Math.min(aimed, usual + step));
+}
 if (kind === 'build') load = Math.min(load, heavy);
 const raceLoad = B.sum(minor.map(r => r.load));
 if (minor.length) {
@@ -15779,13 +15882,13 @@ load = Math.max(load, raceLoad + usual * Math.min(factor, BESIDE_RACE));
 reasons.push(B.reason('raceWeek'));
 }
 let keys = Math.max(0, (kind === 'camp' ? sinceBlock === 1 || base * B.mean(campDays.map(d => d.load)) / 7 < CAMP_KEY ? 0 : Math.min(2, athlete.maxHard, campDays.filter(d => d.key).length) : ['taper', 'race'].includes(kind) && sinceEvent(i) === 1 ? 0
-: keyCount({kind, phase, athlete, minutes: minutesCap, openDays, tolerance})) - minor.length);
+: keyCount({kind, phase, athlete, minutes: Math.min(minutesCap, load / EASY_RATE), openDays, tolerance})) - minor.length);
 if (block) keys = block.keys;
 else if (bundling && kind === 'build' && sinceBlock < BLOCK.every && keys > 1) {
 keys--;
 reasons.push(B.reason('blockBetween'));
 }
-const long = longAim({goal: aim, next, phase, habit, shown}), before = shown;
+const long = {...longAim({goal: aim, next, phase, habit, shown}), week: Math.min(minutesCap, load / EASY_RATE)}, before = shown;
 const room = here.some(r => r.long) ? 0 : Math.max(0, ...caps.filter((_, d) => start + d >= today && longDay(start + d, races)));
 const wantedWith = n => n * KEY_MINUTES + Math.max(0, load - raceLoad - n * KEY_LOAD) / EASY_RATE;
 const longWith = n => longRide({habit, room, endurance: Math.min(wantedWith(n), minutesCap) - n * KEY_MINUTES, aim: long});
@@ -15820,13 +15923,14 @@ const wanted = wantedWith(abilities.length);
 const minutes = Math.min(wanted, minutesCap);
 const reachable = raceLoad + abilities.length * KEY_LOAD + Math.max(0, minutes - keyMinutes) * EASY_RATE;
 const timeLimited = wanted > minutesCap * 1.05;
+const spare = kind !== 'build' || block || wanted < minutesCap * 0.95 ? 0 : Math.max(load * SPARE, load - reachable);
 if (timeLimited) load = Math.min(load, reachable);
 if (timeLimited && kind === 'build' && abilities.length && reachable < usual * 0.95) reasons.push(B.reason('timeLimited'));
 if (kind === 'taper' || kind === 'race') reasons.push(B.reason('taper', {date: next.date}));
 const committed = i === 0 && !given ? input.commitments?.[B.isoDay(start)] : null;
 const week = {
 start: B.isoDay(start), kind, phase, load, minutes: Math.max(0, B.roundTo(minutes, 5)), keys: abilities,
-openDays, minutesCap, timeLimited, fitness, reasons, aim, raceLoad, races: minor.length, long, usual: base, block: block?.ability ?? null,
+openDays, minutesCap, timeLimited, spare, fitness, reasons, aim, raceLoad, races: minor.length, long, usual: base, block: block?.ability ?? null,
 rest: sinceBlock === 1 ? BLOCK.rest : 0, camp: C.traceOf(camps, start, experience),
 };
 if (committed && sinceEvent(i) !== 0 && keepCommitment(committed, week, state, today - start)) {
@@ -15871,9 +15975,14 @@ lately.push(week.load);
 if (lately.length > 2) lately.shift();
 log.unshift(Object.fromEntries(week.keys.map(a => [a, week.keys.filter(k => k === a).length])));
 log.length = Math.min(log.length, FOCUS_WEEKS);
-sinceRecovery = week.recoveryLike || week.kind === 'race' ? 0 : sinceRecovery + buildShare(week.load, usual, week.keys.length);
+sinceRecovery = week.recoveryLike || week.kind === 'race' ? 0 : sinceRecovery + (i || state.week.from <= HALF ? buildShare(week.load, S.usualOf(memory), week.keys.length) : 0);
 memory = S.remember(memory, week.kind === 'camp' ? Math.min(week.load, base * C.COUNTS) : week.block ? Math.min(week.load, usual * BLOCK.counts) : week.load, phase === 'taper' || phase === 'transition' || week.kind === 'race');
-usual = S.usualOf(memory);
+if (aimed > S.usualOf(memory) && ['build', 'recovery', 'away', 'return'].includes(week.kind) && !week.block) {
+const load = i ? week.load : Math.min(week.load, state.week.counted + week.load * S.shareOf(athlete.availability, today - start));
+reached = S.climb(reached, load, {usual: S.usualOf(memory), wanted: aimed, step: state.step, known: state.known, light, recover: week.kind === 'recovery'});
+light = load < reached * S.GROW.light;
+}
+usual = Math.max(S.usualOf(memory), Math.min(reached, aimed));
 sinceBlock = week.block ? 1 : sinceBlock + 1;
 lastBlock = week.block ?? lastBlock;
 function bundleWeek() {
@@ -16007,6 +16116,12 @@ const capLeft = B.sum(ahead.filter(d => status.get(d.date) === 'open').map(d => 
 const otherMore = Math.max(0, load.otherDone + B.sum(ahead.map(d => d.other.load - d.other.riding.load)) - B.mean(load.otherWeeks));
 const raceLoad = B.sum(races.filter(r => !r.main && r.day <= days[6].day && ahead.some(d => d.day === r.day && !d.done)).map(r => r.load));
 let budget = Math.max(0, week.load - doneLoad - fixedLoad - raceLoad - otherMore * OTHER_COSTS);
+const beyond = (load, left) => B.clamp(load - Z.KEY_LOAD, 0, left);
+let spare = week.spare ?? 0;
+for (const d of days) for (const load of d.done ? [d.done.key ? d.done.load : 0] : ahead.includes(d) ? d.fixed.map(f => f.key ? f.load : 0) : []) {
+budget += beyond(load, spare);
+spare -= beyond(load, spare);
+}
 const openLeft = ahead.filter(d => status.get(d.date) === 'open').length;
 const openInWeek = days.filter(d => d.fullCap >= 30).length;
 const trainingDays = Math.max(1, Math.min(openInWeek, 7 - (athlete.experience === 'new' ? 2 : 1)));
@@ -16094,7 +16209,7 @@ level: levels.tempo.level, recent, feasible: w => index.byId.get(w.id).load <= m
 return pick && pick.gap >= -BRISK_GAP ? pick : null;
 };
 const spread = athlete.experience === 'new' || load.tolerance < 0.9 ? 3 : 2;
-const strainedLimit = S.FORM.strained * load.tolerance;
+const strainedLimit = S.limit('strained', load.tolerance, load.ease);
 const savedMinutes = d => Math.max(0, ...(existing.get(d.date) ?? []).map(id => index.byId.get(id)).filter(e => ['endurance', 'durability'].includes(e?.ability)).map(e => e.minutes));
 const savedLong = ahead.filter(d => savedMinutes(d) >= Z.LONG.least).sort(B.by(d => -savedMinutes(d)))[0] ?? null;
 const weekSaved = ahead.some(d => existing.get(d.date)?.length);
@@ -16150,11 +16265,12 @@ return list.filter(d => d.cap >= most * 0.8).sort(B.by(d => -d.cap, d => used.ha
 }
 function fill(sessions, free, long, used) {
 const entries = new Map();
-let otherCap = block ? Math.max(BLOCK.easy, habit * BLOCK.share) : Math.max(75, habit * 0.9), withEasy = Z.stretch(habit);
-let loadLeft = budget, timeLeft = minutesLeft;
+let otherCap = block ? Math.max(BLOCK.easy, habit * BLOCK.share) : Math.max(75, habit * 0.9), withEasy = Z.stretch(habit, week.long.week);
+let loadLeft = budget, timeLeft = minutesLeft, over = spare;
 for (const p of sessions) {
 entries.set(p.d.day, {role: 'key', ability: p.ability, minutes: p.entry.minutes, load: p.entry.load, entry: p.entry, rank: p.rank});
-loadLeft -= p.entry.load;
+loadLeft -= p.entry.load - beyond(p.entry.load, over);
+over -= beyond(p.entry.load, over);
 timeLeft -= p.entry.minutes;
 }
 if (camp) {
@@ -16163,7 +16279,7 @@ const list = open.filter(d => campDay(d.day)), share = d => campDay(d.day).load 
 const more = B.sum(list.filter(d => entries.has(d.day)).map(d => Math.max(0, entries.get(d.day).load - share(d))));
 const scale = Math.min(1, Math.max(0, budget) / Math.max(1, B.sum(list.map(share)))), gentler = easy ? B.clamp(1 - more / easy, 0.4, 1) : 1;
 for (const d of list) {
-const {light, load: part} = campDay(d.day), key = entries.get(d.day), most = Math.min(d.cap, Z.stretch(habit), d.day === today && tiredToday ? (restToday ? REST_RIDE : TIRED_RIDE) : Infinity);
+const {light, load: part} = campDay(d.day), key = entries.get(d.day), most = Math.min(d.cap, Z.stretch(habit, week.long.week), d.day === today && tiredToday ? (restToday ? REST_RIDE : TIRED_RIDE) : Infinity);
 const wanted = part * each * scale * (key ? 1 : gentler);
 if (key) {
 const easy = B.floorTo(Math.min((wanted - key.load) / Z.EASY_RATE, most - key.minutes, timeLeft, X.LIMIT.max), X.LIMIT.step);
@@ -16321,7 +16437,7 @@ if (!entry || status.get(d.date) !== 'open') return null;
 const saved = (existing.get(d.date) ?? []).map(id => P.refit(index, index.byId.get(id), levels.vo2.fit)).filter(s => s && (s.turn !== 'sprint' || sprintsOn(d)))
 .map(s => s.easyMinutes && s.minutes > d.cap ? index.byId.get(X.core(s.id)) : s).filter(s => s.minutes <= d.cap);
 if (entry.role === 'key' || entry.role === 'tempo') return saved.find(s => s.ability === entry.ability && Math.abs(s.level - entry.entry.level) <= 0.8 && !twice(s, d)) ?? null;
-const more = entry.role === 'long' ? Math.max(entry.minutes, Math.min(entry.minutes + 15, Z.stretch(habit))) : entry.minutes + 15;
+const more = entry.role === 'long' ? Math.max(entry.minutes, Math.min(entry.minutes + 15, Z.stretch(habit, week.long.week))) : entry.minutes + 15;
 return saved.find(s => s.ability === entry.ability && s.minutes <= more && s.minutes >= entry.minutes - 15 && (!entry.entry || Math.abs(s.level - entry.entry.level) <= 0.8 && !P.tooHigh(s, levels))) ?? null;
 };
 const beside = d => d.other.load ? {other: d.other} : {};
@@ -16618,6 +16734,8 @@ weeklyMinutes: B.finite(raw.weeklyMinutes, 0, 3000) ? Math.floor(raw.weeklyMinut
 availability,
 maxHard: Number.isInteger(raw.maxHard) ? B.clamp(raw.maxHard, 0, 3) : 2,
 recentWeeklyHours: B.finite(raw.recentWeeklyHours, 0, 40) ? raw.recentWeeklyHours : null,
+recentLong: B.finite(raw.recentLong, 1, 1440) ? raw.recentLong : null,
+knownHours: B.finite(raw.knownHours, 0, 40) ? raw.knownHours : 0,
 cadence: raw.cadence !== false,
 blocks: raw.blocks === true,
 levelHints: raw.levelHints && typeof raw.levelHints === 'object' ? raw.levelHints : {},
@@ -16662,17 +16780,20 @@ const suits = d => d.day >= today && !d.done && !d.fixed.length && !hard.include
 const list = days.filter(suits), late = week.kind === 'recovery' ? list.filter(d => d.day - days[0].day >= 3) : list;
 return list.find(d => d.date === test.saved && rested(d, least)) ?? late.find(d => rested(d, wanted)) ?? late.find(d => rested(d, least)) ?? null;
 }
-const compute = (input, athlete, activities) => S.compute({today: input.today, activities, checkins: input.checkins, athlete, skipped: input.skipped, meant: S.eventWeeks(input.commitments), block: inBlock(input, athlete), ease: campEase(input)});
+function stateOf(input, athlete, activities) {
+const camps = C.spans(input.days), apart = new Set(camps.flatMap(c => [c.start, c.end].map(B.mondayOf)).filter(start => C.week(camps, start)).map(B.isoDay));
+return S.compute({today: input.today, activities, checkins: input.checkins, athlete, skipped: input.skipped, meant: S.eventWeeks(input.commitments), light: S.lightWeeks(input.commitments), apart, block: inBlock(input, athlete), ease: campEase(input)});
+}
 function state(input, {index = null} = {}) {
 const athlete = cleanAthlete(input.athlete);
-return compute(input, athlete, collect(input, index));
+return stateOf(input, athlete, collect(input, index));
 }
 function plan(input, {index, feasible = null, options = null, detailWeeks = 2, seasonWeeks = 0} = {}) {
 if (!B.isDay(input?.today)) B.fail('plan() needs a calendar date');
 if (!index?.byId) B.fail('plan() needs a prepared workout index');
 const athlete = cleanAthlete(input.athlete), today = B.dayNumber(input.today);
 const rows = collect(input, index);
-const block = inBlock(input, athlete), st = withPassing(compute(input, athlete, rows), {input, athlete, today, rows});
+const block = inBlock(input, athlete), st = withPassing(stateOf(input, athlete, rows), {input, athlete, today, rows});
 const levels = P.levels({activities: rows, today: input.today, experience: athlete.experience, hints: athlete.levelHints, five: input.evidence?.five});
 const season = Z.plan({today: input.today, athlete, state: st, days: input.days, events: input.events,
 weekTypes: input.weekTypes, commitments: input.commitments, evidence: input.evidence, log: Z.focusLog(rows, B.mondayOf(today)), rides: rows.filter(r => r.sport !== 'other'), options, weeks: Math.max(detailWeeks, seasonWeeks)});
@@ -16719,7 +16840,7 @@ const long = Math.max(Z.LONG.least, Z.habitOf(st.longRides, athlete.experience) 
 const longDay = ridden.reduce((last, r) => r.minutes >= long && r.day > (last ?? -Infinity) ? r.day : last, null), rideDays = new Set(ridden.map(r => r.day));
 let freeDay = today - 1;
 while (rideDays.has(freeDay)) freeDay--;
-let load = {models: st.models.map(({used, ...m}) => ({...m, fitness: used})), tolerance: st.tolerance.value, readiness: st.readiness, lastKeyAge: st.key.daysSince,
+let load = {models: st.models.map(({used, ...m}) => ({...m, fitness: used})), tolerance: st.tolerance.value, readiness: st.readiness, even: st.even, lastKeyAge: st.key.daysSince,
 otherWeeks: st.other.weeks, otherDone: st.other.week, quiet: st.quiet, longRides: st.longRides, longDay, freeDay};
 const expected = rows.slice();
 let from = input.today, reached = levels, placed = null;
@@ -16741,11 +16862,13 @@ day.fixed = [{minutes: test.minutes, load: L.estimatedLoad(test.minutes, 'hard')
 }
 }
 const following = buildDay(start + 7), nextFixed = following.fixed.some(f => f.key) || following.other.before;
+const even = load.even && S.evenly(load.even, season.weeks[i].load / 7, start + 7 - B.dayNumber(from));
+load.ease = Math.max(S.easeOf(load.even), S.easeOf(even));
 const week = W.planWeek({today: from, week: season.weeks[i], days, load, athlete, levels: reached, index, recent, fast,
 existing: input.keepCalendar ? new Map() : calendar, races: season.races, camps: season.camps, nextKeyFixed: nextFixed, feasible});
 if (placed) for (const d of week.days) if (d.date === placed.date && d.status === 'fixed') Object.assign(d, {status: 'planned', role: 'test', workoutId: placed.id, reasons: [B.reason('testPlanned')]});
 details.push(week);
-load = carry(load, week, from, st, season);
+load = carry({...load, even}, week, from, st, season);
 const next = start + 7, passed = next - B.dayNumber(from);
 for (const [id, ago] of recent) recent.set(id, ago + passed);
 for (const d of week.days) for (const id of d.workoutId ? [d.workoutId] : d.status === 'fixed' ? (fixedBy.get(d.date) ?? []).map(f => f.id) : []) {
@@ -16769,7 +16892,7 @@ const {level, drivers} = st.readiness, ridden = rows.some(r => r.date === input.
 if (!['strained', 'overloaded'].includes(level) || drivers.includes('reportedTired') || drivers.includes('recentStruggle')) return st;
 let days = ridden ? 1 : 0;
 while (days < 7 && Z.dayCap(athlete, input.days, today + days) < W.MIN_EASY) days++;
-const passing = days >= PASSING && S.project(st, Array(days).fill(0)).at(-1).formRatio >= S.FORM.strained * st.tolerance.value;
+const passing = days >= PASSING && S.project(st, Array(days).fill(0)).at(-1).formRatio >= S.limit('strained', st.tolerance.value, st.ease);
 return passing ? {...st, readiness: {...st.readiness, passing}} : st;
 }
 function isKey(row) {
@@ -16794,7 +16917,7 @@ if (d.role === 'long' || d.long || d.status === 'race') longDay = B.dayNumber(d.
 if (!d.minutes && d.status !== 'race') freeDay = B.dayNumber(d.date);
 });
 const ratio = projected.at(-1)?.formRatio ?? st.formRatio;
-return {models, tolerance: load.tolerance, readiness: {level: ratio < S.FORM.strained * load.tolerance - (C.on(camps, B.dayNumber(week.start) + 7) ? C.FORM : 0) ? 'strained' : 'ready'},
+return {models, tolerance: load.tolerance, even: load.even, readiness: {level: ratio < S.limit('strained', load.tolerance, load.ease) - (C.on(camps, B.dayNumber(week.start) + 7) ? C.FORM : 0) ? 'strained' : 'ready'},
 otherWeeks: [...load.otherWeeks, load.otherDone + B.sum(ahead.map(d => d.other ? d.other.load - d.other.riding.load : 0))].slice(-S.OTHER_WEEKS), otherDone: 0,
 lastKeyAge, longDay, freeDay, quiet: load.quiet, longRides: [...load.longRides, ...ahead.map(d => d.status !== 'race' ? d.minutes : races.find(r => r.known && B.isoDay(r.day) === d.date)?.minutes ?? 0)]
 .filter(Boolean).sort((a, b) => b - a).slice(0, 2)};
@@ -16922,7 +17045,7 @@ add('easier', P.selectEasy(index, {ability: 'recovery', minutes: Math.min(cap, 4
 }
 return list;
 }
-return Object.freeze({SCHEMA: B.SCHEMA, index: P.buildIndex, state, stated: S.stated, besideSport, plan, text: T.text, weekFocus: T.weekFocus, words: T});
+return Object.freeze({SCHEMA: B.SCHEMA, index: P.buildIndex, state, stated: S.stated, statedLong: S.statedLong, besideSport, plan, text: T.text, weekFocus: T.weekFocus, words: T});
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = FR_ENGINE;
 const FR_CALENDAR_META_VERSION = 1;
@@ -17103,6 +17226,7 @@ const NODE = typeof module !== 'undefined' && module.exports;
 const B = NODE ? require('./11-engine-1-base.js') : FR_ENGINE_BASE;
 const T = NODE ? require('./11-engine-7-text.js') : FR_ENGINE_TEXT;
 const P = NODE ? require('./11-engine-4-progression.js') : FR_ENGINE_PROGRESSION;
+const S = NODE ? require('./11-engine-3-state.js') : FR_ENGINE_STATE;
 const Z = NODE ? require('./11-engine-5-season.js') : FR_ENGINE_SEASON;
 const C = NODE ? require('./11-engine-5-camp.js') : FR_ENGINE_CAMP;
 const entryOn = (calendar, date) => calendar.find(e => e.date === date) ?? null;
@@ -17232,10 +17356,11 @@ return !!saved?.block && (week.over || !week.block) && calendar.filter(e => e.da
 }
 function tooFar({result, calendar, today, weeks, entryOf}) {
 let habit = Z.habitOf(result.state.longRides, result.athlete.experience);
+const hours = Math.max(0, ...result.season.weeks.slice(0, 3).map(w => w.long?.week ?? 0));
 const list = calendar.filter(e => e.date >= today && e.date <= lastDay(today) && isCoachEntry(e, weeks)).sort(B.by(e => e.date));
 for (const entry of list.map(e => entryOf(e.key))) {
 if (!entry || !['endurance', 'durability'].includes(entry.ability)) continue;
-if (entry.minutes > Z.stretch(habit) + 5) return true;
+if (entry.minutes > Z.stretch(habit, hours) + 5) return true;
 habit = Math.max(habit, entry.minutes);
 }
 return false;
@@ -17246,6 +17371,11 @@ const next = new Map();
 for (const entry of planned({calendar, weeks, today}).sort(B.by(e => e.date)).map(e => entryOf(e.key))) if (entry && !next.has(entry.ability)) next.set(entry.ability, entry);
 return [...next.values()].some(entry => P.tooHigh(entry, result.levels)) ? 'level' : null;
 }
+const CLEARLY = 0.85, DEMANDING = 7;
+const holdsBack = ({result: {state, season}, weeks, today}) => season.weeks.slice(0, 2).some(({start, kind, load}) => {
+const saved = weeks[start], gap = B.dayNumber(start) - B.dayNumber(state.weary ?? today);
+return saved?.kind === 'build' && kind === 'build' && (state.halted || !!state.weary && gap > 0 && gap < DEMANDING) && load < saved.load * CLEARLY;
+});
 function trigger({result, calendar, today, ridden, minutes, fits, inTime = () => false, isKey, weeks = {}, entryOf = () => null}) {
 if (result.state.readiness.level === 'ill' && !Object.values(weeks).some(w => w.before?.reason === 'ill' && w.before.on === today)) return 'ill';
 if (eventsChanged({result, calendar, today, isKey, weeks})) return 'event';
@@ -17259,6 +17389,7 @@ if (tight.length) return tight.every(e => inTime(e.date, e.key, !isCoachEntry(e,
 if (calendar.some(e => e.date >= monday && e.date < today && minutes(e.key) !== null && !ridden(e.date))) return 'missed';
 const hard = tooHard({result, calendar, today, weeks, entryOf});
 if (hard) return hard;
+if (holdsBack({result, weeks, today})) return 'calmer';
 if (planned({calendar, weeks, today}).map(e => entryOf(e.key)).some(entry => P.refit({byId: {get: entryOf}}, entry, result.levels.vo2.fit) !== entry)) return 'fit';
 if (result.today.status !== 'done' && tooFar({result, calendar, today, weeks, entryOf})) return 'far';
 return null;
@@ -17279,8 +17410,8 @@ const suits = ({date, key}) => date === today ? result.today.status === 'planned
 : !isKey(key) || !isQuiet(result, date) && !(level === 'overloaded' && date <= B.addDays(today, CALM));
 return entry => !isCoachEntry(entry, weeks) && fits(entry.date, entry.key, true) && suits(entry);
 }
-const NEARLY = 0.85, LEFT_OUT = 7;
-function volume(result) {
+const NEARLY = 0.85, FULL = 0.9, LEFT_OUT = 7;
+function volume(result, say = date => date) {
 const {athlete, state, date} = result, i = result.weeks.findIndex(w => w.start >= date && w.kind === 'build'), season = result.season.weeks[i];
 if (i < 0) return null;
 const wanted = Math.min(season.minutesCap, athlete.weeklyMinutes), {plannedMinutes} = result.weeks[i].totals;
@@ -17288,10 +17419,17 @@ if (plannedMinutes >= wanted * NEARLY) return null;
 if (season.minutes >= wanted * NEARLY) return {de: 'Mit Ruhetag und Einheiten in passender Länge bleibt etwas Zeit übrig.', en: 'With a rest day and sessions of a suitable length some time is left over.'};
 if (state.coverage.idle >= LEFT_OUT) return {de: 'Zuletzt sind mehrere Einheiten ausgefallen, deshalb beginnt der Plan kleiner. Bist du anderswo gefahren, gib „Bisher pro Woche“ neu ein.',
 en: 'Several sessions were missed lately, so the plan starts smaller. If you rode elsewhere, enter “So far per week” again.', recent: true};
-if (state.coverage.stated < 0.5) return {de: 'Der Plan beginnt bei dem, was du zuletzt gefahren bist, und wächst Schritt für Schritt.', en: 'The plan starts from what you have ridden lately and grows step by step.'};
-const hours = Math.floor(athlete.recentWeeklyHours) + ':' + String(Math.round(athlete.recentWeeklyHours % 1 * 60)).padStart(2, '0') + '\u00a0h';
-return {de: 'Der Plan beginnt bei deinen bisherigen ' + hours + ' pro Woche und wächst Schritt für Schritt.', en: 'The plan starts from your ' + hours + ' per week so far and grows step by step.'};
+if (state.halted) return {de: 'Zuletzt war das Training sehr anstrengend. Sobald es leichter fällt, kommen Stunden dazu.', en: 'Training has been very hard lately. Hours are added once it feels easier.'};
+const rows = result.weeks.map((w, k) => ({start: w.start, build: w.kind === 'build', minutes: w.totals.plannedMinutes, all: Math.min(result.season.weeks[k].minutesCap, athlete.weeklyMinutes)})).slice(i);
+const full = rows.findIndex(w => w.build && w.minutes >= w.all * FULL), stop = rows.findIndex((w, k) => !w.build || k === full), row = rows.slice(0, stop < 0 ? rows.length : stop === full ? stop + 1 : stop);
+const more = row.length > 1 ? STEPS.findLast(([minutes]) => (row.at(-1).minutes - plannedMinutes) / (row.length - 1) >= minutes - 15) : null;
+const before = state.coverage.stated < 0.5 ? null : athlete.recentWeeklyHours, day = full > 0 && say(rows[full].start), grows = rows.some(w => w.build && w.minutes >= plannedMinutes + 30);
+return {de: (before ? 'Bisher waren es ' + hoursText(before) + ' pro Woche. ' : '') + (more ? 'Jede Woche ' + (more[0] > 60 ? 'kommen' : 'kommt') + ' etwa ' + more[1] + ' lockeres Fahren dazu' : 'Der Plan beginnt bei dem, was du bisher fährst' + (grows ? ', und wächst von dort' : '')) + (day ? '. Ab dem ' + day + ' ist der volle Umfang da' : '') + '.',
+en: (before ? 'So far it was ' + hoursText(before) + ' per week. ' : '') + (more ? 'Each week adds about ' + more[2] + ' of easy riding' : 'The plan starts with what you ride so far' + (grows ? ' and grows from there' : '')) + (day ? '. From ' + day + ' on the plan has all your hours' : '') + '.'};
 }
+const asksKnown = ({state}) => state.wanted > state.usual + state.step && state.shown < state.wanted * S.GROW.enough;
+const STEPS = Object.freeze([[60, 'eine Stunde', 'an hour'], [90, 'anderthalb Stunden', 'one and a half hours'], [120, 'zwei Stunden', 'two hours'], [150, 'zweieinhalb Stunden', 'two and a half hours'], [180, 'drei Stunden', 'three hours']]);
+const hoursText = hours => Math.floor(hours) + ':' + String(Math.round(hours % 1 * 60)).padStart(2, '0') + '\u00a0h';
 const BUNDLE = Object.freeze({
 camp: ['Beginnt einige Zeit nach deinem Trainingslager.', 'Starts some time after your training camp.'],
 unwell: ['Nach Krankheit oder Pause kommt zuerst dein gewohntes Training.', 'After an illness or a break your usual training comes first.'],
@@ -17327,6 +17465,7 @@ time: ['Eine geplante Einheit passt nicht mehr in deine Zeit.', 'A planned sessi
 sport: ['Dein anderer Sport und eine geplante Einheit kommen sich in die Quere.', 'Your other sport and a planned session get in each other’s way.'],
 missed: ['Diese Woche ist eine Einheit ausgefallen.', 'You missed a session this week.'],
 overloaded: ['Die Woche ist gerade zu schwer geplant.', 'The week is planned too hard right now.'],
+calmer: ['Zuletzt war es anstrengend. Deine Stunden können noch eine Woche gleich bleiben.', 'It has been demanding lately. Your hours can stay the same for another week.'],
 level: ['Zuletzt war es sehr schwer. Die nächsten Einheiten dieser Art sind zu hoch angesetzt.', 'It was very hard lately. The next sessions of this kind are set too high.'],
 far: ['Deine letzten Fahrten waren kürzer als geplant. Die nächste lange Fahrt ist dafür zu lang.', 'Your last rides were shorter than planned. The next long ride is too long for that.'],
 fit: ['Deine Leistung hat sich verändert, die Watt der Intervalle ziehen nach.', 'Your power has changed, the watts of the intervals follow.'],
@@ -17372,7 +17511,7 @@ event, phases: phases.map(p => ({kind: p.kind, start: p.start, end: p.end, label
 weeks: weeks.map(w => ({start: w.start, kind: w.kind, phase: w.phase, ...known(w)})),
 };
 }
-return Object.freeze({reachesFar, planEnd, changes, within, nextCalendar, weekEntries, back, isCoachEntry, mondayOf, trigger, ahead, outgrown, triggerText, keepOwn, volume, bundling, focus, words, notable, today, season});
+return Object.freeze({reachesFar, planEnd, changes, within, nextCalendar, weekEntries, back, isCoachEntry, mondayOf, trigger, ahead, outgrown, triggerText, keepOwn, volume, asksKnown, bundling, focus, words, notable, today, season});
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = frCoachDraft;
 const frHistoryStart = (() => {
@@ -17467,6 +17606,8 @@ weeklyMinutes: (Number(plan.hours) || 0) * 60,
 availability: Array.from({length: 7}, (_, i) => Math.round((Number(plan.availability?.[i]) || 0) * 60)),
 maxHard: plan.hard,
 recentWeeklyHours: Number(plan.recent) || 0,
+recentLong: (Number(plan.longest) || 0) * 60,
+knownHours: Number(plan.known) || 0,
 blocks: plan.blocks === true,
 };
 }
@@ -18597,7 +18738,7 @@ frUiEl('tbody',{},...spec.table.rows.map(([first,...rest])=>frUiEl('tr',{},frUiE
 this.width=0;this.draw();this.go(kept<0?spec.rest:kept);
 }
 draw(){
-const w=Math.round(this.svg.clientWidth),h=Math.round(this.svg.clientHeight),{x,y,ground,band,line,other,dots,rule}=this.spec,p=FR_CHART_PAD;
+const w=Math.round(this.svg.clientWidth),h=Math.round(this.svg.clientHeight),{x,y,ground,band,line,other,past,dots,rule}=this.spec,p=FR_CHART_PAD;
 if(!w||!h)return;
 this.width=w;
 const f=x.log?Math.log:v=>v,low=y.ticks[0],high=y.ticks.at(-1),n=v=>+v.toFixed(1);
@@ -18613,6 +18754,7 @@ x.ticks.forEach(([at,label],i)=>nodes.push(text(this.x(at),h-6,label,this.x(at)>
 const runs=(band||[]).reduce((all,b)=>{b[1]===null?all.push([]):all.at(-1).push(b);return all;},[[]]).filter(run=>run.length>1);
 if(runs.length)nodes.push(frUiSvg('path',{class:'band',d:runs.map(run=>'M'+[...run.map(([a,,hi])=>[a,hi]),...run.map(([a,lo])=>[a,lo]).reverse()].map(([a,b])=>this.x(a)+' '+this.y(b)).join('L')+'Z').join('')}));
 if(rule)nodes.push(frUiSvg('path',{class:'rule',d:`M${p.left} ${this.y(rule)}H${w-p.right}`}));
+for(const points of past||[])nodes.push(frUiSvg('path',{class:'past',d:path(points)}));
 if(other)nodes.push(frUiSvg('path',{class:'other',d:path(other)}));
 if(line)nodes.push(frUiSvg('path',{class:'line',d:path(line)}));
 this.cursor=frUiSvg('path',{class:'cursor'});nodes.push(this.cursor);
@@ -19844,7 +19986,7 @@ dialog.addEventListener('close',()=>{if(!dialog.open)live.stop();});
 return live;
 }
 let frPlan=null,frPlanSeasonView=null;
-const frPlannerRead=()=>({settings:{goal:frPlan.goal,availability:[...frPlanShape.hours],hours:frPlan.hours,recent:frPlan.recent,experience:frPlan.experience,hard:frPlan.hard,blocks:frPlan.blocks,until:frPlan.until,recentOn:frPlan.recentOn,...(frPlan.days?{days:frPlan.days}:{})}});
+const frPlannerRead=()=>({settings:{goal:frPlan.goal,availability:[...frPlanShape.hours],hours:frPlan.hours,recent:frPlan.recent,longest:frPlan.longest,known:frPlan.known,experience:frPlan.experience,hard:frPlan.hard,blocks:frPlan.blocks,until:frPlan.until,recentOn:frPlan.recentOn,...(frPlan.days?{days:frPlan.days}:{})}});
 const frPlanner=frPlannerLive($('plannerDialog'),$('plannerStatus'),()=>{
 const {settings}=frPlannerRead();
 return {scope:'plan',settings,keepOwn:$('planKeep').checked,test:$('planTest').checked?'new':'none'};
@@ -19865,14 +20007,14 @@ const frPlannerHabits=()=>!DATA.days.length&&frPlannerUntouched()?frCachedHistor
 function frPlannerOpen(wish=null){
 if(rideControlsNeeded()||locked()||frImportBusy)return;
 const habits=frPlannerHabits(),usual=wish||habits||planExtra;
-frPlan={goal:planExtra.goal==='next'?'balanced':planExtra.goal,hours:+usual.hours,recent:+usual.recent,experience:usual.experience,hard:+usual.hard,blocks:planExtra.blocks===true,until:planExtra.until>frUiToday()?planExtra.until:null,next:false,days:wish?.away?wish.days:null,
+frPlan={goal:planExtra.goal==='next'?'balanced':planExtra.goal,hours:+usual.hours,recent:+usual.recent,longest:planExtra.longest??null,known:planExtra.known??0,experience:usual.experience,hard:+usual.hard,blocks:planExtra.blocks===true,until:planExtra.until>frUiToday()?planExtra.until:null,next:false,days:wish?.away?wish.days:null,
 recentOn:Object.keys(frCoachStore.weeks()).length?planExtra.recentOn??null:frUiToday()};
 $('planGoal').value=frPlan.goal;$('experience').value=frPlan.experience;
 frUiText($('planSource'),habits?frLang('Deine übliche Woche aus den letzten zwölf Wochen ist schon eingetragen. Ändere, was nicht mehr passt.','Your usual week from the last twelve weeks is already filled in. Change whatever no longer fits.'):
 frLang('Zieh jeden Tag so hoch, wie du Zeit hast, oder nimm die Pfeile.','Pull each day as high as you have time, or use the arrows.'));
 if(wish)frUiText($('planSource'),frLang('Mit ','With ')+frWeekHoursText(wish.hours)+frLang(' pro Woche',' per week')+(wish.away?frLang(' und einer Pause vom ',' and a break from ')+frPlannerRange(wish.away.from,plusDays(wish.away.from,wish.away.weeks*7-1)):'')+frLang(', wie eben ausgesucht.',', as just chosen.'));
 frPlan.hint=!!wish||!!habits||!DATA.days.length;$('planSource').hidden=!frPlan.hint;$('planWhy').hidden=true;
-$('recentHoursLine').hidden=FR_ENGINE.stated({dates:frCachedRideDigests().filter(r=>!r.demo&&r.date).map(r=>r.date),checkins:frCoachStore.checkins(),today:frUiToday(),availability:planExtra.availability})<.5;
+$('recentHoursLine').hidden=$('recentLongLine').hidden=FR_ENGINE.stated({dates:frCachedRideDigests().filter(r=>!r.demo&&r.date).map(r=>r.date),checkins:frCoachStore.checkins(),today:frUiToday(),availability:planExtra.availability})<.5;
 $('planKeep').checked=$('planTest').checked=true;$('planKeepLabel').hidden=$('planTestLabel').hidden=true;
 $('planPreview').replaceChildren();$('planAhead').hidden=true;frUiText($('plannerStatus'),'');frUiText($('planLong'),'');
 frPlannerEvents();
@@ -19881,6 +20023,7 @@ frPlanShape.show({hours:Array.from({length:7},(_,i)=>usual.availability[i]??0),a
 frPlanPaint();
 void frPlanner.now();
 }
+const frPlanLongest=()=>frPlan.longest??Math.round(FR_ENGINE.statedLong({recentWeeklyHours:frPlan.recent,experience:frPlan.experience,availability:frPlanShape.hours.map(h=>h*60)})/15)/4;
 const frPlanUsualEnd=()=>plusDays(frCoachDraft.mondayOf(frUiToday()),FR_COACH_PLAN_WEEKS.usual*7-1);
 function frPlanPaint(){
 const end=$('planEnd');
@@ -19889,7 +20032,9 @@ if(document.activeElement!==end)end.value=frPlan.until??frPlanUsualEnd();
 $('planEndNote').hidden=!(frPlan.until>frPlanUsualEnd());
 $('planBlocksLine').hidden=frPlan.experience==='new'||frPlan.hard<2;$('planBlocks').checked=frPlan.blocks;
 frUiText($('planEndNote'),frPlan.until===end.max?frLang('Weiter als '+FR_COACH_PLAN_WEEKS.most+' Wochen plant FreeRide nicht.','FreeRide plans '+FR_COACH_PLAN_WEEKS.most+' weeks ahead at most.'):frLang('Die späteren Wochen sind noch ein Entwurf.','The later weeks are still a draft.'));
-for(const [id,text] of [['weekHours',frWeekHoursText(frPlan.hours)],['hardMax',String(frPlan.hard)],['recentHours',frWeekHoursText(frPlan.recent)]])
+$('planKnownLine').hidden=!frPlan.asks;$('planKnown').checked=frPlan.known>=frPlan.hours;
+frUiText($('planKnownText'),frLang(frWeekHoursText(frPlan.hours)+' pro Woche schon gefahren','Ridden '+frWeekHoursText(frPlan.hours)+' per week before'));
+for(const [id,text] of [['weekHours',frWeekHoursText(frPlan.hours)],['hardMax',String(frPlan.hard)],['recentHours',frWeekHoursText(frPlan.recent)],['recentLong',frWeekHoursText(frPlanLongest())]])
 if(!frPlan.typing){$(id).value=text;$(id).removeAttribute('aria-invalid');}
 }
 function frPlanReadLine(day){
@@ -19962,8 +20107,9 @@ open:start=>{const row=$('planPreview').querySelector('[data-week="'+start+'"]')
 rest:(next,end)=>next?[frEventLeft(next.date),frUiDate(next.date,{day:'numeric',month:'long'})]:[frLang('Danach','After that'),frLang('bis ','until ')+frUiDate(end,{day:'numeric',month:'long'})]})).show(season);
 frUiText($('planLong'),event?frPlannerLong(event):'');
 frUiText($('planBlocksNote'),frPlannerText(frCoachDraft.bundling(result,date=>frUiDate(date,{day:'numeric',month:'long'}))));
-const why=frCoachDraft.volume(result);
+const why=frCoachDraft.volume(result,date=>frUiDate(date,{day:'numeric',month:'long'})),asks=frCoachDraft.asksKnown(result);
 if(why?.recent)$('recentHoursLine').hidden=false;
+if(asks!==frPlan.asks){frPlan.asks=asks;frPlanPaint();}
 $('planWhy').hidden=!why;$('planSource').hidden=!!why||!frPlan.hint;frUiText($('planWhy'),frPlannerText(why));
 const open=new Set([...$('planPreview').querySelectorAll('[open]')].map(row=>row.dataset.week));
 $('planPreview').replaceChildren(frUiEl('h3',{text:weeks.length===4?frLang('Die nächsten vier Wochen','The next four weeks'):frLang('Woche für Woche','Week by week')}),...weeks.map(w=>{const row=frPlannerWeekRow(w,longest);row.dataset.week=w.start;row.open=open.has(w.start);return row;}));
@@ -19979,16 +20125,18 @@ $('applyPlan').disabled=!time;
 function frPlanRest(){if(!frPlan)return;frPlanPaint();if(frPlanner.preview)$('applyPlan').disabled=!frPlanShape.hours.some(Boolean);}
 {
 const field=(id,read,key,step,low,high)=>frUiExact(id,{read,type:value=>{frPlan.typing=true;frPlan[key]=value;if(key==='recent')frPlan.recentOn=frUiToday();frPlanPaint();frPlan.typing=false;frPlannerChanged();},
-step:way=>{frPlan[key]=frShapeClamp(frUiStep(frPlan[key],way,()=>step),low,high);if(key==='recent')frPlan.recentOn=frUiToday();frPlanPaint();frPlannerChanged();},
+step:way=>{frPlan[key]=frShapeClamp(frUiStep(frPlan[key]??frPlanLongest(),way,()=>step),low,high);if(key==='recent')frPlan.recentOn=frUiToday();frPlanPaint();frPlannerChanged();},
 bad:()=>{$('applyPlan').disabled=true;},rest:()=>frPlanRest()});
 field('weekHours',text=>frWeekHours(text,1,30),'hours',.5,1,30);
 field('recentHours',text=>frWeekHours(text,0,30),'recent',.5,0,30);
+field('recentLong',text=>frWeekHours(text,.25,10),'longest',.25,.25,10);
 field('hardMax',text=>/^[0-3]$/.test(text.trim())?+text:NaN,'hard',1,0,3);
 $('planGoalText').after(frUiIcon('chevron'));
 const head=new ResizeObserver(()=>requestAnimationFrame(()=>$('planField').style.setProperty('--head',Math.max(128,$('planRead').offsetTop+$('planRead').offsetHeight+16)+'px')));
 for(const id of ['planAim','planGoalLabel'])head.observe($(id));
 $('planGoal').onchange=()=>{frPlan.goal=$('planGoal').value;frPlannerEvents();frPlannerChanged();};
 $('experience').onchange=()=>{frPlan.experience=$('experience').value;frPlanPaint();frPlannerChanged();};
+$('planKnown').onchange=()=>{frPlan.known=$('planKnown').checked?frPlan.hours:0;frPlannerChanged();};
 $('planBlocks').onchange=()=>{frPlan.blocks=$('planBlocks').checked;frPlannerChanged();};
 const until=value=>{if(value===frPlan.until)return;frPlan.until=value;frPlanPaint();frPlannerChanged();};
 $('planEnd').oninput=()=>{const {value,min,max}=$('planEnd');if(!value||value>=min&&value<=max)until(value||null);};
@@ -21983,18 +22131,18 @@ frUiText($('rideNote'),workout.task?frUiTitle(byId.get(workout.task.key))+', '+f
 frUiText($('rideTitle'),frUiTitle(workout));
 frUiText($('rideShape'),workout.id==='FREE-RIDE'?frLang('Du bestimmst Leistung und Dauer','You choose power and duration'):workout.route?frRouteKm(frRouteLand(workout.route).length):[frUiShape(workout),frUiMinutes(workout)].filter(Boolean).join(', '));
 $('rideTitle').parentNode.classList.toggle('free',workout.type==='free');
-const guide=frDeviceGuide(),key=[frLanguage,s.phase,s.demo,s.solo,guide.id,ready,s.canGrade,frFeelOn(),workout.id,plan?.date,plan?.key,frAdaptExact===workout.id,frAdaptAsks()].join('|');
+const guide=frDeviceGuide(),ridden=frCachedRideDigests().length>0,key=[frLanguage,ridden,s.phase,s.demo,s.solo,guide.id,ready,s.canGrade,frFeelOn(),workout.id,plan?.date,plan?.key,frAdaptExact===workout.id,frAdaptAsks()].join('|');
 if($('rideLinks').dataset.key===key)return;
 $('rideLinks').dataset.key=key;
 const link=(de,en,run)=>frUiEl('button',{type:'button',text:frLang(de,en),onclick:run,disabled:busy});
 $('rideLinks').replaceChildren(...[
-!ready&&!(s.solo&&guide.canConnect)&&link(s.demo?'Demo beenden':'Demo ansehen',s.demo?'Leave demo':'Try the demo',()=>$('demo').click()),
 !workout.type&&!workout.check&&link(...frLengthLink(planned||workout),()=>frWorkoutOpen(planned||workout,{date:plan?.date,panel:'shorter'})),
 frRouteSuits(workout)&&(!ready||s.demo||s.canGrade)&&!frFeelOn()&&link('Auf Strecke','On a route',()=>void frRoutesFor(workout,plan&&!plan.alternative?plan.date:null)),
 frAdaptLink(),
 s.solo?guide.canConnect?link('Mit Trainer','With a trainer',()=>frSoloChoose(false)):link(...guide.id==='ios-setup'?['In Bluefy öffnen','Open in Bluefy']:['Mit Trainer','With a trainer'],()=>frDevicesOpen()):
 !ready&&!s.demo&&!workout.check&&link('Ohne Trainer','Without a trainer',()=>frSoloChoose(true)),
-(ready||s.solo&&guide.canConnect)&&link('Sensoren','Sensors',()=>frDevicesOpen())].filter(Boolean));
+(ready||s.solo&&guide.canConnect)&&link('Sensoren','Sensors',()=>frDevicesOpen()),
+s.demo?link('Demo beenden','Leave demo',()=>$('demo').click()):!ready&&!(s.solo&&guide.canConnect)&&!ridden&&link('Demo ansehen','Try the demo',()=>$('demo').click())].filter(Boolean));
 }
 let frRidePace=null;
 function frRideGoal(s){
@@ -22230,7 +22378,9 @@ return years.filter((_,i)=>(years.length-1-i)%step===0);
 function frTrendKinds(host,kinds,chosen){
 host.hidden=kinds.length<2;
 const pick=kind=>{for(const b of host.children)b.setAttribute('aria-pressed',String(b.dataset.kind===kind));kinds.find(k=>k.kind===kind).show();};
+const held=host.contains(document.activeElement)&&document.activeElement.dataset.kind;
 host.replaceChildren(...kinds.map(k=>frUiEl('button',{type:'button',data:{kind:k.kind},onclick:()=>pick(k.kind)},k.name)));
+if(held)[...host.children].find(b=>b.dataset.kind===held)?.focus({preventScroll:true});
 pick(kinds.some(k=>k.kind===chosen)?chosen:kinds[0].kind);
 }
 async function frOpenRideById(id){
@@ -22262,16 +22412,16 @@ list.push({kind:'cadence',name:frLang('Kadenz','Cadence'),title:frLang('Kadenz i
 }
 return list;
 }
-function frCurveMark({x,line,ground,band,stops,rest},wide=false){
-const f=x.log?Math.log:v=>v,limits=wide&&band?.length>1?band:null,values=[...line.map(p=>p[1]),...(limits||[]).flatMap(b=>b.slice(1))].filter(v=>v!==null);
+function frCurveMark({x,line,ground,band,stops,rest},wide=false,other=null){
+const f=x.log?Math.log:v=>v,limits=wide&&band?.length>1?band:null,values=[...line.map(p=>p[1]),...(limits||[]).flatMap(b=>b.slice(1)),...(other||[]).map(p=>p[1])].filter(v=>v!==null);
 const most=Math.max(...values),least=ground?0:Math.min(...values),spare=Math.max(0,most*.1-(most-least))/2,low=least-spare,high=most+spare;
 const at=([a,b])=>[+((f(a)-f(x.min))/(f(x.max)-f(x.min)||1)*100).toFixed(2),+(100-(b-low)/(high-low)*100).toFixed(2)],end=at([stops[rest].x,stops[rest].y]);
-let open=true;
-const d=line.map(p=>{if(p[1]===null){open=true;return '';}const part=(open?'M':'L')+at(p).join(' ');open=false;return part;}).join('');
+const path=(points,open=true)=>points.map(p=>{if(p[1]===null){open=true;return '';}const part=(open?'M':'L')+at(p).join(' ');open=false;return part;}).join('');
 const svg=frUiSvg('svg',{viewBox:'0 0 100 100',preserveAspectRatio:'none'});
 if(limits)svg.append(frUiSvg('path',{class:'band',d:'M'+[...limits.map(([a,,b])=>at([a,b])),...limits.map(([a,b])=>at([a,b])).reverse()].map(p=>p.join(' ')).join('L')+'Z'}));
-if(ground)svg.append(frUiSvg('path',{class:'ground',d:'M0 100L'+line.map(p=>at(p).join(' ')).join('L')+'V100Z'}));
-svg.append(frUiSvg('path',{class:'line',d}));
+if(ground)svg.append(frUiSvg('path',{class:'ground',d:'M'+at(line[0])[0]+' 100L'+line.map(p=>at(p).join(' ')).join('L')+'V100Z'}));
+if(other)svg.append(frUiSvg('path',{class:'other',d:path(other)}));
+svg.append(frUiSvg('path',{class:'line',d:path(line)}));
 return frUiEl('span',{class:'curve-mark'+(ground?' on-ground':''),'aria-hidden':'true'},svg,frUiEl('i',{style:`left:${end[0]}%;top:${end[1]}%`}));
 }
 function frPaintFormPower(profile,recent){
@@ -22764,15 +22914,18 @@ table:way?{head:[frLang('Tag','Day'),frLang('Einheit','Session'),frLang('Leistun
 {head:[frLang('Tag','Day'),frLang('Leistung','Power'),frLang('Puls','Heart rate')],rows:list.toReversed().map(a=>[frRepeatDay(a.date,true),a.power+' W',a.hr?String(Math.round(a.hr)):'–'])}};
 }
 let frRepeatChart=null;
-async function frRepeatsOpen(list,now,title,way=false){
-if(!way)await Promise.race([frRepeatHearts(list),new Promise(done=>setTimeout(done,600))]);
+function frTrendOpen(title,kinds){
 frRepeatChart??=new FrChart($('repeatsChart'),'');
 frUiText($('repeatsTitle'),title);
 if(!$('repeatsDialog').open)$('repeatsDialog').showModal();
 $('repeatsDialog').querySelector('.sheet-scroll').scrollTop=0;
-const show=kind=>()=>{frRepeatChart.spec=null;frRepeatChart.show(frRepeatSpec(list,kind,now,way));};
-if(way)return frTrendKinds($('repeatsKinds'),[{kind:'time',name:frLang('Zeit','Time'),show:show('time')},{kind:'power',name:frLang('Leistung','Power'),show:show('power')}],'time');
-frTrendKinds($('repeatsKinds'),[{kind:'power',name:frLang('Leistung','Power'),show:show('power')},...list.slice(-FR_REPEATS_SHOWN).filter(a=>a.hr).length>1?[{kind:'hr',name:frLang('Puls','Heart rate'),show:show('hr')}]:[]],'power');
+frTrendKinds($('repeatsKinds'),kinds.map(({spec,...kind})=>({...kind,show:()=>{frRepeatChart.spec=null;frRepeatChart.show(spec());}})),kinds[0].kind);
+}
+async function frRepeatsOpen(list,now,title,way=false){
+if(!way)await Promise.race([frRepeatHearts(list),new Promise(done=>setTimeout(done,600))]);
+const names={time:frLang('Zeit','Time'),power:frLang('Leistung','Power'),hr:frLang('Puls','Heart rate')};
+const kinds=way?['time','power']:list.slice(-FR_REPEATS_SHOWN).filter(a=>a.hr).length>1?['power','hr']:['power'];
+frTrendOpen(title,kinds.map(kind=>({kind,name:names[kind],spec:()=>frRepeatSpec(list,kind,now,way)})));
 }
 const frRepeatLine=(mark,title,text,value,open=null,kind=mark?'':' plain')=>frUiEl('button',{type:'button',class:'ride-row repeat'+kind,onclick:open},
 mark,frUiEl('span',{class:'ride-copy'},frUiEl('strong',{text:title}),frUiEl('small',{},...[text].flat())),frUiEl('span',{class:'ride-time num',text:value}));
@@ -23150,6 +23303,7 @@ frRidesSums=new Map();
 for(const r of frRidesHits){const key=r.day.slice(0,7);frRidesSums.set(key,(frRidesSums.get(key)||0)+r.seconds);}
 if(frRidesFrom&&!frRidesSums.has(frRidesFrom))frRidesFrom=null;
 frPaintRideYears();
+frPaintYearCourse(terms.length?[]:frRidesHits,frRidesKnown.findLast(r=>!r.s.demo)?.day);
 frRidesShow(shown);
 }
 function frRidesKindSeen(){
@@ -23394,6 +23548,33 @@ $('whatIfOpen').onclick=()=>void frWhatOpen();
 $('whatIfPlan').onclick=()=>{const {known,way,base,away}=frWhat;if(!known)return;dialog.close();frPlannerOpen(way===base?null:{...known.plan,...way.settings,away});};
 dialog.addEventListener('close',()=>{if(!dialog.open)frWhat.opened++;});
 frPullToClose(dialog,$('whatIfTitle'));
+}
+const FR_YEAR_KINDS={
+time:{name:['Zeit','Time'],label:['Stunden seit Jahresbeginn','Hours since January'],read:s=>(s.stats.duration||0)/3600,text:(v,sign='')=>sign+frUiNumber(v,v<10?1:0)+' h'},
+load:{name:['Belastung','Load'],label:['Belastung seit Jahresbeginn','Load since January'],read:s=>s.stats.tss||0,text:(v,sign='')=>sign+frUiNumber(v)}};
+function frYearsApart(kind,now,then,year){
+const {text}=FR_YEAR_KINDS[kind],step=Math.min(now,then)<10&&kind==='time'?10:1,off=(Math.round(now*step)-Math.round(then*step))/step;
+return off?text(Math.abs(off))+(off>0?frLang(' mehr als ',' more than in '):frLang(' weniger als ',' less than in '))+year:frLang('So viel wie ','As much as in ')+year;
+}
+const frYearsDay=at=>frUiDate(new Date(Date.UTC(2024,0,1+at)).toISOString().slice(0,10),{day:'numeric',month:'long'});
+const frYearsLine=({sums},to=365)=>sums.slice(0,to+1).map((v,i)=>[i,v]);
+function frYearsSpec(kind,{year,at,years}){
+const {label,text}=FR_YEAR_KINDS[kind],[now,...before]=years,last=before[0],older=before.slice(1),line=frYearsLine,most=Math.max(...years.map(y=>y.whole));
+return {label:frLang(...label),ground:true,x:{min:0,max:365,ticks:Array.from({length:12},(_,i)=>[(Date.UTC(2024,i,15)-Date.UTC(2024,0,1))/864e5,frUiDate('2024-'+String(i+1).padStart(2,'0')+'-15',{month:'narrow'})])},
+y:{ticks:frChartTicks(0,most)},line:line(now,at),other:line(last),past:older.map(y=>line(y)),
+stops:Array.from({length:at+1},(_,i)=>({x:i,y:now.sums[i],title:frYearsDay(i),value:text(now.sums[i]),note:frYearsApart(kind,now.sums[i],last.sums[i],last.year)})),rest:at,
+legend:[['line',String(year)],['other',String(last.year)],...older.length?[['past',older.length>1?older.at(-1).year+frLang(' bis ',' to ')+older[0].year:String(older[0].year)]]:[]],
+table:{head:[frLang('Jahr','Year'),frLang('Bis ','To ')+frYearsDay(at),frLang('Ganzes Jahr','Whole year')],rows:years.map(y=>[String(y.year),text(y.by),y===now?'–':text(y.whole)])}};
+}
+function frPaintYearCourse(rides,since){
+const host=$('rideYearsRow'),known=rides.filter(r=>!r.s.demo),recent=known.filter(r=>+r.day.slice(0,4)>=+frUiToday().slice(0,4)-1);
+const course=kind=>frYearCourses(known.map(r=>({date:r.day,value:FR_YEAR_KINDS[kind].read(r.s)})),frUiToday(),since),time=course('time');
+host.hidden=!time;
+if(!time)return host.replaceChildren();
+const [now,last,...older]=time.years;
+const kinds=recent.filter(r=>r.s.stats.tss>0).length>=recent.length*.98?['time','load']:['time'];
+host.replaceChildren(frRepeatLine(frCurveMark({ground:true,x:{min:0,max:365},line:frYearsLine(now,time.at),stops:[{x:time.at,y:now.by}],rest:0},false,frYearsLine(last)),frYearsApart('time',now.by,last.by,last.year),frLang('bis ','to ')+frYearsDay(time.at)+(older.length&&time.years.every(y=>y===now||y.by<now.by)?frLang(', mehr als in jedem Jahr davor',', more than in any year before'):''),FR_YEAR_KINDS.time.text(now.by),
+()=>frTrendOpen(frLang('Jahr für Jahr','Year by year')+(frRidesKind?', '+frUiCategory(FR_RIDE_KINDS[frRidesKind]):''),kinds.map(kind=>({kind,name:frLang(...FR_YEAR_KINDS[kind].name),spec:()=>frYearsSpec(kind,course(kind))})))));
 }
 const FR_HELP=[
 {id:'ride',title:['Losfahren','Getting started'],text:[
