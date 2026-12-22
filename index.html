@@ -3768,14 +3768,30 @@ const FR_EXTEND = (() => {
 'use strict';
 const EASY = 0.62;
 const LIMIT = Object.freeze({step: 10, min: 20, max: 120});
-const PATTERN = /^(FR-\d{4})-E(\d{2,3})$/;
+const PATTERN = /^(FR-\d{4}(?:-I\d{2,3})?)-E(\d{2,3})$/, FITTED = /^(FR-\d{4})-I(94|97|103|106)$/;
+const STEP = 3, WORK = 1.02;
 const EFFORTS = Object.freeze(['Tempo', 'Sweet Spot', 'Schwelle', 'Over-Unders', 'VO₂max', 'Anaerob']);
 function parse(id) {
 const hit = typeof id === 'string' ? PATTERN.exec(id) : null, minutes = hit ? Number(hit[2]) : 0;
 return hit && String(minutes) === hit[2] && minutes >= LIMIT.min && minutes <= LIMIT.max && minutes % LIMIT.step === 0 ? {base: hit[1], minutes} : null;
 }
-const baseId = id => parse(id)?.base ?? id;
+const core = id => parse(id)?.base ?? id;
+const baseId = id => FITTED.exec(core(id))?.[1] ?? core(id);
 const id = (base, minutes) => base + '-E' + minutes;
+function fitId(id, factor) {
+const percent = 100 + STEP * Math.round((factor - 1) * 100 / STEP);
+return FITTED.test(id + '-I' + percent) ? id + '-I' + percent : id;
+}
+function fit(workout, percent) {
+if (workout?.category !== 'VO₂max' || workout.type || !FITTED.test(workout.id + '-I' + percent)) return null;
+const {series, ...rest} = workout, own = share => share >= WORK ? Math.max(WORK, Math.round(share * percent) / 100) : share;
+const blocks = workout.blocks.map(([seconds, from, to, ...more]) => [seconds, own(from), own(to), ...more]);
+const watts = list => list.reduce((sum, [seconds, from, to], i) => workout.blocks[i][1] >= WORK || workout.blocks[i][2] >= WORK ? sum + seconds * (from + to) : sum, 0), change = Math.round((watts(blocks) / watts(workout.blocks) - 1) * 100);
+if (!change) return null;
+const effort = list => list.reduce((sum, [seconds, from, to]) => sum + seconds * ((from + to) / 2) ** 4, 0), intensity = workout.intensity * (effort(blocks) / effort(workout.blocks)) ** 0.25;
+return {...rest, id: workout.id + '-I' + percent, name: workout.name.replace(/\d+(?= %)/g, share => Math.round(own(share / 100) * 100)), blocks, felt: workout.blocks, intensity: Math.round(intensity * 1000) / 1000,
+tss: Math.round(workout.duration / 36 * intensity ** 2 * 10) / 10, origin: workout.id, fitted: percent, change};
+}
 function extend(workout, minutes) {
 if (!workout?.blocks?.length || workout.type || !EFFORTS.includes(workout.category) || !parse(id(workout.id, minutes))) return null;
 const last = workout.blocks.at(-1), at = workout.blocks.length - (last[1] <= 0.6 && last[2] <= 0.6 ? 1 : 0), seconds = minutes * 60;
@@ -3793,21 +3809,22 @@ const needed = (workout, planned) => workout?.core && planned > workout.core ? w
 class Library extends Map {
 #built = new Map();
 #make;
-constructor(entries, make) { super(entries); this.#make = make; }
+#fit;
+constructor(entries, make, fit) { super(entries); this.#make = make; this.#fit = fit; }
 get(key) {
-const known = super.get(key), added = known === undefined ? parse(key) : null;
-if (!added) return known;
+const known = super.get(key), added = known === undefined ? parse(key) : null, own = known === undefined && !added ? FITTED.exec(key) : null;
+if (!added && !own) return known;
 if (!this.#built.has(key)) {
-const base = super.get(added.base);
-this.#built.set(key, base && this.#make(base, added.minutes, key) || undefined);
+const base = this.get(added ? added.base : own[1]);
+this.#built.set(key, base && (added ? this.#make(base, added.minutes, key) : this.#fit(base, Number(own[2]), key)) || undefined);
 }
 return this.#built.get(key);
 }
 has(key) { return this.get(key) !== undefined; }
 }
-return Object.freeze({EASY, LIMIT, parse, baseId, id, extend, fits, needed, Library});
+return Object.freeze({EASY, LIMIT, STEP, parse, core, baseId, id, fitId, fit, extend, fits, needed, Library});
 })();
-const byId = new FR_EXTEND.Library(typeof CATALOG === 'undefined' ? [] : CATALOG.map(w => [w.id, w]), FR_EXTEND.extend);
+const byId = new FR_EXTEND.Library(typeof CATALOG === 'undefined' ? [] : CATALOG.map(w => [w.id, w]), FR_EXTEND.extend, FR_EXTEND.fit);
 const frRideNeeded = ride => FR_EXTEND.needed(byId.get(ride.workoutId), ride.planned);
 if (typeof module !== 'undefined' && module.exports) module.exports = FR_EXTEND;
 const FR_SHAPE_LIMIT=14400,FR_SHAPE_PEAK=10,FR_SHAPE_HARD=.76;
@@ -8002,6 +8019,7 @@ byHeart,
 byHeartNeeds: model.proof !== null || guess ? null : frHeartThresholdNeeds(rides, reference),
 heartAbove: heart.stated !== null && heart.seen >= heart.stated + 3 ? {stated: heart.stated, seen: heart.seen} : null,
 curve: measured(model.points),
+efforts: measured(model.efforts),
 records: measured(frProfileEnvelope(rides, -Infinity, now, heartMax).points),
 modelCurve,
 anchors: model.anchors.map((p) => ({seconds: p.seconds, power: frProfileRound(p.power), date: p.date, id: p.id, maximal: p.maximal})),
@@ -10111,14 +10129,14 @@ if(!v||!sessionId||demo||!frEditPlanDetails('feedbackMessage'))return;
 planExtra.feedback||={};
 planExtra.feedback[sessionId]={value:v,date:dayISO(new Date()),workout:workout?.id};
 const positive=v==='easy'||v==='moderate';
-const planned=byId.get(workout?.id), prescribed=planned?.base?byId.get(planned.base):planned;
+const planned=byId.get(workout?.id), prescribed=planned?.base?byId.get(planned.base):planned, step=byId.get(prescribed?.origin)||prescribed;
 const whole=totalFor(prescribed||{blocks:[]}), done=planned?.base?rows.filter(r=>r.elapsed<=whole):rows;
-const series=workout?.series||prescribed?.series;
-const confirmed=positive&&!!prescribed?.series&&frSeriesPrescriptionMatches(workout,planned)&&
+const series=workout?.series||step?.series;
+const confirmed=positive&&!!step?.series&&frSeriesPrescriptionMatches(workout,planned)&&
 frSeriesTargetsCoverPrescription(done,prescribed,sessionFTP)&&frDoseQuality(done,whole).passed;
 if(confirmed){
 planExtra.seriesDone||={};
-planExtra.seriesDone[prescribed.id]=true;
+planExtra.seriesDone[step.id]=true;
 }
 saveExtra();
 document.dispatchEvent(new CustomEvent('freeride:plan'));
@@ -13469,6 +13487,7 @@ recovery: [0, 55], endurance: [56, 75], tempo: [76, 87], sweetspot: [88, 94],
 threshold: [95, 105], vo2: [106, 120], anaerobic: [121, MAX_PERCENT],
 });
 const ESTIMATED_RATE = Object.freeze({easy: 0.6, moderate: 0.9, hard: 1.25, unknown: 0.75});
+const FELT = 0.85;
 const DEMAND = Object.freeze({recovery: 0, easy: 1, moderate: 2, threshold: 3, high: 3});
 const cache = new WeakMap();
 function timeLimit(fraction) {
@@ -13612,6 +13631,8 @@ if (known && known.blocks === workout.blocks) return known.profile;
 const profile = profileBlocks(workout.blocks);
 if (profile) {
 profile.ability = B.CATEGORY_ABILITY[workout.category] ?? null;
+const felt = workout.felt && profileBlocks(workout.felt);
+if (felt) Object.assign(profile, {strain: felt.strain, demandClass: felt.demandClass, demand: demandOf(felt.demandClass, profile.seconds)});
 profile.sprint = profile.ability === 'anaerobic' && (workout.category === 'Sprint' || profile.longestEffort < SPRINT_SECONDS);
 Object.freeze(profile);
 }
@@ -13654,6 +13675,7 @@ else if (sport === 'other') demandClass = effort === 'hard' ? 'threshold' : effo
 else demandClass = intensity >= 0.88 && input.minutes >= 30 ? 'threshold'
 : intensity >= 0.78 && input.minutes >= 40 ? 'moderate'
 : input.minutes >= LONG_SECONDS / 60 ? 'moderate' : intensity <= 0.56 && input.minutes <= 75 ? 'recovery' : 'easy';
+if (input.workout?.felt && ridden >= 0.6 && load >= FELT * ridden * prescribed.load && prescribed.demand >= demandOf(demandClass, input.minutes * 60)) demandClass = prescribed.demandClass;
 return {
 id: typeof input.id === 'string' ? input.id : null,
 date: input.date,
@@ -13701,7 +13723,7 @@ const WINDOW_DAYS = 180;
 const SERIES_DAYS = 84;
 const DEFAULT_DAILY_LOAD = Object.freeze({new: 20, trained: 38, advanced: 55});
 const HABIT = Object.freeze({new: 60, trained: 90, advanced: 120});
-const STATED = Object.freeze({rate: 0.62, session: 26, sessions: 2, every: 2.5, long: 0.27, longest: 240,
+const STATED = Object.freeze({rate: 0.62, session: 26, sessions: 2, every: 2.5, long: 0.35, longest: 240, whole: 0.8,
 least: Object.freeze({new: 10, trained: 15, advanced: 20})});
 const RECORD = Object.freeze({rides: 12, silence: 4, skips: 3, some: 7, enough: 42});
 const MIN_FITNESS = 25;
@@ -13820,15 +13842,22 @@ if (status === 'good' && r < -0.20) positive += weight;
 }
 return {value: B.clamp(1 + TOLERANCE_GAIN * (positive - negative), ...TOLERANCE_RANGE), positive, negative, evidence};
 }
-const USUAL = Object.freeze({up: 0.5, down: 0.07, light: 0.72, fade: 0.015, fadeOff: 0.05});
-function usualLoad(loads, start) {
-let usual = start;
-for (const load of loads) {
-if (load >= usual) usual += (load - usual) * USUAL.up;
-else if (load >= usual * USUAL.light) usual += (load - usual) * USUAL.down;
-else usual *= 1 - (load < usual * 0.25 ? USUAL.fadeOff : USUAL.fade);
+const USUAL = Object.freeze({weeks: 8, share: 0.75, off: 0.25, fade: 0.05});
+const usualOf = memory => B.mean([...memory].sort((a, b) => b - a).slice(0, Math.max(1, Math.floor(memory.length * USUAL.share)))) ?? 0;
+function remember(memory, load, meant = false) {
+if (!memory.length) return load > 0 ? [load] : memory;
+const usual = usualOf(memory);
+if (load < usual * USUAL.off) return memory.map(v => v * (1 - USUAL.fade));
+return meant && load < usual ? memory : [...memory, load].slice(-USUAL.weeks);
 }
-return usual;
+const EVENT_WEEKS = Object.freeze(['taper', 'race', 'transition']);
+function eventWeeks(commitments = {}) {
+const found = new Set();
+for (const start of Object.keys(commitments).sort()) {
+const kind = commitments[start]?.kind;
+if (EVENT_WEEKS.includes(kind) || kind === 'return' && found.has(B.addDays(start, -7))) found.add(start);
+}
+return found;
 }
 const RATING = Object.freeze({easy: 1, moderate: 0.5, hard: -0.1, veryhard: -0.9, failed: -1.2});
 const MORNING = Object.freeze({good: 0.5, normal: 0.1, tired: -0.9});
@@ -13965,7 +13994,7 @@ if (slot.daysSince === null || age < slot.daysSince) slot.daysSince = age;
 }
 }
 const long = rows.filter(r => r.sport !== 'other' && r.day >= today - 42).map(r => r.minutes);
-const standIn = share ? Array(2).fill(statedLong(input.athlete) * share) : [];
+const standIn = share ? Array(2).fill(statedLong(input.athlete) * Math.min(1, share / STATED.whole)) : [];
 const longRides = [...long, ...standIn].sort((a, b) => b - a).slice(0, 2);
 const monday = B.mondayOf(today);
 const weeks = [];
@@ -13975,9 +14004,12 @@ const slice = all.slice(start - first, start - first + 7);
 weeks.push({start: B.isoDay(start), load: B.sum(slice.map(d => d.load + d.assumed)), minutes: B.sum(slice.map(d => d.cyclingMinutes)),
 keyDays: slice.filter(d => d.key).length, sessions: B.sum(slice.map(d => d.sessions))});
 }
-weeks.forEach((week, i) => { week.before = i ? usualLoad([weeks[i - 1].load], weeks[i - 1].before) : week.load; });
-const opening = weeks.slice(0, 3).map(w => w.load);
-const shownLoad = weeks.length >= 3 ? usualLoad(weeks.slice(1).map(w => w.load), B.mean(opening)) : central.fitness * 7;
+let memory = [];
+for (const week of weeks) {
+week.before = memory.length ? usualOf(memory) : week.load;
+memory = remember(memory, week.load, !!input.meant?.has(week.start));
+}
+const shownLoad = weeks.length >= 3 ? usualOf(memory) : central.fitness * 7;
 const usual = share * central.fitness * 7 + (1 - share) * shownLoad;
 const current = all.slice(Math.max(0, monday - first));
 const knownShare = last28.length ? last28.filter(d => d.known).length / last28.length : 0;
@@ -14044,7 +14076,7 @@ formRatio: ratios[0], formRatioLow: Math.min(...ratios), formRatioHigh: Math.max
 }
 return result;
 }
-return Object.freeze({MODELS, FORM, HABIT, HARD_RUN, endsBlock, blockOver, MIN_FITNESS, CHECKINS, compute, stated, project, ratio, usualLoad});
+return Object.freeze({MODELS, FORM, HABIT, HARD_RUN, endsBlock, blockOver, MIN_FITNESS, CHECKINS, compute, stated, project, ratio, USUAL, eventWeeks, usualOf, remember});
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = FR_ENGINE_STATE;
 const FR_ENGINE_PROGRESSION = (() => {
@@ -14064,6 +14096,7 @@ const STEP = 0.4;
 const BLOCK_LESS = 0.5;
 const MAX_STEP = 0.9;
 const VO2 = Object.freeze({seconds: 900, short: 0.6, breaks: 0.75, loose: 0.9});
+const FIT = Object.freeze({five: 1.2, share: 0.45, range: Object.freeze([0.94, 1.06])});
 const OTHER_FORM = 1.3;
 const SPRINT = Object.freeze({fraction: 1.4, loose: 12});
 const FADE_AFTER_DAYS = 14;
@@ -14080,7 +14113,8 @@ const value = BY_MINUTES.includes(ability) ? minutes : strain;
 if (!(value > 0)) return 0.5;
 return B.clamp(1 + 9 * Math.log(value / scale[0]) / Math.log(scale[1] / scale[0]), 0.5, MAX_LEVEL);
 }
-function levels({activities = [], today, experience = 'trained', hints = {}}) {
+const fitOf = five => B.finite(five, 0.6, 1.8) ? B.clamp((five / FIT.five) ** FIT.share, ...FIT.range) : null;
+function levels({activities = [], today, experience = 'trained', hints = {}, five = null}) {
 const now = B.dayNumber(today), prior = PRIOR[experience] ?? PRIOR.trained;
 const slots = {};
 for (const ability of B.ABILITIES) {
@@ -14133,6 +14167,7 @@ for (const slot of Object.values(slots)) {
 slot.daysSince = slot.lastDay === null ? null : now - slot.lastDay;
 delete slot.lastDay;
 }
+slots.vo2.fit = fitOf(five);
 return slots;
 }
 function targetLevel(slot, mode = 'build', ability = null) {
@@ -14151,9 +14186,20 @@ function extended(base, minutes, id) {
 const workout = X.extend(base.workout, minutes), profile = workout && L.profileWorkout(workout);
 return profile && {...base, id, workout, profile, minutes: profile.minutes, load: profile.load, easyMinutes: minutes};
 }
+function fitted(base, percent, id) {
+const workout = X.fit(base.workout, percent), profile = workout && L.profileWorkout(workout);
+return profile && {...base, id, workout, profile, load: profile.load, fitted: percent};
+}
+const fitting = (index, entry, fit) => entry && fit && entry.ability === 'vo2' ? {...entry, ...index.byId.get(X.fitId(entry.id, fit))} : entry;
+const percentOf = entry => entry?.fitted ?? 100;
+function refit(index, entry, fit) {
+if (entry?.ability !== 'vo2') return entry;
+const base = index.byId.get(X.fitId(X.baseId(entry.id), fit ?? 1)) ?? index.byId.get(X.baseId(entry.id)), other = entry.easyMinutes ? index.byId.get(X.id(base.id, entry.easyMinutes)) : base;
+return other && Math.abs(percentOf(other) - percentOf(entry)) > X.STEP ? other : entry;
+}
 function buildIndex(catalog) {
 const abilities = Object.fromEntries(B.ABILITIES.map(a => [a, []])), turns = Object.fromEntries(B.ABILITIES.map(a => [a, []]));
-const byId = new X.Library([], extended);
+const byId = new X.Library([], extended, fitted);
 for (const workout of catalog) {
 if (!workout || typeof workout.id !== 'string' || byId.has(workout.id)) continue;
 const profile = L.profileWorkout(workout);
@@ -14213,7 +14259,7 @@ if (cost < bestCost - 1e-9) [best, bestCost] = [entry, cost];
 }
 return best;
 }
-return Object.freeze({SCALE, PRIOR, STEP, MAX_STEP, levelFor, levels, targetLevel, tooHigh, buildIndex, selectKey, selectLess, selectEasy});
+return Object.freeze({SCALE, PRIOR, STEP, MAX_STEP, levelFor, levels, FIT, fitOf, fitting, refit, targetLevel, tooHigh, buildIndex, selectKey, selectLess, selectEasy});
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = FR_ENGINE_PROGRESSION;
 const FR_ENGINE_CAMP = (() => {
@@ -14276,6 +14322,7 @@ const PHASE_WEEKS = Object.freeze({specific: 4, build: 6});
 const LOW_BASE = 0.45;
 const NOVICE_WEEKS = 4;
 const BLOCK_WEEKS = 4;
+const STEP = Object.freeze({planned: 1.05, before: 1.12});
 const FOCUS_WEEKS = 8;
 const COUNTS_FROM = 0.6;
 const CLOSE_EVENTS = 28;
@@ -14323,7 +14370,8 @@ most = Math.max(most, count);
 return most;
 }
 const DEFAULTS = Object.freeze({
-overload: Object.freeze({new: 0.08, trained: 0.10, advanced: 0.08}),
+overload: Object.freeze({new: 0.12, trained: 0.18, advanced: 0.18}),
+overloadEase: Object.freeze({from: 210, per: 0.00028, least: 0.06}),
 overloadGain: 1.2,
 overloadMax: 0.2,
 rampLimit: 1.5,
@@ -14430,8 +14478,14 @@ const typical = Math.min(athlete.weeklyMinutes, B.sum(athlete.availability.map(v
 const camps = C.spans(input.days), campWeek = start => Array.from({length: 7}, (_, d) => C.on(camps, B.dayNumber(start) + d)).filter(Boolean).length > 1;
 const counted = w => campWeek(w.start) ? C.COUNTS : input.commitments?.[w.start]?.block && w.keyDays > 1 ? BLOCK.counts : null;
 const special = state.weeks.findIndex(w => counted(w) !== null);
-const chronic = special < 0 ? state.usual : Math.min(state.usual, state.weeks.slice(special).reduce((usual, w) =>
-S.usualLoad([counted(w) === null ? w.load : Math.min(w.load, usual * counted(w))], usual), state.weeks[special].before));
+const meant = S.eventWeeks(input.commitments);
+let memory = [];
+for (const w of state.weeks) {
+if (counted(w) === null) memory = S.remember(memory, w.load, meant.has(w.start));
+else if (memory.length) memory = S.remember(memory, Math.min(w.load, S.usualOf(memory) * counted(w)));
+}
+const level = S.usualOf(memory), chronic = special < 0 || !level ? state.usual : Math.min(state.usual, level);
+memory = [...Array(S.USUAL.weeks - memory.length).fill(chronic), ...memory.map(load => load * chronic / level)];
 const races = racesOf(input.events, today, state.longest);
 const mains = races.filter(r => r.main).map(r => ({...r, week: (B.mondayOf(r.day) - firstMonday) / 7}));
 mains.forEach((m, k) => {
@@ -14457,17 +14511,18 @@ if (next) return phaseBefore(next.taperWeek - i, lowBase);
 return athlete.goal === 'base' || lowBase ? 'base' : 'build';
 };
 const calm = state.weekForm > -0.1 && state.response > -0.2;
-const buildShare = (load, usual, keys) => load >= usual * 1.05 ? 1 : keys < 2 && calm ? o.calmWeek : o.flatWeek;
+const buildShare = (load, usual, keys, step = STEP.planned) => load >= usual * step ? 1 : keys < 2 && calm ? o.calmWeek : o.flatWeek;
 const buildWeeks = B.clamp(Math.round(o.buildWeeks + (tolerance > 1.12 || state.response > 0.35 ? 1 : tolerance < 0.88 || state.response < -0.3 ? -1 : 0)), 1, 5);
 let sinceRecovery = 0, steady = 0;
 for (const week of state.weeks) {
-const share = buildShare(week.load, week.before, week.keyDays);
-if (week.load < week.before * 0.72) sinceRecovery = steady = 0;
-else if (share < 1 && !input.commitments?.[week.start]) steady = Math.min(buildWeeks / 2, steady + share);
+const saved = input.commitments?.[week.start], share = buildShare(week.load, week.before, week.keyDays, saved ? STEP.planned : STEP.before);
+if (week.load < week.before * (saved?.kind === 'recovery' ? 1.15 : 0.72)) sinceRecovery = steady = 0;
+else if (share < 1 && !saved) steady = Math.min(buildWeeks / 2, steady + share);
 else sinceRecovery += share;
 }
 sinceRecovery += steady;
-const overload = B.clamp(o.overload[experience] * (1 + o.overloadGain * state.response) - (state.response < -0.25 ? 0.1 : 0), -0.15, o.overloadMax);
+const overload = usual => B.clamp(Math.max(o.overloadEase.least, o.overload[experience] - Math.max(0, usual - o.overloadEase.from) * o.overloadEase.per) *
+(1 + o.overloadGain * state.response) - (state.response < -0.25 ? 0.1 : 0), -0.15, o.overloadMax);
 const weeks = [], lately = state.weeks.slice(-2).map(w => w.load);
 const rested = state.weekForm > 0.02 && state.response > 0.2;
 const underway = state.week.load > chronic * o.recoveryFactor * 0.5;
@@ -14520,7 +14575,7 @@ if (kind === 'return') reasons.push(B.reason(phase === 'transition' ? 'returnAft
 : state.quiet.cause === 'illness' ? 'returnAfterIllness' : 'returnAfterBreak'));
 let factor;
 if (block) factor = BLOCK.load;
-else if (kind === 'build') factor = minor.length ? 1 : 1 + overload;
+else if (kind === 'build') factor = minor.length ? 1 : 1 + overload(usual);
 else if (kind === 'recovery') factor = sinceBlock === 1 && !afterCamp && label !== 'recovery' ? Math.max(BLOCK.after, o.recoveryFactor) : o.recoveryFactor;
 else if (kind === 'camp') factor = Math.min((B.sum(campDays.map(d => d.load)) + (7 - campDays.length) * C.BESIDE) / 7, sinceBlock === 1 ? 1 : Infinity);
 else if (kind === 'taper') factor = next.week - i > 1 ? TAPER_LOAD.early : TAPER_LOAD.week;
@@ -14634,7 +14689,8 @@ if (lately.length > 2) lately.shift();
 log.unshift(Object.fromEntries(week.keys.map(a => [a, week.keys.filter(k => k === a).length])));
 log.length = Math.min(log.length, FOCUS_WEEKS);
 sinceRecovery = week.recoveryLike || week.kind === 'race' ? 0 : sinceRecovery + buildShare(week.load, usual, week.keys.length);
-usual = S.usualLoad([week.kind === 'camp' ? Math.min(week.load, base * C.COUNTS) : week.block ? Math.min(week.load, usual * BLOCK.counts) : week.load], usual);
+memory = S.remember(memory, week.kind === 'camp' ? Math.min(week.load, base * C.COUNTS) : week.block ? Math.min(week.load, usual * BLOCK.counts) : week.load, phase === 'taper' || phase === 'transition' || week.kind === 'race');
+usual = S.usualOf(memory);
 sinceBlock = week.block ? 1 : sinceBlock + 1;
 lastBlock = week.block ?? lastBlock;
 function bundleWeek() {
@@ -14827,15 +14883,15 @@ return !beforeRace(d) && !recovering(d);
 const open = ahead.filter(d => status.get(d.date) === 'open' && !(ill && d.day <= today + 1));
 const keyDays = open.filter(canKey);
 const keyLimit = Math.max(48, Math.min(95, week.minutesCap * 0.42));
-const mostLoad = block ? Math.max(BLOCK.least, week.load / week.keys.length * BLOCK.one) : Math.max(KEY_LOAD.least, week.load * KEY_LOAD.share), fits = w => index.byId.get(w.id).load <= mostLoad && (!context.feasible || context.feasible(w));
+const mostLoad = block ? Math.max(BLOCK.least, week.load / week.keys.length * BLOCK.one) : Math.max(KEY_LOAD.least, week.load * KEY_LOAD.share), fits = w => index.byId.get(w.id).load <= mostLoad && (!context.feasible || context.feasible(P.fitting(index, index.byId.get(w.id), levels.vo2.fit).workout));
 const placed = [], chosen = new Map(), vo2Done = [...recent].map(([id, ago]) => ({entry: index.byId.get(id), day: today - ago})).filter(t => t.entry?.ability === 'vo2')
 .map(t => ({day: t.day, rows: t.entry.profile.rows}));
 const keyWorkout = (ability, d) => {
 const cap = Math.min(d.cap, keyLimit), others = placed.filter(p => p?.ability === ability), id = [ability, B.floorTo(cap, 5), ...others.map(p => p.d.day + p.entry.id)].join();
 if (!chosen.has(id)) {
 const slot = levels[ability], rows = ability === 'vo2' ? rowsDue([...vo2Done, ...others.map(p => ({day: p.d.day, rows: p.entry.profile.rows}))].filter(t => t.day < d.day), athlete, block) : null;
-chosen.set(id, (['taper', 'recovery'].includes(mode) ? P.selectLess : P.selectKey)(index, {ability, minutes: B.floorTo(cap, 5) + 0.5, target: P.targetLevel(slot, block ? 'block' : mode, ability),
-level: slot.level, recent: others.length ? new Map([...recent, ...others.map(p => [p.entry.id, -SAME_WEEK])]) : recent, feasible: fits, rows}));
+chosen.set(id, P.fitting(index, (['taper', 'recovery'].includes(mode) ? P.selectLess : P.selectKey)(index, {ability, minutes: B.floorTo(cap, 5) + 0.5, target: P.targetLevel(slot, block ? 'block' : mode, ability),
+level: slot.level, recent: others.length ? new Map([...recent, ...others.map(p => [X.baseId(p.entry.id), -SAME_WEEK])]) : recent, feasible: fits, rows}), levels.vo2.fit));
 }
 return chosen.get(id);
 };
@@ -15046,8 +15102,8 @@ const twice = (s, d) => taken.has(X.baseId(s.id)) || plan.sessions.some(p => p.d
 const keptOn = d => {
 const entry = plan.entries.get(d.day);
 if (!entry || status.get(d.date) !== 'open') return null;
-const saved = (existing.get(d.date) ?? []).map(id => index.byId.get(id)).filter(s => s && (s.turn !== 'sprint' || sprintsOn(d)))
-.map(s => s.easyMinutes && s.minutes > d.cap ? index.byId.get(X.baseId(s.id)) : s).filter(s => s.minutes <= d.cap);
+const saved = (existing.get(d.date) ?? []).map(id => P.refit(index, index.byId.get(id), levels.vo2.fit)).filter(s => s && (s.turn !== 'sprint' || sprintsOn(d)))
+.map(s => s.easyMinutes && s.minutes > d.cap ? index.byId.get(X.core(s.id)) : s).filter(s => s.minutes <= d.cap);
 if (entry.role === 'key' || entry.role === 'tempo') return saved.find(s => s.ability === entry.ability && Math.abs(s.level - entry.entry.level) <= 0.8 && !twice(s, d)) ?? null;
 const more = entry.role === 'long' ? Math.max(entry.minutes, Math.min(entry.minutes + 15, Z.stretch(habit))) : entry.minutes + 15;
 return saved.find(s => s.ability === entry.ability && s.minutes <= more && s.minutes >= entry.minutes - 15) ?? null;
@@ -15076,7 +15132,7 @@ if (!wish.key.kinds[entry.ability] || !due(d.day, false, wish.key.every) || slot
 own.filter(t => !t.turn && t.day > last).length < wish.key.between || entry.ability === 'vo2' && !turned().some(t => t.turn === 'low' && t.day < d.day)) return null;
 const found = P.selectKey(index, {ability: entry.ability, turn: inTurn(wish.key.kinds[entry.ability], false)[0], minutes: Math.min(d.cap, keyLimit), target: pick.level, level: pick.level,
 recent: recentNow, feasible: fits});
-return found && found.gap >= -TURN_KEY.less && found.gap <= TURN_KEY.more && found.minutes >= pick.minutes - TURN_KEY.shorter ? found : null;
+return found && found.gap >= -TURN_KEY.less && found.gap <= TURN_KEY.more && found.minutes >= pick.minutes - TURN_KEY.shorter ? P.fitting(index, found, levels.vo2.fit) : null;
 };
 const turnDay = ahead.filter(d => status.get(d.date) === 'open' && plan.entries.get(d.day)?.role === 'endurance' && B.finite(plan.entries.get(d.day).minutes, TURN_EASY.least, TURN_EASY.most) &&
 !(d.day === today && strainedToday) && due(d.day, true, TURN_EASY.every)).sort(B.by(d => plan.entries.get(d.day + 1)?.role === 'key' ? 1 : 0, d => d.day))[0] ?? null;
@@ -15104,7 +15160,7 @@ const keep = keptOn(d);
 if (entry.role === 'key' || entry.role === 'tempo') {
 const gap = pick.gap, easy = entry.easy ?? 0;
 if (!keep && entry.role === 'key' && entry.ability in TURN_KEY.kinds) pick = turnedKey(d, entry, pick) ?? pick;
-if (keep) pick = Math.abs((keep.easyMinutes ?? 0) - easy) <= 20 ? keep : index.byId.get(X.baseId(keep.id));
+if (keep) pick = Math.abs((keep.easyMinutes ?? 0) - easy) <= 20 ? keep : index.byId.get(X.core(keep.id));
 if (easy && !pick.easyMinutes && pick.minutes + easy <= d.cap) pick = index.byId.get(X.id(pick.id, easy)) ?? pick;
 pick = {...pick, gap};
 } else {
@@ -15121,7 +15177,7 @@ why.push(B.reason('noFittingWorkout'));
 out.push({date: d.date, status: 'rest', role: 'rest', minutes: 0, load: 0, workoutId: null, reasons: why});
 continue;
 }
-recentNow.set(pick.id, 0);
+recentNow.set(X.baseId(pick.id), 0);
 taken.add(X.baseId(pick.id));
 if (!keep) note(pick.id, d.day);
 if (entry.role === 'key') {
@@ -15144,6 +15200,7 @@ why.push(B.reason(d.day <= quietUntil ? (load.quiet.cause === 'illness' ? 'easyA
 : beforeRace(d) ? 'openers' : afterRace(d) ? 'easyAfterRace' : 'recoveryRide'));
 } else if (d.day === today && tiredToday) why.push(B.reason('easyStrained'));
 else why.push(B.reason(intensive.has(d.day - 1) || plan.entries.get(d.day - 1)?.role === 'key' ? 'enduranceAfterKey' : 'endurance'));
+if (pick.fitted) why.push(B.reason(pick.fitted > 100 ? 'fitsHarder' : 'fitsEasier'));
 if (pick.turn) why.push(B.reason(pick.turn === 'low' && week.aim === 'climbing' ? 'cadenceClimb' : TURN_REASON[pick.turn]));
 if (pick.easyMinutes) why.push(B.reason('easyAdded'));
 out.push({date: d.date, status: 'planned', role: entry.role, ability: pick.ability, minutes: pick.minutes, load: pick.load,
@@ -15248,6 +15305,8 @@ shorterThanIdeal: ['So passt der Schwerpunkt in deine Zeit.', 'This way the key 
 levelHeld: ['Gleiche Stufe wie zuletzt, weil {a} zuletzt sehr schwer fiel.', 'Same level as last time because {a} felt very hard.'],
 levelStart: ['Zum Einstieg nach deiner Erfahrung gewählt. Dein Feedback passt sie an.', 'Starting level based on your experience. Your feedback adjusts it.'],
 levelUp: ['Ein kleiner Schritt über deinem bisherigen Niveau bei {a}.', 'A small step above your current level in {a}.'],
+fitsHarder: ['Mit etwas mehr Watt als üblich: Über fünf Minuten bist du im Verhältnis zu deiner FTP stark.', 'With a few more watts than usual: over five minutes you are strong for your FTP.'],
+fitsEasier: ['Mit etwas weniger Watt als üblich, passend zu deiner besten Leistung über fünf Minuten. So schaffst du alle Intervalle.', 'With a few watts less than usual, to match your best power over five minutes. That way you complete every interval.'],
 cadenceLow: ['Mit langsamem, kräftigem Tritt: gleiche Leistung, mehr Kraft je Tritt.', 'With a slow, strong turn of the legs: same power, more force in every stroke.'],
 cadenceClimb: ['Mit langsamem, kräftigem Tritt, wie am Berg: Auf langen Anstiegen treten die meisten langsamer als in der Ebene.', 'With a slow, strong turn of the legs, as on a climb: on long ascents most riders pedal slower than on the flat.'],
 cadenceSprint: ['Mit ein paar kurzen Sprints: So übst du, zugleich kräftig und schnell zu treten.', 'With a few short sprints: you practise pedalling hard and fast at once.'],
@@ -15374,17 +15433,18 @@ const suits = d => d.day >= today && !d.done && !d.fixed.length && !hard.include
 const list = days.filter(suits), late = week.kind === 'recovery' ? list.filter(d => d.day - days[0].day >= 3) : list;
 return list.find(d => d.date === test.saved && rested(d, least)) ?? late.find(d => rested(d, wanted)) ?? late.find(d => rested(d, least)) ?? null;
 }
+const compute = (input, athlete, activities) => S.compute({today: input.today, activities, checkins: input.checkins, athlete, skipped: input.skipped, meant: S.eventWeeks(input.commitments), block: inBlock(input, athlete), ease: campEase(input)});
 function state(input, {index = null} = {}) {
 const athlete = cleanAthlete(input.athlete);
-return S.compute({today: input.today, activities: collect(input, index), checkins: input.checkins, athlete, skipped: input.skipped, block: inBlock(input, athlete), ease: campEase(input)});
+return compute(input, athlete, collect(input, index));
 }
 function plan(input, {index, feasible = null, options = null, detailWeeks = 2, seasonWeeks = 0} = {}) {
 if (!B.isDay(input?.today)) B.fail('plan() needs a calendar date');
 if (!index?.byId) B.fail('plan() needs a prepared workout index');
 const athlete = cleanAthlete(input.athlete), today = B.dayNumber(input.today);
 const rows = collect(input, index);
-const block = inBlock(input, athlete), st = S.compute({today: input.today, activities: rows, checkins: input.checkins, athlete, skipped: input.skipped, block, ease: campEase(input)});
-const levels = P.levels({activities: rows, today: input.today, experience: athlete.experience, hints: athlete.levelHints});
+const block = inBlock(input, athlete), st = compute(input, athlete, rows);
+const levels = P.levels({activities: rows, today: input.today, experience: athlete.experience, hints: athlete.levelHints, five: input.evidence?.five});
 const season = Z.plan({today: input.today, athlete, state: st, days: input.days, events: input.events,
 weekTypes: input.weekTypes, commitments: input.commitments, evidence: input.evidence, log: Z.focusLog(rows, B.mondayOf(today)), rides: rows, options, weeks: Math.max(detailWeeks, seasonWeeks)});
 const calendar = new Map();
@@ -15461,7 +15521,7 @@ if (entry.fast) fast.push({day: B.dayNumber(d.date), seconds: entry.fast});
 expected.push(L.activity({date: d.date, minutes: entry.minutes, load: entry.load, workout: entry.workout, completion: 1}));
 }
 from = B.isoDay(next);
-if (i + 1 < detailWeeks) reached = P.levels({activities: expected, today: from, experience: athlete.experience, hints: athlete.levelHints});
+if (i + 1 < detailWeeks) reached = P.levels({activities: expected, today: from, experience: athlete.experience, hints: athlete.levelHints, five: input.evidence?.five});
 }
 const early = (input.fixed ?? []).filter(f => f?.test && f.key && B.isDay(f.date) && f.date >= input.today && tooSoon(f.date, st)).map(f => f.date);
 const plan = {schema: B.SCHEMA, date: input.today, athlete, state: st, levels, season, weeks: details, test: placed, earlyTests: early};
@@ -15515,10 +15575,10 @@ back ? P.selectEasy(index, {ability: 'recovery', minutes: Math.min(cap, W.REST_R
 return {id: entry.id, fits: !reasons.length, reasons, key, instead: instead?.id ?? null};
 }
 function inLessTime(entry, cap, {index, levels, feasible}) {
-const base = entry.easyMinutes ? index.byId.get(X.baseId(entry.id)) : null, slot = levels[entry.ability];
+const base = entry.easyMinutes ? index.byId.get(X.core(entry.id)) : null, slot = levels[entry.ability];
 if (base && base.minutes <= cap + 0.5) return base;
 const key = B.KEY_ABILITIES.includes(entry.ability) || entry.ability === 'tempo';
-const pick = key && cap >= W.MIN_KEY_CAP ? P.selectKey(index, {ability: entry.ability, minutes: cap + 0.5, target: Math.min(entry.level, slot.level), level: slot.level, feasible}) : null;
+const pick = key && cap >= W.MIN_KEY_CAP ? P.fitting(index, P.selectKey(index, {ability: entry.ability, minutes: cap + 0.5, target: Math.min(entry.level, slot.level), level: slot.level, feasible}), levels.vo2.fit) : null;
 return pick ?? (cap >= W.MIN_EASY ? P.selectEasy(index, {ability: entry.ability === 'recovery' ? 'recovery' : 'endurance', minutes: cap, wanted: cap}) : null);
 }
 const tooSoon = (date, st) => !!st.easedUntil && B.dayNumber(date) - B.dayNumber(st.easedUntil) < TEST_AFTER_ILL;
@@ -15590,13 +15650,13 @@ if (cap >= 30) add('easy', P.selectEasy(index, {ability: 'recovery', minutes: Ma
 return list;
 }
 if (entry.easyMinutes) {
-entry = index.byId.get(X.baseId(entry.id));
+entry = index.byId.get(X.core(entry.id));
 if (entry.minutes <= cap) add('shorter', entry);
 }
 const shorter = Math.min(cap, entry.minutes * 0.72);
 if (B.KEY_ABILITIES.includes(entry.ability) || entry.ability === 'tempo') {
 const level = levels[entry.ability].level;
-if (!list.length) add('shorter', P.selectKey(index, {ability: entry.ability, minutes: Math.max(37, shorter), target: Math.min(level, entry.level - 0.5), level: Math.min(level, entry.level) - P.MAX_STEP}));
+if (!list.length) add('shorter', P.fitting(index, P.selectKey(index, {ability: entry.ability, minutes: Math.max(37, shorter), target: Math.min(level, entry.level - 0.5), level: Math.min(level, entry.level) - P.MAX_STEP}), levels.vo2.fit));
 add('easier', P.selectEasy(index, {ability: 'endurance', minutes: Math.min(cap, 60), wanted: Math.min(cap, 60)}));
 } else {
 if (shorter >= 25) add('shorter', P.selectEasy(index, {ability: 'endurance', minutes: shorter, wanted: shorter}));
@@ -15885,7 +15945,7 @@ const mondayOf = date => B.isoDay(B.mondayOf(B.dayNumber(date)));
 const isCoachEntry = (entry, weeks) => weeks[mondayOf(entry.date)]?.ids?.[B.weekdayOf(B.dayNumber(entry.date))] === entry.key;
 const isQuiet = (result, date) => !!result.state.quiet && date <= result.state.quiet.until;
 const lastDay = today => B.addDays(mondayOf(today), 13);
-const FAR = Object.freeze(['ill', 'event', 'camp', 'overloaded', 'level', 'far', 'outgrown']);
+const FAR = Object.freeze(['ill', 'event', 'camp', 'overloaded', 'level', 'fit', 'far', 'outgrown']);
 const reachesFar = (code, result, near) => FAR.includes(code) || !!code && !!result.state.quiet && near() > 0;
 const planEnd = ({calendar, weeks, today}) => calendar.filter(e => e.date >= today && isCoachEntry(e, weeks)).reduce((last, e) => e.date > last ? e.date : last, '');
 const planned = ({calendar, weeks, today}) => calendar.filter(e => e.date > today && e.date <= lastDay(today) &&
@@ -15932,9 +15992,10 @@ const end = lastDay(today), monday = mondayOf(today);
 if (calendar.some(e => e.date > today && e.date <= end && !fits(e.date, e.key, !isCoachEntry(e, weeks)))) return 'time';
 if (calendar.some(e => e.date >= monday && e.date < today && minutes(e.key) !== null && !ridden(e.date))) return 'missed';
 if (result.state.readiness.level === 'overloaded') return 'overloaded';
-const next = new Map();
-for (const entry of planned({calendar, weeks, today}).sort(B.by(e => e.date)).map(e => entryOf(e.key))) if (entry && !next.has(entry.ability)) next.set(entry.ability, entry);
+const next = new Map(), list = planned({calendar, weeks, today}).sort(B.by(e => e.date)).map(e => entryOf(e.key));
+for (const entry of list) if (entry && !next.has(entry.ability)) next.set(entry.ability, entry);
 if ([...next.values()].some(entry => P.tooHigh(entry, result.levels))) return 'level';
+if (list.some(entry => P.refit({byId: {get: entryOf}}, entry, result.levels.vo2.fit) !== entry)) return 'fit';
 if (result.today.status !== 'done' && tooFar({result, calendar, today, weeks, entryOf})) return 'far';
 return null;
 }
@@ -16003,6 +16064,7 @@ missed: ['Diese Woche ist eine Einheit ausgefallen.', 'You missed a session this
 overloaded: ['Die Woche ist gerade zu schwer geplant.', 'The week is planned too hard right now.'],
 level: ['Zuletzt war es sehr schwer. Die nächsten Einheiten dieser Art sind zu hoch angesetzt.', 'It was very hard lately. The next sessions of this kind are set too high.'],
 far: ['Deine letzten Fahrten waren kürzer als geplant. Die nächste lange Fahrt ist dafür zu lang.', 'Your last rides were shorter than planned. The next long ride is too long for that.'],
+fit: ['Deine Leistung hat sich verändert, die Watt der Intervalle ziehen nach.', 'Your power has changed, the watts of the intervals follow.'],
 outgrown: ['Du bist weiter, als der Plan angenommen hat.', 'You are further along than the plan assumed.'],
 });
 const triggerText = code => TRIGGERS[code] ? {de: TRIGGERS[code][0], en: TRIGGERS[code][1]} : null;
@@ -16125,6 +16187,7 @@ const frCoachInput = (() => {
 const NODE = typeof module !== 'undefined' && module.exports;
 const B = NODE ? require('./11-engine-1-base.js') : FR_ENGINE_BASE;
 const L = NODE ? require('./11-engine-2-load.js') : FR_ENGINE_LOAD;
+const P = NODE ? require('./11-engine-4-progression.js') : FR_ENGINE_PROGRESSION;
 const BLOCKED = Object.freeze(['rest', 'blocked', 'vacation']);
 const KEY_CLASSES = Object.freeze(['threshold', 'high']);
 function athlete(plan) {
@@ -16200,12 +16263,14 @@ if (!profile?.asOf) return null;
 const day = B.dayNumber(today), age = date => day - B.dayNumber(String(date).slice(0, 10));
 if (age(profile.asOf) > 14) return null;
 const recent = rides.filter(r => r && !r.demo && r.date && age(r.date) >= 0 && age(r.date) < 56);
-const maximal = (profile.curve ?? []).filter(p => p.maximal && p.seconds >= 180 && age(p.date) >= 0);
+const efforts = profile.efforts ?? profile.curve ?? [], maximal = efforts.filter(p => p.maximal && p.seconds >= 180 && age(p.date) >= 0);
 const trend = (profile.trend ?? []).slice(-3), firm = trend.length === 3 && trend.every(p => p.ftp > 0 && ['high', 'medium'].includes(p.grade));
 const change = firm ? trend[2].ftp / trend[0].ftp - 1 : null;
+const ftp = profile.inputs?.ftp, best = ftp > 0 && efforts.find(p => p.seconds === 300 && age(p.date) >= 0), five = best ? best.power / ftp : null;
 const activeWeeks = new Set(recent.map(r => Math.floor(age(r.date) / 7))).size;
 return {
 limiter: profile.phenotype?.limiter === 'vo2' ? 'vo2' : null,
+five: best?.maximal || five > P.FIT.five ? five : null,
 stagnating: change !== null && change > -0.02 && change < 0.01 && activeWeeks >= 6 && maximal.some(p => age(p.date) < 28),
 testDue: recent.filter(r => age(r.date) < 42).length >= 8 && !maximal.some(p => p.seconds >= 600 && age(p.date) < 56),
 };
@@ -19390,6 +19455,11 @@ if(original&&w.duration<original.duration)nodes.push(frUiEl('p',{class:'muted'},
 else if(!w.type){if(!own&&!sent)nodes.push(frUiEl('p',{text:frTodayPurpose(w)}));const best=frSprintBest(w);if(best)nodes.push(best);}
 else nodes.push(frUiEl('p',{text:localizedText(w.desc||w.notes||'')}),...frTestPaceNodes(w));
 if(w.easyMinutes)nodes.push(frUiEl('p',{text:frLang('Nach dem harten Teil fährst du '+w.easyMinutes+' Minuten locker weiter. Dort darfst du jederzeit aufhören, die Einheit zählt trotzdem.','After the hard part you ride on easily for '+w.easyMinutes+' minutes. You may stop there whenever you like, the session still counts.')}));
+if(w.fitted){
+const off=Math.abs(w.change),more=w.change>0;
+nodes.push(frUiEl('p',{id:'workoutFitted',text:frLang('An dich angepasst: Die Intervalle haben '+off+' % '+(more?'mehr':'weniger')+' Watt als die Vorlage, passend zu deiner besten Leistung über fünf Minuten.','Adjusted to you: the intervals have '+off+' % '+(more?'more':'fewer')+' watts than the original, to match your best power over five minutes.')}),
+frUiEl('div',{class:'links'},frUiEl('button',{type:'button',id:'workoutOrigin',text:frLang('Vorlage öffnen','Open the original'),onclick:()=>frWorkoutOpen(byId.get(w.easyMinutes?FR_EXTEND.id(w.origin,w.easyMinutes):w.origin),date?{date,original:w}:{})})));
+}
 if(!w.type)nodes.push(frUiEl('dl',{class:'facts'},...[[frLang('Dauer','Duration'),frUiMinutes(w)],[frLang('Belastung','Load'),frUiNumber(w.tss)],[frLang('Intensität','Intensity'),frUiNumber(w.intensity*100)+' %']]
 .map(([k,v])=>frUiEl('div',{},frUiEl('dt',{text:k}),frUiEl('dd',{text:v})))));
 if(!w.type&&w.duration>=5400)nodes.push(frUiEl('p',{class:'muted',id:'workoutFuel',text:frLang('Stell dir etwa '+frFuelFor(w.duration,w).total+' g Kohlenhydrate für unterwegs bereit.','Have about '+frFuelFor(w.duration,w).total+' g of carbohydrate at hand for the ride.')}));
@@ -19463,14 +19533,14 @@ const frSpread=(list,n)=>list.length>n?Array.from({length:n},(_,i)=>list[Math.ro
 function frShorterChoices(base){
 const key=byId.get(base.base),half=Math.round(base.easyMinutes/20)*10;
 if(key)return [...frSpread(frShorterChoices(key),2),key,half<base.easyMinutes&&byId.get(FR_EXTEND.id(key.id,half))].filter(Boolean);
-const found=[];
+const found=[],origin=byId.get(base.origin)||base,own=w=>base.fitted&&byId.get(FR_EXTEND.fitId(w.id,base.fitted/100))||w;
 for(let m=Math.min(240,Math.ceil(base.duration/60)-1);m>=20;){
-const w=frChooseShorterWorkout(base,m,CATALOG);
+const w=frChooseShorterWorkout(origin,m,CATALOG);
 if(!w)break;
 found.unshift(w);
 m=Math.min(m,Math.ceil(w.duration/60))-(base.duration>5400?15:5);
 }
-return frSpread(found,5);
+return frSpread(found,5).map(own);
 }
 const frLengthLink=w=>FR_EXTEND.fits(byId.get(w.base)||w)?['Andere Dauer','Other length']:['Weniger Zeit','Less time'];
 function frLongerChoices(base){
