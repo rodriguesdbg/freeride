@@ -228,6 +228,13 @@ body[data-ride-controls] .app-header,body[data-workspace=live] .app-nav{display:
 .toast:has(button){display:flex;align-items:center;justify-content:space-between;gap:var(--s4);padding-block:4px}
 .toast button{background:none;color:inherit;padding:0;font-weight:620;flex:none}
 .toast button:hover:not(:disabled){background:none;opacity:.8}
+.toast.hint{align-items:flex-start;gap:var(--s2);background:var(--raised);color:var(--ink-2);border:1px solid var(--line);padding:var(--s3) var(--s1) var(--s3) var(--s4);font-size:.875rem;line-height:1.4}
+body:has(.hint.show) .view{padding-bottom:calc(var(--s8) + var(--tabs) + var(--safe-b) + 88px)}
+.toasts:has(.hint.show){bottom:calc(var(--tabs) + var(--safe-b) + 8px)}
+@media(min-width:641px){.toasts:has(.hint.show){bottom:max(16px,var(--safe-b));left:auto;right:max(var(--gutter),env(safe-area-inset-right,0px));transform:none;width:400px}}
+.hint p button{display:inline-block;min-height:0;padding:12px 0;margin:-12px 0;font-weight:560;color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.toast.hint .icon{width:44px;min-height:44px;margin-block:-8px;display:grid;place-items:center}
+.hint .icon svg{width:18px;height:18px}
 .field{position:relative;display:flex;flex-direction:column;overflow:hidden;background:var(--t);color:var(--i);transition:background-color .4s}
 #todayField{height:clamp(440px,66dvh,660px);padding-top:calc(var(--bar) + var(--safe-t) + clamp(18px,4.4vh,52px))}
 .field-copy{position:relative;z-index:1;width:100%;max-width:calc(var(--page) + 2*var(--gutter));margin-inline:auto;padding-inline:var(--gutter)}
@@ -237,7 +244,7 @@ body[data-ride-controls] .app-header,body[data-workspace=live] .app-nav{display:
 #todayHill{position:absolute;inset:auto 0 0;height:46%}
 .field-act{position:absolute;z-index:2;inset:auto 0 var(--s5);max-width:calc(var(--page) + 2*var(--gutter));margin-inline:auto;padding-inline:var(--gutter)}
 .field-act .primary{background:var(--ink);color:var(--on-ink);justify-content:space-between;min-width:260px;min-height:58px;font-size:1.0625rem}
-.field-act .primary span:last-child{opacity:.72;font-weight:460}
+.field-act .primary span+span{opacity:.72;font-weight:460}
 .field{--fill:var(--ink);--on-fill:var(--on-ink)}
 .field:is([data-tone="6"],[data-tone="7"]),:is([data-tone="6"],[data-tone="7"]) .field{--fill:#fff;--on-fill:#131516}
 .field[data-tone=event]{--fill:var(--ie);--on-fill:var(--te)}
@@ -313,7 +320,7 @@ body[data-ride-controls] .app-header,body[data-workspace=live] .app-nav{display:
 .plan-day h2{line-height:1.08}
 .plan-day h2 .shape,.sheet-field .shape,.tile .shape{font-weight:420;opacity:.82;font-feature-settings:'tnum'}
 .plan-day .primary{width:100%;justify-content:space-between}
-.plan-day .primary span:last-child{opacity:.7;font-weight:440}
+.plan-day .primary span+span{opacity:.7;font-weight:440}
 .plan-day .facts-line{color:var(--ink-2);font-feature-settings:'tnum'}
 .plan-tile{position:relative;height:104px;background:var(--t);border-radius:var(--r-s);overflow:hidden}
 .plan-tile .hill-mark{position:absolute;inset:auto 0 0;height:78%}
@@ -523,7 +530,7 @@ label.plan-goal svg{display:inline-block;width:.62em;height:.62em;margin-left:.2
 .sheet-scroll details small{color:var(--ink-2)}
 .sheet-foot{flex:none;padding:var(--s3) var(--s5) calc(var(--s4) + var(--safe-b));border-top:1px solid var(--line);background:var(--raised)}
 .sheet-foot .primary{width:100%;justify-content:space-between}
-.sheet-foot .primary span:last-child{opacity:.7;font-weight:440;font-feature-settings:'tnum'}
+.sheet-foot .primary span+span{opacity:.7;font-weight:440;font-feature-settings:'tnum'}
 .sheet-foot .links{justify-content:space-between;margin-bottom:-6px}
 .steps{display:grid;gap:0}
 .steps li{display:grid;grid-template-columns:12px 5.6em minmax(0,1fr) auto;gap:var(--s3);align-items:center;min-height:40px;border-bottom:1px solid var(--line);font-feature-settings:'tnum'}
@@ -568,9 +575,10 @@ label.plan-goal svg{display:inline-block;width:.62em;height:.62em;margin-left:.2
 .edit-line,label.edit-line:has(>input){display:flex;align-items:center;justify-content:space-between;gap:var(--s3);min-height:60px;border-bottom:1px solid var(--line);color:var(--ink);font-size:1rem}
 .edit-line label{display:block;color:inherit;font-size:inherit;line-height:1.25}
 .edit-line small{display:block;color:var(--ink-2);font-feature-settings:'tnum'}
+.edit-unit{display:block;min-height:0;padding:4px 16px 12px 0;margin-bottom:-12px;background:none;border-radius:0;color:var(--ink-2);font-size:.875rem;font-weight:440;line-height:1.3;text-align:left;font-feature-settings:'tnum';text-decoration:underline;text-decoration-color:var(--line);text-decoration-thickness:1.5px;text-underline-offset:4px}
 .edit-set{display:flex;align-items:center;flex:none;margin-right:-11px}
 .edit-set:has(>[type=checkbox]){margin-right:0;gap:var(--s3)}
-.edit-set>input:not([type=checkbox]){width:84px;text-align:center;font-weight:540;font-feature-settings:'tnum'}
+.edit-set>input:not([type=checkbox]){width:88px;padding-inline:4px;text-align:center;font-weight:540;font-feature-settings:'tnum'}
 .edit-set .icon{touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .edit-pair{display:flex;align-items:center;gap:6px;color:var(--ink-2)}
 .edit-pair input{width:56px;padding-inline:4px;text-align:center;font-feature-settings:'tnum'}
@@ -578,7 +586,7 @@ label.plan-goal svg{display:inline-block;width:.62em;height:.62em;margin-left:.2
 .edit-limit small{color:var(--ink-2)}
 .edit-line [aria-invalid=true]{border-color:var(--danger)}
 @media(max-width:359px){
-.edit-set>input:not([type=checkbox]){width:72px;padding-inline:6px}.edit-pair input{width:48px}
+.edit-set>input:not([type=checkbox]){width:76px;padding-inline:4px}.edit-pair input{width:48px}
 .daypick{gap:3px}.daypick button{letter-spacing:-.04em}
 .search{width:50vw}.search input{background-position:9px center;padding:10px 4px 10px 36px}
 }
@@ -879,7 +887,7 @@ body[data-ride-controls] .recovery{display:none}
 .zone-names+.muted{margin-top:var(--s1)}
 .review-bars{position:absolute;inset:auto var(--s5) 0;height:52%;display:flex;align-items:flex-end;gap:clamp(2px,.5vw,4px)}
 .review-block{flex:1;height:max(2px,calc(var(--fill,0)*100%));background:var(--m)}
-.review-bars.year{height:62%}
+.review-bars.year{height:58%}
 .review-bars button{flex:1;min-width:0;height:100%;padding:0;background:none;border-radius:0;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:6px;place-items:stretch;place-content:stretch}
 .review-bars button:disabled{opacity:1}
 .review-col{display:flex;align-items:flex-end}
@@ -1000,7 +1008,7 @@ input[type=checkbox]:checked::before{background:HighlightText}
 <button id="openSettings" class="icon" type="button" data-label="Einstellungen|Settings"><svg class="ic" viewBox="0 0 22 22" aria-hidden="true"><g><path d="M3 7h9M17 7h2"/><path class="gap" d="M12 7h5"/><circle cx="14.5" cy="7" r="2.5"/></g><g><path d="M3 15h2M10 15h9"/><path class="gap" d="M5 15h5"/><circle cx="7.5" cy="15" r="2.5"/></g></svg></button>
 </header>
 <div id="rideStopWarning" role="alert"></div>
-<div class="toasts"><p id="stateStatus" class="toast" role="status"></p><p id="status" class="toast global-status" role="status"></p><div id="toast" class="toast" role="status" data-fr-localized></div></div>
+<div class="toasts"><p id="stateStatus" class="toast" role="status"></p><p id="status" class="toast global-status" role="status"></p><div id="toast" class="toast" role="status" data-fr-localized></div><div id="deviceHint" class="toast hint" role="status" data-fr-localized></div></div>
 <main id="views">
 <section id="todayView" data-view="today" class="on" aria-labelledby="todayTitle" data-fr-localized>
 <div class="field" id="todayField" data-tone="0">
@@ -1232,8 +1240,8 @@ input[type=checkbox]:checked::before{background:HighlightText}
 <div class="sheet-scroll"><div class="edit-head"><button id="editorBack" type="button" class="icon" data-label="Vorheriger Abschnitt|Previous step"></button><h3 id="editorStep"></h3><button id="editorNext" type="button" class="icon" data-label="Nächster Abschnitt|Next step"></button></div>
 <div class="edit-lines">
 <div class="edit-line" id="editorTimeLine"><label for="editorTime"><span id="editorTimeLabel" data-t="Dauer|Time"></span></label><div class="edit-set"><button type="button" class="icon" id="editorTimeLess" data-label="Kürzer|Shorter"></button><input id="editorTime" inputmode="text" autocomplete="off"><button type="button" class="icon" id="editorTimeMore" data-label="Länger|Longer"></button></div></div>
-<div class="edit-line" id="editorFromLine"><label for="editorFrom"><span id="editorFromLabel" data-t="Leistung|Power"></span><small id="editorFromNote"></small></label><div class="edit-set"><button type="button" class="icon" id="editorFromLess" data-label="Leichter|Easier"></button><input id="editorFrom" inputmode="numeric" autocomplete="off"><button type="button" class="icon" id="editorFromMore" data-label="Härter|Harder"></button></div></div>
-<div class="edit-line" id="editorToLine"><label for="editorTo"><span id="editorToLabel" data-t="Leistung am Ende|Power at the end"></span><small id="editorToNote"></small></label><div class="edit-set"><button type="button" class="icon" id="editorToLess" data-label="Am Ende leichter|Easier at the end"></button><input id="editorTo" inputmode="numeric" autocomplete="off"><button type="button" class="icon" id="editorToMore" data-label="Am Ende härter|Harder at the end"></button></div></div>
+<div class="edit-line" id="editorFromLine"><div><label id="editorFromLabel" for="editorFrom" data-t="Leistung|Power"></label><button type="button" class="edit-unit" id="editorFromNote"></button></div><div class="edit-set"><button type="button" class="icon" id="editorFromLess" data-label="Leichter|Easier"></button><input id="editorFrom" inputmode="numeric" autocomplete="off"><button type="button" class="icon" id="editorFromMore" data-label="Härter|Harder"></button></div></div>
+<div class="edit-line" id="editorToLine"><div><label id="editorToLabel" for="editorTo" data-t="Leistung am Ende|Power at the end"></label><button type="button" class="edit-unit" id="editorToNote"></button></div><div class="edit-set"><button type="button" class="icon" id="editorToLess" data-label="Am Ende leichter|Easier at the end"></button><input id="editorTo" inputmode="numeric" autocomplete="off"><button type="button" class="icon" id="editorToMore" data-label="Am Ende härter|Harder at the end"></button></div></div>
 <div class="edit-line" id="editorRepeatLine"><label for="editorRepeat"><span id="editorRepeatLabel" data-t="Wiederholen|Repeat"></span></label><div class="edit-set"><button type="button" class="icon" id="editorRepeatLess" data-label="Seltener|Fewer"></button><input id="editorRepeat" inputmode="numeric" autocomplete="off"><button type="button" class="icon" id="editorRepeatMore" data-label="Öfter|More"></button></div></div>
 <label class="edit-line"><span data-t="Rampe|Ramp"></span><input id="editorRamp" type="checkbox"></label>
 <div class="edit-line"><label for="editorCadence"><span data-t="Kadenz|Cadence"></span></label><div class="edit-set"><span id="editorCadenceSet" class="edit-pair" hidden><input id="editorCadenceMin" inputmode="numeric" autocomplete="off" data-label="Kadenz von|Cadence from"><span aria-hidden="true">–</span><input id="editorCadenceMax" inputmode="numeric" autocomplete="off" data-label="Kadenz bis|Cadence to"></span><input id="editorCadence" type="checkbox"></div></div>
@@ -2433,7 +2441,9 @@ url:win.location?.href?.split(/[?#]/)[0]||''
 }
 function frBluetoothGuide(facts,en=false){
 const t=(de,english)=>en?english:de;
-const guide=(id,title,text,more={})=>({id,canConnect:id==='ready'||id==='bluetooth-off',title,text,steps:[],actions:[],note:'',...more});
+const guide=(id,title,text,more={})=>({id,canConnect:id==='ready'||id==='bluetooth-off',title,text,steps:[],actions:[],note:'',hint:'',...more});
+const lacks=facts.safari?t('In Safari fehlt Bluetooth für deinen Trainer. ','Safari lacks Bluetooth for your trainer. '):
+t('In diesem Browser fehlt Bluetooth für deinen Trainer. ','This browser lacks Bluetooth for your trainer. ');
 if(!facts.secure)return guide('insecure',t('Sichere Verbindung nötig','Secure connection required'),
 t('Bluetooth funktioniert nur über die HTTPS-Adresse von FreeRide.','Bluetooth only works on the HTTPS address of FreeRide.'));
 if(facts.api){
@@ -2448,9 +2458,10 @@ t('Trainer kurz antreten und verbinden. Andere Trainings-Apps vorher schließen.
 'Turn the pedals briefly, then connect. Close other training apps first.'));
 }
 if(facts.appleMobile)return guide('ios-setup',t('Zum Fahren in Bluefy öffnen','Open in Bluefy to ride'),
-t('Safari lässt auf iPhone und iPad keine Bluetooth-Geräte zu. Der kostenlose Browser Bluefy verbindet deinen Trainer.',
-'Safari does not allow Bluetooth devices on iPhone and iPad. The free Bluefy browser connects your trainer.'),
-{steps:[
+t('Safari lässt auf iPhone und iPad keine Bluetooth-Geräte zu. Dafür gibt es hier den kostenlosen Browser Bluefy, mit FreeRide noch in Erprobung. Auf Mac und Windows geht es mit Chrome oder Edge.',
+'Safari does not allow Bluetooth devices on iPhone and iPad. The free Bluefy browser is made for this, still being tried out with FreeRide. On Mac and Windows, use Chrome or Edge.'),
+{hint:lacks+t('Nimm Chrome am Laptop oder probiere den Browser Bluefy.','Use Chrome on a laptop or try the Bluefy browser.'),
+steps:[
 {title:t('Bluefy laden','Get Bluefy'),text:t('Im App Store installieren, öffnen und Bluetooth erlauben.','Install it from the App Store, open it and allow Bluetooth.')},
 {title:t('FreeRide dort öffnen','Open FreeRide there'),text:t('Mit dem Knopf hier oder über den kopierten Link. In Bluefy als Lesezeichen sichern.',
 'Use the button here or paste the copied link. Save it as a bookmark in Bluefy.')},
@@ -2462,7 +2473,8 @@ actions:[{id:'open-bluefy',label:t('In Bluefy öffnen','Open in Bluefy'),href:'b
 note:t('Bluefy stammt von einem unabhängigen Anbieter. Wie jeder Browser sieht es die Seiten, die du darin öffnest: am besten nur FreeRide. Planung, Verlauf und Demo gehen auch hier.',
 'Bluefy is made by an independent developer. Like any browser, it sees the pages you open in it, so use it for FreeRide only. Planning, history and demo work here too.')});
 const browsers=[{id:'chrome',label:'Chrome',href:'https://www.google.com/chrome/'},{id:'edge',label:'Edge',href:'https://www.microsoft.com/edge/download'}];
-const other=(id,text)=>guide(id,t('Für den Trainer Chrome oder Edge öffnen','Open Chrome or Edge for your trainer'),text,{actions:browsers});
+const other=(id,text)=>guide(id,t('Für den Trainer Chrome oder Edge öffnen','Open Chrome or Edge for your trainer'),text,{actions:browsers,
+hint:lacks+(facts.android?t('Nimm zum Fahren Chrome.','Use Chrome to ride.'):t('Nimm zum Fahren Chrome oder Edge.','Use Chrome or Edge to ride.'))});
 if(facts.android)return other('android-browser',t('Dieser Browser kann keine Bluetooth-Geräte verbinden. Chrome auf Android kann es ohne Zusatz.',
 'This browser cannot connect Bluetooth devices. Chrome on Android can, with nothing else to install.'));
 if(facts.safari)return other('mac-safari',t('Safari am Mac verbindet keine Bluetooth-Geräte. Planung und Verlauf funktionieren hier trotzdem.',
@@ -2968,7 +2980,7 @@ return Object.freeze({EASY, LIMIT, parse, baseId, id, extend, fits, needed, Libr
 const byId = new FR_EXTEND.Library(typeof CATALOG === 'undefined' ? [] : CATALOG.map(w => [w.id, w]), FR_EXTEND.extend);
 const frRideNeeded = ride => FR_EXTEND.needed(byId.get(ride.workoutId), ride.planned);
 if (typeof module !== 'undefined' && module.exports) module.exports = FR_EXTEND;
-const FR_SHAPE_LIMIT=14400,FR_SHAPE_PEAK=2.5,FR_SHAPE_HARD=.76;
+const FR_SHAPE_LIMIT=14400,FR_SHAPE_PEAK=10,FR_SHAPE_HARD=.76;
 const frShapeShare=step=>(step.from+step.to)/2;
 function frWorkoutSteps(w){
 const steps=w.blocks.map((b,i)=>({seconds:b[0],from:b[1],to:b[2],cadence:w.cadence?.[i]||null,absolute:w.absolute?.[i]??null}));
@@ -3012,7 +3024,7 @@ const room=Math.floor((FR_SHAPE_LIMIT-frShapeSeconds(sets)+times*step.seconds)/t
 return step.seconds=frShapeClamp(Math.round(seconds),1,Math.max(1,room));
 }
 function frShapePower(sets,at,n,share,end='both'){
-const step=sets[at].steps[n],value=frShapeClamp(Math.round(share*100)/100,0,FR_SHAPE_PEAK);
+const step=sets[at].steps[n],value=frShapeClamp(Math.round(share*1000)/1000,0,FR_SHAPE_PEAK);
 if(end!=='to')step.from=value;
 if(end!=='from')step.to=value;
 return value;
@@ -3073,7 +3085,7 @@ const frShapeBlocks=sets=>frShapeRidden(sets).map(s=>[s.seconds,s.from,s.to]);
 const frShapeCadence=sets=>frShapeRidden(sets).map(s=>s.cadence&&[...s.cadence]);
 function frShapeCategory(blocks){
 const time=min=>blocks.reduce((n,[s,a,b])=>n+((a+b)/2>=min?s:0),0);
-return time(1.21)>=60?'Anaerob':time(1.06)>=300?'VO₂max':time(.95)>=480?'Schwelle':time(.88)>=600?'Sweet Spot':time(.76)>=600?'Tempo':blocks.every(([,a,b])=>Math.max(a,b)<.6)?'Regeneration':'Zone 2';
+return time(1.21)>=60||time(2)>=30?'Anaerob':time(1.06)>=300?'VO₂max':time(.95)>=480?'Schwelle':time(.88)>=600?'Sweet Spot':time(.76)>=600?'Tempo':blocks.every(([,a,b])=>Math.max(a,b)<.6)?'Regeneration':'Zone 2';
 }
 function frShapeLoad(blocks){
 const duration=blocks.reduce((n,b)=>n+b[0],0),win=[];let sum=0,n=0,fourth=0;
@@ -3081,7 +3093,7 @@ for(const [d,a,b] of blocks)for(let i=0;i<d;i++){const v=a+(b-a)*i/d;win.push(v)
 const intensity=n?(fourth/n)**.25:0;
 return {duration,intensity,tss:Math.round(duration/3600*intensity**2*1000)/10};
 }
-if(typeof module!=='undefined'&&module.exports)module.exports={frWorkoutSteps,frShapeSets,frShapeRidden,frShapeSeconds,frShapeGrid,frShapeTime,frShapePower,frShapeRest,frShapeRepeats,frShapeRepeat,frShapeInsert,frShapeRemove,frShapeTwins,frShapeSplit,frShapeName,frShapeBlocks,frShapeCadence,frShapeCategory,frShapeLoad,frShapeShare};
+if(typeof module!=='undefined'&&module.exports)module.exports={FR_SHAPE_PEAK,frWorkoutSteps,frShapeSets,frShapeRidden,frShapeSeconds,frShapeGrid,frShapeTime,frShapePower,frShapeRest,frShapeRepeats,frShapeRepeat,frShapeInsert,frShapeRemove,frShapeTwins,frShapeSplit,frShapeName,frShapeBlocks,frShapeCadence,frShapeCategory,frShapeLoad,frShapeShare};
 const FR_CONNECT_WAIT=20000, FR_GATT_WAIT=8000, FR_BATTERY=UUID('180f');
 let frBluetoothRadio=null;
 let frCompatRun=0, frRadioWatched=null;
@@ -5225,15 +5237,16 @@ $('fit').onclick=()=>{const r=saved();if(!r.length){alert('Keine Aufzeichnung vo
 const frWorkoutFiles=(()=>{
 const {readXml,fail}=typeof frActivityFiles!=='undefined'?frActivityFiles:require('./03-activity-files.js').frActivityFiles;
 const round=(v,n=1000)=>Math.round(v*n)/n;
+const PEAK=typeof FR_SHAPE_PEAK!=='undefined'?FR_SHAPE_PEAK:require('./01-workout-shape.js').FR_SHAPE_PEAK;
 function finish({name,blocks,cadence,open}){
 const duration=blocks.reduce((n,b)=>n+b[0],0);
 if(!blocks.length)throw fail('workout');
-if(blocks.length>500||duration<60||duration>14400||blocks.some(b=>b[1]>2.5||b[2]>2.5||b[1]<0||b[2]<0))throw fail('range');
+if(blocks.length>500||duration<60||duration>14400||blocks.some(b=>b[1]>PEAK||b[2]>PEAK||b[1]<0||b[2]<0))throw fail('range');
 return {name:name.trim().slice(0,100),blocks,cadence,duration,category:category(blocks,duration),open};
 }
 function category(blocks,duration){
 const over=limit=>blocks.reduce((n,[d,a,b])=>n+((a+b)/2>=limit?d:0),0);
-if(over(1.2)>=60)return 'Anaerob';
+if(over(1.2)>=60||over(2)>=30)return 'Anaerob';
 if(over(1.06)>=300)return 'VO₂max';
 if(over(.95)>=480)return 'Schwelle';
 if(over(.88)>=600)return 'Sweet Spot';
@@ -5804,7 +5817,7 @@ frPaintDebrief();
 }
 $('keepAwake').onchange=()=>{$('keepAwake').checked?void requestWake():void releaseWake();void renewPower(true)};$('cadGuide').onchange=renderExtras;$('autoPause').onchange=()=>{zeroSince=null;if(!$('autoPause').checked){autoPaused=false;void renewPower(true)}renderExtras()};$('rampEnd').onclick=()=>void finishEffort();$('applyFTP').onclick=()=>{let r=evaluateTest({testId:runTest,rows,demo,rampStopped,testRecovery});if(r)openProfileProposal(r)};
 const stateKeys=['ftp','maxPower','intensity','cadGuide','autoPause','keepAwake'];function stateSettings(){return Object.fromEntries(stateKeys.map(k=>[k,$(k).type==='checkbox'?$(k).checked:Number($(k).value)]))}function applySettings(st){for(let k of stateKeys){let v=st?.[k],el=$(k);if(el.type==='checkbox'){if(typeof v==='boolean')el.checked=v}else if(typeof v==='number'&&Number.isFinite(v))el.value=Math.max(+el.min,Math.min(+el.max,v))}try{localStorage.setItem('freeride-ftp',$('ftp').value);localStorage.setItem('freeride-settings-v1',JSON.stringify(stateSettings()))}catch{}}for(let k of stateKeys)$(k).addEventListener('change',()=>{try{localStorage.setItem('freeride-settings-v1',JSON.stringify(stateSettings()))}catch{}});try{applySettings(JSON.parse(localStorage.getItem('freeride-settings-v1')||'{}'))}catch{}
-function validCustom(w){return w&&typeof w.id==='string'&&/^[A-Za-z0-9_-]{1,100}$/.test(w.id)&&!w.id.startsWith('TEST-')&&typeof w.name==='string'&&typeof w.category==='string'&&typeof w.intensity==='number'&&Number.isFinite(w.intensity)&&typeof w.tss==='number'&&Number.isFinite(w.tss)&&Array.isArray(w.blocks)&&w.blocks.length>0&&w.blocks.length<1000&&w.blocks.every(b=>Array.isArray(b)&&b.length===3&&Number.isFinite(b[0])&&b[0]>0&&b[0]<=16200&&b.slice(1).every(v=>typeof v==='number'&&Number.isFinite(v)&&v>=0&&v<=2.5))&&w.duration===w.blocks.reduce((a,b)=>a+b[0],0)&&w.duration<=16200;}
+function validCustom(w){return w&&typeof w.id==='string'&&/^[A-Za-z0-9_-]{1,100}$/.test(w.id)&&!w.id.startsWith('TEST-')&&typeof w.name==='string'&&typeof w.category==='string'&&typeof w.intensity==='number'&&Number.isFinite(w.intensity)&&typeof w.tss==='number'&&Number.isFinite(w.tss)&&Array.isArray(w.blocks)&&w.blocks.length>0&&w.blocks.length<1000&&w.blocks.every(b=>Array.isArray(b)&&b.length===3&&Number.isFinite(b[0])&&b[0]>0&&b[0]<=16200&&b.slice(1).every(v=>typeof v==='number'&&Number.isFinite(v)&&v>=0&&v<=FR_SHAPE_PEAK))&&w.duration===w.blocks.reduce((a,b)=>a+b[0],0)&&w.duration<=16200;}
 const FR_HISTORY_STEP = 28;
 const FR_HISTORY_CHANGE = 0.15;
 const FR_HISTORY_HEART = 0.7;
@@ -10000,7 +10013,7 @@ activity:['Diese Datei enthält keine Trainingsaufzeichnung.','This file contain
 sport:['Diese Aufzeichnung ist keine Radfahrt.','This activity is not a ride.'],
 short:['Diese Aufzeichnung enthält zu wenige Messpunkte.','This activity has too few samples.'],
 workout:['Dieses Workout kann FreeRide nicht lesen.','FreeRide cannot read this workout.'],
-range:['Dieses Workout überschreitet 250 % FTP, 4 Stunden oder 500 Abschnitte.','This workout exceeds 250% FTP, 4 hours or 500 sections.'],
+range:['Dieses Workout überschreitet 1000 % FTP, 4 Stunden oder 500 Abschnitte.','This workout exceeds 1000% FTP, 4 hours or 500 sections.'],
 newer:['Die Datei stammt aus einer neueren FreeRide-Version. Lade FreeRide auf diesem Gerät neu und versuche es noch einmal.',
 'This file was made by a newer FreeRide version. Reload FreeRide on this device and try again.'],
 truncated:['Die Datei ist unvollständig. Warte, bis sie fertig geladen ist, oder sende sie noch einmal.',
@@ -14168,23 +14181,42 @@ if(focused)at(focused)?.focus({preventScroll:true});
 function frPlanTabStop(day){
 for(const node of $('calendarGrid').querySelectorAll('.day'))node.tabIndex=node===day?0:-1;
 }
-const FR_PLAN_TIMES=[30,45,60,75,90,120,150,180,240,300];
-function frPlanTimeRow(date){
-const info=dayInfo(date),standard=Math.round((planExtra.availability[weekday(date)]||0)*60);
-const value=['rest','blocked','vacation','camp'].includes(info.kind)?info.kind:info.cap!=null?String(info.cap):'auto';
-const minutes=[...new Set([...FR_PLAN_TIMES,...(info.cap!=null?[info.cap]:[])])].sort((a,b)=>a-b);
-const select=frUiEl('select',{id:'planTime','aria-label':frLang('Zeit an diesem Tag','Time on this day')},
-new Option(standard?standard+' min':frLang('Keine Radzeit','No cycling time'),'auto'),
-...minutes.filter(m=>m!==standard||info.cap===m).map(m=>new Option(m?m+' min':frLang('Keine Radzeit','No cycling time'),String(m))),
-new Option(frLang('Ruhetag','Rest day'),'rest'),new Option(frLang('Nicht verfügbar','Unavailable'),'blocked'),new Option(frLang('Urlaub','Away'),'vacation'),
+let frPlanTime=null;
+function frPlanTimeKeep(){
+const draft=frPlanTime;
+frPlanTime=null;clearTimeout(draft?.timer);
+if(!draft||draft.hours===dayLimit(draft.date)/60)return;
+frPlanSetDay(draft.date,day=>{
+if(day.kind==='limited')delete day.kind;
+if(!day.kind&&draft.hours===(planExtra.availability[weekday(draft.date)]||0))delete day.cap;else day.cap=Math.round(draft.hours*60);
+});
+}
+const FR_PLAN_AWAY=['rest','blocked','vacation'];
+function frPlanTimeRows(date){
+const info=dayInfo(date),away=FR_PLAN_AWAY.includes(info.kind);
+const select=frUiEl('select',{id:'planKind','aria-label':frLang('Was für ein Tag','What kind of day')},
+new Option(frLang('Trainingstag','Training day'),'open'),new Option(frLang('Ruhetag','Rest day'),'rest'),new Option(frLang('Nicht verfügbar','Unavailable'),'blocked'),new Option(frLang('Urlaub','Away'),'vacation'),
 ...(info.kind==='camp'?[new Option(frLang('Trainingslager','Training camp'),'camp')]:[]));
-select.value=value;
-select.onchange=()=>frPlanSetDay(date,day=>{
+select.value=away||info.kind==='camp'?info.kind:'open';
+select.onchange=()=>{frPlanTime=null;frPlanSetDay(date,day=>{
 if(select.value==='camp')return;
 delete day.kind;delete day.cap;
-if(/^\d+$/.test(select.value))day.cap=Number(select.value);else if(select.value!=='auto')day.kind=select.value;
-});
-return frUiEl('div',{class:'list-row'},frUiEl('strong',{text:frLang('Zeit','Time')}),select);
+if(select.value!=='open')day.kind=select.value;
+});};
+const button=(end,de,en)=>frUiEl('button',{type:'button',class:'icon',id:'planTime'+end,'aria-label':frLang(de,en)});
+return [frUiEl('div',{class:'list-row'},frUiEl('strong',{text:frLang('Tag','Day')}),select),
+...(away?[]:[frUiEl('div',{class:'list-row'},frUiEl('strong',{text:frLang('Zeit','Time')}),frUiEl('div',{class:'edit-set'},button('Less','Eine halbe Stunde weniger','Half an hour less'),
+frUiEl('input',{id:'planTime',inputmode:'decimal',autocomplete:'off','aria-label':frLang('Zeit an diesem Tag in Stunden','Time on this day in hours')}),button('More','Eine halbe Stunde mehr','Half an hour more')))])];
+}
+function frPlanTimeWire(date){
+const input=$('planTime');
+if(!input)return;
+let hours=dayLimit(date)/60;
+const show=()=>{input.value=frWeekClock(hours);input.removeAttribute('aria-invalid');$('planTimeLess').disabled=!hours;$('planTimeMore').disabled=hours>=FR_WEEK_MOST;};
+const keep=value=>{clearTimeout(frPlanTime?.timer);hours=value;frPlanTime={date,hours};};
+frUiExact('planTime',{read:text=>frWeekHours(text),type:keep,rest:()=>{show();frPlanTimeKeep();},
+step:way=>{keep(frShapeClamp(frUiStep(hours,way,()=>FR_WEEK_STEP),0,FR_WEEK_MOST));show();frPlanTime.timer=setTimeout(frPlanTimeKeep,700);}});
+show();
 }
 const FR_PLAN_SPORTS=['Outdoor Rad','Laufen','Krafttraining','Schwimmen','Yoga','Core / Stabilität','Sonstiges'];
 function frPlanActivities(date){
@@ -14202,7 +14234,9 @@ frPlanSetDay(date,day=>{day.other=[...(day.other||[]),{sport:sport.value,minutes
 }},sport,minutes,effort,frUiEl('button',{type:'submit',text:frLang('Hinzufügen','Add')}))];
 }
 function frPlanDay(){
+if(frPlanTime)return frPlanTimeKeep(),frPlanDay();
 const date=chosenDate,today=frUiToday(),w=frPlanWorkout(date),ridden=frPlanRidden(date),free=frPlanFree(date),past=date<today,unknown=!ridden&&!free&&frPlanUnknown(date);
+const fresh=date===today&&!w&&!ridden&&!free&&!unknown&&!frEventOn(date)&&!FR_PLAN_AWAY.includes(dayInfo(date).kind)&&!DATA.days.some(d=>d.date>=today);
 const host=$('planDay'),nodes=[];
 const link=(de,en,run)=>frUiEl('button',{type:'button',text:frLang(de,en),onclick:run,disabled:frCalendarReloadRequired});
 const head=[frUiEl('p',{class:'plan-date',text:date===today?frLang('Heute','Today')+', '+frUiDate(date,{day:'numeric',month:'long'}):frUiDate(date,{weekday:'long',day:'numeric',month:'long'})})];
@@ -14216,7 +14250,7 @@ return;
 }
 const info=dayInfo(date),status=info.kind&&info.kind!=='limited'?localizedText(kindLabel(info.kind)):isBlocked(date)?frLang('Keine Radzeit','No cycling time'):'';
 const event=frEventOn(date);
-const title=event?[frEventName(event)]:w?[frUiTitle(w),' ',frUiShape(w)&&frUiEl('span',{class:'shape',text:frUiShape(w)})]:[free?frRideName(free.head):ridden?frLang('Gefahren','Ridden'):unknown?frLang('Geplant','Planned'):status||frLang('Noch frei','Nothing planned'),' ',free&&frRidePattern(free.head)&&frUiEl('span',{class:'shape',text:frRidePattern(free.head)})];
+const title=event?[frEventName(event)]:w?[frUiTitle(w),' ',frUiShape(w)&&frUiEl('span',{class:'shape',text:frUiShape(w)})]:[free?frRideName(free.head):ridden?frLang('Gefahren','Ridden'):unknown?frLang('Geplant','Planned'):fresh?frLang('Noch kein Plan','No plan yet'):status||frLang('Noch frei','Nothing planned'),' ',free&&frRidePattern(free.head)&&frUiEl('span',{class:'shape',text:frRidePattern(free.head)})];
 nodes.push(frUiEl('div',{},...head,frUiEl('h2',{},...title.filter(Boolean))));
 if(event){
 const road=frEventRoute(event);
@@ -14244,6 +14278,9 @@ else nodes.push(frUiEl('p',{class:'muted',text:frTodayPurpose(w)}));
 if(unknown)nodes.push(frUiEl('p',{class:'muted',text:frPlanUnknownText()}));
 if(date===today&&w&&!frUiDayDone(date))nodes.push(frUiEl('button',{type:'button',class:'primary',onclick:()=>frMove(()=>frUiStart(date),picture,[$('rideView'),$('rideHill')]),disabled:locked()},
 frUiEl('span',{text:frLang('Losfahren','Ride')}),frUiEl('span',{class:'num',text:frUiMinutes(w)})));
+else if(fresh)nodes.push(frUiEl('p',{class:'muted',text:frLang('FreeRide plant deine Wochen nach deiner Zeit und deinem Ziel.','FreeRide plans your weeks around your time and your goal.')}),
+frUiEl('button',{type:'button',class:'primary',onclick:frPlannerOpen},frUiEl('span',{text:frLang('Plan erstellen','Create a plan')})),
+frUiEl('div',{class:'links'},link('Einheit wählen','Choose a session',()=>frWorkoutsFor(date))));
 else if(!w&&!past&&!ridden&&!free&&!unknown&&!event)nodes.push(frUiEl('button',{type:'button',class:'primary',onclick:()=>frWorkoutsFor(date)},frUiEl('span',{text:frLang('Einheit wählen','Choose a session')})));
 const besideRow=beside?[frUiEl('button',{type:'button',class:'list-row',onclick:()=>frRideOpen(beside.head)},
 frUiEl('strong',{text:frLang('Außerdem gefahren','Also ridden')}),frUiEl('span',{class:'value',text:frRideName(beside.head)+', '+frUiDuration(beside.seconds)}))]:[];
@@ -14254,10 +14291,13 @@ link('Tauschen','Replace',()=>frWorkoutsFor(date)),
 link('Entfernen','Remove',()=>frPlanWrite(DATA.days.filter(d=>d.date!==date),frUiTitle(w)+frLang(' entfernt.',' removed.')))));
 else if(unknown&&!past)nodes.push(frUiEl('div',{class:'links'},link('Tauschen','Replace',()=>frWorkoutsFor(date)),link('Entfernen','Remove',()=>frPlanWrite(DATA.days.filter(d=>d.date!==date),frLang('Einheit entfernt.','Session removed.')))));
 if(event&&date>=plusDays(today,-FR_EVENT_PAST))nodes.push(frUiEl('div',{class:'links'},link('Event ändern','Change event',()=>frEventOpen(event))));
-if(!past)nodes.push(frUiEl('div',{class:'list'},...besideRow,frPlanTimeRow(date),...frPlanActivities(date)));
+if(!past)nodes.push(frUiEl('div',{class:'list'},...besideRow,...frPlanTimeRows(date),...frPlanActivities(date)));
 else if(beside)nodes.push(frUiEl('div',{class:'list'},...besideRow));
 if(past&&info.other?.length)nodes.push(frUiEl('p',{class:'muted',text:info.other.map(a=>frCalendarActivityText(a,true)).join(', ')}));
+const focused=host.contains(document.activeElement)?document.activeElement.id:'';
 host.replaceChildren(...nodes);
+frPlanTimeWire(date);
+if(focused)$(focused)?.focus({preventScroll:true});
 }
 function frPaintPlan(){
 if(document.body.dataset.workspace!=='calendar')return;
@@ -14750,7 +14790,18 @@ this.drag=null;this.end();
 const FR_EDITOR_START=[[600,.45,.65],[480,.95,.95],[240,.5,.5],[480,.95,.95],[600,.55,.4]];
 let frEditor=null,frShaper=null,frEditorShown='';
 const frEditorSeconds=text=>{const m=String(text).trim().match(/^(\d{1,3})(?::(\d{1,2}))?$/);return m?Number(m[1])*60+Number(m[2]||0):NaN;};
-const frEditorPercent=text=>/^\d{1,3}$/.test(text.trim())?Number(text)/100:NaN;
+let frEditorInWatts=false;
+const frEditorFtp=()=>Number($('ftp').value)||200;
+function frEditorShare(text){
+const m=String(text).trim().match(/^(\d{1,4})\s*(%|w)?$/i);
+if(!m)return NaN;
+const share=(m[2]?m[2]!=='%':frEditorInWatts)?m[1]/frEditorFtp():m[1]/100;
+return share<=FR_SHAPE_PEAK?share:NaN;
+}
+function frEditorNudge(share,way){
+if(frEditorInWatts)return frUiStep(Math.round(share*frEditorFtp()),way,w=>w<400?5:10)/frEditorFtp();
+return frUiStep(Math.round(share*100),way,v=>v<150?1:v<300?5:10)/100;
+}
 const frEditorStep=()=>{const {at,n}=frShapeRidden(frEditor.sets)[frEditor.at];return {at,n,step:frEditor.sets[at].steps[n]};};
 const frEditorState=()=>JSON.stringify([frEditor.sets,$('editorName').value]);
 function frEditorOpen(w,{edit=false}={}){
@@ -14813,7 +14864,13 @@ for(const [seconds,from,to] of blocks)for(let i=0;i<seconds;i++,at++)if((left=fr
 return null;
 }
 const frEditorClock=seconds=>fmt(seconds).replace(/^0(?=\d:)/,'');
-const frEditorWatts=share=>Math.round(share*(Number($('ftp').value)||200))+' W';
+const frEditorWatts=share=>Math.round(share*frEditorFtp())+' W',frEditorShares=share=>Math.round(share*100)+' %';
+const frEditorPower=(share,watts=frEditorInWatts)=>watts?frEditorWatts(share):frEditorShares(share);
+function frPaintEditorUnit(id,share){
+const other=frEditorPower(share,!frEditorInWatts);
+frUiText($(id),other);
+$(id).setAttribute('aria-label',other+', '+(frEditorInWatts?frLang('in Prozent der FTP eingeben','enter as per cent of FTP'):frLang('in Watt eingeben','enter in watts')));
+}
 function frPaintEditor(){
 const {sets}=frEditor,ridden=frShapeRidden(sets),{at,n,step}=frEditorStep(),set=sets[at],w=frEditorWorkout('CUSTOM-'),ramp=step.from!==step.to||!!frEditor.ramp,problem=w.duration<60?frLang('Ein Workout dauert mindestens eine Minute.','A workout lasts at least one minute.'):'';
 const twins=frShapeTwins(sets,at);
@@ -14823,9 +14880,9 @@ frEditorSay(problem||(frShaper.drag?.axis?[frStepTime(step.seconds),...(ramp?[Ma
 $('editorStep').replaceChildren(frUiEl('i',{data:{tone:frUiTone(frShapeShare(step))}}),frLang(...frShapeName(sets,at,n)));
 $('editorBack').disabled=!frEditor.at;$('editorNext').disabled=frEditor.at===ridden.length-1;
 const put=(id,text)=>{if(document.activeElement!==$(id)||!frEditor.typing)$(id).value=text;$(id).removeAttribute('aria-invalid');};
-put('editorTime',frEditorClock(step.seconds));put('editorFrom',Math.round(step.from*100)+' %');put('editorTo',Math.round(step.to*100)+' %');put('editorRepeat',set.repeat+' ×');
+put('editorTime',frEditorClock(step.seconds));put('editorFrom',frEditorPower(step.from));put('editorTo',frEditorPower(step.to));put('editorRepeat',set.repeat+' ×');
 frUiText($('editorFromLabel'),ramp?frLang('Leistung am Anfang','Power at the start'):frLang('Leistung','Power'));
-frUiText($('editorFromNote'),frEditorWatts(step.from));frUiText($('editorToNote'),frEditorWatts(step.to));
+frPaintEditorUnit('editorFromNote',step.from);frPaintEditorUnit('editorToNote',step.to);
 $('editorToLine').hidden=!ramp;$('editorRamp').checked=ramp;
 $('editorRepeatLine').hidden=!frShapeRepeats(set);
 const cadence=!!step.cadence;
@@ -14837,9 +14894,12 @@ frPaintEditorLimit(w.blocks);
 frUiText($('editorTotal'),frUiMinutes(w));$('editorSave').disabled=$('editorCopy').disabled=!!problem;
 }
 function frPaintEditorLimit(blocks){
-const empty=frEditorEmpty(blocks),note=$('editorLimit');
-note.hidden=empty===null;
-if(empty!==null)note.replaceChildren(frLang('Nach deiner Leistungskurve reicht die Kraft bis Minute '+Math.max(1,Math.floor(empty/60))+'.','By your power curve your strength lasts until minute '+Math.max(1,Math.floor(empty/60))+'.')+' ',frUiEl('small',{text:frLang('Modell','Model')}));
+const empty=frEditorEmpty(blocks),note=$('editorLimit'),most=Math.min(2200,Number($('maxPower').value)||2200);
+const over=Math.max(...blocks.flatMap(b=>[b[1],b[2]]))*frEditorFtp()>most+.5;
+note.hidden=empty===null&&!over;
+if(over)note.replaceChildren(most<2200?frLang('Dein Trainer bekommt höchstens '+most+' W, wie in den Einstellungen festgelegt.','Your trainer is asked for '+most+' W at most, as set in Settings.'):
+frLang('Dein Trainer bekommt höchstens 2200 W.','Your trainer is asked for 2200 W at most.'));
+else if(empty!==null)note.replaceChildren(frLang('Nach deiner Leistungskurve reicht die Kraft bis Minute '+Math.max(1,Math.floor(empty/60))+'.','By your power curve your strength lasts until minute '+Math.max(1,Math.floor(empty/60))+'.')+' ',frUiEl('small',{text:frLang('Modell','Model')}));
 }
 function frEditorSay(text){frUiText($('editorStatus'),text);}
 {
@@ -14849,9 +14909,9 @@ step:step&&(way=>frEditorChange(id,(at,n)=>write(at,n,step(frEditor.sets[at],n,w
 bad:()=>{$('editorSave').disabled=$('editorCopy').disabled=true;},rest:()=>{if(frEditor)frPaintEditor();}});
 const grid=(seconds,way)=>Math.max(5,frUiStep(seconds,way,frShapeGrid));
 line('editorTime',{read:text=>{const s=frEditorSeconds(text);return s>=1&&s<=FR_SHAPE_LIMIT?s:NaN;},write:(at,n,v)=>{frShapeTime(frEditor.sets,at,n,v);},step:(set,n,way)=>grid(set.steps[n].seconds,way)});
-const share=text=>{const v=frEditorPercent(text.replace('%',''));return v<=FR_SHAPE_PEAK?v:NaN;};
-line('editorFrom',{read:share,write:(at,n,v)=>{const s=frEditor.sets[at].steps[n];frShapePower(frEditor.sets,at,n,v,s.from===s.to&&!frEditor.ramp?'both':'from');},step:(set,n,way)=>set.steps[n].from+way/100});
-line('editorTo',{read:share,write:(at,n,v)=>{frEditor.ramp=true;frShapePower(frEditor.sets,at,n,v,'to');},step:(set,n,way)=>set.steps[n].to+way/100});
+line('editorFrom',{read:frEditorShare,write:(at,n,v)=>{const s=frEditor.sets[at].steps[n];frShapePower(frEditor.sets,at,n,v,s.from===s.to&&!frEditor.ramp?'both':'from');},step:(set,n,way)=>frEditorNudge(set.steps[n].from,way)});
+line('editorTo',{read:frEditorShare,write:(at,n,v)=>{frEditor.ramp=true;frShapePower(frEditor.sets,at,n,v,'to');},step:(set,n,way)=>frEditorNudge(set.steps[n].to,way)});
+for(const id of ['editorFromNote','editorToNote'])$(id).onclick=()=>{frEditorInWatts=!frEditorInWatts;frPaintEditor();};
 line('editorRepeat',{read:text=>{const m=text.trim().match(/^(\d{1,2})\s*[×x]?$/i);return m&&+m[1]>=1&&+m[1]<=50?+m[1]:NaN;},write:(at,n,v)=>{frShapeRepeat(frEditor.sets,at,v);},step:(set,n,way)=>set.repeat+way});
 const cadence=text=>/^\d{2,3}$/.test(text.trim())&&+text>=50&&+text<=120?+text:NaN;
 line('editorCadenceMin',{read:cadence,write:(at,n,v)=>{const c=frEditor.sets[at].steps[n].cadence;c[0]=v;c[1]=Math.max(v,c[1]);}});
@@ -15669,7 +15729,9 @@ function frSeriesOpen(s){
 const steps=s.ids.map(id=>byId.get(id)).filter(Boolean),host=$('seriesDialogBody');
 frUiText($('seriesDialogTitle'),frSeriesName(s));
 host.replaceChildren(frUiEl('p',{class:'muted',text:(FR_SERIES_INFO[s.name]||[])[frLang(0,1)]||''}),
-frUiEl('div',{class:'tiles'},...steps.map((w,i)=>{const tile=frWorkoutTile(w,{done:!!planExtra.seriesDone?.[w.id]});tile.querySelector('.tile-copy').replaceChildren(String(i+1),frUiEl('span',{class:'shape',text:frUiShape(w)}));tile.addEventListener('click',()=>$('seriesDialog').close());return tile;})),
+frUiEl('div',{class:'tiles'},...steps.map((w,i)=>{const tile=frWorkoutTile(w,{done:!!planExtra.seriesDone?.[w.id]});tile.querySelector('.tile-copy').replaceChildren(String(i+1),frUiEl('span',{class:'shape',text:frUiShape(w)}));
+if(steps.some(x=>x!==w&&frUiShape(x)===frUiShape(w)))tile.querySelector('.tile-min').textContent=frUiMinutes(w)+' · '+frWorkoutTraits(w).at(-1).text;
+tile.addEventListener('click',()=>$('seriesDialog').close());return tile;})),
 frUiEl('p',{class:'muted'},frUiEl('small',{text:frLang('Eine Stufe gilt als geschafft, wenn du sie vollständig gefahren bist und danach als leicht oder moderat einschätzt.','A step counts as done when you rode it completely and rated it easy or moderate afterwards.')})));
 $('seriesDialog').showModal();
 }
@@ -16119,8 +16181,8 @@ frUiText($('rideCadence'),s.cadence===null?'–':String(Math.round(s.cadence)));
 const zones=hrZones(riderProfile),z=zones.length&&s.hr!==null?zoneIndex(zones,s.hr):-1,goal=cadenceGoal();
 frUiText($('rideHrLabel'),frLang('Puls','HR')+(z>=0?' · '+zones[z].code:''));
 frUiText($('rideCadenceLabel'),frLang('Kadenz','Cadence')+(goal?' · '+goal.join('–'):''));
-const nextWatts=next?(next[1]===null?frLang('frei','free'):Math.round(target(Math.min(total()-.001,s.elapsed+a.left+.001)))+' W'):frLang('Ende','End');
-frUiText($('rideNext'),nextWatts);
+const nextWatts=next&&next[1]!==null?Math.round(target(Math.min(total()-.001,s.elapsed+a.left+.001))):0;
+frUiText($('rideNext'),!next?frLang('Ende','End'):next[1]===null?frLang('frei','free'):nextWatts+(nextWatts>999?'':' W'));
 $('rideNext').parentNode.classList.toggle('soon',s.phase==='running'&&!!next&&a.left<=5);
 $('rideNext').parentNode.style.visibility=free&&!route?'hidden':'';
 $('rideTune').hidden=!!workout.type;
@@ -16187,6 +16249,7 @@ const host=$('compatNotice'),key=JSON.stringify(guide);
 host.hidden=guide.id==='ready';
 if(host.dataset.key===key)return;
 host.dataset.key=key;host.toggleAttribute('data-elsewhere',!guide.canConnect);
+frPaintDeviceHint(guide);
 frUiText($('compatTitle'),guide.title);frUiText($('compatText'),guide.text);
 $('compatSteps').hidden=!guide.steps.length;
 $('compatSteps').replaceChildren(...guide.steps.map(({title,text})=>frUiEl('li',{},frUiEl('strong',{text:title}),frUiEl('span',{text}))));
@@ -16362,7 +16425,8 @@ function frPaintRides(list){
 const host=$('historyList'),focused=host.contains(document.activeElement)?document.activeElement.dataset.historyRide:null;
 frRidesRest=list.slice();frRidesMonth='';
 host.replaceChildren();
-if(!list.length)host.append(frUiEl('p',{class:'empty-note',text:frLang('Noch keine Fahrt. Nach deinem ersten Training steht sie hier.','No rides yet. Your first one will appear here.')}));
+if(!list.length)host.append(frUiEl('p',{class:'empty-note',text:frLang('Noch keine Fahrt. Nach deinem ersten Training steht sie hier.','No rides yet. Your first one will appear here.')}),
+frUiEl('div',{class:'links'},frUiEl('button',{type:'button',text:frLang('Fahrten mitbringen','Bring your rides'),onclick:()=>goWorkspace('transfer')}),frUiEl('button',{type:'button',text:frLang('Workout wählen','Choose a workout'),onclick:()=>goWorkspace('catalog')})));
 frRidesMore(20);
 if(focused)[...host.children].find(n=>n.dataset.historyRide===focused)?.focus({preventScroll:true});
 frPaintFormTop(list);
@@ -16595,6 +16659,7 @@ frReviewSpan=span;
 if(all)frReviewAll(frPerformanceYears(digests,{now:Date.now(),today:frUiToday(),profile:frStatedProfile()}),frEnduranceHistory(digests,{now:Date.now()}));else frReviewPeriod(span,digests);
 frUiText($('reviewTitle'),frReviewName(span));
 const links=frReviewLinks(span,digests);
+if(shown.picture)links.push(frUiEl('button',{type:'button',text:frLang('Als Bild teilen','Share as a picture'),onclick:()=>void frShareReview({title:frReviewName(span),date:$('reviewDate').textContent,...shown.picture})}));
 $('reviewLinks').replaceChildren(...links);$('reviewLinks').parentElement.hidden=!links.length;
 if(!$('reviewDialog').open)$('reviewDialog').showModal();
 $('reviewBody').scrollTop=0;
@@ -16606,7 +16671,8 @@ const [from,to]=span,year=frReviewIsYear(span);
 const profileOn=day=>frPerformanceProfile(digests,{now:Math.min(Date.now(),Date.parse(plusDays(day,1)+'T00:00:00')),profile:frStatedProfile(),trendSteps:1});
 const review=frTrainingReview(digests,{from,to,today:frUiToday(),before:year?profileOn(plusDays(from,-1)):null,after:profileOn(to)});
 frUiText($('reviewDate'),frLang('Rückblick','Review')+(review?.ongoing?frLang(' bis heute',' until today'):''));
-frPaintReviewBars(review);
+const bars=frPaintReviewBars(review);
+if(review)frReviewShown.picture={bars,facts:frReviewMain(review.facts,frUiDuration(review.facts.seconds))};
 $('reviewBody').replaceChildren(...frReviewNodes(review));
 }
 function frPaintReviewBars(review){
@@ -16620,7 +16686,7 @@ months.set(key,m);
 }
 bars=[...months.values()].map(m=>({...m,intensity:m.seconds?m.share/m.seconds:null}));
 }
-frReviewBlocks(bars,review?.year?b=>[frReviewMonth(b.date),frUiDate(b.date,{month:'narrow'})]:null);
+return frReviewBlocks(bars,review?.year?b=>[frReviewMonth(b.date),frUiDate(b.date,{month:'narrow'})]:null);
 }
 function frReviewBlocks(bars,open){
 const host=$('reviewBars'),top=Math.max(1,...bars.map(b=>b.seconds));
@@ -16633,6 +16699,7 @@ const [span,name]=open(b);
 return frUiEl('button',{type:'button',disabled:!b.seconds,'aria-label':frReviewName(span)+', '+frUiDuration(b.seconds),onclick:()=>void frReviewOpen(span)},
 frUiEl('span',{class:'review-col'},block),frUiEl('span',{class:'review-name',text:name}));
 }));
+return bars.map(b=>({seconds:b.seconds,tone:frUiTone(b.intensity)||1,name:open?.(b)[1]}));
 }
 function frReviewNodes(review){
 if(!review)return [frUiEl('p',{class:'muted',text:frLang('In diesem Zeitraum gibt es keine Fahrt.','There is no ride in this period.')})];
@@ -16649,9 +16716,10 @@ frLang('Ihre Belastung ist mit der geschätzten Schwelle jener Zeit berechnet.',
 function frReviewAll(review,endurance){
 frUiText($('reviewDate'),frLang('Rückblick','Review'));
 const short=(review?.years.length??0)>7;
-frReviewBlocks(review?.years??[],y=>[frReviewYear(y.year),short?'’'+String(y.year).slice(2):String(y.year)]);
+const bars=frReviewBlocks(review?.years??[],y=>[frReviewYear(y.year),short?'’'+String(y.year).slice(2):String(y.year)]);
 if(!review){$('reviewBody').replaceChildren(...frReviewNodes(null));return;}
-const f=review.facts,facts=[[frLang('Zeit','Time'),frUiNumber(f.seconds/3600)+' h'],[frLang('Fahrten','Rides'),frUiNumber(f.rides)],[frLang('Längste Fahrt','Longest ride'),frUiDuration(f.longest.seconds)]];
+const facts=frReviewMain(review.facts,frUiNumber(review.facts.seconds/3600)+' h');
+frReviewShown.picture={bars,facts};
 const host=frUiEl('div'),title=frUiEl('h3'),tabs=frUiEl('div',{class:'kinds',role:'group','aria-label':frLang('Verlauf','Over time')}),chart=new FrChart(host,'');
 const show=(text,spec)=>()=>{frUiText(title,text);chart.spec=null;chart.show(spec());};
 const kinds=[review.history.filter(x=>x.level!==null).length>2&&{kind:'ftp',name:'FTP',show:show(frLang('FTP über die Jahre','FTP over the years'),()=>frLevelChartSpec(review.history))},
@@ -16660,6 +16728,7 @@ $('reviewBody').replaceChildren(frReviewFacts(facts),...(kinds.length?[frUiEl('s
 ...review.findings.slice(0,3).map(frInsightItem),...frReviewBests(review));
 if(kinds.length)frTrendKinds(tabs,kinds);
 }
+const frReviewMain=(f,time)=>[[frLang('Zeit','Time'),time],[frLang('Fahrten','Rides'),frUiNumber(f.rides)],[frLang('Längste Fahrt','Longest ride'),frUiDuration(f.longest.seconds)]];
 const frReviewFacts=facts=>frUiEl('dl',{class:'facts'},...facts.map(([k,v])=>frUiEl('div',{},frUiEl('dt',{text:k}),frUiEl('dd',{text:v}))));
 function frReviewBests({years,top}){
 const columns=FR_HISTORY_BESTS.filter(s=>top[s]);
@@ -16689,7 +16758,8 @@ table:{head:[frLang('Stand','As of'),'FTP',frLang('Spanne','Range')],rows:states
 };
 }
 function frReviewLinks(span,digests){
-const link=(to,label)=>frUiEl('button',{type:'button',text:label??frReviewName(to),onclick:()=>void frReviewOpen(to)});
+const near=to=>to!==FR_REVIEW_ALL&&!frReviewIsYear(to)&&to[0].slice(0,4)===span[0].slice(0,4)?frUiDate(to[0],{month:'long'}):frReviewName(to);
+const link=(to,label=frReviewName(to))=>frUiEl('button',{type:'button',text:near(to),'aria-label':label,onclick:()=>void frReviewOpen(to)});
 if(span===FR_REVIEW_ALL)return [];
 const year=span[0].slice(0,4),whole=frReviewIsYear(span);
 const [earlier,later]=whole?[frReviewYear(+year-1),frReviewYear(+year+1)]:[frReviewMonth(span[0],-1),frReviewMonth(span[0],1)];
@@ -16839,22 +16909,18 @@ $('helpOpen').onclick=()=>frHelpOpen();
 $('installOpen').onclick=()=>frHelpOpen('install');
 $('aboutOpen').onclick=()=>frHelpOpen('science');
 const FR_PICTURE={width:1080,height:1350,edge:84};
-function frRidePicture({tone,date,title,shape,facts,land}){
+function frPicture({tone,date,title,shape,facts},middle){
 const {width,height,edge}=FR_PICTURE,canvas=frUiEl('canvas',{width,height}),c=canvas.getContext('2d');
 const probe=frUiEl('span',{data:{tone},hidden:true});
 document.body.append(probe);
-const css=getComputedStyle(probe),[field,hill,ink]=['--t','--h','--i'].map(name=>css.getPropertyValue(name).trim());
-probe.remove();
+const css=getComputedStyle(probe),color=name=>css.getPropertyValue(name).trim(),field=color('--t'),ink=color('--i');
 const font=(size,weight)=>{c.font=weight+' '+size+"px 'FreeRide Sans',-apple-system,'Segoe UI',Roboto,Arial,sans-serif";c.letterSpacing=(size>60?-.045:-.012)*size+'px';};
 const write=(text,x,y,size,weight,alpha=1)=>{font(size,weight);c.globalAlpha=alpha;c.fillText(text,x,y);c.globalAlpha=1;};
 const fitted=(text,size,weight)=>{font(size,weight);return Math.min(size,Math.floor(size*(width-2*edge)/Math.max(1,c.measureText(text).width)));};
 c.fillStyle=field;c.fillRect(0,0,width,height);
-const top=frUiTop(land),rise=430,ground=300,radius=44;
-c.save();c.translate(0,height-ground-rise);c.scale(width/1000,rise/100);
-c.fillStyle=hill;c.fill(new Path2D(frUiHillPath(land,top)));c.restore();
-c.fillStyle=hill;c.fillRect(0,height-ground-1,width,ground+1);
+middle({c,color,write,ink});
+probe.remove();
 c.fillStyle=ink;
-c.beginPath();c.arc(width-radius,height-ground-frHillRest(frUiOutline(land,top),radius,width-radius,width,rise),radius,0,7);c.fill();
 write(date,edge,150,38,500,.8);
 const big=fitted(title,132,600);
 write(title,edge-6,150+big*1.12,big,600);
@@ -16867,14 +16933,42 @@ c.save();c.translate(width-edge-62,96);c.scale(2,2);
 c.fill(new Path2D('M1 27.5 31 17v10.5Z'));c.beginPath();c.arc(14.2,13.1,8.6,0,7);c.fill();c.restore();
 return canvas;
 }
+const frRidePicture=({land,...of})=>frPicture(of,({c,color,ink})=>{
+const {width,height}=FR_PICTURE,top=frUiTop(land),rise=430,ground=300,radius=44;
+c.save();c.translate(0,height-ground-rise);c.scale(width/1000,rise/100);
+c.fillStyle=color('--h');c.fill(new Path2D(frUiHillPath(land,top)));c.restore();
+c.fillStyle=color('--h');c.fillRect(0,height-ground-1,width,ground+1);
+c.fillStyle=ink;
+c.beginPath();c.arc(width-radius,height-ground-frHillRest(frUiOutline(land,top),radius,width-radius,width,rise),radius,0,7);c.fill();
+});
+const frReviewPicture=({bars,...of})=>frPicture(of,({c,color,write,ink})=>{
+const {width,height,edge}=FR_PICTURE,named=bars.some(b=>b.name),floor=height-(named?350:300),rise=500,gap=bars.length>20?5:12,wide=(width-2*edge+gap)/bars.length-gap,most=Math.max(1,...bars.map(b=>b.seconds)),radius=26;
+let last=null;
+bars.forEach((b,i)=>{
+const x=edge+i*(wide+gap),tall=Math.max(3,b.seconds/most*rise);
+c.fillStyle=color('--m'+(b.seconds?b.tone:0));c.fillRect(x,floor-tall,wide,tall);
+if(b.name){c.fillStyle=ink;c.textAlign='center';write(b.name,x+wide/2,floor+44,28,500,.7);c.textAlign='start';}
+if(b.seconds)last=[x+wide/2,floor-tall-radius];
+});
+c.fillStyle=ink;
+if(last){c.beginPath();c.arc(...last,radius,0,7);c.fill();}
+});
+const frPictureFont=async()=>{try{await document.fonts?.load("600 100px 'FreeRide Sans'");}catch{}};
 async function frShareRide({created,name,metrics,shape,tone,land}){
-try{await document.fonts?.load("600 100px 'FreeRide Sans'");}catch{}
+await frPictureFont();
 const day=dayISO(new Date(created)),number=(v,unit)=>v===null||!Number.isFinite(v)?'–':frUiNumber(v,0)+' '+unit;
 const canvas=frRidePicture({tone,land,title:name,shape,date:frUiDate(day,{day:'numeric',month:'long',year:'numeric'}),
 facts:[[frLang('Zeit','Time'),frUiDuration(metrics.duration)],[frLang('Leistung','Power'),number(metrics.power,'W')],[frLang('Belastung','Load'),number(metrics.tss,'TSS')]]});
+await frSharePicture(canvas,day);
+}
+async function frShareReview({title,date,bars,facts}){
+await frPictureFont();
+await frSharePicture(frReviewPicture({tone:0,title,date,bars,facts}),title);
+}
+async function frSharePicture(canvas,name){
 const blob=await new Promise(done=>canvas.toBlob(done,'image/png'));
 if(!blob)return;
-const file=new File([blob],'FreeRide '+day+'.png',{type:'image/png'});
+const file=new File([blob],'FreeRide '+name+'.png',{type:'image/png'});
 if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[file]})){
 try{return void await navigator.share({files:[file]});}catch(error){if(error.name==='AbortError')return;}
 }
@@ -16997,6 +17091,33 @@ closeProposal();readDraftFields();frPaintProfile();
 };
 for(const [,id] of FR_PROFILE_FIELDS)$(id).addEventListener('input',()=>{readDraftFields();frPaintProfile();});
 for(const id of ['powerModel','hrModel'])$(id).addEventListener('change',()=>{readDraftFields();frPaintProfile();});
+const FR_DEVICE_HINT_KEY='freeride-device-hint',FR_DEVICE_HINT_WAIT=5200;
+function frDeviceHintDone(){
+delete $('deviceHint').dataset.view;
+$('deviceHint').classList.remove('show');
+try{localStorage.setItem(FR_DEVICE_HINT_KEY,'seen');}catch{}
+}
+function frPaintDeviceHint({hint}=frDeviceGuide()){
+const node=$('deviceHint'),show=!!hint&&!!node.dataset.view;
+node.classList.toggle('show',show);
+if(!show)return;
+node.replaceChildren(
+frUiEl('p',{},hint+' ',frUiEl('button',{type:'button',text:frLang('Mehr dazu','Learn more'),onclick:()=>{frDeviceHintDone();frDevicesOpen();}})),
+frUiEl('button',{type:'button',class:'icon','aria-label':frLang('Schließen','Close'),onclick:frDeviceHintDone},frUiIcon('close')));
+}
+setTimeout(()=>{
+const node=$('deviceHint'),view=()=>document.body.dataset.workspace;
+let seen=true;
+try{seen=!!localStorage.getItem(FR_DEVICE_HINT_KEY);}catch{}
+if(seen||view()==='live'||!frDeviceGuide().hint)return;
+node.dataset.view=view();
+frPaintDeviceHint();
+new MutationObserver((_,watch)=>{
+if(node.dataset.view===view())return;
+if(node.dataset.view)frDeviceHintDone();
+watch.disconnect();
+}).observe(document.body,{attributes:true,attributeFilter:['data-workspace']});
+},FR_DEVICE_HINT_WAIT);
 const FR_WELCOME_KEY='freeride-welcome';
 const FR_SETUP_LEVELS=[[1.8,'Neu dabei','New to it'],[2.4,'Ich fahre regelmäßig','I ride regularly'],[3,'Ich trainiere gezielt','I train with a plan']];
 const frSetupGuess=(weight,perKg)=>Math.round(Math.min(330,Math.max(80,weight*perKg))/5)*5;
