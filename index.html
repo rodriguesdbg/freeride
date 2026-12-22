@@ -301,6 +301,7 @@ body[data-ride-controls]:not([data-ride-mini]) .app-header,body[data-workspace=l
 .week-block{display:block;position:relative;width:100%;height:max(1px,calc(var(--fill,0)*52px));background:var(--m)}
 .week-block.ridden::before{content:'';position:absolute;left:50%;bottom:100%;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--ink)}
 .week-name{font-size:.8125rem;color:var(--ink-2);text-align:left}
+.week-day>.day-sport{margin-top:-3px}
 .week-day[aria-current] .week-name{color:var(--ink);font-weight:640}
 .week-day[aria-pressed=true] .week-name{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}
 .view-back{justify-self:start;background:none;padding:0;margin-left:-8px;gap:2px;font-weight:500}
@@ -384,7 +385,9 @@ body:has(.hint.show) .view{padding-bottom:calc(var(--s8) + var(--tabs) + var(--m
 .day-block{display:block;position:relative;height:max(3px,calc(var(--fill,0)*44px));background:var(--m)}
 .day-block.ridden::before{content:'';position:absolute;left:50%;bottom:100%;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--ink)}
 .day-block.none{height:0;background:none}
+.day-num{grid-area:1/1}
 .day-block{grid-area:2/1}
+.day-text{grid-area:3/1}
 :is(.day-block,.week-block).outline{background:none;box-shadow:inset 0 0 0 1.5px var(--m)}
 .day.missed .day-text>*{color:var(--ink-3)}
 :is(.day-block,.week-block).event{background:var(--te)}
@@ -397,6 +400,9 @@ body:has(.hint.show) .view{padding-bottom:calc(var(--s8) + var(--tabs) + var(--m
 .day.drop .day-num{padding-left:0;justify-items:center;box-shadow:0 0 0 1.5px var(--ink)}
 .day.range{background:var(--surface)}
 .day.lift .day-block{opacity:.4}
+.day-sport{display:block;width:12px;height:3px;border-radius:1.5px;background:var(--ink-3)}
+.day .day-sport{grid-area:1/1;justify-self:end;align-self:center}
+.day.outside .day-sport{opacity:.45}
 .month.moving .day:disabled{opacity:.3}
 .plan-links{margin-top:var(--s3);border-top:1px solid var(--line);padding-top:var(--s3)}
 .plan-day{grid-area:1/2/span 2;position:sticky;top:var(--s5);display:grid;gap:var(--s4)}
@@ -412,8 +418,11 @@ body:has(.hint.show) .view{padding-bottom:calc(var(--s8) + var(--tabs) + var(--m
 .plan-tile .disc{position:absolute;right:14px;top:14px;width:18px;height:18px;border-radius:50%;background:var(--i)}
 .plan-day .list-row{min-height:56px}
 .plan-day .list-row select{width:auto;min-height:44px;background-color:transparent;text-align:right;padding:0 26px 0 0;background-position:right 0 center;color:var(--ink-2)}
-.inline-form{display:grid;grid-template-columns:minmax(0,1.5fr) 5.4em minmax(0,1.1fr);gap:var(--s2);padding-block:var(--s3)}
-.inline-form>button{grid-column:1/-1}
+.sport-form{margin-block:var(--s3);padding-left:var(--s4);border-left:2px solid var(--line)}
+.sport-form>.muted:empty{display:none}
+.sport-form>.muted{margin-top:var(--s3);font-size:.9375rem}
+.sport-form>[type=submit]{width:100%;margin-top:var(--s4)}
+.sport-form>.links{margin-top:var(--s2)}
 .season{display:flex;gap:3px;margin-bottom:var(--s5)}
 .season-phase{flex:var(--weeks,1) 1 0;min-width:0;font-size:.8125rem;color:var(--ink-3);padding-top:8px;border-top:2px solid var(--line);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .season-phase.now{border-color:var(--ink);color:var(--ink);font-weight:560}
@@ -1442,7 +1451,7 @@ input[type=checkbox]:checked::before{background:HighlightText}
 <div class="field-act"><button id="todayGo" class="primary" type="button"><span id="todayGoLabel"></span><span id="todayGoTime" class="num"></span></button></div>
 </div>
 <div class="today-body page">
-<div class="today-why"><p id="todayReason"></p><div id="todayLinks" class="links"></div></div>
+<div class="today-why"><p id="todayReason"></p><p id="todaySport" class="muted" hidden></p><div id="todayLinks" class="links"></div></div>
 <div id="todayWeek"></div>
 </div>
 </section>
@@ -5033,6 +5042,7 @@ if(!frPlainPlanningRecord(extra)||
 ['hours','recent','hard'].some(key=>Object.hasOwn(extra,key)&&!Number.isFinite(extra[key]))||
 ['experience','goal'].some(key=>Object.hasOwn(extra,key)&&typeof extra[key]!=='string')||
 ['until','recentOn'].some(key=>extra[key]!=null&&!frDate(extra[key]))||
+(extra.sports!=null&&!Array.isArray(extra.sports))||
 (extra.cpResult!=null&&!frPlainPlanningRecord(extra.cpResult)))throw Error('Unknown planning settings');
 planExtra={...planExtra,...extra};
 return raw;
@@ -7635,7 +7645,7 @@ for (const session of planned) {
 const at = frCourseDay(session.date) - now, week = weeks[Math.floor((frCourseDay(session.date) - first) / 7)];
 if (at < 0 || !week || at >= loads.length) continue;
 if (session.seconds > 0) add(week.planned, session);
-loads[at] += session.load; fit[at] += session.load * (session.other ? .5 : 1);
+loads[at] += session.load; fit[at] += session.load * (session.share ?? 1);
 }
 let from = 0;
 while (from < FR_COURSE_PAST && !weeks[from].ridden.rides) from++;
@@ -7675,10 +7685,11 @@ const advice = frFormQuiet(state, date)
 : level === 'fresh' || level === 'ready' ? ['Nach dem harten Training besser locker oder frei.', 'After the hard training, better easy or off.']
 : ['Besser locker oder frei.', 'Better easy or off.']);
 const past = before === null ? null : changed ? [', vor vier Wochen ' + before, ', ' + before + ' four weeks ago'] : [', wie vor vier Wochen', ', as four weeks ago'];
+const beside = state.used - state.fitness >= 2 ? [' (mit anderem Sport)', ' (including other sports)'] : ['', ''];
 return {code: 'form', priority: 70, evidence: 'model',
 when: done ? {de: 'Form morgen', en: 'Form tomorrow'} : {de: 'Form heute', en: 'Form today'}, word: words,
-text: {de: advice[0] + ' Fitness ' + fitness + (past?.[0] ?? '') + ', Ermüdung ' + Math.round(state.fatigue) + ', berechnet aus deiner Belastung.',
-en: advice[1] + ' Fitness ' + fitness + (past?.[1] ?? '') + ', fatigue ' + Math.round(state.fatigue) + ', calculated from your load.'}};
+text: {de: advice[0] + ' Fitness ' + fitness + (past?.[0] ?? '') + ', Ermüdung ' + Math.round(state.fatigue) + beside[0] + ', berechnet aus deiner Belastung.',
+en: advice[1] + ' Fitness ' + fitness + (past?.[1] ?? '') + ', fatigue ' + Math.round(state.fatigue) + beside[1] + ', calculated from your load.'}};
 }
 function frRecoveryFinding(stateOn, today) {
 const dateIn = (days) => frFormDate(today, days), first = stateOn(dateIn(1));
@@ -10802,21 +10813,9 @@ function saveExtra(extra=planExtra){
 try{frWriteCalendarStorage('freeride9-extra',JSON.stringify(extra));return true;}
 catch(e){if(!frCalendarReloadRequired)say(frLang('Planungsdaten konnten nicht gespeichert werden.','Planning settings could not be saved.'));return false;}
 }
-function dayLimit(k,availability=planExtra.availability){let d=dayInfo(k);return Math.max(0,Math.min(600,d.cap??Math.round((availability[weekday(k)]||0)*60)))}
+function dayLimit(k,availability=planExtra.availability){return Math.max(0,Math.min(600,frSports.room({...planExtra,availability},k,planExtra.sports?.length?frCoachStore.checkins():{})))}
 function isBlocked(k,availability=planExtra.availability){return ['rest','blocked','vacation'].includes(dayInfo(k).kind)||dayLimit(k,availability)===0}
-function otherLoad(k){return (dayInfo(k).other||[]).reduce((a,b)=>a+(Number(b.minutes)||0),0)}
 function kindLabel(k){return ({rest:'Ruhetag',blocked:'Nicht verfügbar',vacation:'Urlaub',limited:'Wenig Zeit',camp:'Trainingslager'})[k]||''}
-function frCalendarActivityText(activity,detail=false){
-let name=activity.sport;
-switch(name){
-case 'Laufen':case 'Core / Stabilität':case 'Yoga':case 'Krafttraining':
-case 'Schwimmen':case 'Outdoor Rad':case 'Sonstiges':name=localizedText(name);break;
-}
-if(!detail)return name+' '+activity.minutes+'m';
-const effort=activity.effort==='easy'?frLang('Locker','Easy'):
-activity.effort==='moderate'?frLang('Moderat','Moderate'):activity.effort==='hard'?frLang('Hart','Hard'):'';
-return name+' · '+activity.minutes+' min'+(effort?' · '+effort:'');
-}
 function renderCalendar(){if(frUiReady){frPaintPlan();frPaintToday();}}
 function frEditPlanDetails(status){if(frCalendarCanWrite())return true;if(status)$(status).textContent=frCalendarReloadMessage();return false;}
 function openRange(a,b){
@@ -10949,6 +10948,104 @@ covered++;
 return covered >= 0.95 * workSeconds;
 }
 if (typeof module !== 'undefined' && module.exports) module.exports = frSeriesTargetsCoverPrescription;
+const frSports = (() => {
+'use strict';
+const KINDS = Object.freeze({'Laufen': 'run', 'Schwimmen': 'swim', 'Krafttraining': 'strength', 'Yoga': 'mobility', 'Core / Stabilität': 'mobility', 'Outdoor Rad': 'ride', 'Sonstiges': 'other'});
+const NAMES = Object.freeze(Object.keys(KINDS)), EFFORTS = Object.freeze(['easy', 'moderate', 'hard']);
+const MINUTES = Object.freeze([5, 600]), MOST = 400, KEPT_DAYS = 400;
+const AWAY = Object.freeze(['blocked', 'vacation', 'camp']);
+const isDay = v => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) && Number.isFinite(Date.parse(v + 'T12:00:00Z')) && plus(v, 0) === v;
+const plus = (date, n) => new Date(Date.parse(date + 'T12:00:00Z') + n * 864e5).toISOString().slice(0, 10);
+const weekdayOf = date => (new Date(date + 'T12:00:00Z').getUTCDay() + 6) % 7;
+const kind = name => Object.hasOwn(KINDS, name) ? KINDS[name] : 'other';
+const sound = o => !!o && typeof o.sport === 'string' && o.sport.length > 0 && o.sport.length <= 80 && Number.isFinite(o.minutes) && o.minutes >= MINUTES[0] && o.minutes <= MINUTES[1] && EFFORTS.includes(o.effort);
+const plain = ({sport, minutes, effort}) => ({sport, minutes, effort});
+const isId = v => typeof v === 'string' && /^w[\da-z]{1,24}$/.test(v);
+function cleanRules(list) {
+const seen = new Set();
+return (Array.isArray(list) ? list : []).filter(r => sound(r) && isId(r.id) && !seen.has(r.id) && seen.add(r.id) && Number.isInteger(r.weekday) && r.weekday >= 0 && r.weekday <= 6 && isDay(r.from) && (r.until === undefined || isDay(r.until) && r.until >= r.from))
+.slice(0, MOST).map(r => ({id: r.id, weekday: r.weekday, ...plain(r), from: r.from, ...(r.until ? {until: r.until} : {}), ...(r.usual === true ? {usual: true} : {})}));
+}
+const cleanWithout = list => (Array.isArray(list) ? list : []).filter(isId).slice(0, MOST);
+const comes = (plan, rule, date, checkins) => !AWAY.includes(plan.days?.[date]?.kind) && checkins?.[date] !== 'ill' && !(rule.until < date) && !plan.days?.[date]?.without?.includes(rule.id);
+function rulesOn(plan, date, checkins) {
+if (!plan.sports?.length) return [];
+const weekday = weekdayOf(date);
+return plan.sports.filter(r => r.weekday === weekday && r.from <= date && comes(plan, r, date, checkins));
+}
+function on(plan, date, checkins = {}) {
+return [...(plan.days?.[date]?.other ?? []).map((o, at) => ({...plain(o), weekly: null, at})), ...rulesOn(plan, date, checkins).map(r => ({...plain(r), weekly: r.id, at: null}))];
+}
+function days(plan, from, to, checkins = {}, ridden = null) {
+const out = {...plan.days}, told = plan.sports?.some(r => r.usual) ? toldBefore(plan) : null;
+for (const rule of plan.sports ?? []) {
+const start = !rule.usual ? rule.from : kind(rule.sport) !== 'ride' ? from : ridden && ridden < rule.from ? ridden : rule.from;
+const first = start > from ? start : from, last = rule.until < to ? rule.until : to;
+for (let date = plus(first, (rule.weekday - weekdayOf(first) + 7) % 7); date <= last; date = plus(date, 7))
+if (comes(plan, rule, date, checkins) && !(date < rule.from && told(rule, date))) out[date] = {...out[date], other: [...(out[date]?.other ?? []), plain(rule)]};
+}
+return out;
+}
+function toldBefore(plan) {
+const single = new Map(), known = new Map(), at = (date, sport) => plus(date, -weekdayOf(date)) + kind(sport);
+for (const [date, day] of Object.entries(plan.days ?? {})) for (const o of day?.other ?? []) single.set(at(date, o.sport), [...(single.get(at(date, o.sport)) ?? []), weekdayOf(date)]);
+return (rule, date) => {
+const week = at(date, rule.sport), weekdays = single.get(week);
+if (!weekdays) return false;
+if (!known.has(week)) {
+const open = plan.sports.filter(r => r.usual && kind(r.sport) === kind(rule.sport) && plus(date, r.weekday - weekdayOf(date)) < r.from), found = [];
+const spare = weekdays.filter(day => {
+const i = open.findIndex(r => r.weekday === day);
+if (i >= 0) found.push(...open.splice(i, 1));
+return i < 0;
+});
+known.set(week, [...found, ...open.slice(0, spare.length)]);
+}
+return known.get(week).includes(rule);
+};
+}
+function room(plan, date, checkins = {}) {
+const cap = plan.days?.[date]?.cap;
+return Number.isFinite(cap) ? cap : usualRoom(plan, date, checkins);
+}
+function usualRoom(plan, date, checkins = {}) {
+const taken = on(plan, date, checkins).reduce((sum, o) => sum + (['ride', 'mobility'].includes(kind(o.sport)) ? 0 : o.minutes), 0);
+return Math.max(0, Math.round((Number(plan.availability?.[weekdayOf(date)]) || 0) * 60) - taken);
+}
+function withDay(plan, date, change) {
+const all = {...plan.days}, day = {...all[date]};
+change(day);
+for (const key of ['other', 'without']) if (!day[key]?.length) delete day[key];
+if (Object.keys(day).length) all[date] = day; else delete all[date];
+return {...plan, days: all};
+}
+function remove(plan, date, entry, {every = false} = {}) {
+if (!entry.weekly) return withDay(plan, date, day => { day.other = (day.other ?? []).filter((_, i) => i !== entry.at); });
+if (!every) return withDay(plan, date, day => { day.without = [...new Set([...(day.without ?? []), entry.weekly])]; });
+return {...plan, sports: plan.sports.flatMap(r => r.id !== entry.weekly ? [r] : r.from >= date ? [] : [{...r, until: plus(date, -1)}])};
+}
+function add(plan, date, entry, {every = false, usual = false} = {}) {
+if (!sound(entry)) return plan;
+if (!every) return withDay(plan, date, day => { day.other = [...(day.other ?? []), plain(entry)]; });
+const kept = (plan.sports ?? []).filter(r => !(r.until < plus(date, -KEPT_DAYS)));
+let id, n = 0;
+do id = 'w' + date.replaceAll('-', '') + (n++).toString(36); while (kept.some(r => r.id === id));
+return {...plan, sports: [...kept, {id, weekday: weekdayOf(date), ...plain(entry), from: date, ...(usual ? {usual: true} : {})}].slice(-MOST)};
+}
+function change(plan, date, old, entry, {every = false} = {}) {
+if (!sound(entry)) return plan;
+const rule = plan.sports?.find(r => r.id === old.weekly), usual = !!rule?.usual && rule.from >= date;
+let next = add(remove(plan, date, old, {every}), date, entry, {every, usual});
+if (!every || !rule) return next;
+const {id} = next.sports.at(-1);
+if (rule.until) next = {...next, sports: next.sports.map(r => r.id === id ? {...r, until: rule.until} : r)};
+for (const [day, info] of Object.entries(next.days ?? {})) if (day > date && info.without?.includes(old.weekly))
+next = withDay(next, day, d => { d.without = d.without.map(x => x === old.weekly ? id : x); });
+return next;
+}
+return Object.freeze({NAMES, EFFORTS, MINUTES, kind, clean: cleanRules, cleanWithout, on, days, room, usualRoom, add, remove, change});
+})();
+if (typeof module !== 'undefined' && module.exports) module.exports = frSports;
 var safetyLatched=false,safetyStopping=false,startingRide=false,lastWatch=performance.now(),recoverable=null;
 const FR_HIDDEN_GRACE=30000;
 let frHiddenTimer=0;
@@ -12383,7 +12480,7 @@ async function frExclusive(fn){if(frLeaseRelease||!navigator.locks?.request)retu
 const frNum=(x,min,max)=>typeof x==='number'&&Number.isFinite(x)&&x>=min&&x<=max;
 function frDate(k){return typeof k==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(k)&&Number.isFinite(Date.parse(k+'T12:00:00Z'))&&new Date(k+'T12:00:00Z').toISOString().slice(0,10)===k;}
 function frString(s,n=200){return typeof s==='string'&&s.length<=n;}
-function frCleanPlan(x){let out={days:{},weeks:{},availability:[1,1,1,1,1,2,2],hours:7,recent:4,experience:'new',hard:1,goal:'balanced',feedback:{},seriesDone:{}};if(!x||typeof x!=='object')return out;for(let [k,d] of Object.entries(x.days||{})){if(!frDate(k)||!d||typeof d!=='object')continue;let v={};if(['rest','blocked','vacation','limited','camp'].includes(d.kind))v.kind=d.kind;if(frNum(d.cap,0,600))v.cap=Math.round(d.cap);if(Array.isArray(d.other))v.other=d.other.slice(0,12).filter(o=>o&&frString(o.sport,80)&&frNum(o.minutes,5,600)&&['easy','moderate','hard'].includes(o.effort)).map(o=>({sport:o.sport,minutes:o.minutes,effort:o.effort}));out.days[k]=v;}for(let [k,v] of Object.entries(x.weeks||{}))if(frDate(k)&&['','low','medium','high','recovery'].includes(v))out.weeks[k]=v;if(Array.isArray(x.availability)&&x.availability.length===7&&x.availability.every(v=>frNum(v,0,10)))out.availability=x.availability.slice();for(let k of ['hours','recent'])if(frNum(x[k],k==='hours'?1:0,30))out[k]=x[k];if(['new','trained','advanced'].includes(x.experience))out.experience=x.experience;if([0,1,2,3].includes(x.hard))out.hard=x.hard;if(typeof x.blocks==='boolean')out.blocks=x.blocks;if(['base','balanced','ftp','vo2','durability','next'].includes(x.goal))out.goal=x.goal;for(const key of ['until','recentOn'])if(frDate(x[key]))out[key]=x[key];for(let [k,v] of Object.entries(x.feedback||{}).slice(0,10000))if(!['__proto__','constructor','prototype'].includes(k)&&/^[\w-]{1,120}$/.test(k)&&v&&['easy','moderate','hard','veryhard','failed'].includes(v.value)&&frDate(v.date)&&frString(v.workout,100))out.feedback[k]={value:v.value,date:v.date,workout:v.workout};for(let id of SERIES.flatMap(s=>s.ids))if(x.seriesDone?.[id]===true)out.seriesDone[id]=true;if(x.cpResult&&frNum(x.cpResult.cp,10,1000)&&frNum(x.cpResult.wprime,0,200000)&&frNum(x.cpResult.r2,0,1)&&Number.isFinite(Date.parse(x.cpResult.date)))out.cpResult={cp:x.cpResult.cp,wprime:x.cpResult.wprime,r2:x.cpResult.r2,date:x.cpResult.date,...(frNum(x.cpResult.rmse,0,1000)?{rmse:x.cpResult.rmse}:{}),...(Array.isArray(x.cpResult.ids)&&x.cpResult.ids.length<=12&&x.cpResult.ids.every(id=>frString(id,120))?{ids:x.cpResult.ids.slice()}:{})};return out;}
+function frCleanPlan(x){let out={days:{},weeks:{},availability:[1,1,1,1,1,2,2],hours:7,recent:4,experience:'new',hard:1,goal:'balanced',feedback:{},seriesDone:{}};if(!x||typeof x!=='object')return out;for(let [k,d] of Object.entries(x.days||{})){if(!frDate(k)||!d||typeof d!=='object')continue;let v={};if(['rest','blocked','vacation','limited','camp'].includes(d.kind))v.kind=d.kind;if(frNum(d.cap,0,600))v.cap=Math.round(d.cap);if(Array.isArray(d.other))v.other=d.other.slice(0,12).filter(o=>o&&frString(o.sport,80)&&frNum(o.minutes,5,600)&&['easy','moderate','hard'].includes(o.effort)).map(o=>({sport:o.sport,minutes:o.minutes,effort:o.effort}));const without=frSports.cleanWithout(d.without);if(without.length)v.without=without;out.days[k]=v;}for(let [k,v] of Object.entries(x.weeks||{}))if(frDate(k)&&['','low','medium','high','recovery'].includes(v))out.weeks[k]=v;if(Array.isArray(x.availability)&&x.availability.length===7&&x.availability.every(v=>frNum(v,0,10)))out.availability=x.availability.slice();for(let k of ['hours','recent'])if(frNum(x[k],k==='hours'?1:0,30))out[k]=x[k];if(['new','trained','advanced'].includes(x.experience))out.experience=x.experience;if([0,1,2,3].includes(x.hard))out.hard=x.hard;if(typeof x.blocks==='boolean')out.blocks=x.blocks;if(x.sports!==undefined)out.sports=frSports.clean(x.sports);if(['base','balanced','ftp','vo2','durability','next'].includes(x.goal))out.goal=x.goal;for(const key of ['until','recentOn'])if(frDate(x[key]))out[key]=x[key];for(let [k,v] of Object.entries(x.feedback||{}).slice(0,10000))if(!['__proto__','constructor','prototype'].includes(k)&&/^[\w-]{1,120}$/.test(k)&&v&&['easy','moderate','hard','veryhard','failed'].includes(v.value)&&frDate(v.date)&&frString(v.workout,100))out.feedback[k]={value:v.value,date:v.date,workout:v.workout};for(let id of SERIES.flatMap(s=>s.ids))if(x.seriesDone?.[id]===true)out.seriesDone[id]=true;if(x.cpResult&&frNum(x.cpResult.cp,10,1000)&&frNum(x.cpResult.wprime,0,200000)&&frNum(x.cpResult.r2,0,1)&&Number.isFinite(Date.parse(x.cpResult.date)))out.cpResult={cp:x.cpResult.cp,wprime:x.cpResult.wprime,r2:x.cpResult.r2,date:x.cpResult.date,...(frNum(x.cpResult.rmse,0,1000)?{rmse:x.cpResult.rmse}:{}),...(Array.isArray(x.cpResult.ids)&&x.cpResult.ids.length<=12&&x.cpResult.ids.every(id=>frString(id,120))?{ids:x.cpResult.ids.slice()}:{})};return out;}
 function frCleanWorkout(w){if(!validCustom(w)||!/^CUSTOM-[\w-]+$/.test(w.id)||!frString(w.name,100)||!Object.hasOwn(frColors,w.category)||!w.blocks.every(b=>Number.isInteger(b[0]))||w.duration>14400||w.duration<60)throw Error('Ungültiges eigenes Workout / invalid custom workout');let c=Array.isArray(w.cadence)?w.cadence:[];if(c.some(v=>v!==null&&(!Array.isArray(v)||v.length!==2||!frNum(v[0],50,120)||!frNum(v[1],v[0],120))))throw Error('Ungültige Kadenz / invalid cadence');let win=[],sum=0,n=0,fourth=0;for(let [d,a,b] of w.blocks)for(let i=0;i<d;i++){let v=a+(b-a)*i/d;win.push(v);sum+=v;if(win.length>30)sum-=win.shift();if(win.length===30){fourth+=(sum/30)**4;n++}}let intensity=n?(fourth/n)**.25:0;return {id:w.id,name:w.name,category:w.category,blocks:w.blocks.map(b=>b.slice()),cadence:w.blocks.map((_,i)=>c[i]||null),duration:w.duration,intensity,tss:Math.round(w.duration/3600*intensity**2*1000)/10,family:'Eigenes Workout',notes:'Individuell erstellt',variability:w.blocks.length<5?'gering':w.blocks.length<12?'mittel':'hoch',level:5};}
 const FR_ROW_KEYS=new Set(['time','elapsed','demo','power','target','hr','cadence','speed','lap','phase']);
 const FR_RIDE_KEYS=new Set(['id','name','created','date','ftp','planned','finished','demo','rows','upload','workoutId','testId','rampStopped','testRecovery','sources','testResult']);
@@ -13394,7 +13491,7 @@ for(const key of Object.keys(from))if(key.startsWith(part.id+'/'))to[key.slice(p
 if(all||!frSameValue(own,old))part.apply(own);
 }
 }
-const FR_PLAN_DEFAULTS={availability:[1,1,1,1,1,2,2],hours:7,recent:4,experience:'new',hard:1,blocks:false,goal:'balanced',until:null,recentOn:null,cpResult:null};
+const FR_PLAN_DEFAULTS={availability:[1,1,1,1,1,2,2],hours:7,recent:4,experience:'new',hard:1,blocks:false,goal:'balanced',until:null,recentOn:null,cpResult:null,sports:[]};
 const FR_SETTING_KEYS=['maxPower','cadTarget','autoPause','keepAwake','adaptOffers'];
 const frSameValue=(a,b)=>frTransferCore.stable(a)===frTransferCore.stable(b);
 function frStoredJson(key){try{return JSON.parse(localStorage.getItem(key));}catch{throw frTransferCore.fail('storage');}}
@@ -13901,7 +13998,7 @@ const frDayText=iso=>new Date(iso+'T12:00:00').toLocaleDateString(frLang('de-DE'
 const frStateGroups=[
 ['plan/calendar/','Kalender','Calendar'],['plan/day/','Verfügbarkeit','Availability'],['plan/week/','Wochenart','Week type'],
 ['plan/feedback/','Rückmeldungen','Feedback'],['plan/series/','Serienfortschritt','Series progress'],
-['plan/custom/','Eigene Workouts','Custom workouts'],['plan/set/','Planungsvorgaben','Planning preferences'],
+['plan/custom/','Eigene Workouts','Custom workouts'],['plan/set/sports','Sport jede Woche','Sport every week'],['plan/set/','Planungsvorgaben','Planning preferences'],
 ['profile/ftp','FTP','FTP'],['profile/heart','Pulswerte','Heart-rate values'],['profile/weight','Gewicht','Weight'],['profile/kit','Rad und Ausrüstung','Bicycle and equipment'],
 ['profile/height','Größe','Height'],['profile/','Profil','Profile'],['settings/maxPower','Leistungsgrenze','Power limit'],
 ['settings/','Fahrteinstellungen','Ride settings'],['app/','Sprache','Language'],
@@ -13921,7 +14018,8 @@ if(key.startsWith('plan/calendar/'))return byId.get(value)?frWorkoutName(byId.ge
 if(key.startsWith('plan/custom/'))return value.name+' · '+Math.round(value.duration/60)+' min';
 if(key.startsWith('route/'))return value.name+' · '+frRouteFacts(value);
 if(key.startsWith('plan/day/'))return [localizedText(kindLabel(value.kind)),value.cap!=null?value.cap+' min':'',
-(value.other||[]).map(o=>o.sport).join(', ')].filter(Boolean).join(' · ')||frLang('angepasst','adjusted');
+(value.other||[]).map(o=>localizedText(o.sport)).join(', ')].filter(Boolean).join(' · ')||frLang('angepasst','adjusted');
+if(key==='plan/set/sports')return value.map(o=>localizedText(o.sport)).join(', ');
 return typeof value==='boolean'?(value?frLang('an','on'):frLang('aus','off')):typeof value==='object'?frLang('angepasst','adjusted'):String(value);
 }
 function frStateLabel(key){
@@ -14512,6 +14610,18 @@ recovery: [0, 55], endurance: [56, 75], tempo: [76, 87], sweetspot: [88, 94],
 threshold: [95, 105], vo2: [106, 120], anaerobic: [121, MAX_PERCENT],
 });
 const ESTIMATED_RATE = Object.freeze({easy: 0.6, moderate: 0.9, hard: 1.25, unknown: 0.75});
+const RATES = Object.freeze({easy: ESTIMATED_RATE.easy, moderate: ESTIMATED_RATE.moderate, hard: ESTIMATED_RATE.hard});
+const SPORTS = Object.freeze({
+run: Object.freeze({rate: RATES, share: 0.5, same: true, before: true, after: true}),
+swim: Object.freeze({rate: Object.freeze({easy: 0.5, moderate: 0.8, hard: 1.1}), share: 0.25, same: true, before: false, after: false}),
+strength: Object.freeze({rate: Object.freeze({easy: 0.4, moderate: 0.6, hard: 0.9}), share: 0, same: true, before: false, after: true}),
+mobility: Object.freeze({rate: Object.freeze({easy: 0.1, moderate: 0.2, hard: 0.35}), share: 0, light: true, same: false, before: false, after: false}),
+ride: Object.freeze({rate: RATES, share: 1, same: true, before: true, after: true}),
+other: Object.freeze({rate: RATES, share: 0.5, same: true, before: true, after: true}),
+});
+const SAME_RIDE = 0.5;
+const DAY_RIDE = 45;
+const HARD_LEAST = 30;
 const FELT = 0.85;
 const DEMAND = Object.freeze({recovery: 0, easy: 1, moderate: 2, threshold: 3, high: 3});
 const cache = new WeakMap();
@@ -14667,9 +14777,17 @@ return profile;
 function estimatedLoad(minutes, effort = 'unknown') {
 return minutes * (ESTIMATED_RATE[effort] ?? ESTIMATED_RATE.unknown);
 }
+function sports(list, ridden = 0) {
+return (Array.isArray(list) ? list : []).filter(o => B.finite(o?.minutes, 1, 1440)).map(o => {
+const kind = Object.hasOwn(SPORTS, o.sport) ? o.sport : 'other', {rate, share, light = false, ...days} = SPORTS[kind], hard = o.effort === 'hard' && (kind !== 'ride' || o.minutes >= HARD_LEAST);
+return {kind, minutes: o.minutes, effort: o.effort, load: o.minutes * (rate[o.effort] ?? ESTIMATED_RATE.unknown), share, ride: kind === 'ride', whole: kind === 'ride' && o.minutes >= DAY_RIDE, light,
+same: hard && days.same, before: hard && days.before, after: hard && days.after};
+}).filter(o => !o.ride || ridden < o.minutes * SAME_RIDE);
+}
 function activity(input) {
 if (!input || !B.isDay(input.date) || !B.finite(input.minutes, 0, 1440)) return null;
-const sport = input.sport === 'other' ? 'other' : 'cycling';
+const [entered = null] = Object.hasOwn(SPORTS, input.sport ?? '') ? sports([input]) : [];
+const sport = Object.hasOwn(SPORTS, input.sport ?? '') && input.sport !== 'ride' ? 'other' : 'cycling';
 const prescribed = input.workout ? profileWorkout(input.workout) : null;
 const ridden = B.finite(input.completion, 0, 1.5) ? Math.min(1, input.completion)
 : prescribed && prescribed.minutes > 0 ? Math.min(1, input.minutes / prescribed.minutes) : null;
@@ -14686,7 +14804,7 @@ const measured = B.finite(input.load, 0, 2000);
 const effort = ['easy', 'moderate', 'hard'].includes(input.effort) ? input.effort : 'unknown';
 const load = measured ? input.load
 : prescribed && ridden !== null && sport === 'cycling' ? prescribed.load * ridden
-: estimatedLoad(input.minutes, effort);
+: entered?.load ?? estimatedLoad(input.minutes, effort);
 const intensity = B.finite(input.intensity, 0, 2) ? input.intensity
 : input.minutes > 0 ? Math.sqrt(load / (input.minutes / 60) / 100) : 0;
 let demandClass;
@@ -14696,7 +14814,7 @@ const ride = {zoneSeconds, abilitySeconds, intensity, seconds: input.minutes * 6
 const sprints = prescribed?.brief && zoneSeconds[5] + zoneSeconds[6] <= prescribed.workSeconds + BRIEF.more * prescribed.efforts.length;
 demandClass = sprints ? besideSprints(ride) : classify(ride);
 }
-else if (sport === 'other') demandClass = effort === 'hard' ? 'threshold' : effort === 'moderate' ? 'moderate' : 'easy';
+else if (entered) demandClass = entered.light ? 'recovery' : entered.after ? 'threshold' : effort === 'easy' || effort === 'unknown' ? 'easy' : 'moderate';
 else demandClass = intensity >= 0.88 && input.minutes >= 30 ? 'threshold'
 : intensity >= 0.78 && input.minutes >= 40 ? 'moderate'
 : input.minutes >= LONG_SECONDS / 60 ? 'moderate' : intensity <= 0.56 && input.minutes <= 75 ? 'recovery' : 'easy';
@@ -14706,6 +14824,8 @@ id: typeof input.id === 'string' ? input.id : null,
 date: input.date,
 minutes: input.minutes,
 sport,
+share: entered?.share ?? 1,
+light: !!entered?.light,
 load,
 loadKnown: measured,
 intensity,
@@ -14731,8 +14851,8 @@ vo2: zoneSeconds[4], anaerobic: zoneSeconds[5] + zoneSeconds[6],
 };
 }
 return Object.freeze({
-ABILITY_BANDS, ESTIMATED_RATE, LONG_SECONDS,
-zoneOf, timeLimit, profileBlocks, profileWorkout, classify, demandOf, estimatedLoad, activity,
+ABILITY_BANDS, ESTIMATED_RATE, SPORTS, LONG_SECONDS,
+zoneOf, timeLimit, profileBlocks, profileWorkout, classify, demandOf, estimatedLoad, sports, activity,
 });
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = FR_ENGINE_LOAD;
@@ -14775,24 +14895,25 @@ rows.push({...item, day});
 return rows.sort(B.by(x => x.day, x => x.id ?? ''));
 }
 function emptyDay() {
-return {load: 0, fitnessLoad: 0, assumed: 0, silent: false, idle: false, minutes: 0, cyclingMinutes: 0, key: false, demand: 0, sessions: 0,
+return {load: 0, fitnessLoad: 0, riding: 0, assumed: 0, silent: false, idle: false, minutes: 0, cyclingMinutes: 0, key: false, demand: 0, sessions: 0,
 known: true, long: false};
 }
-const CROSS_TRAINING_FITNESS = 0.5;
+const isRide = row => row.sport !== 'other';
 function dailySeries(rows, first, today) {
 const days = Array.from({length: today - first + 1}, emptyDay);
 for (const row of rows) {
 if (row.day < first) continue;
 const day = days[row.day - first];
 day.load += row.load;
-day.fitnessLoad += row.load * (row.sport === 'other' ? CROSS_TRAINING_FITNESS : 1);
+day.fitnessLoad += row.load * (row.share ?? 1);
+if (isRide(row)) day.riding += row.load, day.cyclingMinutes += row.minutes;
+if (row.light) continue;
 day.minutes += row.minutes;
-if (row.sport !== 'other') day.cyclingMinutes += row.minutes;
 day.sessions++;
 day.demand = Math.max(day.demand, row.demand ?? 1);
 if (KEY_CLASSES.includes(row.demandClass) || row.test || row.race) day.key = true;
 if (row.minutes >= 150) day.long = true;
-if (row.loadKnown === false) day.known = false;
+if (row.loadKnown === false && isRide(row)) day.known = false;
 }
 return days;
 }
@@ -14827,25 +14948,28 @@ function stated({dates, checkins = {}, today, availability = null}) {
 const now = B.dayNumber(today), days = dates.map(B.dayNumber).filter(d => d < now);
 return days.length ? statedShare(now - Math.min(...days) - B.sum(silences(days, checkins, now, [], availability).silent.map(([from, to]) => to - from + 1))) : 1;
 }
-function run(model, days, seed) {
+function run(model, days, {fitness, used}) {
 const kf = decay(model.fitnessDays), ka = decay(model.fatigueDays);
-let fitness = seed, fatigue = seed;
-const fitnessSeries = [], fatigueSeries = [];
+let fatigue = used;
+const fitnessSeries = [], usedSeries = [], fatigueSeries = [];
 for (const day of days) {
 fitnessSeries.push(fitness);
+usedSeries.push(used);
 fatigueSeries.push(fatigue);
 fitness += (day.fitnessLoad + day.assumed - fitness) * kf;
-fatigue += (day.load + day.assumed - fatigue) * ka;
+const load = day.load + day.assumed;
+used += (load - used) * kf;
+fatigue += (load - fatigue) * ka;
 }
-return {fitness, fatigue, fitnessSeries, fatigueSeries};
+return {fitness, used, fatigue, fitnessSeries, usedSeries, fatigueSeries};
 }
-const ratio = (fitness, fatigue) => (fitness - fatigue) / Math.max(fitness, MIN_FITNESS);
+const ratio = (used, fatigue) => (used - fatigue) / Math.max(used, MIN_FITNESS);
 const rating = row => row.test || row.race ? undefined : row.feedback;
 function toleranceFrom(rows, checkins, first, central, today) {
 let positive = 0, negative = 0, evidence = 0;
 const at = day => {
 const i = day - first;
-return i >= 0 && i < central.fitnessSeries.length ? ratio(central.fitnessSeries[i], central.fatigueSeries[i]) : null;
+return i >= 0 && i < central.usedSeries.length ? ratio(central.usedSeries[i], central.fatigueSeries[i]) : null;
 };
 for (const row of rows) {
 const age = today - row.day;
@@ -14954,25 +15078,33 @@ if (hardYesterday) drivers.push('hardYesterday');
 else if (hardLast3 >= 2) drivers.push('hardDaysClustered');
 return {level, canHard, uncertain, drivers, checkin: checkin ?? null};
 }
+const OTHER_WEEKS = 6;
+function otherLoads(rows) {
+const told = new Map();
+for (const row of rows) if (!isRide(row)) told.set(row.day, (told.get(row.day) ?? 0) + row.load);
+return day => told.get(day) ?? 0;
+}
 function compute(input) {
 const today = B.dayNumber(input.today);
-const rows = normalise(input.activities ?? [], today);
+const rows = normalise(input.activities ?? [], today), rides = rows.filter(isRide), others = otherLoads(rows);
 const checkins = input.checkins && typeof input.checkins === 'object' ? input.checkins : {};
-const ridden = rows.map(r => r.day), skips = [...new Set((input.skipped ?? []).filter(B.isDay).map(B.dayNumber))].filter(d => d < today && !ridden.includes(d)).sort((a, b) => a - b);
-const quietly = silences(ridden, checkins, today, skips, input.athlete?.availability), started = rows.length > 0 || quietly.idle.length > 0;
-const begin = Math.min(rows[0]?.day ?? today, quietly.idle[0]?.[0] ?? today), first = Math.max(today - WINDOW_DAYS, begin);
+const ridden = rides.map(r => r.day), active = rows.filter(r => !r.light).map(r => r.day);
+const skips = [...new Set((input.skipped ?? []).filter(B.isDay).map(B.dayNumber))].filter(d => d < today && !active.includes(d)).sort((a, b) => a - b);
+const quietly = silences(ridden, checkins, today, skips, input.athlete?.availability), started = rides.length > 0 || quietly.idle.length > 0;
+const begin = Math.min(ridden[0] ?? today, quietly.idle[0]?.[0] ?? today), first = Math.max(today - WINDOW_DAYS, Math.min(begin, rows[0]?.day ?? today));
 const all = dailySeries(rows, first, today);
 const past = all.slice(0, -1);
 const done = all[all.length - 1];
 const assumed = statedLoad(input.athlete), mark = (spans, what) => { for (const [from, to] of spans) for (let day = Math.max(from, first); day <= to; day++) Object.assign(past[day - first], what); };
-mark(quietly.silent, {silent: true, assumed});
+mark([[first, begin - 1], ...quietly.silent], {silent: true, assumed});
 mark(quietly.idle, {idle: true});
 const silent = day => !!past[day - first]?.silent;
 const historyDays = past.filter(d => !d.silent && !d.idle).length, share = statedShare(historyDays);
-const seed = share === 1 ? assumed : share * assumed + (1 - share) * B.mean(past.slice(0, 28).map(d => d.fitnessLoad + d.assumed));
-const runs = MODELS.map(model => ({model, ...run(model, past, seed)}));
+const seed = load => share === 1 ? assumed : share * assumed + (1 - share) * B.mean(past.slice(0, 28).map(d => d[load] + d.assumed));
+const riding = seed('riding'), usedOther = B.sum(Array.from({length: 28}, (_, i) => others(first - 1 - i))) / 28;
+const runs = MODELS.map(model => ({model, ...run(model, past, {fitness: seed('fitnessLoad'), used: riding + usedOther})}));
 const central = runs[0];
-const ratios = runs.map(r => ratio(r.fitness, r.fatigue));
+const ratios = runs.map(r => ratio(r.used, r.fatigue));
 const formRatio = ratios[0];
 const last = n => past.slice(Math.max(0, past.length - n));
 const last7 = last(7), last3 = last(3), last28 = last(28);
@@ -15002,7 +15134,7 @@ const illDays = Object.keys(checkins).filter(d => B.isDay(d) && checkins[d] === 
 let illLength = illDays.length ? 1 : 0;
 for (let i = 1; i < illDays.length && illDays[i - 1] - illDays[i] <= 2; i++) illLength += illDays[i - 1] - illDays[i];
 const illness = illDays.length ? {daysSince: today - illDays[0], length: illLength} : null;
-const eased = quietFrom(started && begin < (rows[0]?.day ?? today) ? [begin - 1, ...ridden] : ridden, illness, today, silent), quiet = eased && eased.until >= B.isoDay(B.mondayOf(today)) ? eased : null;
+const eased = quietFrom(started && begin < (ridden[0] ?? today) ? [begin - 1, ...active] : active, illness, today, silent), quiet = eased && eased.until >= B.isoDay(B.mondayOf(today)) ? eased : null;
 const readiness = readinessFrom({
 formRatio, bandLow: Math.min(...ratios), tolerance: tolerance.value, checkin, recentStruggle,
 gapDays: started ? gapDays : 0, quiet: !!quiet && quiet.until >= input.today, hardYesterday: !!past.at(-1)?.key, hardLast3, block: !!input.block && wearyDay < B.mondayOf(today), hardRun, ease: input.ease ?? 0,
@@ -15022,7 +15154,7 @@ if (age <= 28) slot.sessions28++;
 if (slot.daysSince === null || age < slot.daysSince) slot.daysSince = age;
 }
 }
-const long = rows.filter(r => r.sport !== 'other' && r.day >= today - 42).map(r => r.minutes);
+const long = rides.filter(r => r.day >= today - 42).map(r => r.minutes);
 const standIn = share ? Array(2).fill(statedLong(input.athlete) * Math.min(1, share / STATED.whole)) : [];
 const longRides = [...long, ...standIn].sort((a, b) => b - a).slice(0, 2);
 const monday = B.mondayOf(today);
@@ -15030,7 +15162,7 @@ const weeks = [];
 for (let start = monday - 168; start < monday; start += 7) {
 if (start < first) continue;
 const slice = all.slice(start - first, start - first + 7);
-weeks.push({start: B.isoDay(start), load: B.sum(slice.map(d => d.load + d.assumed)), minutes: B.sum(slice.map(d => d.cyclingMinutes)),
+weeks.push({start: B.isoDay(start), load: B.sum(slice.map(d => d.riding + d.assumed)), minutes: B.sum(slice.map(d => d.cyclingMinutes)),
 keyDays: slice.filter(d => d.key).length, sessions: B.sum(slice.map(d => d.sessions))});
 }
 let memory = [];
@@ -15038,8 +15170,11 @@ for (const week of weeks) {
 week.before = memory.length ? usualOf(memory) : week.load;
 memory = remember(memory, week.load, !!input.meant?.has(week.start));
 }
-const shownLoad = weeks.length >= 3 ? usualOf(memory) : central.fitness * 7;
-const usual = share * central.fitness * 7 + (1 - share) * shownLoad;
+const daily = past.reduce((mean, d) => mean + (d.riding + d.assumed - mean) * decay(MODELS[0].fitnessDays), riding);
+const shownLoad = weeks.length >= 3 ? usualOf(memory) : daily * 7;
+const usual = share * daily * 7 + (1 - share) * shownLoad;
+const otherWeek = start => B.sum(Array.from({length: Math.min(7, today - start)}, (_, i) => others(start + i)));
+const lately = Array.from({length: OTHER_WEEKS}, (_, i) => otherWeek(monday - 7 * (OTHER_WEEKS - i)));
 const current = all.slice(Math.max(0, monday - first));
 const knownShare = last28.length ? last28.filter(d => d.known).length / last28.length : 0;
 const confidence = historyDays >= 42 && knownShare >= 0.9 ? 'high' : historyDays >= 21 && knownShare >= 0.7 ? 'medium' : 'low';
@@ -15048,10 +15183,11 @@ return {
 schema: B.SCHEMA,
 today: input.today,
 fitness: central.fitness,
+used: central.used,
 fatigue: central.fatigue,
-form: central.fitness - central.fatigue,
+form: central.used - central.fatigue,
 formRatio,
-weekForm: B.mean(central.fitnessSeries.slice(-7).map((f, i) => ratio(f, central.fatigueSeries.slice(-7)[i]))) ?? 0,
+weekForm: B.mean(central.usedSeries.slice(-7).map((f, i) => ratio(f, central.fatigueSeries.slice(-7)[i]))) ?? 0,
 band: {
 fitness: [Math.min(...runs.map(r => r.fitness)), Math.max(...runs.map(r => r.fitness))],
 fatigue: [Math.min(...runs.map(r => r.fatigue)), Math.max(...runs.map(r => r.fatigue))],
@@ -15062,6 +15198,7 @@ ramp28: past.length >= 28 ? central.fitness - central.fitnessSeries[past.length 
 acute7,
 chronic7: central.fitness * 7,
 usual,
+other: {weeks: lately, week: otherWeek(monday)},
 response: responseFrom(rows, checkins, today),
 monotony: sd7 > 0 ? mean7 / sd7 : null,
 key: {last7: last7.filter(d => d.key).length, last3: hardLast3, daysSince: daysSinceKey, yesterday: !!past.at(-1)?.key, run: hardRun},
@@ -15077,7 +15214,7 @@ easedUntil: eased?.until ?? null,
 weary: wearyDay > -Infinity ? B.isoDay(wearyDay) : null,
 abilities,
 weeks: weeks.slice(-16),
-week: {start: B.isoDay(monday), load: B.sum(current.map(d => d.load)), minutes: B.sum(current.map(d => d.cyclingMinutes)),
+week: {start: B.isoDay(monday), load: B.sum(current.map(d => d.riding)), minutes: B.sum(current.map(d => d.cyclingMinutes)),
 keyDays: current.filter(d => d.key).length, sessions: B.sum(current.map(d => d.sessions))},
 doneToday: {load: done.load, fitnessLoad: done.fitnessLoad, minutes: done.minutes, key: done.key, sessions: done.sessions},
 coverage: {historyDays, knownShare, stated: share, idle: last28.filter(d => d.idle).length, feedback: tolerance.evidence, confidence},
@@ -15088,24 +15225,25 @@ fatigue: central.fatigueSeries.slice(seriesStart),
 load: past.slice(seriesStart).map(d => d.load),
 },
 models: runs.map(r => ({id: r.model.id, fitnessDays: r.model.fitnessDays, fatigueDays: r.model.fatigueDays,
-fitness: r.fitness, fatigue: r.fatigue})),
+fitness: r.fitness, used: r.used, fatigue: r.fatigue})),
 };
 }
 function project(state, loads, fitnessLoads = loads) {
 const result = [];
-const models = state.models.map(m => ({...m}));
+const models = state.models.map(m => ({...m, used: m.used ?? m.fitness}));
 for (let i = 0; i < loads.length; i++) {
 for (const m of models) {
 m.fitness += (fitnessLoads[i] - m.fitness) * decay(m.fitnessDays);
+m.used += (loads[i] - m.used) * decay(m.fitnessDays);
 m.fatigue += (loads[i] - m.fatigue) * decay(m.fatigueDays);
 }
-const ratios = models.map(m => ratio(m.fitness, m.fatigue));
-result.push({fitness: models[0].fitness, fatigue: models[0].fatigue, form: models[0].fitness - models[0].fatigue,
+const ratios = models.map(m => ratio(m.used, m.fatigue));
+result.push({fitness: models[0].fitness, fatigue: models[0].fatigue, form: models[0].used - models[0].fatigue,
 formRatio: ratios[0], formRatioLow: Math.min(...ratios), formRatioHigh: Math.max(...ratios)});
 }
 return result;
 }
-return Object.freeze({MODELS, FORM, HABIT, HARD_RUN, endsBlock, needsRest, blockOver, MIN_FITNESS, CHECKINS, compute, stated, project, ratio, USUAL, eventWeeks, usualOf, remember});
+return Object.freeze({MODELS, FORM, HABIT, HARD_RUN, endsBlock, needsRest, blockOver, MIN_FITNESS, CHECKINS, compute, stated, project, ratio, USUAL, OTHER_WEEKS, eventWeeks, usualOf, remember});
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = FR_ENGINE_STATE;
 const FR_ENGINE_PROGRESSION = (() => {
@@ -15355,6 +15493,7 @@ const FR_ENGINE_SEASON = (() => {
 'use strict';
 const NODE = typeof module !== 'undefined' && module.exports;
 const B = NODE ? require('./11-engine-1-base.js') : FR_ENGINE_BASE;
+const L = NODE ? require('./11-engine-2-load.js') : FR_ENGINE_LOAD;
 const S = NODE ? require('./11-engine-3-state.js') : FR_ENGINE_STATE;
 const C = NODE ? require('./11-engine-5-camp.js') : FR_ENGINE_CAMP;
 const EASY_RATE = 0.62;
@@ -15444,9 +15583,9 @@ const LIMITER = Object.freeze({vo2: 'vo2', threshold: 'threshold', endurance: 's
 function dayCap(athlete, days, day) {
 const info = days?.[B.isoDay(day)];
 if (info?.blocked) return 0;
-const base = B.finite(info?.cap, 0, 1440) ? info.cap : athlete.availability[B.weekdayOf(day)] ?? 0;
-const other = Array.isArray(info?.other) ? B.sum(info.other.map(o => B.finite(o?.minutes, 0, 1440) ? o.minutes : 0)) : 0;
-return B.clamp(Math.floor(base - other), 0, 360);
+const sports = L.sports(info?.other), minutes = of => B.sum(sports.filter(of).map(o => o.minutes));
+const base = B.finite(info?.cap, 0, 1440) ? info.cap : (athlete.availability[B.weekdayOf(day)] ?? 0) - minutes(o => !o.ride && !o.light);
+return B.clamp(Math.floor(Math.max(base, minutes(o => o.whole))), 0, 360);
 }
 const raceRate = minutes => B.clamp(1.5 - 0.46 * Math.log(minutes / 60), 0.8, 1.5);
 const habitOf = ([longest, next = 0], experience) => Math.max(45, longest === undefined ? S.HABIT[experience] : Math.min(longest, HABIT_ONCE * Math.max(next, S.HABIT[experience])));
@@ -15792,6 +15931,7 @@ const GENTLE_RATE = 0.36, GENTLE_RIDE = 45;
 const GENTLE_WEEK = 75;
 const PRIORITY = Object.freeze([1, 0.75, 0.55]);
 const SPREAD = Object.freeze({afterKey: 25, afterLong: 30, rest: 8, ride: 12, days: 3, saved: 20, ease: 10, most: 90, row: 6, over: 15});
+const OTHER_COSTS = 0.5;
 const AFTER_LONG = 0.12;
 const BLOCK = Object.freeze({value: 0.75, tight: 0.06, easy: 90, share: 0.75, after: 40, one: 1.15, least: 50});
 const FRESHNESS_NEED = Object.freeze({vo2: 1.4, anaerobic: 1.4, overunder: 1.1, threshold: 1, sweetspot: 0.7, tempo: 0.4});
@@ -15862,11 +16002,11 @@ status.set(d.date, d.done ? 'done' : raceOn(d.day) ? 'race' : d.fixed.length ? '
 : d.cap < MIN_EASY - 5 ? 'closed' : 'open');
 }
 const doneLoad = B.sum(days.map(d => d.done?.load ?? 0)), doneMinutes = B.sum(days.map(d => raceOn(d.day) ? 0 : d.done?.minutes ?? 0));
-const otherLoad = B.sum(ahead.map(d => d.otherLoad ?? 0));
-const fixedLoad = B.sum(ahead.map(d => B.sum(d.fixed.map(f => f.load)))), fixedMinutes = B.sum(ahead.map(d => B.sum(d.fixed.map(f => f.minutes))));
+const standing = key => B.sum(ahead.map(d => B.sum(d.fixed.map(f => f[key])) + d.other.riding[key])), fixedLoad = standing('load'), fixedMinutes = standing('minutes');
 const capLeft = B.sum(ahead.filter(d => status.get(d.date) === 'open').map(d => d.cap));
+const otherMore = Math.max(0, load.otherDone + B.sum(ahead.map(d => d.other.load - d.other.riding.load)) - B.mean(load.otherWeeks));
 const raceLoad = B.sum(races.filter(r => !r.main && r.day <= days[6].day && ahead.some(d => d.day === r.day && !d.done)).map(r => r.load));
-let budget = Math.max(0, week.load - doneLoad - fixedLoad - raceLoad - otherLoad * 0.5);
+let budget = Math.max(0, week.load - doneLoad - fixedLoad - raceLoad - otherMore * OTHER_COSTS);
 const openLeft = ahead.filter(d => status.get(d.date) === 'open').length;
 const openInWeek = days.filter(d => d.fullCap >= 30).length;
 const trainingDays = Math.max(1, Math.min(openInWeek, 7 - (athlete.experience === 'new' ? 2 : 1)));
@@ -15888,7 +16028,7 @@ const reached = budget < 20;
 if (reached && load.readiness.level !== 'ill' && !S.needsRest(load.readiness)) budget = Math.max(budget, Math.floor(openLeft / 3) * 20);
 const minutesLeft = Math.max(0, Math.min(week.minutesCap - doneMinutes - fixedMinutes, capLeft));
 const keys = week.keys.slice();
-const intensive = new Set(days.filter(d => d.otherHard).map(d => d.day));
+const intensive = new Set(days.filter(d => d.other.before && d.other.after).map(d => d.day)), sore = new Set(days.filter(d => d.other.after).map(d => d.day));
 let brisk = week.keys.includes('tempo');
 const settle = (day, hard, abilities) => {
 const hit = keys.findIndex(k => abilities.includes(k));
@@ -15912,7 +16052,7 @@ const tiredToday = strainedToday && !onlyStruggle, restToday = tiredToday && loa
 const tests = days.filter(d => d.fixed.some(f => f.test && f.key)).map(d => d.day);
 const lastKey = load.lastKeyAge === null || load.lastKeyAge === undefined ? null : today - load.lastKeyAge;
 const hardRun = (day, more) => {
-const hard = x => intensive.has(x) || more.includes(x);
+const hard = x => intensive.has(x) || sore.has(x) || more.includes(x);
 let from = day, to = day;
 while (hard(from - 1)) from--;
 while (hard(to + 1)) to++;
@@ -15921,9 +16061,9 @@ return to - from + 1;
 const canKey = d => {
 if (status.get(d.date) !== 'open' || d.cap < MIN_KEY_CAP || ill || d.day <= quietUntil) return false;
 if (d.day === today && strainedToday) return false;
-if (d.otherHard || tests.includes(d.day + 1) || tests.includes(d.day + 2)) return false;
+if (d.other.same || tests.includes(d.day + 1) || tests.includes(d.day + 2)) return false;
 if (afterCamp(d) || beforeCamp(d, 1) || (camp || campDay(d.day)) && !campDay(d.day)?.key) return false;
-if (block ? hardRun(d.day, []) > S.HARD_RUN : intensive.has(d.day - 1) || intensive.has(d.day + 1)) return false;
+if (block ? hardRun(d.day, []) > S.HARD_RUN : intensive.has(d.day - 1) || sore.has(d.day - 1) || intensive.has(d.day + 1)) return false;
 if (week.rest && lastKey !== null && d.day - lastKey <= week.rest) return false;
 return !beforeRace(d) && !recovering(d);
 };
@@ -16097,7 +16237,7 @@ const extendable = sessions.slice();
 if (mode === 'build' && !block && !camp && !brisk && entries.get(long?.day)?.ability !== 'durability' && athlete.maxHard > 0 && week.keys.length <= BRISK_KEYS && load.tolerance >= BRISK_TOLERANCE) {
 const near = d => [d.day - 1, d.day + 1].filter(x => used.has(x) || intensive.has(x)).length;
 const day = free.filter(d => entries.get(d.day)?.role === 'endurance' && entries.get(d.day).minutes >= BRISK_RIDE[0] && d.day > quietUntil && !afterCamp(d) && !beforeCamp(d) && !(long && d.cap > long.cap) &&
-!(d.day === today && strainedToday) && !d.otherHard && !(toRace(d) <= 3) && !recovering(d)).sort(B.by(near, d => -entries.get(d.day).minutes, d => d.day))[0];
+!(d.day === today && strainedToday) && !d.other.same && !(toRace(d) <= 3) && !recovering(d)).sort(B.by(near, d => -entries.get(d.day).minutes, d => d.day))[0];
 const ride = day && entries.get(day.day), pick = ride && briskWorkout(ride.minutes, day);
 if (pick) {
 entries.set(day.day, {role: 'tempo', ability: 'tempo', minutes: pick.minutes, load: pick.load, entry: pick});
@@ -16123,7 +16263,7 @@ timeLeft -= easy;
 }
 return {entries, unspent: loadLeft, sessions};
 }
-function loadOn(d, entry) { return (entry?.load ?? 0) + B.sum(d.fixed.map(f => f.load)) + (d.done?.load ?? raceOn(d.day)?.load ?? 0) + (d.otherLoad ?? 0); }
+function loadOn(d, entry) { return (entry?.load ?? 0) + B.sum(d.fixed.map(f => f.load)) + (d.done?.load ?? raceOn(d.day)?.load ?? 0) + d.other.load; }
 function morning(entries, day, more) {
 let {fitness, fatigue} = load.models[0];
 for (const d of ahead) if (d.day < day) {
@@ -16184,6 +16324,7 @@ if (entry.role === 'key' || entry.role === 'tempo') return saved.find(s => s.abi
 const more = entry.role === 'long' ? Math.max(entry.minutes, Math.min(entry.minutes + 15, Z.stretch(habit))) : entry.minutes + 15;
 return saved.find(s => s.ability === entry.ability && s.minutes <= more && s.minutes >= entry.minutes - 15 && (!entry.entry || Math.abs(s.level - entry.entry.level) <= 0.8 && !P.tooHigh(s, levels))) ?? null;
 };
+const beside = d => d.other.load ? {other: d.other} : {};
 const known = [], note = (id, day) => {
 const e = index.byId.get(id);
 if (e) known.push({day, ability: e.ability, turn: e.turn, easy: !(e.ability in TURN_KEY.kinds)});
@@ -16219,16 +16360,19 @@ continue;
 }
 const state = status.get(d.date), entry = plan.entries.get(d.day), why = notes.get(d.date);
 if (state === 'done' || state === 'fixed' || state === 'race') {
+const free = d.fixed.every(f => f.outdoor);
+if (state === 'fixed' && free) why.push(B.reason('outdoorRide'));
 out.push({date: d.date, status: state, role: state === 'race' ? 'race' : null, minutes: state === 'done' ? d.done.minutes : B.sum(d.fixed.map(f => f.minutes)),
-load: state === 'done' ? d.done.load : B.sum(d.fixed.map(f => f.load)) + (state === 'race' ? raceOn(d.day).load : 0), key: state === 'race' || !!d.done?.key || d.fixed.some(f => f.key), workoutId: null, reasons: why, ...(longDays.includes(d.day) ? {long: true} : {}), ...(state === 'race' ? {free: !d.fixed.length} : {})});
+load: state === 'done' ? d.done.load : B.sum(d.fixed.map(f => f.load)) + (state === 'race' ? raceOn(d.day).load : 0), key: state === 'race' || !!d.done?.key || d.fixed.some(f => f.key), workoutId: null, reasons: why, ...(longDays.includes(d.day) ? {long: true} : {}), ...(state === 'race' || state === 'fixed' && free ? {free} : {}), ...beside(d)});
 continue;
 }
 if (!entry) {
 if (ill && d.day <= today + 1) why.push(B.reason('restIll'));
+else if (d.other.trains && !(d.day === today && tiredToday)) why.push(B.reason('otherSport'));
 else if (state === 'closed') why.push(B.reason(d.fullCap > 0 && d.day === today ? 'noTimeToday' : 'dayClosed'));
 else if (d.day === today && tiredToday) why.push(B.reason('restStrained'));
 else why.push(B.reason(reached ? 'weekLoadReached' : 'restDay'));
-out.push({date: d.date, status: 'rest', role: 'rest', minutes: 0, load: 0, workoutId: null, reasons: why});
+out.push({date: d.date, status: 'rest', role: 'rest', minutes: 0, load: 0, workoutId: null, reasons: why, ...beside(d)});
 continue;
 }
 let pick = entry.entry ?? null;
@@ -16248,7 +16392,7 @@ pick ??= P.selectEasy(index, {ability: 'recovery', ...slot});
 }
 if (!pick) {
 why.push(B.reason('noFittingWorkout'));
-out.push({date: d.date, status: 'rest', role: 'rest', minutes: 0, load: 0, workoutId: null, reasons: why});
+out.push({date: d.date, status: 'rest', role: 'rest', minutes: 0, load: 0, workoutId: null, reasons: why, ...beside(d)});
 continue;
 }
 recentNow.set(X.baseId(pick.id), 0);
@@ -16278,7 +16422,7 @@ if (pick.fitted) why.push(B.reason(pick.fitted > 100 ? 'fitsHarder' : 'fitsEasie
 if (pick.turn) why.push(B.reason(pick.turn === 'low' && week.aim === 'climbing' ? 'cadenceClimb' : TURN_REASON[pick.turn]));
 if (pick.easyMinutes) why.push(B.reason('easyAdded'));
 out.push({date: d.date, status: 'planned', role: entry.role, ability: pick.ability, minutes: pick.minutes, load: pick.load,
-level: pick.level, key: entry.role === 'key', workoutId: pick.id, reasons: why});
+level: pick.level, key: entry.role === 'key', workoutId: pick.id, reasons: why, ...beside(d)});
 }
 const planned = out.filter(e => e.status === 'planned');
 const missing = keys.length - planned.filter(e => e.key).length;
@@ -16369,6 +16513,8 @@ dayClosed: ['An diesem Tag ist keine Trainingszeit eingeplant.', 'No training ti
 restStrained: ['Heute Pause, damit du die nächste Schwerpunkteinheit erholt fahren kannst.', 'Rest today so that you can ride the next key session recovered.'],
 weekLoadReached: ['Mehr Training braucht diese Woche nicht.', 'This week needs no more training.'],
 restDay: ['Ruhetag: In der Pause verarbeitest du das Training.', 'Rest day: recovery lets the training sink in.'],
+otherSport: ['Das Rad hat Pause, dein anderer Sport zählt als Training.', 'No riding, your other sport counts as training.'],
+outdoorRide: ['Deine Fahrt draußen zählt voll als Training.', 'Your outdoor ride counts in full as training.'],
 noFittingWorkout: ['Für das Zeitfenster gibt es keine passende Einheit.', 'No workout fits the available time.'],
 keySession: ['Schwerpunkt der Woche: {a}.', 'Key session of the week: {a}.'],
 taperKey: ['Kurz und intensiv: Die Intensität bleibt, der Umfang sinkt.', 'Short and intense: intensity stays, volume drops.'],
@@ -16405,6 +16551,8 @@ savedTooLong: ['Die geplante Einheit ist länger als deine Zeit heute.', 'The pl
 savedTooHard: ['Für die geplante harte Einheit bist du heute zu ermüdet.', 'You are too tired today for the planned hard session.'],
 savedAboveLevel: ['Zuletzt fiel dir {a} sehr schwer. Eine leichtere Einheit passt heute besser.', 'Your last {a} session was very hard. An easier one suits today better.'],
 savedNearKey: ['Direkt neben einem intensiven Tag passt die geplante harte Einheit heute nicht.', 'The planned hard session does not fit right next to another hard day.'],
+savedNearSport: ['Neben deinem harten anderen Sport passt die geplante harte Einheit nicht.', 'The planned hard session does not fit right next to your other hard sport.'],
+savedBesideRide: ['Für heute hast du schon eine Fahrt draußen eingetragen.', 'You have already entered an outdoor ride for today.'],
 savedAfterBreak: ['Nach Krankheit oder Pause ist die geplante harte Einheit noch zu früh.', 'It is too early for the planned hard session after illness or a break.'],
 rideDone: ['Heute schon gefahren. Der Rest des Tages dient der Erholung.', 'You already rode today. The rest of the day is for recovery.'],
 eventToday: ['Heute ist dein Event. Viel Erfolg!', 'Your event is today. Good luck!'],
@@ -16475,16 +16623,22 @@ blocks: raw.blocks === true,
 levelHints: raw.levelHints && typeof raw.levelHints === 'object' ? raw.levelHints : {},
 };
 }
+function elsewhere(input) {
+const minutes = new Map();
+for (const a of input.activities ?? []) if (a && !a.workoutId && B.finite(a.minutes, 0, 1440)) minutes.set(a.date, (minutes.get(a.date) ?? 0) + a.minutes);
+return date => minutes.get(date) ?? 0;
+}
 function collect(input, index) {
 const rows = [];
 for (const raw of input.activities ?? []) {
 const row = L.activity({...raw, workout: raw.workout ?? index?.byId.get(raw.workoutId)?.workout ?? null});
 if (row) rows.push(row);
 }
+const recorded = elsewhere(input);
 for (const [date, info] of Object.entries(input.days ?? {})) {
 if (!B.isDay(date) || date >= input.today || !Array.isArray(info?.other)) continue;
-info.other.forEach((o, i) => {
-const row = L.activity({date, minutes: o?.minutes, sport: 'other', effort: o?.effort, id: 'other:' + date + ':' + i});
+L.sports(info.other, recorded(date)).forEach((o, i) => {
+const row = L.activity({date, minutes: o.minutes, sport: o.kind, effort: o.effort, id: 'other:' + date + ':' + i});
 if (row) rows.push(row);
 });
 }
@@ -16498,7 +16652,7 @@ const campEase = input => C.on(C.spans(input.days), B.dayNumber(input.today)) ? 
 const inBlock = (input, athlete) => athlete.blocks && !!input.commitments?.[B.isoDay(B.mondayOf(B.dayNumber(input.today)))]?.block;
 function testDay(test, week, days, {today, readiness, lastKey, easedUntil, races}) {
 const wanted = week.rest ? week.rest + 1 : TEST_REST, least = week.rest ? wanted : TEST_REST_LEAST;
-const hard = days.filter(d => d.otherHard || d.done?.key || d.fixed.some(f => f.key)).map(d => d.day);
+const hard = days.filter(d => d.other.same || d.done?.key || d.fixed.some(f => f.key)).map(d => d.day);
 if (races.some(r => r.day >= days[0].day && r.day <= days[6].day + TEST_REST)) return null;
 if (days.filter(d => d.done?.key || d.fixed.some(f => f.key)).length >= week.keys.length) return null;
 const rested = (d, rest) => [...hard, ...(lastKey === null ? [] : [lastKey])].every(x => x > d.day || d.day - x >= rest);
@@ -16521,13 +16675,14 @@ const rows = collect(input, index);
 const block = inBlock(input, athlete), st = withPassing(compute(input, athlete, rows), {input, athlete, today, rows});
 const levels = P.levels({activities: rows, today: input.today, experience: athlete.experience, hints: athlete.levelHints, five: input.evidence?.five});
 const season = Z.plan({today: input.today, athlete, state: st, days: input.days, events: input.events,
-weekTypes: input.weekTypes, commitments: input.commitments, evidence: input.evidence, log: Z.focusLog(rows, B.mondayOf(today)), rides: rows, options, weeks: Math.max(detailWeeks, seasonWeeks)});
+weekTypes: input.weekTypes, commitments: input.commitments, evidence: input.evidence, log: Z.focusLog(rows, B.mondayOf(today)), rides: rows.filter(r => r.sport !== 'other'), options, weeks: Math.max(detailWeeks, seasonWeeks)});
 const calendar = new Map();
 for (const entry of input.calendar ?? []) {
 if (!B.isDay(entry?.date) || entry.date < input.today || !index.byId.has(entry.id)) continue;
 calendar.set(entry.date, [...(calendar.get(entry.date) ?? []), entry.id]);
 }
-const review = reviewToday(calendar.get(input.today), {input, index, st, today, athlete, levels, feasible, block, camps: season.camps}) ?? reviewTest(input, st);
+const recorded = elsewhere(input), sportsOn = day => L.sports(input.days?.[B.isoDay(day)]?.other, recorded(B.isoDay(day)));
+const review = reviewToday(calendar.get(input.today), {input, index, st, today, athlete, levels, feasible, block, camps: season.camps, sports: sportsOn}) ?? reviewTest(input, st, sportsOn(today));
 const recent = new Map(), fast = [];
 for (const row of rows) if (row.workoutId) {
 const id = X.baseId(row.workoutId);
@@ -16549,12 +16704,13 @@ addFixed(date, {minutes: e.minutes, load: e.load, key: isKey(e.profile), ability
 }
 }
 const buildDay = day => {
-const date = B.isoDay(day), info = input.days?.[date], fullCap = Z.dayCap(athlete, input.days, day);
+const date = B.isoDay(day), fullCap = Z.dayCap(athlete, input.days, day);
 const cycling = (byDate.get(date) ?? []).filter(r => r.sport !== 'other');
 const cap = day === today && B.finite(input.todayCap, 0, 1440) ? Math.min(Math.floor(input.todayCap), 360) : fullCap;
-const other = day >= today && Array.isArray(info?.other) ? info.other.filter(o => B.finite(o?.minutes, 1, 1440)) : [];
-return {date, day, cap, fullCap, fixed: fixedBy.get(date) ?? [], otherHard: other.some(o => o.effort === 'hard'),
-otherLoad: B.sum(other.map(o => L.estimatedLoad(o.minutes, o.effort))),
+const race = season.races.some(r => r.day === day), sports = day >= today ? sportsOn(day).filter(o => !(o.ride && race)) : [];
+const outdoor = sports.filter(o => o.whole), beside = sports.filter(o => !o.whole), short = beside.filter(o => o.ride);
+return {date, day, cap, fullCap, other: {load: B.sum(beside.map(o => o.load)), riding: {minutes: B.sum(short.map(o => o.minutes)), load: B.sum(short.map(o => o.load))}, trains: beside.some(o => !o.light && !o.ride), same: beside.some(o => o.same), before: beside.some(o => o.before), after: beside.some(o => o.after)},
+fixed: [...(fixedBy.get(date) ?? []), ...outdoor.map(o => ({minutes: o.minutes, load: o.load, key: o.same, ability: null, id: null, outdoor: true}))],
 done: cycling.length ? {minutes: B.sum(cycling.map(r => r.minutes)), load: B.sum(cycling.map(r => r.load)),
 ids: cycling.filter(r => r.workoutId).map(r => X.baseId(r.workoutId)), key: cycling.some(r => isKey(r)), abilities: cycling.filter(r => r.completion === null || r.completion >= Z.COUNTS_FROM).map(r => r.ability).filter(Boolean)} : null};
 };
@@ -16563,8 +16719,8 @@ const long = Math.max(Z.LONG.least, Z.habitOf(st.longRides, athlete.experience) 
 const longDay = ridden.reduce((last, r) => r.minutes >= long && r.day > (last ?? -Infinity) ? r.day : last, null), rideDays = new Set(ridden.map(r => r.day));
 let freeDay = today - 1;
 while (rideDays.has(freeDay)) freeDay--;
-let load = {models: st.models, tolerance: st.tolerance.value, readiness: st.readiness, lastKeyAge: st.key.daysSince,
-quiet: st.quiet, longRides: st.longRides, longDay, freeDay};
+let load = {models: st.models.map(({used, ...m}) => ({...m, fitness: used})), tolerance: st.tolerance.value, readiness: st.readiness, lastKeyAge: st.key.daysSince,
+otherWeeks: st.other.weeks, otherDone: st.other.week, quiet: st.quiet, longRides: st.longRides, longDay, freeDay};
 const expected = rows.slice();
 let from = input.today, reached = levels, placed = null;
 const count = Math.min(detailWeeks, season.weeks.length);
@@ -16584,7 +16740,7 @@ placed = {id: test.id, date: day.date};
 day.fixed = [{minutes: test.minutes, load: L.estimatedLoad(test.minutes, 'hard'), key: true, ability: null, id: test.id, test: true}];
 }
 }
-const nextFixed = (fixedBy.get(B.isoDay(start + 7)) ?? []).some(f => f.key);
+const following = buildDay(start + 7), nextFixed = following.fixed.some(f => f.key) || following.other.before;
 const week = W.planWeek({today: from, week: season.weeks[i], days, load, athlete, levels: reached, index, recent, fast,
 existing: input.keepCalendar ? new Map() : calendar, races: season.races, camps: season.camps, nextKeyFixed: nextFixed, feasible});
 if (placed) for (const d of week.days) if (d.date === placed.date && d.status === 'fixed') Object.assign(d, {status: 'planned', role: 'test', workoutId: placed.id, reasons: [B.reason('testPlanned')]});
@@ -16620,7 +16776,7 @@ function isKey(row) {
 return ['high', 'threshold'].includes(row.demandClass) || !!row.test || !!row.race;
 }
 function carry(load, week, from, st, {races, camps}) {
-const ahead = week.days.filter(d => d.date >= from);
+const ahead = week.days.filter(d => d.date >= from).map(d => d.other ? {...d, load: d.load + d.other.load} : d);
 const projected = S.project({models: load.models}, ahead.map(d => d.load));
 const models = load.models.map(m => {
 let {fitness, fatigue} = m;
@@ -16633,16 +16789,18 @@ return {...m, fitness, fatigue};
 let lastKeyAge = null;
 let {longDay, freeDay} = load;
 week.days.forEach((d, i) => {
-if (d.key) lastKeyAge = 7 - i;
+if (d.key || d.other?.after) lastKeyAge = 7 - i;
 if (d.role === 'long' || d.long || d.status === 'race') longDay = B.dayNumber(d.date);
 if (!d.minutes && d.status !== 'race') freeDay = B.dayNumber(d.date);
 });
 const ratio = projected.at(-1)?.formRatio ?? st.formRatio;
 return {models, tolerance: load.tolerance, readiness: {level: ratio < S.FORM.strained * load.tolerance - (C.on(camps, B.dayNumber(week.start) + 7) ? C.FORM : 0) ? 'strained' : 'ready'},
+otherWeeks: [...load.otherWeeks, load.otherDone + B.sum(ahead.map(d => d.other ? d.other.load - d.other.riding.load : 0))].slice(-S.OTHER_WEEKS), otherDone: 0,
 lastKeyAge, longDay, freeDay, quiet: load.quiet, longRides: [...load.longRides, ...ahead.map(d => d.status !== 'race' ? d.minutes : races.find(r => r.known && B.isoDay(r.day) === d.date)?.minutes ?? 0)]
 .filter(Boolean).sort((a, b) => b - a).slice(0, 2)};
 }
-function reviewToday(ids, {input, index, st, today, athlete, levels, feasible, block: bundled, camps}) {
+const besideSport = (on, day, block) => on(day).some(o => o.same) || !block && (on(day + 1).some(o => o.before) || on(day - 1).some(o => o.after));
+function reviewToday(ids, {input, index, st, today, athlete, levels, feasible, block: bundled, camps, sports}) {
 if (!ids?.length) return null;
 const entry = ids.map(id => index.byId.get(id)).sort(B.by(e => isKey(e.profile) ? 0 : 1, e => -e.load))[0];
 const cap = B.finite(input.todayCap, 0, 1440) ? input.todayCap : Z.dayCap(athlete, input.days, today);
@@ -16651,10 +16809,12 @@ const near = block ? st.key.run >= S.HARD_RUN : st.key.yesterday, tired = block 
 const key = isKey(entry.profile), sharp = key || entry.turn === 'sprint', reasons = [];
 if (st.readiness.level === 'ill') reasons.push(B.reason('savedIll'));
 else {
+if (sports(today).some(o => o.whole)) reasons.push(B.reason('savedBesideRide'));
 if (entry.minutes > cap + 0.5) reasons.push(B.reason('savedTooLong'));
 if (sharp) {
 if (st.quiet && st.quiet.until >= input.today) reasons.push(B.reason('savedAfterBreak'));
 else if (key && near) reasons.push(B.reason('savedNearKey'));
+else if (key && besideSport(sports, today, block)) reasons.push(B.reason('savedNearSport'));
 else if (tired) reasons.push(B.reason('savedTooHard'));
 else if (key && over) reasons.push(B.reason('blockOver'));
 else if (key && C.after(camps, today)) reasons.push(B.reason('easyAfterCamp'));
@@ -16675,11 +16835,12 @@ const pick = key && cap >= W.MIN_KEY_CAP ? P.fitting(index, P.selectKey(index, {
 return pick ?? (cap >= W.MIN_EASY ? P.selectEasy(index, {ability: entry.ability === 'recovery' ? 'recovery' : 'endurance', minutes: cap, wanted: cap}) : null);
 }
 const tooSoon = (date, st) => !!st.easedUntil && B.dayNumber(date) - B.dayNumber(st.easedUntil) < TEST_AFTER_ILL;
-function reviewTest(input, st) {
+function reviewTest(input, st, sports) {
 const f = input.keepCalendar && (input.fixed ?? []).find(f => f?.date === input.today && f.test && f.key);
 if (!f) return null;
-const soon = tooSoon(input.today, st), rested = ['fresh', 'ready'].includes(st.readiness.level) && !st.key.yesterday && !soon;
-return {id: f.id, test: true, key: true, instead: null, fits: rested, reasons: rested ? [] : [B.reason(st.readiness.level === 'ill' ? 'savedIll' : soon ? 'savedAfterBreak' : 'testNotRested')]};
+const code = st.readiness.level === 'ill' ? 'savedIll' : tooSoon(input.today, st) ? 'savedAfterBreak' : !['fresh', 'ready'].includes(st.readiness.level) || st.key.yesterday ? 'testNotRested'
+: sports.some(o => o.whole) ? 'savedBesideRide' : sports.some(o => o.same) ? 'savedNearSport' : null;
+return {id: f.id, test: true, key: true, instead: null, fits: !code, reasons: code ? [B.reason(code)] : []};
 }
 const WEEK_REASONS_REST = Object.freeze(['weekAway', 'recoveryChosen', 'recoveryAfterCamp', 'recoveryAfterBlock', 'blockOver', 'recoveryPulledForward', 'recoveryRhythm',
 'returnAfterIllness', 'returnAfterBreak', 'returnAfterEvent', 'afterEvent', 'lowChosen', 'taper', 'raceWeek', 'noCatchUp', 'illWeek']);
@@ -16708,6 +16869,10 @@ why.push(...review.reasons);
 } else if (day.role === 'test') {
 status = 'suggested';
 fixedId = day.workoutId;
+why.push(...day.reasons);
+} else if (day.status === 'fixed' && day.free) {
+status = 'rest';
+if (review && !review.fits) why.push(...review.reasons);
 why.push(...day.reasons);
 } else if (day.status === 'fixed') {
 status = 'planned';
@@ -16757,7 +16922,7 @@ add('easier', P.selectEasy(index, {ability: 'recovery', minutes: Math.min(cap, 4
 }
 return list;
 }
-return Object.freeze({SCHEMA: B.SCHEMA, index: P.buildIndex, state, stated: S.stated, plan, text: T.text, weekFocus: T.weekFocus, words: T});
+return Object.freeze({SCHEMA: B.SCHEMA, index: P.buildIndex, state, stated: S.stated, besideSport, plan, text: T.text, weekFocus: T.weekFocus, words: T});
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = FR_ENGINE;
 const FR_CALENDAR_META_VERSION = 1;
@@ -16944,7 +17109,7 @@ const entryOn = (calendar, date) => calendar.find(e => e.date === date) ?? null;
 function changes({result, calendar, today, until}) {
 const list = [];
 for (const week of result.weeks) for (const day of week.days) {
-if (day.date < today || day.date > until || !(['planned', 'rest'].includes(day.status) || day.status === 'race' && day.free)) continue;
+if (day.date < today || day.date > until || !(['planned', 'rest'].includes(day.status) || ['race', 'fixed'].includes(day.status) && day.free)) continue;
 const before = entryOn(calendar, day.date)?.key ?? null, after = day.workoutId ?? null;
 if (before !== after) list.push({date: day.date, before, after, day});
 }
@@ -17039,7 +17204,8 @@ const isCoachEntry = (entry, weeks) => weeks[mondayOf(entry.date)]?.ids?.[B.week
 const isQuiet = (result, date) => !!result.state.quiet && date <= result.state.quiet.until;
 const lastDay = today => B.addDays(mondayOf(today), 13);
 const FAR = Object.freeze(['ill', 'event', 'camp', 'overloaded', 'level', 'fit', 'far', 'outgrown']);
-const reachesFar = (code, known, near) => FAR.includes(code) || !!code && (!!tooHard(known) || !!known.result.state.quiet && near() > 0);
+const reachesFar = (code, known, near) => FAR.includes(code) || !!code && (!!tooHard(known) || !!known.result.state.quiet && near() > 0 || beyond(known));
+const beyond = ({calendar, weeks, today, fits, inTime = () => false}) => calendar.some(e => e.date > lastDay(today) && isCoachEntry(e, weeks) && inTime(e.date, e.key, false) && !fits(e.date, e.key, false));
 const planEnd = ({calendar, weeks, today}) => calendar.filter(e => e.date >= today && isCoachEntry(e, weeks)).reduce((last, e) => e.date > last ? e.date : last, '');
 const planned = ({calendar, weeks, today}) => calendar.filter(e => e.date > today && e.date <= lastDay(today) &&
 weeks[mondayOf(e.date)]?.kind === 'build' && isCoachEntry(e, weeks));
@@ -17080,7 +17246,7 @@ const next = new Map();
 for (const entry of planned({calendar, weeks, today}).sort(B.by(e => e.date)).map(e => entryOf(e.key))) if (entry && !next.has(entry.ability)) next.set(entry.ability, entry);
 return [...next.values()].some(entry => P.tooHigh(entry, result.levels)) ? 'level' : null;
 }
-function trigger({result, calendar, today, ridden, minutes, fits, isKey, weeks = {}, entryOf = () => null}) {
+function trigger({result, calendar, today, ridden, minutes, fits, inTime = () => false, isKey, weeks = {}, entryOf = () => null}) {
 if (result.state.readiness.level === 'ill' && !Object.values(weeks).some(w => w.before?.reason === 'ill' && w.before.on === today)) return 'ill';
 if (eventsChanged({result, calendar, today, isKey, weeks})) return 'event';
 if (campChanged({result, weeks, today})) return 'camp';
@@ -17088,7 +17254,8 @@ if (blockOver({result, calendar, today, weeks, isKey})) return 'over';
 if (calendar.some(e => e.date === today) && ['suggested', 'rest'].includes(result.today.status)) return 'today';
 if (calendar.some(e => e.date > today && (isQuiet(result, e.date) && isKey(e.key) || result.earlyTests?.includes(e.date) && isCoachEntry(e, weeks)))) return 'early';
 const end = lastDay(today), monday = mondayOf(today);
-if (calendar.some(e => e.date > today && e.date <= end && !fits(e.date, e.key, !isCoachEntry(e, weeks)))) return 'time';
+const tight = calendar.filter(e => e.date > today && e.date <= end && !fits(e.date, e.key, !isCoachEntry(e, weeks)));
+if (tight.length) return tight.every(e => inTime(e.date, e.key, !isCoachEntry(e, weeks))) ? 'sport' : 'time';
 if (calendar.some(e => e.date >= monday && e.date < today && minutes(e.key) !== null && !ridden(e.date))) return 'missed';
 const hard = tooHard({result, calendar, today, weeks, entryOf});
 if (hard) return hard;
@@ -17149,7 +17316,7 @@ return T.weekFocus(week, keys.length ? keys : week.target.keys);
 }
 const TRIGGERS = Object.freeze({
 better: ['Du fühlst dich wieder besser. Deine Einheiten von vorher können zurück in die Woche.', 'You feel better again. Your sessions from before can return to the week.'],
-room: ['Du hast wieder mehr Zeit. Deine Einheiten von vorher passen wieder in die Woche.', 'You have more time again. Your sessions from before fit into the week again.'],
+room: ['Deine Einheiten von vorher passen wieder in die Woche.', 'Your sessions from before fit into the week again.'],
 ill: ['Solange du krank bist, sollte die Woche leichter werden.', 'While you are ill the week should become lighter.'],
 event: ['Deine Events haben sich geändert. Die Woche ist noch nicht darauf abgestimmt.', 'Your events have changed. The week does not take them into account yet.'],
 over: ['Du brauchst Erholung. Die intensive Woche kann hier enden.', 'You need some recovery. The intense week can end here.'],
@@ -17157,6 +17324,7 @@ camp: ['Dein Trainingslager hat sich geändert. Der Plan ist noch nicht darauf a
 today: ['Der Rest der Woche lässt sich daran anpassen.', 'The rest of the week can be adapted to this.'],
 early: ['Nach Krankheit oder Pause kommt eine geplante harte Einheit noch zu früh.', 'After illness or a break a planned hard session comes too early.'],
 time: ['Eine geplante Einheit passt nicht mehr in deine Zeit.', 'A planned session no longer fits your time.'],
+sport: ['Dein anderer Sport und eine geplante Einheit kommen sich in die Quere.', 'Your other sport and a planned session get in each other’s way.'],
 missed: ['Diese Woche ist eine Einheit ausgefallen.', 'You missed a session this week.'],
 overloaded: ['Die Woche ist gerade zu schwer geplant.', 'The week is planned too hard right now.'],
 level: ['Zuletzt war es sehr schwer. Die nächsten Einheiten dieser Art sind zu hoch angesetzt.', 'It was very hard lately. The next sessions of this kind are set too high.'],
@@ -17189,13 +17357,14 @@ week: {plannedMinutes: Math.round(week.totals.plannedMinutes), doneMinutes: Math
 form: st.coverage?.confidence === 'low' && st.readiness.level !== 'ill' ? null : {level: st.readiness.level, canHard: st.readiness.canHard, ...T.FORM[st.readiness.level]},
 };
 }
-function season(result, {calendar = [], weeks: saved = {}, minutes = () => null, abilityOf = () => null} = {}) {
+function season(result, {calendar = [], weeks: saved = {}, minutes = () => null, outdoor = new Map(), abilityOf = () => null} = {}) {
 const {event, weeks} = result.season, first = result.weeks[0];
 const known = w => {
 const entries = saved[w.start] ? calendar.filter(e => mondayOf(e.date) === w.start && minutes(e.key) !== null) : [];
 if (!entries.length) return {minutes: Math.round(w.minutes), focus: T.weekFocus(w)};
 const now = w.start === first.start, open = now ? entries.filter(e => first.days.some(d => d.date === e.date && !['past', 'done'].includes(d.status))) : entries;
-return {minutes: Math.round(open.reduce((sum, e) => sum + minutes(e.key), now ? first.totals.doneMinutes : 0)), focus: T.weekFocus(w, entries.map(e => abilityOf(e.key)).filter(Boolean))};
+const beside = B.sum([...outdoor].map(([date, ridden]) => mondayOf(date) === w.start ? ridden : 0));
+return {minutes: Math.round(open.reduce((sum, e) => sum + minutes(e.key), beside + (now ? first.totals.doneMinutes : 0))), focus: T.weekFocus(w, entries.map(e => abilityOf(e.key)).filter(Boolean))};
 };
 const peak = result.season.phases.findIndex(p => p.kind === 'taper'), phases = event && peak >= 0 ? result.season.phases.slice(0, peak + 2) : result.season.phases;
 return {
@@ -17287,6 +17456,7 @@ const L = NODE ? require('./11-engine-2-load.js') : FR_ENGINE_LOAD;
 const P = NODE ? require('./11-engine-4-progression.js') : FR_ENGINE_PROGRESSION;
 const X = NODE ? require('./01-workout-extend.js') : FR_EXTEND;
 const C = NODE ? require('./04-ride-change.js') : frRideChange;
+const O = NODE ? require('./06-sports.js') : frSports;
 const BLOCKED = Object.freeze(['rest', 'blocked', 'vacation']);
 const KEY_CLASSES = Object.freeze(['threshold', 'high']);
 function athlete(plan) {
@@ -17323,17 +17493,18 @@ const weak = demands?.gaps.find(g => g.unit === 'W' && g.sure && ['vo2', 'thresh
 return {...event, ...(minutes ? {minutes} : {}), ...(weak ? {weak} : {})};
 }
 const TEST = 'TEST-FTP20';
+const REACH = Object.freeze([-400, 300]);
 function build(source, {replan = false, keep = () => false, placed = () => false, test: wish = 'keep'} = {}) {
 const {today, plan, calendar = [], custom = {}, rides = [], events = [], checkins = {}, weeks = {}, tests = new Map(),
 maximal = () => false, workout = () => null, cadence = true, demands = () => null, evidence = null, accepted = weeks} = source;
-const days = {};
-for (const [date, info] of Object.entries(plan.days ?? {})) {
+const days = {}, first = rides.reduce((least, r) => r && !r.demo && r.date && !(least <= r.date) ? r.date : least, null);
+for (const [date, info] of Object.entries(O.days(plan, ...REACH.map(n => B.addDays(today, n)), checkins, first))) {
 if (!info) continue;
 const day = {};
 if (BLOCKED.includes(info.kind)) day.blocked = true;
 if (info.kind === 'camp') day.camp = true;
 if (Number.isFinite(info.cap)) day.cap = info.cap;
-if (info.other?.length) day.other = info.other.map(o => ({minutes: o.minutes, effort: o.effort}));
+if (info.other?.length) day.other = info.other.map(o => ({sport: O.kind(o.sport), minutes: o.minutes, effort: o.effort}));
 if (Object.keys(day).length) days[date] = day;
 }
 const chosen = replan ? null : calendar.find(e => e?.date === today && e.key !== weeks[B.isoDay(B.mondayOf(B.dayNumber(today)))]?.ids?.[B.weekdayOf(B.dayNumber(today))]);
@@ -17544,7 +17715,7 @@ const first = Math.min(...rides.map((d) => day(d.date))), length = at - first;
 if (length < FR_TWIN_LEAST_DAYS) return {missing: 'rides'};
 const loads = new Array(length).fill(0), put = (date, load) => { const i = day(date) - first; if (i >= 0 && i < length) loads[i] += load; };
 for (const d of rides) put(d.date, Number.isFinite(d.load) ? d.load : d.seconds / 3600 * 45);
-for (const x of other) put(x.date, x.load / 2);
+for (const x of other) put(x.date, x.load);
 const observations = [], known = new Set();
 for (const state of frThresholdHistory(digests, {now, profile})) {
 if (!state.known || known.has(state.proven) || state.source === 'mixed') continue;
@@ -18144,18 +18315,41 @@ const monday = frCoachDraft.mondayOf(date), {goal, hours, hard, experience, avai
 return JSON.stringify([monday, goal, hours, hard, experience, availability, recent, blocks, frCoachEvents(),
 frCachedRideDigests().filter((r) => r.date < monday).length]);
 }
+function frSportLoads(from, to, extra = planExtra) {
+const recorded = frSportRecorded(), first = frCachedRideDigests().reduce((least, r) => r.demo || least <= r.date ? least : r.date, null);
+return Object.entries(frSports.days(extra, from, to, frCoachStore.checkins(), first)).filter(([date]) => date >= from && date <= to)
+.flatMap(([date, day]) => frSportsOf(day.other, recorded.get(date)).map((o) => ({date, ...o})));
+}
+const frSportsOf = (list = [], recorded = 0) => FR_ENGINE_LOAD.sports(list.map((o) => ({...o, sport: frSports.kind(o.sport)})), recorded);
+function frSportRecorded() {
+const minutes = new Map();
+for (const r of frCachedRideDigests()) if (!r.demo && !r.workoutId) minutes.set(r.date, (minutes.get(r.date) ?? 0) + r.seconds / 60);
+return minutes;
+}
+function frOutdoorMinutes(from, to, checkins = frCoachStore.checkins()) {
+const recorded = frSportRecorded(), minutes = new Map();
+for (let d = from; d <= to; d = plusDays(d, 1)) for (const o of frSportsOf(frSports.on(planExtra, d, checkins), recorded.get(d))) if (o.ride) minutes.set(d, (minutes.get(d) ?? 0) + o.minutes);
+return minutes;
+}
 const frCoachMinutes = (id) => byId.has(id) && !byId.get(id).type ? byId.get(id).duration / 60 : null;
 const frCoachAway = (d, extra) => ['rest', 'blocked', 'vacation'].includes(extra.days[d]?.kind);
-const frCoachTime = (d, extra) => frCoachAway(d, extra) ? 0 : extra.days[d]?.cap ?? Math.round((extra.availability[weekday(d)] || 0) * 60);
-const frCoachDays = (extra = planExtra) => ({
-entryOf: (id) => frCoachIndex.byId.get(id) ?? null,
-isKey: (id) => ['high', 'threshold'].includes(frCoachIndex.byId.get(id)?.profile.demandClass),
-minutes: frCoachMinutes,
-fits: (d, id, own) => own && extra.days[d]?.cap == null && !frCoachAway(d, extra) || (frCoachMinutes(id) ?? 0) <= frCoachTime(d, extra) + 0.5,
-});
+const frCoachTime = (d, extra, checkins = frCoachStore.checkins()) => frCoachAway(d, extra) ? 0 : frSports.room(extra, d, checkins);
+function frCoachDays(extra = planExtra) {
+const checkins = frCoachStore.checkins(), blocks = frCoachStore.weeks(), alone = {...extra, sports: [], days: Object.fromEntries(Object.entries(extra.days).map(([d, {other, ...info}]) => [d, info]))};
+const isKey = (id) => ['high', 'threshold'].includes(frCoachIndex.byId.get(id)?.profile.demandClass), hard = (id) => isKey(id) || frIsPlannedMaximalTest(id);
+const free = (d, id, own, plan) => own && plan.days[d]?.cap == null && !frCoachAway(d, plan) || (frCoachMinutes(id) ?? 0) <= frCoachTime(d, plan, checkins) + 0.5;
+const recorded = frSportRecorded(), known = new Map();
+const sports = (d) => known.get(d) ?? known.set(d, frSportsOf(frSports.on(extra, d, checkins), recorded.get(d))).get(d);
+const apart = (d, id) => !sports(d).some((o) => o.whole) && !(hard(id) && FR_ENGINE.besideSport((n) => sports(plusDays(d, n)), 0, !!blocks[frCoachDraft.mondayOf(d)]?.block));
+return {
+entryOf: (id) => frCoachIndex.byId.get(id) ?? null, isKey, minutes: frCoachMinutes,
+inTime: (d, id, own) => free(d, id, own, alone),
+fits: (d, id, own) => free(d, id, own, extra) && (own || apart(d, id)),
+};
+}
 function frCoachRidden() {
-const ridden = new Set(frCachedRideDigests().filter((r) => !r.demo).map((r) => r.date));
-return (d) => ridden.has(d);
+const ridden = new Set(frCachedRideDigests().filter((r) => !r.demo).map((r) => r.date)), today = dayISO(new Date()), checkins = frCoachStore.checkins();
+return (d) => ridden.has(d) || d < today && frSportsOf(frSports.on(planExtra, d, checkins)).some((o) => o.whole);
 }
 function frCoachCause(date, extra) {
 return {today: date, felt: frCoachCheckedIn(date), fits: frCoachDays(extra).fits};
@@ -18212,7 +18406,7 @@ const result = week.back ? FR_ENGINE.plan(frCoachInput.build(frCoachSource(date)
 const view = frCoachDraft.today(result, {calendar: DATA.days, applied: applied[monday] ?? null, isTest: (id) => TESTS.some((t) => t.id === id)});
 view.adapt = week.code && week.list.length ? {count: week.list.length, reason: frCoachDraft.triggerText(week.code)} : null;
 const first = result.season.weeks[0], unwell = ['ill', 'tired'].includes(frCoachCheckedIn(date));
-return {hash, date, view, season: {...frCoachDraft.season(result, {calendar: DATA.days, weeks: applied, minutes: frCoachMinutes, abilityOf: (id) => frCoachIndex.byId.get(id)?.ability}), shown: Object.keys(applied).length > 0 || !!result.season.event}, basis,
+return {hash, date, view, season: {...frCoachDraft.season(result, {calendar: DATA.days, weeks: applied, minutes: frCoachMinutes, outdoor: frOutdoorMinutes(date, plusDays(result.season.weeks.at(-1).start, 6)), abilityOf: (id) => frCoachIndex.byId.get(id)?.ability}), shown: Object.keys(applied).length > 0 || !!result.season.event}, basis,
 target: applied[monday] ? null : target ?? (unwell ? null : {kind: first.kind, phase: first.phase, load: first.load, minutes: first.minutes, keys: first.keys, races: first.races, block: first.block, camp: first.camp})};
 }
 function frCoachUpdate() {
@@ -18325,7 +18519,7 @@ async function frTwinLearn() {
 if (!frArchiveViewAvailable()) return {missing: 'archive'};
 const [digests] = await Promise.all([frLoadRideDigests(), frCoachWarm()]), today = dayISO(new Date()), profile = frStatedProfile();
 if (!frArchiveViewAvailable()) return {missing: 'archive'};
-const other = Object.entries(planExtra.days).filter(([date]) => date < today).flatMap(([date, day]) => (day?.other ?? []).map((o) => ({date, load: FR_ENGINE_LOAD.estimatedLoad(o.minutes, o.effort)})));
+const other = frSportLoads(digests.reduce((least, r) => r.demo || !(r.date < least) ? least : r.date, today), plusDays(today, -1)).map((o) => ({date: o.date, load: o.load * o.share, ride: o.ride}));
 const input = frTwinInput(digests, {now: Date.now(), today, profile, model: frCachedPerformanceProfile(), other});
 if (input.missing) return input;
 const since = weekday(today), back = Array.from({length: FR_TWIN_BACK}, (_, i) => since + 7 * i).filter((d) => d > 0 && d < input.loads.length).reverse();
@@ -18333,7 +18527,10 @@ const twin = FR_TWIN.learn(input, {back});
 if (!twin) return {missing: 'level'};
 const saved = frCoachStore.weeks(), start = monday(today), habits = frPlannerUntouched() ? frCachedHistoryStart()?.habits ?? null : null;
 const kind = Object.keys(saved).length ? 'plan' : habits ? 'rides' : 'settings';
-const loadOf = (week) => { const at = frTwinDay(week) - input.first; return input.loads.slice(Math.max(0, at), Math.max(0, at + 7)).reduce((sum, load) => sum + load, 0); };
+const loadOf = (week) => {
+const at = frTwinDay(week) - input.first, end = plusDays(week, 7), beside = other.filter((o) => !o.ride && o.date >= week && o.date < end && frTwinDay(o.date) >= input.first);
+return input.loads.slice(Math.max(0, at), Math.max(0, at + 7)).reduce((sum, load) => sum + load, 0) - beside.reduce((sum, o) => sum + o.load, 0);
+};
 const ridden = (week) => ({start: week, parts: input.rides.filter((d) => d.date >= week && d.date < plusDays(week, 7)).map((d) => ({tone: frUiTone(d.intensity) || 1, minutes: d.seconds / 60}))});
 const event = frCoachEvents().find((e) => frEventMain(e) && e.date > today && frTwinDay(e.date) < frTwinDay(start) + 7 * FR_TWIN_AHEAD.most) ?? null, reach = event ? Math.ceil((frTwinDay(event.date) - frTwinDay(start)) / 7) + 2 : 0;
 const model = input.anchor === 'proven' ? frCachedPerformanceProfile()?.ftp ?? null : null;
@@ -18353,7 +18550,9 @@ if (!known.ways.has(key)) {
 const settings = frTwinSettings(known.plan, {hours, away});
 const input = frCoachInput.build({...known.source, plan: {...known.plan, ...settings}}, {replan: true, test: 'none', placed: () => true});
 const result = FR_ENGINE.plan(input, {...known.options, seasonWeeks: known.weeks});
-known.ways.set(key, {hours, away, settings, weeks: result.season.weeks.slice(0, known.weeks), loads: frTwinLoads(result, known.today, known.kept.share).slice(0, known.weeks * 7 - weekday(known.today))});
+const loads = frTwinLoads(result, known.today, known.kept.share).slice(0, known.weeks * 7 - weekday(known.today));
+for (const o of frSportLoads(known.today, plusDays(known.today, loads.length - 1), {...known.plan, ...settings})) if (!o.ride) loads[frTwinDay(o.date) - frTwinDay(known.today)] += o.load * o.share;
+known.ways.set(key, {hours, away, settings, weeks: result.season.weeks.slice(0, known.weeks), loads});
 }
 return known.ways.get(key);
 }
@@ -18737,17 +18936,17 @@ frEventMark(top,event);
 return outline?[outline,top]:[top];
 }
 function frUiWeek(start,{onpick,selected=null}={}){
-const today=frUiToday(),rows=frSeasonWeekSnapshot(start,today).days;
+const today=frUiToday(),rows=frSeasonWeekSnapshot(start,today).days,checkins=frCoachStore.checkins();
 const longest=Math.max(5400,...rows.map(d=>Math.max(d.workout?.seconds||0,frUiDayShown(d.date).ride?.total||0)));
 return frUiEl('div',{class:'week',role:'group','aria-label':frLang('Trainingswoche','Training week')},...rows.map(day=>{
-const event=frEventOn(day.date),shown=frUiDayFacts(day.date);
+const event=frEventOn(day.date),shown=frUiDayFacts(day.date),sports=frDaySports(day.date,checkins);
 const facts=[frUiDate(day.date,{weekday:'long',day:'numeric',month:'long'}),
-...(event?[frLang('Event: ','Event: ')+frEventName(event)]:[]),...shown,shown.length||event?null:(day.blocked?frSeasonDayStatus(day):frLang('Keine Einheit','No ride'))].filter(Boolean);
+...(event?[frLang('Event: ','Event: ')+frEventName(event)]:[]),...shown,shown.length||event?null:(day.blocked?frSeasonDayStatus(day):frLang('Keine Einheit','No ride')),...sports.map(a=>frSportText(a,true))].filter(Boolean);
 return frUiEl('button',{type:'button',class:'week-day',data:{date:day.date},'aria-label':facts.join(', '),
 'aria-current':day.isToday?'date':null,'aria-pressed':selected?String(selected===day.date):null,
 onclick:()=>onpick?.(day.date)},
 frUiEl('span',{class:'week-col'},...frUiDayBlocks('week-block',day.date,longest)),
-frUiEl('span',{class:'week-name',text:frUiDate(day.date,{weekday:'short'}).replace('.','')}));
+frUiEl('span',{class:'week-name',text:frUiDate(day.date,{weekday:'short'}).replace('.','')}),!!sports.length&&frUiEl('i',{class:'day-sport','aria-hidden':'true'}));
 }));
 }
 function frUiAsk({title,text='',confirm,cancel=frLang('Abbrechen','Cancel')}){
@@ -18924,9 +19123,9 @@ const beside=!!planned&&!recorded&&!!ride?.free&&ride.total>=1800&&coach?.status
 const event=recorded||beside?null:frEventOn(today);
 const resting=(isBlocked(today)||coach?.status==='rest')&&!planned;
 const instead=planned&&!recorded&&!begun&&!beside&&!frCalendarReloadRequired&&['suggested','rest'].includes(coach?.status),better=instead?byId.get(coach.workoutId)??null:null;
-const kind=recorded||beside?'done':event?'event':instead?better?'instead':'pause':planned?'planned':unknown?'unknown':resting?'rest':suggested?'suggested':'open';
-return {today,kind,event,begun,planned,beside,ride:recorded||beside?ride:null,workout:event?null:instead?better:planned||suggested||null,selection:planned?today:suggested?.id??null,coach,next,
-overLimit:!!planned&&!recorded&&!event&&(isBlocked(today)||planned.duration/60>dayLimit(today))};
+const ill=coach?.form?.level==='ill',kind=recorded||beside?'done':event?'event':instead?better?'instead':'pause':planned?'planned':unknown?'unknown':resting?'rest':suggested?'suggested':'open';
+return {today,kind,ill,event,begun,planned,beside,ride:recorded||beside?ride:null,workout:event?null:instead?better:planned||suggested||null,selection:planned?today:suggested?.id??null,coach,next,
+overLimit:!!planned&&!recorded&&!event&&!ill&&(isBlocked(today)||planned.duration/60>dayLimit(today))};
 }
 function frTodayReason(m){
 if(frCalendarReloadRequired)return frCalendarReloadMessage();
@@ -18964,8 +19163,9 @@ frUiThemeColor();
 $('todayView').dataset.kind=m.kind;
 frUiText($('todayDate'),frUiDate(m.today,{weekday:'long',day:'numeric',month:'long'}));
 const before=m.beside||['instead','pause'].includes(m.kind)?frUiTitle(m.planned):'',titles={done:frLang('Geschafft','Done'),rest:frLang('Ruhetag','Rest day'),pause:frLang('Lieber Pause','Better rest'),open:frLang('Noch frei','Nothing planned'),unknown:frLang('Geplant','Planned'),event:m.event&&frEventName(m.event)};
-frUiText($('todayTitle'),titles[m.kind]||frUiTitle(m.workout));
-frUiText($('todayShape'),rode?[frRideName(rode),frRidePattern(rode).replaceAll(' ','\u00a0')].filter(Boolean).join(' '):m.kind==='pause'?frLang('statt ','instead of ')+before:road?frRouteKm(frRouteLand(road).length,0):m.workout?frUiShape(m.workout):'');
+const sports=m.ill?[]:frDaySports(m.today),main=['rest','pause','open'].includes(m.kind)?sports.filter(a=>frSports.kind(a.sport)!=='mobility'):[],beside=sports.filter(a=>!main.includes(a));
+frUiText($('todayTitle'),main.length?main.map(frSportName).join(frLang(' und ',' and ')):titles[m.kind]||frUiTitle(m.workout));
+frUiText($('todayShape'),rode?[frRideName(rode),frRidePattern(rode).replaceAll(' ','\u00a0')].filter(Boolean).join(' '):m.kind==='pause'?frLang('statt ','instead of ')+before:main.length?frUiDuration(main.reduce((sum,a)=>sum+a.minutes*60,0)):road?frRouteKm(frRouteLand(road).length,0):m.workout?frUiShape(m.workout):'');
 frTodayHill??=new FrHill($('todayHill'),{radius:15});
 const picture=rode?frRideShape(rode):m.kind==='event'?frEventPicture(m.event):m.workout;
 frTodayHill.show(picture,picture?m.kind==='done'?1:0:null);
@@ -18977,6 +19177,8 @@ m.kind==='pause'?frLang('Heute ausfallen lassen','Skip today'):
 m.kind==='unknown'?frLang('Neu laden','Reload'):m.workout?frLang('Losfahren','Ride'):frLang('Einheit wählen','Choose a session'));
 frUiText($('todayGoTime'),rode?frUiDuration(m.ride.total):m.workout?frUiMinutes(m.workout):'');
 frUiText($('todayReason'),frTodayReason(m));
+$('todaySport').hidden=!beside.length;
+frUiText($('todaySport'),beside.length?frLang('Außerdem: ','Also: ')+beside.map(a=>frSportText(a)).join(frLang(' und ',' and '))+'.':'');
 const link=(de,en,run)=>frUiEl('button',{type:'button',text:frLang(de,en),onclick:run});
 const links=[],known=(m.kind!=='done'||m.beside)&&!frCalendarReloadRequired&&m.coach;
 if(before)links.push(link('Trotzdem '+before,before+' anyway',()=>frWorkoutOpen(m.planned,{date:m.today})));
@@ -19013,7 +19215,7 @@ const m=text.trim().match(/^(\d{1,2})(?::([0-5]\d)|[.,](\d{0,2}))?\s*h?$/),v=m?+
 return v>=low&&v<=high?v:NaN;
 }
 const frWeekTraining=(week,list=[])=>week.days.map(day=>{
-const w=byId.get(day.workoutId??(['fixed','done'].includes(day.status)?list.find(c=>c.date===day.date)?.after??frPlanEntry(day.date)?.key:null));
+const w=byId.get(day.workoutId??(['fixed','done'].includes(day.status)&&!day.free?list.find(c=>c.date===day.date)?.after??frPlanEntry(day.date)?.key:null));
 return {minutes:day.minutes||0,tone:w?frUiWorkoutTone(w):2,race:day.status==='race'};
 });
 class FrWeekShape{
@@ -19185,7 +19387,105 @@ frUiEl('strong',{text:frEventName(e)}),frUiEl('span',{class:'value num',text:frU
 frUiEl('button',{type:'button',class:'list-row',onclick:()=>frEventOpen()},frUiEl('strong',{text:frCoachEvents().some(e=>e.date>=frUiToday())?frLang('Weiteres Event','Another event'):frLang('Event an einem festen Tag','Event on a fixed day')}),
 frUiEl('span',{class:'value',text:frLang('Eintragen','Add')}))];
 }
-let frPlanMove=null,frPlanFormOpen=false;
+let frSportForm=null;
+const FR_SPORT_USUAL=45;
+const frSportName=a=>localizedText(a.sport);
+const frSportEffort=effort=>({easy:frLang('locker','easy'),moderate:frLang('moderat','moderate'),hard:frLang('hart','hard')})[effort]||'';
+const frSportText=(a,whole=false)=>[frSportName(a),frUiDuration(a.minutes*60),...(whole?[frSportEffort(a.effort),a.weekly&&frLang('jede Woche','every week')]:[])].filter(Boolean).join(', ');
+function frSportMeaning(sport,effort){
+const hard=effort==='hard',next=frLang('Am Tag danach plant FreeRide nichts Hartes.','FreeRide plans nothing hard on the day after.');
+return {
+run:hard?frLang('Am Tag davor und danach plant FreeRide nichts Hartes.','FreeRide plans nothing hard on the day before and after.'):frLang('Macht müde und zählt zum Teil für deine Radfitness.','Tires you and counts in part towards your cycling fitness.'),
+swim:frLang('Macht müde, zählt aber kaum für deine Radfitness.','Tires you but hardly counts towards your cycling fitness.'),
+strength:hard?frLang('Hart heißt: schwere Übungen für die Beine. ','Hard means heavy exercises for the legs. ')+next:frLang('Macht müde. Hart heißt: schwere Übungen für die Beine.','Tires you. Hard means heavy exercises for the legs.'),
+mobility:frLang('Ändert an deinem Radtraining nichts.','Changes nothing about your cycling.'),
+ride:frLang('Zählt voll als Radfahrt. Ab 45 Minuten ist es die Fahrt des Tages.','Counts in full as a ride. From 45 minutes on it is the ride of the day.'),
+}[frSports.kind(sport)]??(hard?frLang('Am Tag davor und danach plant FreeRide nichts Hartes.','FreeRide plans nothing hard on the day before and after.'):frLang('Macht müde und zählt zum Teil für deine Radfitness.','Tires you and counts in part towards your cycling fitness.'));
+}
+const frDaySports=(date,checkins=frCoachStore.checkins())=>frSports.on(planExtra,date,checkins);
+function frSportMinutes(text){
+const t=text.trim().toLowerCase().replace(',','.'),clock=t.match(/^(\d{1,2}):([0-5]\d)\s*h?$/),plain=t.match(/^(\d{1,3}(?:\.\d+)?)\s*(h|min)?$/);
+const minutes=Math.round(clock?+clock[1]*60+ +clock[2]:plain?+plain[1]*(plain[2]==='h'?60:1):NaN);
+return minutes>=frSports.MINUTES[0]&&minutes<=frSports.MINUTES[1]?minutes:NaN;
+}
+function frSportWrite(next,message){
+if(locked()||rideControlsNeeded()||!frCalendarCanWrite()||next===planExtra)return false;
+const before=planExtra,put=plan=>{
+if(!saveExtra(plan))return false;
+planExtra=plan;
+renderCalendar();
+document.dispatchEvent(new CustomEvent('freeride:plan'));
+return true;
+};
+if(!put(next))return false;
+frUiSay(message,{label:frLang('Rückgängig','Undo'),run:()=>{
+if(planExtra===next&&!locked()&&!rideControlsNeeded()&&frCalendarCanWrite())put(before);
+}});
+return true;
+}
+function frSportOpen(date,old=null){
+if(locked()||frCalendarReloadRequired)return;
+frSportForm={date,old,node:frSportFormNode(date,old)};
+frPlanDay();
+$('sportKind').focus({preventScroll:true});
+frSportForm.node.scrollIntoView({block:'nearest',behavior:'smooth'});
+}
+function frSportClose(to){
+frSportForm=null;
+frPlanDay();
+$(to)?.focus({preventScroll:true});
+}
+function frSportFormNode(date,old){
+const entry={sport:'Laufen',minutes:FR_SPORT_USUAL,effort:'easy',...old};
+const select=(id,label,rows,value)=>{const node=frUiEl('select',{id,'aria-label':label},...rows.map(([v,text])=>new Option(text,v)));node.value=value;return node;};
+const row=(label,field)=>frUiEl('div',{class:'list-row'},frUiEl('strong',{text:label}),field);
+const names=frSports.NAMES.includes(entry.sport)?frSports.NAMES:[...frSports.NAMES,entry.sport];
+const sport=select('sportKind',frLang('Sportart','Sport'),names.map(s=>[s,localizedText(s)]),entry.sport);
+const effort=select('sportEffort',frLang('Anstrengung','Effort'),frSports.EFFORTS.map(e=>[e,frSportEffort(e)]),entry.effort);
+const often=old?.weekly?[['day',frLang('nur für diesen Tag','for this day only')],['week',frLang('ab diesem Tag','from this day on')]]
+:[['day',frLang('einmal','once')],['usual',frLang('jede Woche, wie bisher','weekly, as before')],['week',frLang('jede Woche, neu','weekly, new to me')]];
+const scope=select('sportScope',old?.weekly?frLang('Gilt','Applies'):frLang('Wie oft','How often'),often,'day');
+const button=(end,de,en)=>frUiEl('button',{type:'button',class:'icon',id:'sportMinutes'+end,'aria-label':frLang(de,en)});
+const minutes=frUiEl('input',{id:'sportMinutes',autocomplete:'off','aria-label':frLang('Dauer','Duration')}),note=frUiEl('p',{class:'muted',id:'sportNote'});
+const takes=()=>date>=frUiToday()&&planExtra.days[date]?.cap==null&&planExtra.availability[weekday(date)]>0&&!['ride','mobility'].includes(frSports.kind(sport.value));
+const say=()=>frUiText(note,[frSportMeaning(sport.value,effort.value),takes()?frLang('Geht von deiner Radzeit an diesem Tag ab.','Takes from your cycling time on this day.'):'',scope.value!=='day'&&!old?.weekly?frLang('Was ausfällt, entfernst du an dem Tag.','Remove what you skip on its day.'):''].filter(Boolean).join(' '));
+const read=()=>({sport:sport.value,minutes:entry.minutes,effort:effort.value}),every=()=>scope.value!=='day',on=frUiDate(date,{weekday:'long',day:'numeric',month:'long'});
+let wrong=false;
+const form=frUiEl('form',{class:'sport-form',id:'sportForm','aria-label':frLang('Anderer Sport','Other sport'),onsubmit:event=>{
+event.preventDefault();
+if(wrong){wrong=false;return minutes.focus();}
+const now=read(),next=old?frSports.change(planExtra,date,old,now,{every:every()}):frSports.add(planExtra,date,now,{every:every(),usual:scope.value==='usual'});
+frSportForm=null;
+if(!frSportWrite(next,frSportText(now)+(old?frLang(' geändert.',' changed.'):every()?frLang(' jede Woche eingetragen.',' added every week.'):frLang(' eingetragen für ',' added on ')+on+'.')))frPlanDay();
+$('sportAdd')?.focus({preventScroll:true});
+}},row(frLang('Sportart','Sport'),sport),
+row(frLang('Dauer','Duration'),frUiEl('div',{class:'edit-set'},button('Less','Kürzer','Shorter'),minutes,button('More','Länger','Longer'))),
+row(frLang('Anstrengung','Effort'),effort),row(old?.weekly?frLang('Gilt','Applies'):frLang('Wie oft','How often'),scope),note,
+frUiEl('button',{type:'submit',id:'sportSave',text:old?frLang('Speichern','Save'):frLang('Eintragen','Add')}),
+frUiEl('div',{class:'links'},frUiEl('button',{type:'button',text:frLang('Abbrechen','Cancel'),onclick:()=>frSportClose('sportAdd')}),
+old&&frUiEl('button',{type:'button',id:'sportRemove',text:frLang('Entfernen','Remove'),onclick:()=>{
+frSportForm=null;
+if(!frSportWrite(frSports.remove(planExtra,date,old,{every:every()}),frSportName(old)+(old.weekly&&every()?frLang(' ab diesem Tag entfernt.',' removed from this day on.'):frLang(' entfernt.',' removed.'))))frPlanDay();
+$('sportAdd')?.focus({preventScroll:true});
+}})));
+form.addEventListener('change',say);say();
+const show=()=>{minutes.value=frUiDuration(entry.minutes*60);minutes.removeAttribute('aria-invalid');};
+show();
+queueMicrotask(()=>{if(form.isConnected)frUiExact('sportMinutes',{read:frSportMinutes,type:value=>{entry.minutes=value;wrong=false;},bad:()=>{wrong=true;},rest:show,
+step:way=>{wrong=false;entry.minutes=frShapeClamp(frUiStep(entry.minutes,way,v=>v<60?5:15),...frSports.MINUTES);show();}});});
+return form;
+}
+function frSportRows(date){
+if(frSportForm&&frSportForm.date!==date)frSportForm=null;
+const list=frDaySports(date),same=a=>!!frSportForm?.old&&frSameValue(a,frSportForm.old);
+if(frSportForm?.old&&!list.some(same))frSportForm=null;
+const {old,node}=frSportForm||{};
+return [...list.map(a=>same(a)?node:frUiEl('button',{type:'button',class:'list-row sport',disabled:frCalendarReloadRequired,onclick:()=>frSportOpen(date,a)},
+frUiEl('strong',{text:frSportName(a)}),frUiEl('span',{class:'value',text:[frUiDuration(a.minutes*60),frSportEffort(a.effort),a.weekly&&frLang('jede Woche','every week')].filter(Boolean).join(', ')}))),
+node&&!old?node:frUiEl('button',{type:'button',class:'list-row',id:'sportAdd',disabled:frCalendarReloadRequired,onclick:()=>frSportOpen(date)},
+frUiEl('strong',{text:frLang('Anderer Sport','Other sport')}),frUiEl('span',{class:'value',text:frLang('Eintragen','Add')}))];
+}
+let frPlanMove=null;
 const frPlanEntry=date=>DATA.days.find(d=>d.date===date)||null;
 const frPlanWorkout=date=>byId.get(frPlanEntry(date)?.key)||null;
 const frPlanUnknown=date=>!!frPlanEntry(date)&&!frPlanWorkout(date);
@@ -19246,17 +19546,17 @@ if(frPlanMove){
 if(date>=frUiToday()&&!frPlanRidden(date))frPlanMoveTo(frPlanMove,date);
 return;
 }
-chosenDate=date;frPlanFormOpen=false;
+chosenDate=date;frSportForm=null;
 if(date.slice(0,7)!==dayISO(month).slice(0,7)){month=new Date(date.slice(0,8)+'01T12:00:00');}
 renderCalendar();
 if(matchMedia('(max-width:760px)').matches&&$('planDay').getBoundingClientRect().top>innerHeight-180)
 $('planDay').scrollIntoView({behavior:'smooth',block:'end'});
 }
 function frPlanOpen(date){
-frPlanMove=null;frPlanFormOpen=false;chosenDate=date;month=new Date(date.slice(0,8)+'01T12:00:00');
+frPlanMove=null;frSportForm=null;chosenDate=date;month=new Date(date.slice(0,8)+'01T12:00:00');
 goWorkspace('calendar');renderCalendar();
 }
-function frPlanFacts(date,w){
+function frPlanFacts(date,w,sports=frDaySports(date)){
 const info=dayInfo(date),facts=[frUiDate(date,{weekday:'long',day:'numeric',month:'long'})];
 if(info.kind&&kindLabel(info.kind))facts.push(localizedText(kindLabel(info.kind)));
 else if(isBlocked(date))facts.push(frLang('keine Radzeit','no cycling time'));
@@ -19265,11 +19565,11 @@ if(event)facts.push(frLang('Event: ','Event: ')+frEventName(event));
 facts.push(...shown);
 if(!shown.length&&!event)facts.push(frPlanUnknown(date)?frLang('geplant','planned'):frLang('keine Einheit','no session'));
 if(frPlanConflict(date,w))facts.push(frLang('passt nicht in deine Zeit','does not fit your time'));
-for(const a of info.other||[])facts.push(frCalendarActivityText(a,true));
+facts.push(...sports.map(a=>frSportText(a,true)));
 return facts.join(', ');
 }
-function frPlanCell(date,longest){
-const w=frPlanWorkout(date),info=dayInfo(date),today=frUiToday(),ridden=frPlanRidden(date);
+function frPlanCell(date,longest,checkins){
+const w=frPlanWorkout(date),sports=frDaySports(date,checkins),info=dayInfo(date),today=frUiToday(),ridden=frPlanRidden(date);
 const {ride,open,left}=frUiDayShown(date),event=frEventOn(date),blocks=frUiDayBlocks('day-block',date,longest),block=blocks.at(-1);
 if(!event&&!w&&!ride&&!frPlanUnknown(date))block.classList.add('none');
 if(frPlanConflict(date,w))block.classList.add('conflict');
@@ -19280,24 +19580,25 @@ else if(ride)text.append(name(frRideName(ride.head)),frUiEl('span',{text:frUiDur
 else if(w)text.append(name(frUiTitle(w)),frUiEl('span',{text:frUiMinutes(w)}));
 else if(frPlanUnknown(date))text.append(name(frLang('Geplant','Planned')));
 else if(info.kind&&info.kind!=='limited')text.append(frUiEl('span',{text:localizedText(kindLabel(info.kind))}));
-else if(info.other?.length)text.append(frUiEl('span',{text:info.other.map(a=>frCalendarActivityText(a)).join(', ')}));
+else if(sports.length)text.append(name(frSportName(sports[0])),frUiEl('span',{text:frUiDuration(sports[0].minutes*60)}));
 return frUiEl('button',{type:'button',class:'day'+(date.slice(0,7)!==dayISO(month).slice(0,7)?' outside':'')+(frPlanMove===date?' lift':'')+(open&&!left&&!ride?' missed':''),
-data:{date},'aria-label':frPlanFacts(date,w),'aria-pressed':String(date===chosenDate),'aria-current':date===today?'date':null,
+data:{date},'aria-label':frPlanFacts(date,w,sports),'aria-pressed':String(date===chosenDate),'aria-current':date===today?'date':null,
 disabled:!!frPlanMove&&(date<today||ridden)},
-frUiEl('span',{class:'day-num',text:String(+date.slice(8))}),...blocks,text);
+frUiEl('span',{class:'day-num',text:String(+date.slice(8))}),!!sports.length&&frUiEl('i',{class:'day-sport','aria-hidden':'true'}),...blocks,text);
 }
 function frPlanHours(minutes){return minutes?Math.floor(minutes/60)+':'+String(Math.round(minutes%60)).padStart(2,'0')+' h':'';}
 function frPlanMonth(){
 const first=dayISO(month),last=new Date(month.getFullYear(),month.getMonth()+1,0).getDate();
 const start=monday(first),weeks=Math.ceil((weekday(first)+last)/7);
 const dates=Array.from({length:weeks*7},(_,i)=>plusDays(start,i));
-const days=dates.map(frUiDayShown),longest=Math.max(7200,...days.map(d=>Math.max(d.w?.duration||0,d.ride?.total||0)));
+const checkins=frCoachStore.checkins(),days=dates.map(frUiDayShown),longest=Math.max(7200,...days.map(d=>Math.max(d.w?.duration||0,d.ride?.total||0)));
 const nodes=Array.from({length:7},(_,i)=>frUiEl('span',{class:'month-head','aria-hidden':'true',text:frUiDate(plusDays(start,i),{weekday:'short'}).replace('.','')}));
 nodes.push(frUiEl('span',{class:'month-head','aria-hidden':'true'}));
+const outdoor=frOutdoorMinutes(dates[0],dates.at(-1));
 for(let i=0;i<weeks;i++){
 const week=dates.slice(i*7,i*7+7);
-nodes.push(...week.map(d=>frPlanCell(d,longest)),
-frUiEl('span',{class:'month-week',text:frPlanHours(days.slice(i*7,i*7+7).reduce((n,d)=>n+((d.ride?.total||0)+(d.left?.duration||0))/60,0))}));
+nodes.push(...week.map(d=>frPlanCell(d,longest,checkins)),
+frUiEl('span',{class:'month-week',text:frPlanHours(days.slice(i*7,i*7+7).reduce((n,d)=>n+((d.ride?.total||0)+(d.left?.duration||0))/60,0)+week.reduce((n,d)=>n+(outdoor.get(d)??0),0))}));
 }
 const grid=$('calendarGrid'),focused=grid.contains(document.activeElement)?document.activeElement.dataset.date:null;
 grid.classList.toggle('moving',!!frPlanMove);
@@ -19311,22 +19612,27 @@ function frPlanTabStop(day){
 for(const node of $('calendarGrid').querySelectorAll('.day'))node.tabIndex=node===day?0:-1;
 }
 let frPlanTime=null;
+function frPlanMinutes(date,hours,kind=dayInfo(date).kind){
+const minutes=Math.round(hours*60);
+return !kind&&minutes===frSports.usualRoom(planExtra,date,frCoachStore.checkins())?null:minutes;
+}
 function frPlanTimeKeep(){
 const draft=frPlanTime;
 frPlanTime=null;clearTimeout(draft?.timer);
 if(!draft||draft.hours===dayLimit(draft.date)/60)return;
 frPlanSetDay(draft.date,day=>{
 if(day.kind==='limited')delete day.kind;
-if(!day.kind&&draft.hours===(planExtra.availability[weekday(draft.date)]||0))delete day.cap;else day.cap=Math.round(draft.hours*60);
+day.cap=frPlanMinutes(draft.date,draft.hours,day.kind);
+if(day.cap===null)delete day.cap;
 });
 }
 const FR_PLAN_AWAY=['rest','blocked','vacation'];
 let frPlanOpened=false;
 function frPlanFrame(date){
-const info=dayInfo(date),holds=[FR_PLAN_AWAY.includes(info.kind)?localizedText(kindLabel(info.kind)):frWeekHoursText(dayLimit(date)/60),...(info.other||[]).map(a=>frCalendarActivityText(a))];
+const info=dayInfo(date),holds=FR_PLAN_AWAY.includes(info.kind)?localizedText(kindLabel(info.kind)):frWeekHoursText(dayLimit(date)/60);
 return frUiEl('details',{id:'planFrame',open:frPlanOpened,ontoggle:event=>{frPlanOpened=event.target.open;}},
-frUiEl('summary',{},frUiEl('span',{text:frLang('Zeit und Abwesenheit','Time and time away')}),frUiEl('span',{class:'value',text:holds.join(', ')})),
-frUiEl('div',{},...frPlanTimeRows(date),...frPlanActivities(date),
+frUiEl('summary',{},frUiEl('span',{text:frLang('Zeit und Abwesenheit','Time and time away')}),frUiEl('span',{class:'value',text:holds})),
+frUiEl('div',{},...frPlanTimeRows(date),
 frUiEl('button',{type:'button',class:'list-row',id:'rangeActions',onclick:()=>{if(!locked())openRange(date,date);}},frUiEl('strong',{text:frLang('Urlaub oder Trainingslager','Time away or training camp')}))));
 }
 function frPlanTimeRows(date){
@@ -19355,21 +19661,6 @@ frUiExact('planTime',{read:text=>frWeekHours(text),type:keep,rest:()=>{show();fr
 step:way=>{keep(frShapeClamp(frUiStep(hours,way,()=>FR_WEEK_STEP),0,FR_WEEK_MOST));show();frPlanTime.timer=setTimeout(frPlanTimeKeep,700);}});
 show();
 }
-const FR_PLAN_SPORTS=['Outdoor Rad','Laufen','Krafttraining','Schwimmen','Yoga','Core / Stabilität','Sonstiges'];
-function frPlanActivities(date){
-const other=dayInfo(date).other||[];
-const rows=other.map((a,i)=>frUiEl('div',{class:'list-row'},frUiEl('span',{text:frCalendarActivityText(a,true)}),
-frUiEl('button',{type:'button',class:'quiet',text:frLang('Entfernen','Remove'),onclick:()=>frPlanSetDay(date,day=>{day.other=day.other.filter((_,n)=>n!==i);})})));
-if(!frPlanFormOpen)return [...rows,frUiEl('button',{type:'button',class:'list-row',onclick:()=>{frPlanFormOpen=true;frPlanDay();$('planSport').focus();}},
-frUiEl('strong',{text:frLang('Anderer Sport','Other sport')}),frUiEl('span',{class:'value',text:frLang('Hinzufügen','Add')}))];
-const sport=frUiEl('select',{id:'planSport','aria-label':frLang('Sportart','Sport')},...FR_PLAN_SPORTS.map(s=>new Option(localizedText(s),s)));
-const minutes=frUiEl('input',{type:'number',min:5,max:600,value:45,inputmode:'numeric','aria-label':frLang('Minuten','Minutes')});
-const effort=frUiEl('select',{'aria-label':frLang('Anstrengung','Effort')},new Option(frLang('Locker','Easy'),'easy'),new Option(frLang('Moderat','Moderate'),'moderate'),new Option(frLang('Hart','Hard'),'hard'));
-return [...rows,frUiEl('form',{class:'inline-form',onsubmit:event=>{
-event.preventDefault();frPlanFormOpen=false;
-frPlanSetDay(date,day=>{day.other=[...(day.other||[]),{sport:sport.value,minutes:Math.max(5,Math.min(600,Number(minutes.value)||30)),effort:effort.value}];});
-}},sport,minutes,effort,frUiEl('button',{type:'submit',text:frLang('Hinzufügen','Add')}))];
-}
 function frPlanDay(){
 if(frPlanTime)return frPlanTimeKeep(),frPlanDay();
 const date=chosenDate,today=frUiToday(),ridden=frPlanRidden(date),{w,ride,open,left}=frUiDayShown(date),past=date<today,unknown=!ridden&&!ride&&frPlanUnknown(date);
@@ -19387,7 +19678,8 @@ return;
 }
 const info=dayInfo(date),status=info.kind&&info.kind!=='limited'?localizedText(kindLabel(info.kind)):isBlocked(date)?frLang('Keine Radzeit','No cycling time'):'';
 const event=frEventOn(date);
-const title=event?[frEventName(event)]:w&&!ride?[frUiTitle(w),' ',frUiShape(w)&&frUiEl('span',{class:'shape',text:frUiShape(w)})]:[ride?frRideName(ride.head):ridden?frLang('Gefahren','Ridden'):unknown?frLang('Geplant','Planned'):fresh?frLang('Noch kein Plan','No plan yet'):status||frLang('Noch frei','Nothing planned'),' ',ride&&frRidePattern(ride.head)&&frUiEl('span',{class:'shape',text:frRidePattern(ride.head)})];
+const did=past?frDaySports(date).filter(a=>frSports.kind(a.sport)!=='mobility').map(frSportName).join(frLang(' und ',' and ')):'';
+const title=event?[frEventName(event)]:w&&!ride?[frUiTitle(w),' ',frUiShape(w)&&frUiEl('span',{class:'shape',text:frUiShape(w)})]:[ride?frRideName(ride.head):ridden?frLang('Gefahren','Ridden'):unknown?frLang('Geplant','Planned'):fresh?frLang('Noch kein Plan','No plan yet'):status||did||frLang('Noch frei','Nothing planned'),' ',ride&&frRidePattern(ride.head)&&frUiEl('span',{class:'shape',text:frRidePattern(ride.head)})];
 nodes.push(frUiEl('div',{},...head,frUiEl('h2',{},...title.filter(Boolean))));
 if(event){
 const road=frEventRoute(event);
@@ -19428,8 +19720,7 @@ link('Entfernen','Remove',()=>frPlanWrite(DATA.days.filter(d=>d.date!==date),frU
 else if(unknown&&!past)nodes.push(frUiEl('div',{class:'links'},link('Tauschen','Replace',()=>frWorkoutsFor(date)),link('Entfernen','Remove',()=>frPlanWrite(DATA.days.filter(d=>d.date!==date),frLang('Einheit entfernt.','Session removed.')))));
 if(date<=today)nodes.push(frUiEl('div',{class:'links'},link('Fahrt importieren','Import a ride',frImportOpen)));
 if(event&&date>=plusDays(today,-FR_EVENT_PAST))nodes.push(frUiEl('div',{class:'links'},link('Event ändern','Change event',()=>frEventOpen(event))));
-if(!past)nodes.push(frUiEl('div',{class:'list'},frPlanFrame(date)));
-if(past&&info.other?.length)nodes.push(frUiEl('p',{class:'muted',text:info.other.map(a=>frCalendarActivityText(a,true)).join(', ')}));
+nodes.push(frUiEl('div',{class:'list'},...frSportRows(date),...(past?[]:[frPlanFrame(date)])));
 const focused=host.contains(document.activeElement)?document.activeElement.id:'';
 host.replaceChildren(...nodes);
 frPlanTimeWire(date);
@@ -19608,7 +19899,7 @@ days?(frPlan.next?frLang('Nächste Woche ','Next week '):frLang('Diese Woche ','
 }
 function frPlannerBars(week,longest){
 return frUiEl('span',{class:'coach-bars','aria-hidden':'true'},...week.days.map(day=>{
-const id=day.workoutId??(day.status==='fixed'?frPlanEntry(day.date)?.key:null),w=byId.get(id)??null;
+const id=day.workoutId??(day.status==='fixed'&&!day.free?frPlanEntry(day.date)?.key:null),w=byId.get(id)??null;
 const bar=frUiEl('i',{data:{tone:day.status==='race'?7:w?frUiWorkoutTone(w):day.minutes?2:0},class:day.status==='race'?'race':null});
 bar.style.setProperty('--fill',day.status==='race'?1:day.minutes?Math.max(.12,day.minutes/longest).toFixed(3):0);
 return bar;
@@ -19623,8 +19914,8 @@ const frPlannerFocus=week=>frCoachDraft.focus(week,DATA.days,id=>frCoachIndex.by
 function frPlannerWeekRow(week,longest){
 const total=week.totals.plannedMinutes+week.totals.doneMinutes,range=frPlannerRange(week.start,plusDays(week.start,6));
 const rows=week.days.filter(d=>d.minutes||d.status==='race').map(day=>{
-const id=day.workoutId??frPlanEntry(day.date)?.key,w=byId.get(id);
-const text=day.status==='race'?frPlannerRace(day.date):day.status==='done'?frLang('Gefahren, ','Ridden, ')+Math.round(day.minutes)+' min':w?frUiLabel(w):Math.round(day.minutes)+' min';
+const outdoor=day.status==='fixed'&&day.free,w=outdoor?null:byId.get(day.workoutId??frPlanEntry(day.date)?.key);
+const text=day.status==='race'?frPlannerRace(day.date):outdoor?localizedText('Outdoor Rad')+', '+Math.round(day.minutes)+' min':day.status==='done'?frLang('Gefahren, ','Ridden, ')+Math.round(day.minutes)+' min':w?frUiLabel(w):Math.round(day.minutes)+' min';
 return frUiEl('li',{},frUiEl('strong',{text:frPlannerDay(day.date)}),frUiEl('i',{data:{tone:day.status==='race'?7:w?frUiWorkoutTone(w):2},'aria-hidden':'true'}),frUiEl('span',{text}));
 });
 return frUiEl('details',{class:'coach-week'},frUiEl('summary',{},
@@ -19718,9 +20009,8 @@ frUiSay(frLang('Einstellungen gespeichert.','Settings saved.'));
 };
 const FR_FEEL=[['good','Gut','Good'],['normal','Normal','Normal'],['tired','Müde','Tired'],['ill','Krank','Ill']];
 let frWeekDates=[],frWeekUsual=[];
-const frWeekMinutes=(date,hours)=>!dayInfo(date).kind&&hours===(planExtra.availability[weekday(date)]||0)?null:Math.round(hours*60);
 const frWeekPlanner=frPlannerLive($('frAdaptiveDialog'),$('frWeekStatus'),()=>({scope:'week',
-times:Object.fromEntries(frWeekDates.flatMap((date,i)=>frWeekShape.hours[i]===frWeekUsual[i]?[]:[[date,frWeekMinutes(date,frWeekShape.hours[i])]]))}),frWeekShow);
+times:Object.fromEntries(frWeekDates.flatMap((date,i)=>frWeekShape.hours[i]===frWeekUsual[i]?[]:[[date,frPlanMinutes(date,frWeekShape.hours[i])]]))}),frWeekShow);
 const frWeekShape=new FrWeekShape($('weekShape'),$('weekTimes'),{id:'weekTime',changed:flow=>{if(flow)frWeekPlanner.flow();else if(flow===null)frWeekPlanner.rest();else frWeekPlanner.soon();},
 read:day=>{
 const {hours,days}=frWeekShape,all=days?.reduce((n,d)=>n+d.minutes,0);
@@ -22029,15 +22319,17 @@ for(const event of frCoachEvents()){
 const minutes=event.date>=today&&!taken.has(event.date)&&!frUiDayRide(event.date)&&(demands(event)?.minutes??event.minutes);
 if(minutes>0)list.push({date:event.date,seconds:minutes*60,tone:'event',load:hard(minutes*60)});
 }
-for(const [date,day] of Object.entries(planExtra.days))if(date>today)for(const o of day?.other??[])list.push({date,seconds:0,tone:0,other:true,load:FR_ENGINE_LOAD.estimatedLoad(o.minutes,o.effort)});
+for(const {date,ride,minutes,load,share} of frSportLoads(today,plusDays(today,7*FR_COURSE_AHEAD+6)))list.push({date,load,share,...(ride?{seconds:minutes*60,tone:frOutdoorTone(load,minutes)}:{seconds:0,tone:0})});
 return list;
 }
+const frOutdoorTone=(load,minutes)=>frUiTone(Math.sqrt(load/minutes*.6))||2;
 function frFormCourseNow(list,today){
 const states=frFormStates(),state=states?.(today)??null,known=state?.coverage.confidence!=='low'&&state?.fitness>0,loads=new Map(frCachedRideDigests().map(d=>[d.id,d.load])),since=plusDays(today,-90);
 const rides=list.filter(s=>!s.demo&&s.stats&&s.created>=since).map(s=>{
 const own=Number.isFinite(s.stats.tss)&&s.stats.coverage>=.9?s.stats.tss:null,load=own??loads.get(s.id);
 return {date:dayISO(new Date(s.created)),seconds:s.stats.duration||0,tone:frRideToneOf(s,s.stats),known:own!==null,load:Number.isFinite(load)?load:FR_ENGINE_LOAD.estimatedLoad((s.stats.duration||0)/60)};
 });
+for(const {date,ride,minutes,load} of frSportLoads(since,plusDays(today,-1)))if(ride)rides.push({date,seconds:minutes*60,tone:frOutdoorTone(load,minutes),known:false,load});
 return {finding:states&&frFormFinding(states,today),course:frFormCourse({today,rides,planned:frFormPlanned(today),state:known?state:null,project:FR_ENGINE_STATE.project})};
 }
 class FrFormCourse{
