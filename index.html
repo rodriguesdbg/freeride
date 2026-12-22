@@ -87,7 +87,7 @@ Copyright 2022 The Instrument Sans Project Authors (github.com/Instrument/instru
 :root{
 color-scheme:light;
 --bg:#FBFBFA;--surface:#F0F0EE;--raised:#FFFFFF;--line:#E3E4E2;
---ink:#131516;--ink-2:#54595C;--ink-3:#6B7073;--on-ink:#FFFFFF;
+--ink:#131516;--ink-2:#54595C;--ink-3:#666B6E;--on-ink:#FFFFFF;
 --danger:#A62B1F;
 --te:#131516;--he:#33383A;--ie:#FFFFFF;
 --t0:#E4E5E2;--h0:#CDCFCB;--i0:#131516;
@@ -96,9 +96,9 @@ color-scheme:light;
 --t3:#E8CF8C;--h3:#D8B862;--i3:#131516;
 --t4:#E6AE68;--h4:#D3954A;--i4:#131516;
 --t5:#DF8453;--h5:#C96C41;--i5:#131516;
---t6:#C4493A;--h6:#A23527;--i6:#FFFFFF;
+--t6:#BC4134;--h6:#992F22;--i6:#FFFFFF;
 --t7:#74304C;--h7:#571F38;--i7:#FFFFFF;
---m0:#C9CBC8;--m1:#B4C2C8;--m2:#93B5A4;--m3:#DDBF6B;--m4:#DC9F53;--m5:#DA7743;--m6:#C4493A;--m7:#74304C;
+--m0:#C9CBC8;--m1:#B4C2C8;--m2:#93B5A4;--m3:#DDBF6B;--m4:#DC9F53;--m5:#DA7743;--m6:#BC4134;--m7:#74304C;
 --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;--s7:48px;--s8:64px;
 --r:12px;--r-s:8px;
 --gutter:clamp(20px,4.4vw,56px);--page:1240px;
@@ -132,6 +132,8 @@ color-scheme:dark;
 [data-tone="6"]{--t:var(--t6);--h:var(--h6);--i:var(--i6);--m:var(--m6)}
 [data-tone="7"]{--t:var(--t7);--h:var(--h7);--i:var(--i7);--m:var(--m7)}
 [data-tone=event]{--t:var(--te);--h:var(--he);--i:var(--ie);--m:var(--te)}
+:root{--soft:.7}
+:root:not([data-theme=dark]) [data-tone="5"]{--soft:.78}:root:not([data-theme=dark]) [data-tone="6"]{--soft:.9}
 [data-tone]{--ridden:rgb(19 21 22/.2)}
 [data-tone="5"]{--ridden:rgb(19 21 22/.14)}[data-tone="6"]{--ridden:rgb(19 21 22/.26)}[data-tone="7"]{--ridden:rgb(19 21 22/.5)}
 :root[data-theme=dark] [data-tone]:not([data-tone=event]){--ridden:color-mix(in srgb,var(--m) 34%,transparent)}
@@ -142,7 +144,7 @@ body{margin:0;min-height:100dvh;background:var(--bg);color:var(--ink);font:440 1
 h1,h2,h3,h4,p,dl,dd,ol,ul,figure{margin:0;padding:0}
 ol,ul{list-style:none}
 h1,h2,h3,h4{font-weight:560;line-height:1.12;letter-spacing:-.028em;text-wrap:balance}
-h1{font-size:clamp(2.15rem,1.7rem + 2vw,3.25rem);letter-spacing:-.04em;line-height:1.02}
+h1{font-size:min(clamp(2.15rem,1.7rem + 2vw,3.25rem),11.4vw);letter-spacing:-.04em;line-height:1.02}
 h2{font-size:1.625rem}
 h3{font-size:1.1875rem;letter-spacing:-.018em}
 h4{font-size:1rem;letter-spacing:-.01em}
@@ -195,6 +197,7 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border:0;border-radiu
 .list-row>:nth-child(n+3){grid-column:1}
 .list-row strong{font-weight:540}
 .list-row small{color:var(--ink-2);display:block}
+button.list-row:has(>strong+.value:last-child){display:flex;flex-wrap:wrap;justify-content:space-between}
 .list-row .value{color:var(--ink-2);display:flex;align-items:center;gap:var(--s2);font-size:.9375rem}
 button.list-row:active:not(:disabled){transform:none;opacity:.6}
 @media(hover:hover){button.list-row:hover:not(:disabled),a.list-row:hover{background:none;color:var(--ink-2)}}
@@ -246,7 +249,7 @@ input,textarea{padding-inline:10px}
 .wordmark{display:inline-flex;align-items:center;gap:10px;justify-self:start;text-decoration:none;font-size:1.1875rem;font-weight:620;letter-spacing:-.045em;min-height:44px}
 .wordmark svg{width:28px;height:28px;fill:currentColor;flex:none;margin-top:-3px}
 .app-nav{display:flex;gap:var(--s6)}
-.app-nav button{background:none;padding:0;min-height:44px;border-radius:0;font-weight:500;opacity:.62}
+.app-nav button{background:none;padding:0;min-height:44px;border-radius:0;font-weight:500;opacity:var(--soft)}
 .app-nav button:hover:not(:disabled){background:none;opacity:1}
 .app-nav [aria-current]{opacity:1;font-weight:600}
 #openSettings{justify-self:end;margin-right:-11px}
@@ -263,7 +266,7 @@ main>[data-view]:not(.on){display:none!important}
 .page{width:100%;max-width:calc(var(--page) + 2*var(--gutter));margin-inline:auto;padding-inline:max(var(--gutter),env(safe-area-inset-left,0px)) max(var(--gutter),env(safe-area-inset-right,0px))}
 .view{padding-top:calc(var(--bar) + var(--safe-t) + clamp(20px,3.6vw,52px));padding-bottom:calc(var(--s8) + var(--tabs) + var(--mini) + var(--safe-b))}
 .view-head{display:flex;align-items:flex-end;justify-content:space-between;gap:var(--s4);margin-bottom:clamp(20px,2.6vw,36px)}
-.links{display:flex;flex-wrap:wrap;gap:0 var(--s5)}
+.links{display:flex;flex-wrap:wrap;gap:0 var(--s5)}.links button{text-align:left}
 .links button{background:none;padding:0;min-height:44px;color:var(--ink-2);font-weight:500}
 .links button:hover:not(:disabled){background:none;color:var(--ink)}
 @media(max-width:760px){
@@ -401,7 +404,7 @@ body:has(.hint.show) .view{padding-bottom:calc(var(--s8) + var(--tabs) + var(--m
 .plan-day>*{min-width:0}
 .plan-date{font-size:.9375rem;color:var(--ink-2)}
 .plan-day h2{line-height:1.08}
-.plan-day h2 .shape,.sheet-field .shape,.tile .shape{font-weight:420;opacity:.82;font-feature-settings:'tnum'}
+.plan-day h2 .shape,.sheet-field .shape,.tile .shape{font-weight:420;opacity:max(.82,var(--soft));font-feature-settings:'tnum'}
 .plan-day .primary{width:100%;justify-content:space-between}
 .plan-day .primary span+span{opacity:.7;font-weight:440}
 .plan-day .facts-line{color:var(--ink-2);font-feature-settings:'tnum'}
@@ -508,8 +511,8 @@ label.plan-goal svg{display:inline-block;width:.62em;height:.62em;margin-left:.2
 :is(#frWeekStatus,#plannerStatus):not(:empty){margin-bottom:var(--s3);font-size:.9375rem}
 #eventDialog :is(.wide,label:has(+[hidden])){grid-column:1/-1}
 #transferSection>*{max-width:720px}
-#transferSection>h2{font-size:clamp(2.15rem,1.7rem + 2vw,3.25rem);letter-spacing:-.04em;line-height:1.02;margin-bottom:clamp(20px,2.6vw,36px)}
-.transfer-actions{display:grid;grid-template-columns:1fr 1fr;gap:var(--s3)}
+#transferSection>h1{margin-bottom:clamp(20px,2.6vw,36px)}
+.transfer-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,8.4rem),1fr));gap:var(--s3)}
 .transfer-actions button{min-height:58px;font-size:1.0625rem}
 .transfer-first{grid-template-columns:1fr}
 #transferLine{margin-top:var(--s3);font-feature-settings:'tnum'}
@@ -571,7 +574,7 @@ label.plan-goal svg{display:inline-block;width:.62em;height:.62em;margin-left:.2
 @media(max-width:640px){.version .seg button{min-width:50px;padding-inline:8px}}
 #workoutCadence{border:0;min-height:44px;padding:0}#workoutCadence strong{font-weight:inherit}
 .versions+#workoutCadence{margin-top:calc(10px - var(--s5))}
-.tile{position:relative;display:block;aspect-ratio:1.22;padding:0;overflow:hidden;text-align:left;background:var(--t);color:var(--i);border-radius:var(--r-s);font-weight:440;content-visibility:auto;contain-intrinsic-size:auto 220px}
+.tile{position:relative;display:block;aspect-ratio:1.22;min-height:6rem;padding:0;overflow:hidden;text-align:left;background:var(--t);color:var(--i);border-radius:var(--r-s);font-weight:440;content-visibility:auto;contain-intrinsic-size:auto 220px}
 .tile:hover:not(:disabled){background:var(--t)}
 .tile .hill-mark{position:absolute;inset:auto 0 0;height:44%}
 .tile .hill-mark path{fill:var(--h);transition:transform .5s var(--ease);transform-origin:bottom}
@@ -609,13 +612,14 @@ label.plan-goal svg{display:inline-block;width:.62em;height:.62em;margin-left:.2
 }
 .sheet{padding:0;width:min(680px,100vw);overflow:hidden}
 .sheet[open]{display:flex;flex-direction:column}
-.sheet-field{flex:none;height:clamp(230px,34dvh,300px);padding:var(--s5) var(--s5) 0}
+.sheet-field{flex:none;height:clamp(230px,34dvh,300px);min-height:min-content;padding:var(--s5) var(--s5) 0}
 .sheet-field h2{font-size:clamp(1.75rem,1.4rem + 1.6vw,2.5rem);letter-spacing:-.045em;line-height:1;padding-right:48px}
 .sheet-field .shape{display:block}
+.sheet-field>:is(h2,p){position:relative;z-index:1}
 .sheet-close{position:absolute;z-index:3;right:10px;top:10px;color:inherit}
 .sheet-hill{position:absolute;inset:auto 0 0;height:50%;touch-action:pan-y;cursor:crosshair}
 .sheet-read{position:relative;z-index:1;margin-top:10px;font-weight:500;font-feature-settings:'tnum';min-height:1.45em}
-.sheet-scroll{overflow:auto;overscroll-behavior:contain;padding:var(--s5) var(--s5) var(--s4);display:grid;gap:var(--s5);align-content:start}
+.sheet-scroll{overflow:auto;overscroll-behavior:contain;padding:var(--s5) var(--s5) var(--s4);display:grid;grid-auto-rows:max-content;gap:var(--s5);align-content:start}
 .sheet-scroll>*{min-width:0}
 .sheet .dialogHead{padding-inline:var(--s5)}
 .sheet .dialogHead+.sheet-scroll{padding-top:0}
@@ -711,7 +715,7 @@ label.plan-goal svg{display:inline-block;width:.62em;height:.62em;margin-left:.2
 .road-marks{fill:none;stroke:var(--i);stroke-width:1.5;opacity:.45}
 #rideHill>svg{overflow:visible}
 .hill-trace{fill:none;stroke:var(--i);stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke;opacity:.75}
-.ride .primary{width:100%;min-height:64px;padding-inline:var(--s2);font-size:1.125rem;justify-content:center}
+.ride .primary{width:100%;min-height:64px;padding-inline:var(--s2);font-size:min(1.125rem,5vw);justify-content:center}
 .ride .primary:disabled{opacity:.5}
 .ride .links{justify-content:center;gap:0 var(--s5)}
 .ride .links button,.ride-act .quiet{color:var(--i)}
@@ -726,16 +730,16 @@ label.plan-goal svg{display:inline-block;width:.62em;height:.62em;margin-left:.2
 body[data-workspace=live]:has(#rideView:not([hidden]) #rideMessage[data-warning]) #rideStopWarning{inset:0 auto auto 0;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%)}
 .ride-controls{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:var(--s3)}
 .ride-controls:focus-visible{outline:none}
-.ride-controls #end{min-height:64px;font-size:1.125rem;background:none;color:var(--i);box-shadow:inset 0 0 0 1.5px var(--i)}
+.ride-controls #end{min-height:64px;padding-inline:var(--s2);font-size:min(1.125rem,5vw);background:none;color:var(--i);box-shadow:inset 0 0 0 1.5px var(--i)}
 .ride-tune{display:flex;align-items:center;gap:var(--s2)}
 .ride-tune .icon{width:52px;height:52px;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--i) 55%,transparent);border-radius:50%;color:inherit}
-#liveIntensity{min-width:4.4em;text-align:center;font-weight:560;font-size:1.0625rem}
-.ride-tune .quiet{margin-left:auto;padding-inline:var(--s2) 0;font-size:max(.8125rem,min(2vmin,1.125rem));line-height:1.25;text-align:right;white-space:normal;text-wrap:balance}
+#liveIntensity{min-width:4.4em;text-align:center;font-weight:560;font-size:min(1.0625rem,4.6vw)}
+.ride-tune .quiet{margin-left:auto;padding-inline:var(--s2) 0;font-size:max(min(.8125rem,3.6vw),min(2vmin,1.125rem));line-height:1.25;text-align:right;white-space:normal;text-wrap:balance}
 .ride-now{grid-area:2/1;align-self:start;display:grid;grid-template-columns:repeat(2,minmax(0,.6fr)) repeat(2,minmax(0,1.5fr)) repeat(2,minmax(0,.9fr));gap:clamp(8px,2.2vh,22px) var(--s4);padding-top:clamp(2px,1.4vh,20px)}
-.ride-now dt{font-size:.9375rem;font-weight:500;opacity:.8;font-feature-settings:'tnum'}
+.ride-now dt{font-size:min(.9375rem,4.2vw);font-weight:500;opacity:max(.8,var(--soft));font-feature-settings:'tnum'}
 :is(.ride-left,.ride-target,.ride-hr,.ride-cadence,.ride-next) dt,.result .facts dt{white-space:nowrap}
 @media(max-width:374px){.ride-now{column-gap:10px}.ride-now dt{font-size:.8125rem}}
-.ride-now dd{font-feature-settings:'tnum';font-weight:520;letter-spacing:-.045em;line-height:1;font-size:clamp(1.75rem,8.4vw,2.6rem)}
+.ride-now dd{font-feature-settings:'tnum';font-weight:520;letter-spacing:-.045em;line-height:1;font-size:clamp(28px,8.4vw,2.6rem)}
 .ride-now dd{white-space:nowrap}
 :is(#ridePower,#rideLeft)[data-long]{scale:.72;transform-origin:0 100%}
 .ride-power{grid-column:1/-1}
@@ -743,7 +747,7 @@ body[data-workspace=live]:has(#rideView:not([hidden]) #rideMessage[data-warning]
 .ride-left{grid-column:span var(--wide,4)}.ride-target{grid-column:span var(--slim,2)}
 .ride[data-road]{--wide:3;--slim:3}
 @media(orientation:portrait){#rideTarget[data-long]{scale:.72;transform-origin:0 100%}}
-.ride-left dd,.ride-target dd{font-size:clamp(3rem,15vw,5.5rem);letter-spacing:-.055em}
+.ride-left dd,.ride-target dd{font-size:clamp(48px,15vw,5.5rem);letter-spacing:-.055em}
 .ride-hr,.ride-cadence,.ride-next{grid-column:span 2;align-self:end}
 .ride-next dd{letter-spacing:-.035em;white-space:nowrap}
 .ride-gear{grid-column:span 2;align-self:end}
@@ -755,8 +759,9 @@ body[data-workspace=live]:has(#rideView:not([hidden]) #rideMessage[data-warning]
 .ride[data-gear] :is(.ride-hr,.ride-cadence,.ride-gear,.ride-next){grid-column:span 1}
 .ride-next.soon dd{animation:soon 1s ease-in-out infinite alternate}
 @keyframes soon{to{opacity:.35}}
-.ride:not([data-phase=running],[data-phase=paused],[data-phase=stopping]) :is(.ride-now,.ride-tune),.ride:is([data-phase=running],[data-phase=paused],[data-phase=stopping]) :is(.ride-plan,.links){display:none}
-.ride[data-phase=paused] .ride-power dd,.ride[data-phase=stopping] .ride-power dd{opacity:.38}
+.ride:not([data-phase=running],[data-phase=paused],[data-phase=stopping]) :is(.ride-now,.ride-tune),.ride:is([data-phase=running],[data-phase=paused],[data-phase=stopping]) .links{display:none}
+.ride:is([data-phase=running],[data-phase=paused],[data-phase=stopping]) .ride-plan{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.ride[data-phase=paused] .ride-power dd,.ride[data-phase=stopping] .ride-power dd{opacity:.55}
 .ride[data-phase=running] :is(#start,#end),.ride:is([data-phase=paused],[data-phase=starting],[data-stop-open]) #pause,.ride[data-phase=stopping] #start{display:none}
 .ride:is([data-phase=paused],[data-phase=stopping]) .ride-tune{visibility:hidden}
 @media(max-width:760px) and (orientation:portrait){.ride:is([data-phase=paused],[data-phase=stopping]) .ride-act>.ride-say{grid-row:1/2;inset:auto 0 0}}
@@ -836,12 +841,12 @@ body[data-workspace=live] .app-header{display:none}
 .ride .field-shape,.ride h1{display:inline;font-size:2.25rem}.ride .field-shape{margin-left:.3em}
 .ride-plan{padding-top:0}
 }
-@media(max-height:760px) and (orientation:portrait){#rideHill{--tall:16dvh}.ride-power dd{font-size:min(38vw,24dvh)}.ride-left dd,.ride-target dd{font-size:2.9rem}}
+@media(max-height:760px) and (orientation:portrait){#rideHill{--tall:16dvh}.ride-power dd{font-size:min(38vw,24dvh)}.ride-left dd,.ride-target dd{font-size:min(2.9rem,12.4vw)}}
 .result-field{height:clamp(340px,54dvh,560px);padding-top:calc(var(--safe-t) + clamp(28px,7vh,84px))}
 #rideResultHill{position:absolute;inset:auto 0 0;height:46%}
 #rideResultHill .hill-done{display:none}
 .result{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,4fr);gap:var(--s6) clamp(40px,6vw,96px);padding-block:clamp(26px,4vw,52px) calc(var(--s7) + var(--safe-b))}
-.result .facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.result .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(max(5.2rem,(100% - 2*var(--s6))/3 - 1px),1fr))}
 .result .facts dd{font-size:clamp(1.75rem,1.4rem + 1vw,2.25rem)}
 .result h2{margin-block:var(--s6) var(--s3);font-size:1.25rem}
 .result .chips{margin-bottom:var(--s3)}
@@ -891,7 +896,7 @@ body[data-ride-controls] .recovery{display:none}
 @media(max-width:599px){#rideFloat{display:none}}
 .float{height:100dvh;min-height:0;overflow:hidden;display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:var(--t);color:var(--i);user-select:none;-webkit-user-select:none;transition:background-color .8s}
 .float-now{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1.25fr) minmax(0,1fr);align-items:end;gap:0 4vw;padding:min(12px,4vh) 14px 0}
-.float-now dt{font-size:clamp(.6875rem,3.6vw,1rem);font-weight:500;opacity:.8;white-space:nowrap;min-height:1.3em;line-height:1.3;font-feature-settings:'tnum'}
+.float-now dt{font-size:clamp(.6875rem,3.6vw,1rem);font-weight:500;opacity:max(.8,var(--soft));white-space:nowrap;min-height:1.3em;line-height:1.3;font-feature-settings:'tnum'}
 .float-now dd{font-size:min(10vw,17vh);font-weight:520;line-height:1;letter-spacing:-.045em;white-space:nowrap;font-feature-settings:'tnum'}
 .float-power dd{font-size:min(18vw,30vh);font-weight:560;letter-spacing:-.065em;line-height:.9;margin-left:-.04em}
 .float-title .float-now{display:block}.float-title dt{display:none}
@@ -940,17 +945,27 @@ body[data-ride-mini] :is(#todayView .field-act,#todayLinks,.plan-day>:is(.primar
 .insights{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:0 clamp(28px,4vw,72px);margin-bottom:clamp(36px,5vw,72px)}
 .insight{border-top:1px solid var(--line);padding-block:var(--s4) var(--s3)}
 .insight h3{margin-bottom:6px}
-.insights.waiting .insight:first-child p{min-height:4.5em}
 .insight .evidence{color:var(--ink-3);white-space:nowrap}
 .insight .links{margin-top:var(--s1)}
 .debrief{margin-top:var(--s6)}
 .form-big{font-size:clamp(2.75rem,1.4rem + 4.4vw,5.25rem);font-weight:540;letter-spacing:-.06em;line-height:1;margin-block:2px 6px}
 .form-big.range{font-size:clamp(1.95rem,1.1rem + 2.7vw,3.5rem);line-height:clamp(2.75rem,1.4rem + 4.4vw,5.25rem);white-space:nowrap}
-.form-weeks{display:flex;align-items:flex-end;gap:clamp(4px,1vw,14px);height:clamp(96px,16vh,170px)}
-.form-weeks{touch-action:pan-y;cursor:crosshair}
-.form-weeks:focus-visible{outline:2px solid var(--ink);outline-offset:6px;border-radius:var(--r-s)}
-.form-weeks span{flex:1;transition:background-color .16s;height:max(2px,calc(var(--fill,0)*100%));background:var(--m0)}
-.form-weeks .now{background:var(--ink)}
+.form-big.word{font-size:clamp(2.1rem,1.2rem + 2.5vw,3.5rem);line-height:clamp(2.75rem,1.4rem + 4.4vw,5.25rem);letter-spacing:-.05em;white-space:nowrap}
+.form-course{grid-column:1/-1;min-width:0}
+.course-land{position:relative;height:clamp(132px,21vh,240px);touch-action:pan-y;cursor:crosshair}
+.course-land:focus{outline:none}.course-land:focus-visible{outline:2px solid var(--ink);outline-offset:8px;border-radius:var(--r-s)}
+.course-weeks{display:flex;gap:clamp(3px,.7vw,10px);height:100%}
+.course-weeks>span{flex:1;display:flex;flex-direction:column;justify-content:flex-end;border-bottom:1px solid var(--line);transition:opacity .16s}
+.course-weeks i{display:block;flex:none;background:var(--m)}
+.course-weeks i.planned{opacity:.38}
+.course-weeks.reading>span:not(.read){opacity:.45}
+.course-land svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.course-line{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.course-line.next{stroke-dasharray:2 5;stroke-linecap:round}
+.course-disc{position:absolute;left:0;top:0;width:16px;height:16px;border-radius:50%;background:var(--ink);pointer-events:none}
+.course-months{display:flex;gap:clamp(3px,.7vw,10px);margin-top:var(--s2);font-size:.75rem;color:var(--ink-2)}
+.course-months span{flex:1;min-width:0;white-space:nowrap}
+.form-course .chart-legend{max-width:none;margin-top:var(--s3)}
 .form-charts{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:var(--s7) clamp(40px,6vw,96px);margin-bottom:clamp(40px,6vw,88px)}
 .form-charts>[hidden]+*,.form-charts>:has(+[hidden]){grid-column:1/-1}
 .form-charts h2{margin-bottom:var(--s3)}
@@ -977,6 +992,8 @@ body[data-ride-mini] :is(#todayView .field-act,#todayLinks,.plan-day>:is(.primar
 .key.other::before{background:var(--ink-3);height:1.5px}
 .key.band::before{height:12px;background:color-mix(in srgb,var(--ink) 14%,transparent);border-radius:3px}
 .key.dot::before{width:8px;height:8px;border-radius:50%}
+.key.dash::before{background:repeating-linear-gradient(90deg,var(--ink) 0 3px,transparent 3px 7px)}
+.key.week::before{width:10px;height:12px;background:linear-gradient(0deg,var(--m2) 58%,var(--m5) 0)}
 .key.rule::before{background:repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 8px)}
 .chart>.links{margin-top:var(--s2)}
 :is(.chart,.zones) table{width:100%;border-collapse:collapse;margin-top:var(--s2);font-size:.9375rem;font-feature-settings:'tnum'}
@@ -1006,7 +1023,7 @@ body[data-ride-mini] :is(#todayView .field-act,#todayLinks,.plan-day>:is(.primar
 .ride-time{font-size:1.0625rem;font-weight:500}
 .tests-note{max-width:44em;margin-bottom:var(--s6)}
 #testsPane .form-side{margin-top:var(--s6)}
-:is(#rideDialog,#reviewDialog) .facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+:is(#rideDialog,#reviewDialog) .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(max(5.2rem,(100% - 2*var(--s6))/3 - 1px),1fr))}
 #rideDialog .sheet-hill{height:52%;cursor:auto}
 #rideDialog .sheet-foot .links{justify-content:flex-start;margin:0}
 #rideDialog .sheet-foot .links button{min-width:44px}
@@ -1015,11 +1032,11 @@ body[data-ride-mini] :is(#todayView .field-act,#todayLinks,.plan-day>:is(.primar
 @media(max-width:900px){.rides,.form-charts{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:760px){
 .form-top{grid-template-columns:repeat(auto-fit,minmax(8rem,1fr));gap:var(--s5) var(--s4)}
-.form-weeks{grid-column:1/-1}
+.form-today{grid-column:1/-1}
 .ride-row{gap:var(--s3)}
 }
 @media(max-width:640px){#rideDialog .sheet-field{height:clamp(200px,26dvh,240px)}#rideDialog .sheet-hill{height:42%}}
-@media(max-width:359px){#rideDialog .facts{grid-template-columns:repeat(2,minmax(0,1fr))}.ride-row{grid-template-columns:60px minmax(0,1fr) auto}}
+@media(max-width:359px){.ride-row{grid-template-columns:60px minmax(0,1fr) auto}}
 :is([data-tone='6'],[data-tone='7']) .shape{opacity:.96}
 .ride-detail{display:grid;gap:var(--s6)}
 .ride-detail:empty{min-height:420px}
@@ -1150,12 +1167,11 @@ dialog:not(.ask):not([open]){opacity:1}
 .field-shape,.shape{opacity:1}
 }
 @media(forced-colors:active){
-.day-block,.week-block,.zone i,[data-tone]>i,i[data-tone],.season-posts i{forced-color-adjust:none}
+.day-block,.week-block,.zone i,[data-tone]>i,i[data-tone],.season-posts i,.course-weeks i{forced-color-adjust:none}
 button.primary,.btn.primary,.seg [aria-pressed=true],.seg [aria-current],.chips [aria-pressed=true],.kinds button[aria-pressed=true]{border:2px solid ButtonText}
 .day[aria-pressed=true] .day-num{outline:2px solid Highlight}
-.form-weeks span{background:GrayText}
 .sprint-hills path{fill:GrayText}.sprint-hills .now path{fill:CanvasText}
-.form-weeks .now,.hill-rider:not(.mate),.day-block.ridden::before{background:CanvasText}
+.course-disc,.hill-rider:not(.mate),.day-block.ridden::before{background:CanvasText}
 input[type=checkbox]{border:1px solid ButtonText;forced-color-adjust:none;background:Canvas}
 input[type=checkbox]::before{background:ButtonText}
 input[type=checkbox]:checked{background:Highlight}
@@ -6441,6 +6457,55 @@ globalThis.FR_HEART_AT_REST_LINE ??= heart.FR_HEART_AT_REST_LINE;
 for (const name of ['frProfileRides', 'frProfileMedian', 'frProfileRound', 'FR_PROFILE_DAY', 'FR_RANGE']) globalThis[name] ??= profile[name];
 module.exports = {frEnduranceHistory};
 }
+const FR_COURSE_PAST = 11;
+const FR_COURSE_AHEAD = 6;
+const FR_COURSE_LEAST = 4;
+const frCourseDay = (date) => Math.round(Date.parse(date + 'T00:00:00Z') / 86400000);
+const frCourseDate = (day) => new Date(day * 86400000).toISOString().slice(0, 10);
+const frCourseMonday = (day) => day - (day + 3) % 7;
+function frFormCourse({today, rides, planned = [], state = null, project = null}) {
+const now = frCourseDay(today), monday = frCourseMonday(now), first = monday - 7 * FR_COURSE_PAST;
+const end = Math.min(monday + 7 * FR_COURSE_AHEAD + 6, Math.max(-1, ...planned.filter((p) => p.seconds > 0).map((p) => frCourseDay(p.date))));
+const last = Math.max(0, Math.floor((end - monday) / 7)), empty = () => ({seconds: 0, load: 0, tones: {}});
+const weeks = Array.from({length: FR_COURSE_PAST + 1 + last}, (_, i) => ({start: frCourseDate(first + 7 * i), end: frCourseDate(first + 7 * i + 6),
+now: i === FR_COURSE_PAST, ahead: i > FR_COURSE_PAST, ridden: {...empty(), rides: 0, unknown: 0}, planned: empty(), fitness: null}));
+const add = (part, {seconds, load, tone}) => {
+part.seconds += seconds; part.load += load;
+if (load > 0) part.tones[tone] = (part.tones[tone] || 0) + load;
+};
+for (const ride of rides) {
+const week = weeks[Math.floor((frCourseDay(ride.date) - first) / 7)];
+if (!week || frCourseDay(ride.date) > now) continue;
+add(week.ridden, ride); week.ridden.rides++;
+if (!ride.known) week.ridden.unknown++;
+}
+const loads = new Array(Math.max(1, end - now + 1)).fill(0), fit = loads.slice();
+if (state) { loads[0] = state.doneToday.load; fit[0] = state.doneToday.fitnessLoad; }
+for (const session of planned) {
+const at = frCourseDay(session.date) - now, week = weeks[Math.floor((frCourseDay(session.date) - first) / 7)];
+if (at < 0 || !week || at >= loads.length) continue;
+if (session.seconds > 0) add(week.planned, session);
+loads[at] += session.load; fit[at] += session.load * (session.other ? .5 : 1);
+}
+let from = 0;
+while (from < FR_COURSE_PAST && !weeks[from].ridden.rides) from++;
+from = Math.min(from, Math.max(0, weeks.length - FR_COURSE_LEAST), FR_COURSE_PAST);
+const shown = weeks.slice(from), start = first + 7 * from;
+let line = null;
+if (state && project) {
+const begin = frCourseDay(state.series.start), at = ({day, value}) => [(day - start) / (shown.length * 7), value];
+const known = [...state.series.fitness.map((value, i) => ({day: begin + i, value})).filter((p) => p.day >= start && p.day < now), {day: now, value: state.fitness}];
+const next = end >= now ? project(state, loads, fit).map((p, i) => ({day: now + 1 + i, value: p.fitness})) : [];
+const weekly = (list, ends) => list.filter((p) => (p.day - start) % 7 === 0 || ends.includes(p)).map(at);
+line = {past: weekly(known, [known[0], known.at(-1)]), next: next.length ? weekly([known.at(-1), ...next], [known.at(-1), next.at(-1)]) : [],
+today: at(known.at(-1))[0], value: state.fitness, end: next.length ? {date: frCourseDate(end), value: next.at(-1).value} : null};
+const values = new Map([...known, ...next].map((p) => [p.day, p.value]));
+shown.forEach((week, i) => { week.fitness = values.get(start + 7 * i + 7) ?? (i === shown.length - 1 ? next.at(-1)?.value ?? state.fitness : null); });
+}
+const top = Math.max(1, ...shown.map((w) => (w.ridden.load + w.planned.load) / 7), ...(line ? [...line.past, ...line.next].map((p) => p[1]) : []));
+return {weeks: shown, now: FR_COURSE_PAST - from, line, top};
+}
+if (typeof module !== 'undefined' && module.exports) module.exports = {frFormCourse};
 const FR_FORM_CHANGE = 0.05;
 const FR_RECOVERY_DAYS = 7;
 const frFormReliable = (state) => !!state && state.coverage?.confidence !== 'low' && state.readiness?.level !== 'ill' && state.fitness > 0;
@@ -6461,7 +6526,7 @@ const advice = frFormQuiet(state, date)
 : ['Besser locker oder frei.', 'Better easy or off.']);
 const past = before === null ? null : changed ? [', vor vier Wochen ' + before, ', ' + before + ' four weeks ago'] : [', wie vor vier Wochen', ', as four weeks ago'];
 return {code: 'form', priority: 70, evidence: 'model',
-title: {de: (done ? 'Form morgen: ' : 'Form heute: ') + words.de.toLowerCase(), en: (done ? 'Form tomorrow: ' : 'Form today: ') + words.en.toLowerCase()},
+when: done ? {de: 'Form morgen', en: 'Form tomorrow'} : {de: 'Form heute', en: 'Form today'}, word: words,
 text: {de: advice[0] + ' Fitness ' + fitness + (past?.[0] ?? '') + ', Ermüdung ' + Math.round(state.fatigue) + ', berechnet aus deiner Belastung.',
 en: advice[1] + ' Fitness ' + fitness + (past?.[1] ?? '') + ', fatigue ' + Math.round(state.fatigue) + ', calculated from your load.'}};
 }
@@ -10336,19 +10401,35 @@ settings:d.settings,language:d.language,coach:d.coach}));
 }else if(d.format!==undefined)throw frTransferCore.fail('format');
 return {sessions,values};
 }
-const FR_CLIP='freeride:',FR_CLIP_RIDES=60;
+const FR_CLIP='freeride:',FR_CLIP_MARK=FR_CLIP+btoa('FREERIDE').slice(0,10),FR_CLIP_RIDES=60,FR_TEXT_BYTES=3*262144;
+const frBase64=blob=>new Promise((resolve,reject)=>{
+const reader=new FileReader();
+reader.onload=()=>resolve(reader.result.slice(reader.result.indexOf(',')+1));reader.onerror=()=>reject(reader.error);reader.readAsDataURL(blob);
+});
+async function frAsText(blob){
+const parts=[frLang('Dein FreeRide-Stand. Öffne FreeRide auf dem anderen Gerät, dort die Einstellungen und „Geräte & Sicherung“.',
+'Your FreeRide data. Open FreeRide on the other device, then its settings and Devices & backup.')+'\n\n'+FR_CLIP];
+for(let at=0;at<blob.size;at+=FR_TEXT_BYTES)parts.push(await frBase64(blob.slice(at,at+FR_TEXT_BYTES)));
+return new Blob(parts,{type:'text/plain'});
+}
+const frHoldsText=text=>text.slice(0,1000).includes(FR_CLIP_MARK);
+async function frFromText(file){
+const head=new TextDecoder('latin1').decode(await file.slice(0,1000).arrayBuffer()),from=head.indexOf(FR_CLIP_MARK);
+if(from<0)return file;
+const parts=[];
+let rest='';
+for(let at=from+FR_CLIP.length;at<file.size;at+=FR_TEXT_BYTES){
+const text=rest+(await file.slice(at,at+FR_TEXT_BYTES).text()).replace(/\s+/g,''),whole=text.length-text.length%4;
+rest=text.slice(whole);
+try{parts.push(Uint8Array.from(atob(text.slice(0,whole)),c=>c.charCodeAt(0)));}catch{throw frTransferCore.fail('damaged');}
+}
+if(rest)throw frTransferCore.fail('truncated');
+return new File(parts,file.name.replace(/\.\w+$/,'')+'.freeride');
+}
 async function frClipText(){
 const recent=(await frRideTimes()).slice(0,FR_CLIP_RIDES).map(ride=>ride.id);
 const pack=await frBuildTransfer({only:recent});
-const url=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(reader.error);reader.readAsDataURL(pack.blob);});
-return {text:FR_CLIP+url.slice(url.indexOf(',')+1),rides:pack.rides,more:pack.archive-recent.length};
-}
-function frClipFile(text){
-const body=text.replace(/\s+/g,'');
-if(!body.startsWith(FR_CLIP))return null;
-let raw;
-try{raw=atob(body.slice(FR_CLIP.length));}catch{throw frTransferCore.fail('truncated');}
-return new File([Uint8Array.from(raw,c=>c.charCodeAt(0))],'Zwischenablage.freeride');
+return {text:await (await frAsText(pack.blob)).text(),rides:pack.rides,more:pack.archive-recent.length};
 }
 async function frWriteClipboard(content){
 if(navigator.clipboard?.write&&typeof ClipboardItem==='function')
@@ -10386,27 +10467,29 @@ if(!v.pack)void frPrepareTransfer();
 async function frPasteTransfer(){
 const v=frTransferView;
 if(v.busy||!frTransferReady())return;
-if(!navigator.clipboard?.readText){Object.assign(v,{error:'',result:null,replace:null,pasting:true});frPaintTransfer();$('transferPaste').focus();return;}
-try{frTakeText(await navigator.clipboard.readText());}
-catch(error){v.error=frTransferMessage(error?.transfer?error:frTransferCore.fail('paste'));frPaintTransfer();}
+if(!navigator.clipboard?.readText)return frAskPaste();
+let text;
+try{text=await navigator.clipboard.readText();}
+catch{return frAskPaste('paste');}
+frTakeText(text);
+}
+function frAskPaste(code){
+Object.assign(frTransferView,{error:code?frTransferMessage(frTransferCore.fail(code)):'',result:null,replace:null,pasting:true});
+frPaintTransfer();
+if(!code)$('transferPaste')?.focus();
 }
 function frTakeText(text){
-const file=frClipFile(text);
-if(!file)throw frTransferCore.fail('empty');
+if(!frHoldsText(text))return frAskPaste(text.trim()?'foreign':'nothing');
 frTransferView.pasting=false;
-frAcceptFiles([file]);
+frAcceptFiles([new File([text],'Zwischenablage.txt')]);
 }
 document.addEventListener('paste',event=>{
 const data=event.clipboardData,field=event.target;
 if(!data)return;
-const text=data.getData('text/plain'),own=text.trimStart().startsWith(FR_CLIP);
+const text=data.getData('text/plain'),own=frHoldsText(text);
 if(!own&&!(data.files.length&&document.body.dataset.workspace==='transfer')&&field.id!=='transferPaste')return;
 event.preventDefault();
-try{if(own||!data.files.length)frTakeText(text);else frAcceptFiles([...data.files]);}
-catch(error){
-if(document.body.dataset.workspace!=='transfer')return say(frTransferMessage(error));
-frTransferView.error=frTransferMessage(error);frPaintTransfer();
-}
+if(own||!data.files.length)frTakeText(text);else frAcceptFiles([...data.files]);
 });
 var frTransferCore = (() => {
 const MAGIC = 'FREERIDE', VERSION = 2, PREFIX = 16;
@@ -10979,7 +11062,8 @@ read:async ride=>frImportRide((await frReadImport(ride.entry)).activities[ride.i
 }
 async function frOpenFiles(files,progress){
 const devices=new Map(),foreign=[];
-for(const file of files){
+for(const chosen of files){
+const file=await frFromText(chosen);
 const named=/\.(freeride|json)$/i.test(file.name)||await file.slice(0,8).text()==='FREERIDE';
 if(!named&&(files.length>1||/\.(fit|tcx|gpx|zwo|erg|mrc|zip|gz)$/i.test(file.name))){foreign.push(file);continue;}
 try{
@@ -11467,7 +11551,10 @@ if(undo.ledger.items[key])items[key]=undo.ledger.items[key];else delete items[ke
 if(before[key])foreign[key]=before[key];else delete foreign[key];
 }
 const clock={...undo.ledger.clock,[record.device]:record.clock[record.device]||0};
-if(undo.after)await frAdoptState(next,{device:record.device,clock,items,foreign},values,r=>{r.elsewhere=undo.elsewhere;});
+if(undo.after)await frAdoptState(next,{device:record.device,clock,items,foreign},values,r=>{
+r.elsewhere=undo.elsewhere;
+r.peers=Object.fromEntries(Object.entries(r.peers||{}).map(([id,peer])=>[id,peer.at===undo.at?{...peer,ask:true}:peer]));
+});
 for(const id of [...undo.replaced,...undo.removed]){
 const ride=await frTransferDb.get('checkpoint',FR_UNDO_RIDE+id);
 if(ride)await frTransferDb.writeRides({put:[ride]});
@@ -11484,7 +11571,7 @@ await frAfterTransfer();
 return true;
 });
 }
-const frTransferView={pack:null,packing:null,round:0,progress:0,source:null,plan:null,queue:[],bulk:null,picks:Object.create(null),pasting:false,
+const frTransferView={pack:null,packing:null,round:0,progress:0,source:null,plan:null,onlyHere:0,queue:[],bulk:null,picks:Object.create(null),pasting:false,
 result:null,error:'',busy:'',undo:null,record:null,rides:null};
 const frTransferErrors={
 format:['Diese Datei kann FreeRide nicht lesen.','FreeRide cannot read this file.'],
@@ -11503,7 +11590,10 @@ storage:['Der Browser konnte die Daten nicht vollständig speichern. Prüfe den 
 'The browser could not save all data. Check the free storage space.'],
 clipboard:['Kopieren hat nicht geklappt. Nutze „Senden“.','Copying did not work. Use Send.'],
 paste:['Der Browser hat das Einfügen nicht erlaubt. Tippe noch einmal auf „Einfügen“ und bestätige.','The browser did not allow pasting. Tap Paste again and confirm.'],
-empty:['In der Zwischenablage liegt kein FreeRide-Stand. Tippe auf dem anderen Gerät zuerst auf „Kopieren“.','The clipboard has no FreeRide data. Tap Copy on the other device first.'],
+nothing:['Hier ist nichts angekommen. Warte einen Moment und tippe noch einmal auf „Einfügen“, oder halte das Feld gedrückt. Sonst nutze „Senden“ auf dem anderen Gerät.',
+'Nothing has arrived here. Wait a moment and tap Paste again, or press and hold the field. Otherwise use Send on the other device.'],
+foreign:['In der Zwischenablage liegt etwas anderes, kein FreeRide-Stand. Tippe auf dem anderen Gerät noch einmal auf „Kopieren“ und dann hier auf „Einfügen“. Sonst nutze dort „Senden“.',
+'The clipboard holds something else, not FreeRide data. Tap Copy on the other device again, then Paste here. Otherwise use Send there.'],
 busy:['Nach der Fahrt wieder verfügbar.','Available again after the ride.'],
 interrupted:['Unterbrochen, weil eine Fahrt begonnen hat.','Interrupted because a ride started.'],
 recovery:['Sichere zuerst die unterbrochene Fahrt unter „Fahren“.','Save the interrupted ride under Ride first.'],
@@ -11581,11 +11671,13 @@ const url=URL.createObjectURL(blob),a=frEl('a',{href:url,download:name});
 document.body.append(a);a.click();a.remove();
 setTimeout(()=>URL.revokeObjectURL(url),120000);
 }
-const frTransferName=pack=>'FreeRide '+dayISO(new Date(pack.made))+'.freeride';
+const frTransferName=(pack,end='freeride')=>'FreeRide '+dayISO(new Date(pack.made))+'.'+end;
+const frSharesText=()=>/Chrome\//.test(navigator.userAgent),FR_TEXT_MOST=36*1048576;
 let frShareRefused=false;
 function frShareFile(pack){
-if(frShareRefused)return null;
-const file=new File([pack.blob],frTransferName(pack),{type:'application/octet-stream'});
+if(frShareRefused||frSharesText()&&!pack.text)return null;
+const file=pack.text?new File([pack.text],frTransferName(pack,'txt'),{type:'text/plain'}):
+new File([pack.blob],frTransferName(pack),{type:'application/octet-stream'});
 try{return navigator.canShare?.({files:[file]})?file:null;}catch{return null;}
 }
 function frAskPersistence(){try{void navigator.storage?.persist?.().catch(()=>{});}catch{}}
@@ -11599,7 +11691,11 @@ v.pack=null;v.progress=0;
 v.packing=frBuildTransfer({allowed:open,progress(done,all){v.progress=done/all;frPaintTransferLine();}});
 v.packing.round=round;
 frPaintTransfer();
-try{const pack=await v.packing;if(round===v.round)v.pack=pack;}
+try{
+const pack=await v.packing;
+if(navigator.canShare&&frSharesText()&&pack.blob.size<=FR_TEXT_MOST)pack.text=await frAsText(pack.blob);
+if(round===v.round)v.pack=pack;
+}
 catch(error){if(error.code!=='interrupted')v.error=frTransferMessage(error);}
 finally{v.packing=null;}
 await frRefreshTransferFacts();
@@ -11636,7 +11732,7 @@ frShareRefused=true;file=null;
 if(!file)frSaveBlob(pack.blob,frTransferName(pack));
 await frMarkSent(pack);
 frAskPersistence();
-v.result={text:file?frLang('Stand gesendet.','Data sent.'):frLang('Datei gespeichert. Bringe sie zum Beispiel per AirDrop auf das andere Gerät und öffne sie dort mit „Empfangen“.',
+v.result={text:file?frLang('Stand gesendet. Öffne FreeRide auf dem anderen Gerät, tippe auf „Empfangen“ und wähle die Datei.','Data sent. Open FreeRide on the other device, tap Receive and choose the file.'):frLang('Datei gespeichert. Bringe sie zum Beispiel per AirDrop auf das andere Gerät und öffne sie dort mit „Empfangen“.',
 'File saved. Move it to the other device, for example with AirDrop, and open it there with Receive.')};
 }catch(error){v.error=frTransferMessage(error);}
 await frRefreshTransferFacts();
@@ -11654,9 +11750,15 @@ v.queue=await frOpenFiles(files,n=>{v.busy=frLang('Datei wird geprüft … ','Ch
 await frNextSource();
 }catch(error){Object.assign(v,{error:frTransferMessage(error),queue:[]});}
 v.busy='';
+if(frNeedsNoAsking())await frAcceptTransfer('merge',true);
 await frRefreshTransferFacts();
 $('transferPanel')?.focus({preventScroll:true});
 if(!v.pack&&!v.plan)void frPrepareTransfer();
+}
+function frNeedsNoAsking(){
+const {source,plan,queue}=frTransferView,peers=plan?.record.peers||{};
+return !!plan&&!queue.length&&!source.imported&&!source.legacy&&Object.hasOwn(peers,source.device)&&!peers[source.device].ask&&!plan.merged.conflicts.length
+&&!plan.merged.taken.some(key=>key.startsWith('profile/')||key==='settings/maxPower');
 }
 async function frNextSource(){
 const v=frTransferView;
@@ -11668,7 +11770,7 @@ if(plan.same&&!plan.merged.conflicts.length){
 await frNoteSameState(plan);
 same={text:source.imported?frLang('Alles davon ist hier schon vorhanden.','Everything in this selection is already here.'):
 frLang('Hier ist schon alles auf diesem Stand.','This device is already up to date.'),warn:[...frImportNotes(plan),frUnreadNote(plan)].filter(Boolean).join(' · '),back:frMissingThere(plan)};
-v.replace=frCanReplace(plan)?source:null;
+Object.assign(v,{replace:frCanReplace(plan)?source:null,onlyHere:plan.onlyHere.length});
 }else{Object.assign(v,{source,plan,replace:null});return;}
 }
 v.result??=same;
@@ -11680,9 +11782,10 @@ const missing=plan.source.more?0:plan.onlyHere.filter(id=>!plan.covered.has(id))
 return missing?frRides(missing):plan.differs.length&&!plan.merged.taken.length?frLang('Änderungen','changes'):'';
 }
 const frChooser=()=>{const {picks,bulk}=frTransferView;return key=>picks[key]||bulk;};
-async function frAcceptTransfer(mode){
+async function frAcceptTransfer(mode,known=false){
 const v=frTransferView,source=v.source||v.replace;
 if(!source||v.busy)return;
+const what=known?[frSourceTitle(source),...frPlanChanges(v.plan)].join(' · '):'',unread=known?frUnreadNote(v.plan):'';
 if(mode==='replace'&&!confirm(frLang('Planung, Profil und Fahrten auf diesem Gerät genau durch den Stand der Datei ersetzen? Du kannst das bis zur nächsten Übernahme rückgängig machen.',
 'Replace planning, profile and rides on this device with exactly the data in this file? You can undo this until the next transfer.')))return;
 v.busy=frLang('Wird übernommen …','Applying …');v.progress=0;v.error='';
@@ -11694,14 +11797,16 @@ const parts=[done.added+done.better?frRides(done.added+done.better):'',
 mode==='merge'&&done.taken?frCount(done.taken,'Änderung','Änderungen','change','changes'):''].filter(Boolean);
 v.result={text:mode==='replace'?frLang('Stand aus der Datei hergestellt.','Data restored from the file.'):
 parts.length?frLang('Übernommen: ','Applied: ')+parts.join(frLang(' und ',' and '))+'.':frLang('Abgeglichen.','Synchronised.'),
-warn:done.failed?frRides(done.failed)+frLang(' in der Datei nicht lesbar. Alles andere ist übernommen.',' in the file could not be read. Everything else was applied.'):'',
-back:mode==='merge'?frMissingThere(await frPreviewTransfer(source)):''};
+warn:[done.failed?frRides(done.failed)+frLang(' in der Datei nicht lesbar. Alles andere ist übernommen.',' in the file could not be read. Everything else was applied.'):'',unread].filter(Boolean).join(' '),
+what,back:''};
+const after=mode==='merge'?await frPreviewTransfer(source):null;
+if(after)v.result.back=frMissingThere(after);
 if(frProfileUnset()){
 await frLoadPerformanceProfile().catch(()=>{});
 v.result.next=!!frCachedHistoryStart();
 if(v.result.next&&done.added)frWelcomeRides();
 }
-Object.assign(v,{source:null,plan:null,replace:null});
+Object.assign(v,{source:null,plan:null,replace:known&&frCanReplace(after)?source:null,onlyHere:after?.onlyHere.length});
 await frNextSource();
 }catch(error){Object.assign(v,{error:frTransferMessage(error),source:null,plan:null,replace:null,queue:[]});}
 v.busy='';frDropPack();
@@ -11769,20 +11874,27 @@ return [kept?frCount(kept,'Angabe kennt erst eine neuere Version von FreeRide. S
 'entry needs a newer version of FreeRide. It is kept and appears after the update.','entries need a newer version of FreeRide. They are kept and appear after the update.'):'',
 dropped?frCount(dropped,'Angabe konnte nicht gelesen werden.','Angaben konnten nicht gelesen werden.','entry could not be read.','entries could not be read.'):''].filter(Boolean).join(' ');
 }
+function frPlanChanges({source,merged,local}){
+const conflicts=new Set(merged.conflicts.map(c=>c.key));
+return frSummariseChanges(source.imported?[]:merged.taken.filter(key=>!conflicts.has(key)),local,source.state.values);
+}
+function frPlanLines(plan){
+const {source}=plan;
+return [...(plan.added.length?[frRides(plan.added.length)+frLang(' neu',' new')+(source.imported?' · '+frRideSpan(plan.added):'')]:[]),
+...(plan.better.length?[frRides(plan.better.length)+frLang(' vervollständigt',' completed')]:[]),
+...(source.imported?source.notes:[]),
+...frPlanChanges(plan)];
+}
+const frSourceTitle=source=>source.imported?frLang('Import aus Dateien','Import from files'):source.legacy?frLang('Frühere Sicherung','Earlier backup'):
+frLang('Stand von ','Data from ')+(source.name||frLang('anderem Gerät','another device'))+', '+frWhen(source.made);
 function frPreviewPanel(){
 const v=frTransferView,{plan,source}=v;
 if(!plan)return null;
-const conflicts=new Set(plan.merged.conflicts.map(c=>c.key));
-const lines=[...(plan.added.length?[frRides(plan.added.length)+frLang(' neu',' new')+(source.imported?' · '+frRideSpan(plan.added):'')]:[]),
-...(plan.better.length?[frRides(plan.better.length)+frLang(' vervollständigt',' completed')]:[]),
-...(source.imported?source.notes:[]),
-...frSummariseChanges(source.imported?[]:plan.merged.taken.filter(key=>!conflicts.has(key)),plan.local,source.state.values)];
-const title=source.imported?frLang('Import aus Dateien','Import from files'):source.legacy?frLang('Frühere Sicherung','Earlier backup'):frLang('Stand von ','Data from ')+(source.name||frLang('anderem Gerät','another device'))+', '+frWhen(source.made);
 const next=v.queue.length?frLang('Danach folgt noch: ','Up next: ')+v.queue.map(s=>s.imported?frLang('Import aus Dateien','Import from files'):s.name||frLang('anderes Gerät','another device')).join(', '):'';
 return frEl('div',{id:'transferPanel',tabIndex:-1,className:'transfer-panel',role:'group','aria-labelledby':'transferPreviewTitle'},
 v.result?frEl('p',{role:'status'},v.result.text):null,
-frEl('h3',{id:'transferPreviewTitle'},title),
-frEl('ul',{},lines.map(text=>frEl('li',{},text))),
+frEl('h3',{id:'transferPreviewTitle'},frSourceTitle(source)),
+frEl('ul',{},frPlanLines(plan).map(text=>frEl('li',{},text))),
 ...frImportNotes(plan).map(text=>frEl('p',{className:'muted'},text)),
 frUnreadNote(plan)?frEl('p',{className:'muted'},frUnreadNote(plan)):null,
 source.more>plan.onlyHere.length?frEl('p',{className:'muted'},frLang('Ältere Fahrten fehlen hier noch. Du bekommst sie über „Senden“ auf dem anderen Gerät oder aus den Jahresdateien im selben Ordner.',
@@ -11854,7 +11966,7 @@ const next=frTransferNext(),nothing=!next&&frNothingHere();
 const share=v.pack&&frShareFile(v.pack),problems=v.pack?[...v.pack.failed.map(name=>frLang('Fahrt nicht enthalten: ','Ride not included: ')+name),
 ...(v.pack.skipped.length?[frCount(v.pack.skipped.length,'Angabe konnte nicht gelesen werden.','Angaben konnten nicht gelesen werden.','entry could not be read.','entries could not be read.')]:[])]:[];
 host.replaceChildren(...[
-frEl('h2',{id:'transferTitle',tabIndex:-1},nothing||next?frLang('Fahrten mitbringen','Bring your rides'):frLang('Geräte & Sicherung','Devices & backup')),
+frEl('h1',{id:'transferTitle',tabIndex:-1},nothing||next?frLang('Fahrten mitbringen','Bring your rides'):frLang('Geräte & Sicherung','Devices & backup')),
 v.plan||next?null:nothing?frEl('div',{className:'transfer-actions transfer-first'},
 frEl('button',{type:'button',id:'transferReceive',className:'primary btn',disabled:!ready,onclick:()=>$('transferFile').click()},frLang('Datei wählen','Choose file')))
 :frEl('div',{className:'transfer-actions'},
@@ -11866,11 +11978,12 @@ frEl('input',{type:'file',id:'transferFile',multiple:true,hidden:true,onchange:e
 v.error?frEl('p',{className:'notice transfer-error',role:'alert'},v.error):null,
 ...problems.map(text=>frEl('p',{className:'notice'},text)),
 v.result&&!v.plan?frEl('div',{id:'transferPanel',tabIndex:-1,className:'transfer-panel',role:'status'},frEl('p',{},v.result.text),
+v.result.what?frEl('p',{className:'muted'},v.result.what):null,
 next?frEl('p',{className:'muted'},frLang('Aus deinen Fahrten kann FreeRide dir jetzt Startwerte und einen passenden Plan vorschlagen.','From your rides, FreeRide can now suggest starting values and a plan that fits.')):null,
 next?frEl('div',{className:'controls'},frEl('button',{type:'button',className:'primary btn',id:'transferNext',disabled:!!v.busy,onclick:()=>{goWorkspace('today');frSetupOpen();}},frLang('Weiter','Continue'))):null,
 v.result.warn?frEl('p',{},v.result.warn):null,
 v.result.back?frEl('p',{className:'muted'},frLang('Dem anderen Gerät fehlen noch: ','Still missing on the other device: ')+v.result.back+frLang('. Sende deinen Stand zurück.','. Send your data back.')):null,
-v.replace&&!v.busy?frReplaceOption(0):null):null,
+v.replace&&!v.busy?frReplaceOption(v.onlyHere):null):null,
 v.busy?null:frPreviewPanel(),
 v.plan?null:frTransferRows(next),
 share&&!v.plan&&!nothing&&!next?frEl('button',{type:'button',id:'transferSave',className:'btn quiet',disabled:!ready,onclick:()=>void frSendTransfer(true)},frLang('Als Datei sichern','Save as file')):null,
@@ -14773,10 +14886,6 @@ if (!known.has(date)) known.set(date, FR_ENGINE.state(frCoachInput.build({...sou
 return known.get(date);
 };
 }
-function frFormToday() {
-const states = frFormStates();
-return states && frFormFinding(states, dayISO(new Date()));
-}
 function frRecoveryAfter(id) {
 const today = dayISO(new Date()), states = planExtra.hard === 0 || !frCachedRideDigests().some((d) => d.id === id && d.date === today) ? null : frFormStates();
 return states && frRecoveryFinding(states, today);
@@ -15175,7 +15284,7 @@ const n=this.spec.stops.length,to={ArrowLeft:this.index-1,ArrowDown:this.index-1
 if(to===undefined)return;
 event.preventDefault();this.go(Math.max(0,Math.min(n-1,to)));
 });
-new ResizeObserver(()=>{if(this.spec&&Math.round(this.svg.clientWidth)!==this.width)this.draw();}).observe(this.svg);
+new ResizeObserver(()=>requestAnimationFrame(()=>{if(this.spec&&Math.round(this.svg.clientWidth)!==this.width)this.draw();})).observe(this.svg);
 }
 show(spec){
 const read=this.spec&&this.index!==this.spec.rest?this.spec.stops[this.index]?.x:null,kept=spec.stops.findIndex(stop=>stop.x===read);
@@ -16582,7 +16691,7 @@ this.picture=frUiEl('div',{class:'season-land'});this.posts=frUiEl('div',{class:
 this.host.append(this.picture,this.posts);
 this.line=frUiEl('div',{class:'season'});
 host.replaceChildren(this.read,this.host,this.line);
-this.hill=new FrHill(this.picture,{radius:9});new ResizeObserver(()=>this.fit()).observe(this.line);this.at=null;this.key='';
+this.hill=new FrHill(this.picture,{radius:9});new ResizeObserver(()=>requestAnimationFrame(()=>this.fit())).observe(this.line);this.at=null;this.key='';
 const week=event=>{const box=this.host.getBoundingClientRect();return Math.max(0,Math.min(this.weeks.length-1,Math.floor((event.clientX-box.left)/box.width*this.weeks.length)));};
 this.host.addEventListener('pointermove',event=>this.go(week(event)));
 this.host.addEventListener('pointerdown',event=>this.go(week(event)));
@@ -18548,6 +18657,92 @@ if(trend)frTrendKinds($('formTrendKinds'),[
 ftp&&{kind:'ftp',name:'FTP',show:show('ftp',frLang('FTP im Verlauf','FTP over time'),()=>frTrendChartSpec(profile))},
 endurance&&{kind:'endurance',name:frLang('Bei Puls ','At heart rate ')+endurance.reference,show:show('endurance',frEnduranceName(endurance),()=>frEnduranceChartSpec(endurance))}].filter(Boolean),frTrendKind);
 }
+let frFormRides=[];
+function frFormPlanned(today){
+const hard=seconds=>FR_ENGINE_LOAD.estimatedLoad(seconds/60,'hard'),taken=new Set(),list=[];
+for(const {date,key} of DATA.days){
+const w=date>=today&&(date===today?frUiDayShown(date).left:byId.get(key));
+if(!w?.duration)continue;
+taken.add(date);
+list.push({date,seconds:w.duration,tone:frUiWorkoutTone(w),load:w.type||w.blocks.some(b=>b[1]===null)?hard(w.duration):FR_ENGINE_LOAD.profileWorkout(w).load});
+}
+const demands=frCoachDemands(today);
+for(const event of frCoachEvents()){
+const minutes=event.date>=today&&!taken.has(event.date)&&!frUiDayRide(event.date)&&(demands(event)?.minutes??event.minutes);
+if(minutes>0)list.push({date:event.date,seconds:minutes*60,tone:'event',load:hard(minutes*60)});
+}
+for(const [date,day] of Object.entries(planExtra.days))if(date>today)for(const o of day?.other??[])list.push({date,seconds:0,tone:0,other:true,load:FR_ENGINE_LOAD.estimatedLoad(o.minutes,o.effort)});
+return list;
+}
+function frFormCourseNow(list,today){
+const states=frFormStates(),state=states?.(today)??null,known=state?.coverage.confidence!=='low'&&state?.fitness>0,loads=new Map(frCachedRideDigests().map(d=>[d.id,d.load])),since=plusDays(today,-90);
+const rides=list.filter(s=>!s.demo&&s.stats&&s.created>=since).map(s=>{
+const own=Number.isFinite(s.stats.tss)&&s.stats.coverage>=.9?s.stats.tss:null,load=own??loads.get(s.id);
+return {date:dayISO(new Date(s.created)),seconds:s.stats.duration||0,tone:frRideToneOf(s,s.stats),known:own!==null,load:Number.isFinite(load)?load:FR_ENGINE_LOAD.estimatedLoad((s.stats.duration||0)/60)};
+});
+return {finding:states&&frFormFinding(states,today),course:frFormCourse({today,rides,planned:frFormPlanned(today),state:known?state:null,project:FR_ENGINE_STATE.project})};
+}
+class FrFormCourse{
+constructor(host,{read}){
+this.host=host;this.read=read;this.at=null;this.course=null;
+this.bars=frUiEl('div',{class:'course-weeks'});
+this.svg=frUiSvg('svg',{viewBox:'0 0 1000 100',preserveAspectRatio:'none','aria-hidden':'true'});
+this.past=frUiSvg('path',{class:'course-line'});this.next=frUiSvg('path',{class:'course-line next'});this.svg.append(this.past,this.next);
+this.disc=frUiEl('span',{class:'course-disc','aria-hidden':'true'});
+this.land=frUiEl('div',{class:'course-land',role:'slider',tabindex:0,'aria-orientation':'horizontal','aria-valuemin':0},this.bars,this.svg,this.disc);
+this.months=frUiEl('div',{class:'course-months','aria-hidden':'true'});this.legend=frUiEl('p',{class:'chart-legend muted'});
+host.replaceChildren(this.land,this.months,this.legend);
+const pick=event=>{const box=this.land.getBoundingClientRect(),n=this.course.weeks.length;this.go(Math.max(0,Math.min(n-1,Math.floor((event.clientX-box.left)/box.width*n))));};
+this.land.addEventListener('pointermove',pick);this.land.addEventListener('pointerdown',pick);
+this.land.addEventListener('pointerleave',event=>{if(event.pointerType==='mouse')this.go(null);});
+this.land.addEventListener('blur',()=>this.go(null));
+this.land.addEventListener('keydown',event=>{
+const last=this.course.weeks.length-1,now=this.at??this.course.now,to={ArrowLeft:now-1,ArrowDown:now-1,ArrowRight:now+1,ArrowUp:now+1,Home:0,End:last}[event.key];
+if(to===undefined)return;
+event.preventDefault();this.go(Math.max(0,Math.min(last,to)));
+});
+new ResizeObserver(()=>this.place()).observe(this.land);
+}
+show(course){
+const {weeks,line,top}=course,high=top*1.04,part=(kind,w)=>Object.entries(w[kind].tones).sort(([a],[b])=>(a==='event')-(b==='event')||a-b).map(([tone,load])=>{
+const node=frUiEl('i',{class:kind,data:{tone}});node.style.height=(load/7/high*100).toFixed(2)+'%';return node;});
+this.course=course;this.high=high;
+this.host.hidden=weeks.filter(w=>w.ridden.rides||w.planned.seconds).length<2;
+this.bars.replaceChildren(...weeks.map(w=>frUiEl('span',{class:w.now?'now':w.ahead?'ahead':''},...part('planned',w).reverse(),...part('ridden',w).reverse())));
+const path=points=>points.length?'M'+points.map(([x,y])=>(x*1000).toFixed(1)+' '+(100-y/high*100).toFixed(2)).join('L'):'';
+this.past.setAttribute('d',path(line?.past??[]));this.next.setAttribute('d',path(line?.next??[]));
+const month=date=>frUiDate(date,{month:'short'}).replace('.','');
+this.months.replaceChildren(...weeks.map((w,i)=>frUiEl('span',{text:i&&w.end.slice(0,7)!==weeks[i-1].end.slice(0,7)?month(w.end):''})));
+const day={day:'numeric',month:'long'},value=v=>frUiNumber(Math.round(v));
+this.legend.replaceChildren(...[['week',frLang('Belastung je Woche','Load per week')],line&&['line',frLang('Fitness ','Fitness ')+value(line.value)],
+line?.end&&['dash',frLang('Mit deinem Plan ','With your plan ')+value(line.end.value)+frLang(' am ',' on ')+frUiDate(line.end.date,day)]].filter(Boolean).map(([kind,text])=>frUiEl('span',{class:'key '+kind,text})));
+this.land.setAttribute('aria-label',frLang('Belastung und Fitness, Woche für Woche','Load and fitness, week by week'));this.land.setAttribute('aria-valuemax',weeks.length-1);
+this.go(this.at===null?null:Math.min(this.at,weeks.length-1));
+}
+words(i){
+const w=this.course.weeks[i],{ridden:r,planned:p}=w,month={day:'numeric',month:'short'};
+const dates=w.now?frLang('Diese Woche','This week'):(w.start.slice(0,7)===w.end.slice(0,7)?frUiDate(w.start,{day:'numeric'})+frLang('.',''):frUiDate(w.start,month))+frLang(' bis ',' to ')+frUiDate(w.end,month);
+const load=(part,about)=>part.load?frLang(', Belastung ',', load ')+(about?frLang('etwa ','about '):'')+frUiNumber(Math.round(part.load)):'';
+const parts=[r.rides&&frUiDuration(r.seconds)+frLang(' gefahren',' ridden')+load(r,r.unknown),p.seconds&&frUiDuration(p.seconds)+frLang(' geplant',' planned')+load(p,false)].filter(Boolean);
+return [dates,w.fitness===null?null:'Fitness '+frUiNumber(Math.round(w.fitness)),(parts.length?parts.join('. '):w.ahead?frLang('Nichts geplant','Nothing planned'):frLang('Keine Fahrt','No rides'))+'.',w];
+}
+go(index){
+this.at=index;
+const words=this.words(index??this.course.now);
+this.read(index===null?null:words);
+[...this.bars.children].forEach((bar,i)=>bar.classList.toggle('read',i===index));this.bars.classList.toggle('reading',index!==null);
+this.land.setAttribute('aria-valuenow',index??this.course.now);this.land.setAttribute('aria-valuetext',words.slice(0,3).filter(Boolean).join(', '));
+this.place();
+}
+place(){
+const {width,height}=this.land.getBoundingClientRect(),{line,weeks,now}=this.course??{};
+if(this.disc.hidden=!line||!width)return;
+const r=8,all=[...line.past,...line.next],x=this.at===null?line.today:(this.at+1)/weeks.length;
+const near=all.reduce((best,p)=>Math.abs(p[0]-x)<Math.abs(best[0]-x)?p:best,all.at(-1)),left=Math.max(r,Math.min(width-r,near[0]*width));
+this.disc.style.transform='translate('+(left-r).toFixed(1)+'px,'+(height-near[1]/this.high*height-2*r).toFixed(1)+'px)';
+}
+}
+let frFormCourseView=null;
 let frRidesRest=[],frRidesMonth='';
 const frRideFtp=s=>num(s.ftp,30,800)||riderProfile?.ftp||200;
 const frRideWorkout=s=>{const w=byId.get(s.workoutId);return w&&w.type!=='free'?w:null;};
@@ -18617,53 +18812,48 @@ if(focused)[...host.children].find(n=>n.dataset.historyRide===focused)?.focus({p
 frPaintFormTop(list);
 }
 new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)&&frRidesRest.length)frRidesMore(20);},{rootMargin:'900px'}).observe($('historyMore'));
-let frFormLoads=null;
-document.addEventListener('freeride:rides',()=>frFormLoads?.());
-function frFormWeeks(list){
-const today=frUiToday(),start=plusDays(today,-83),weeks=Array.from({length:12},(_,i)=>({start:plusDays(start,i*7),seconds:0,rides:0,scoredSeconds:0,scoredRides:0,tss:0,assumed:false}));
-const loads=new Map(frCachedRideDigests().filter(d=>d.assumed&&Number.isFinite(d.load)).map(d=>[d.id,d.load]));
+document.addEventListener('freeride:rides',()=>{if(document.body.dataset.workspace==='history')frPaintFormWeeks();});
+function frFormWeek(list){
+const today=frUiToday(),start=plusDays(today,-6),loads=new Map(frCachedRideDigests().filter(d=>d.assumed&&Number.isFinite(d.load)).map(d=>[d.id,d.load]));
+const week={seconds:0,rides:0,scoredSeconds:0,scoredRides:0,tss:0,assumed:false};
 for(const s of list){
-if(s.demo)continue;
 const day=dayISO(new Date(s.created));
-if(day<start||day>today)continue;
-const week=weeks[Math.floor((Date.parse(day)-Date.parse(start))/6048e5)],assumed=!Number.isFinite(s.stats.tss)&&loads.has(s.id);
-if(!week)continue;
+if(s.demo||day<start||day>today)continue;
+const assumed=!Number.isFinite(s.stats.tss)&&loads.has(s.id);
 frAddRideToWeekLoad(week,assumed?{...s.stats,tss:loads.get(s.id),coverage:1}:s.stats);
 week.assumed||=assumed;
 }
-return weeks;
+return week;
 }
+const frFormBlock=(kind,[when,value,text],note)=>[frUiEl('p',{class:'eyebrow',text:when}),frUiEl('p',{class:'form-big'+kind,text:value}),frUiEl('p',{class:'muted'},text,note)];
 function frPaintFormTop(list){
-let weeks=frFormWeeks(list);
-const longest=Math.max(3600,...weeks.map(w=>w.seconds)),host=$('formOverview');
-host.hidden=!weeks.some(w=>w.rides);
-frFormLoads=null;
-if(host.hidden)return frPaintFormCharts(null);
-const when=frUiEl('p',{class:'eyebrow'}),time=frUiEl('p',{class:'form-big num'}),facts=frUiEl('p',{class:'muted'});
-const day=iso=>frUiDate(iso,{day:'numeric',month:'short'});
-const load=w=>!w.scoredRides?'':frLang(', Belastung ',', load ')+(w.assumed?frLang('etwa ','about '):'')+frUiNumber(w.tss)+(w.scoredRides<w.rides?frLang(' aus ',' from ')+w.scoredRides:'');
-const words=(w,i)=>[i===11?frLang('Letzte 7 Tage','Last 7 days'):day(w.start)+' '+frLang('bis','to')+' '+day(plusDays(w.start,6)),frUiDuration(w.seconds),
-w.rides?w.rides+(w.rides===1?frLang(' Fahrt',' ride'):frLang(' Fahrten',' rides'))+load(w):frLang('Keine Fahrt','No rides')];
-const bars=weeks.map(w=>{const bar=frUiEl('span');bar.style.setProperty('--fill',(w.seconds/longest).toFixed(3));return bar;});
-let shown=-1;
-const show=i=>{
-if(i===shown)return;
-shown=i;
-const text=words(weeks[i],i);
-[when,time,facts].forEach((node,k)=>frUiText(node,text[k]));
-bars.forEach((bar,k)=>bar.classList.toggle('now',k===i));
-slider.setAttribute('aria-valuenow',i);slider.setAttribute('aria-valuetext',text.join(', '));
-};
-const pick=event=>{const box=slider.getBoundingClientRect();show(Math.max(0,Math.min(11,Math.floor((event.clientX-box.left)/box.width*12))));};
-const slider=frUiEl('div',{class:'form-weeks',role:'slider',tabindex:0,'aria-label':frLang('Fahrzeit der letzten zwölf Wochen','Riding time over the last twelve weeks'),'aria-valuemin':0,'aria-valuemax':11,
-onpointermove:pick,onpointerdown:pick,onpointerleave:event=>{if(event.pointerType==='mouse')show(11);},
-onkeydown:event=>{const to={ArrowLeft:shown-1,ArrowDown:shown-1,ArrowRight:shown+1,ArrowUp:shown+1,Home:0,End:11}[event.key];if(to===undefined)return;event.preventDefault();show(Math.max(0,Math.min(11,to)));}},...bars);
-show(11);
-slider.hidden=!weeks.slice(0,11).some(w=>w.rides);
-frFormLoads=()=>{const i=shown;weeks=frFormWeeks(list);shown=-1;show(i);};
-host.replaceChildren(frFtpStatement(),frUiEl('div',{class:'form-now'},when,time,facts),slider);
+const host=$('formOverview');
+frFormRides=list;
+host.hidden=!list.some(s=>!s.demo&&dayISO(new Date(s.created))>=plusDays(frUiToday(),-83));
+if(host.hidden){frFormCourseView=null;host.replaceChildren();return frPaintFormCharts(null);}
+const land=frUiEl('div',{class:'form-course'});
+host.replaceChildren(frFtpStatement(),frUiEl('div',{class:'form-now'}),frUiEl('div',{class:'form-today'}),land);
+frFormCourseView=new FrFormCourse(land,{read:frFormRead});
 frPaintInsights(frInsightCurrent());
 if(['ftp','maxHR','lthr'].some(key=>(frInsightProfile?.inputs?.[key]??null)!==(frStatedProfile()?.[key]??null)))frRefreshProfileSoon();
+}
+let frFormFound=null;
+function frFormRead(words){
+const host=$('formOverview'),now=host.querySelector('.form-now'),today=host.querySelector('.form-today'),form=frFormFound,w=frFormWeek(frFormRides);
+const load=!w.scoredRides?'':frLang(', Belastung ',', load ')+(w.assumed?frLang('etwa ','about '):'')+frUiNumber(w.tss)+(w.scoredRides<w.rides?frLang(' aus ',' from ')+w.scoredRides:'');
+const rides=n=>n?n+(n===1?frLang(' Fahrt',' ride'):frLang(' Fahrten',' rides')):frLang('Keine Fahrt','No rides');
+const seven=[frLang('Letzte 7 Tage','Last 7 days'),frUiDuration(w.seconds),rides(w.rides)+load],week=words?.[3];
+for(const block of [now,today])block.style.minHeight=words?block.style.minHeight||block.offsetHeight+'px':'';
+now.replaceChildren(...frFormBlock(' num',words&&!form?[words[0],frUiDuration(week.ridden.seconds||week.planned.seconds),week.ridden.rides||!week.planned.seconds?rides(week.ridden.rides):frLang('Geplant','Planned')]:seven));
+today.hidden=!form;
+if(form)today.replaceChildren(...frFormBlock(' word',words?[words[0],words[1]??'–',words[2]]:[frInsightWords(form.when),frInsightWords(form.word),frInsightWords(form.text)+' '],
+!words&&frUiEl('small',{class:'evidence',text:frLang(...FR_EVIDENCE[form.evidence])})));
+}
+function frPaintFormWeeks(){
+if(!frFormCourseView)return;
+const {finding,course}=frFormCourseNow(frFormRides,frUiToday()),few=frCachedRideDigests().filter(d=>d.date>=plusDays(frUiToday(),-28)).length<3;
+frFormFound=finding??(frCoachIndex||few?null:{when:{de:'Form heute',en:'Form today'},word:{de:'–',en:'–'},text:{de:'Wird berechnet.',en:'Being calculated.'},evidence:'model'});
+frFormCourseView.show(course);
 }
 let frRideSheet=null,frRideSheetHill=null;
 const frRideSheetMotion=frPictureSheet($('rideDialog'),$('rideSheetField'),$('rideSheetHill'));
@@ -18718,8 +18908,8 @@ const labels={power:frLang('Leistung','Power'),cadence:frLang('Kadenz','Cadence'
 const sources=Object.entries(s.sources||{}).filter(([k,v])=>v?.name&&labels[k]);
 if(sources.length)nodes.push(frUiEl('p',{class:'muted',text:frLang('Gemessen mit ','Measured with ')+[...new Set(sources.flatMap(([,v])=>[v.name,...(v.also??[]).map(other=>other.name)]))].join(', ')+'.'}));
 $('rideSheetBody').replaceChildren(...nodes);
-const links=[!s.demo&&frUiEl('button',{type:'button',text:frLang('Als Bild teilen','Share as a picture'),onclick:()=>void frShareRide({created:s.created,name:frRideName(s),shape:frRidePattern(s),metrics:s.stats,peak:$('rideSheetBody').querySelector('.ride-detail')?.frPeak,
-...(frRidePulse(s)?{tone:1,land:frRideLandscape([.5],1,1)}:{tone:frRideToneOf(s,s.stats),...frRideScene(frRideWorkout(s),s.stats.duration,()=>frRideSheetHill.workout)})})}),
+const links=[!s.demo&&frUiEl('button',{type:'button',text:frLang('Als Bild teilen','Share as a picture'),onclick:()=>void frShareRide({created:s.created,name:frRideName(s),shape:frRidePattern(s),metrics:s.stats,peak:$('rideSheetBody').querySelector('.ride-detail')?.frPeak,effort:$('rideSheetBody').querySelector('.ride-detail')?.frEffort,
+...(frRidePulse(s)?{tone:1,land:frRideLandscape([.5],1,1)}:{tone:frRideToneOf(s,s.stats),...frRideScene(frRideWorkout(s),s.stats.duration,()=>frRideShape(s))})})}),
 frUiEl('button',{type:'button',text:'FIT',onclick:async()=>{const ride=await frArchive.ride(s.id);if(ride)dl('freeride-'+s.id+'.fit',makeFIT(ride.rows),'application/octet-stream');}})];
 if(cloud.connected&&!s.demo){
 const state=s.upload?.state;
@@ -18776,14 +18966,11 @@ frInsightProfile=profile;
 if(document.body.dataset.workspace!=='history')return;
 const host=$('formInsights'),old=$('formOverview').querySelector('.form-ftp');
 old?.replaceWith(frFtpStatement());
-const form=old?frFormToday():null,findings=profile&&old&&profile.rides?frPerformanceInsights(profile):[];
-if(form)findings.unshift(form);
-const waiting=!!old&&!frCoachIndex,since=plusDays(frUiToday(),-28);
-if(waiting)void frCoachWarm().then(()=>frPaintInsights());
-if(waiting&&findings.length&&frCachedRideDigests().filter(d=>d.date>=since).length>2)findings.unshift({title:{de:'Form heute',en:'Form today'},text:{de:'Wird berechnet.',en:'Being calculated.'},evidence:'model'});
+const findings=profile&&old&&profile.rides?frPerformanceInsights(profile):[];
+if(old&&!frCoachIndex)void frCoachWarm().then(()=>frPaintInsights());
+if(old)frPaintFormWeeks();
 host.hidden=!findings.length;
 host.replaceChildren(...findings.map(frInsightItem));
-host.classList.toggle('waiting',waiting);
 frPaintFormCharts(profile);
 }
 function frTestResultNodes(outcome,text){
@@ -18982,6 +19169,7 @@ const course=frRideCourse(series),powered=course.kinds.includes('power'),sprints
 host.frPeak=sprints?.planned?Math.max(...sprints.list.map(x=>x.peak)):null;
 let intervals=powered?frRideIntervals(digest,series):null;
 if(sprints&&intervals?.list.every(x=>sprints.list.some(s=>x.start<s.start+s.seconds+2&&s.start<x.start+x.seconds+2)))intervals=null;
+host.frEffort=intervals?.pattern?.count>1?{power:intervals.pattern.power,list:intervals.list}:null;
 host.hidden=!course.kinds.length||course.seconds<60;
 if(host.hidden)return host.replaceChildren();
 const chartHost=frUiEl('div'),zones=frUiEl('section',{class:'zones'}),chart=new FrChart(chartHost,'');
