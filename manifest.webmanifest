@@ -1,13 +1,19 @@
 {
-  "name": "freeride – Indoor Cycling",
-  "short_name": "freeride",
+  "name": "FreeRide",
+  "short_name": "FreeRide",
+  "description": "Indoor-Training auf dem Rad: planen, fahren, verstehen.",
   "id": "./",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#ffffff",
+  "background_color": "#FBFBFA",
+  "theme_color": "#FBFBFA",
   "lang": "de",
+  "categories": [
+    "health",
+    "fitness",
+    "sports"
+  ],
   "icons": [
     {
       "src": "icon-192.png",
@@ -20,6 +26,12 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ],
   "launch_handler": {
