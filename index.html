@@ -1256,11 +1256,13 @@ body[data-ride-mini] :is(#todayView .field-act,#todayLinks,.plan-day>:is(.primar
 #whatIfChart .evidence{position:absolute;right:0;top:.1em;color:inherit;opacity:var(--soft)}
 #whatIfChart .chart-value{font-size:clamp(2.75rem,2.2rem + 2.6vw,4.25rem);letter-spacing:-.06em;line-height:1.05}
 #whatIfChart .chart-note{color:inherit;opacity:var(--soft);min-height:1.45em}
-#whatIfChart svg{height:clamp(110px,16dvh,190px);margin-top:var(--s2)}
+#whatIfChart svg{height:clamp(110px,15dvh,190px);margin-top:var(--s2)}
 #whatIfChart .band{opacity:.12}
 #whatIfChart .grid{stroke:var(--h)}
+#whatIfChart .rule{stroke:var(--i);stroke-width:1.5;stroke-dasharray:7 5}
+#whatIfKey .key.rule::before{background:repeating-linear-gradient(90deg,var(--ink) 0 6px,transparent 6px 9px)}
 #whatIfChart .other{stroke:var(--i);stroke-width:1.5;stroke-dasharray:.5 5}
-.what-weeks{position:relative;height:clamp(76px,11.5dvh,132px);touch-action:none;cursor:ns-resize;user-select:none;-webkit-user-select:none;margin-top:var(--s2)}
+.what-weeks{position:relative;height:clamp(76px,10.5dvh,132px);touch-action:none;cursor:ns-resize;user-select:none;-webkit-user-select:none;margin-top:var(--s2)}
 .what-weeks:focus{outline:none}.what-weeks:focus-visible{outline:2px solid var(--i);outline-offset:4px;border-radius:var(--r-s)}
 .what-bars{position:absolute;inset:0 2px 0 38px;display:flex;gap:clamp(1px,.3vw,3px);border-bottom:1px solid var(--h)}
 .what-bars>span{flex:1;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden}
@@ -1273,6 +1275,7 @@ body[data-ride-mini] :is(#todayView .field-act,#todayLinks,.plan-day>:is(.primar
 #whatIfText{font-weight:500}
 #whatIfNote{margin-top:var(--s1)}
 #whatIfNote .links{display:flex}
+#whatIfNote .what-pick{display:inline;min-height:0;margin-block:-12px;padding:12px 0;font:inherit;letter-spacing:inherit;white-space:nowrap;color:var(--ink);background:none;border-radius:0;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
 .what-sheet .edit-line{gap:0}
 .what-sheet .edit-line label{padding-block:var(--s2)}
 .what-sheet .edit-set>input{width:min(6.5rem,100vw - 128px)}
@@ -1595,7 +1598,8 @@ input[type=checkbox]:checked::before{background:HighlightText}
 <div class="edit-lines">
 <div class="edit-line"><label for="whatHours"><span data-t="Stunden pro Woche|Hours per week"></span><small id="whatIfUsual"></small></label><div class="edit-set"><button type="button" class="icon" id="whatHoursLess" data-label="Eine halbe Stunde weniger|Half an hour less"></button><input id="whatHours" inputmode="decimal" autocomplete="off"><button type="button" class="icon" id="whatHoursMore" data-label="Eine halbe Stunde mehr|Half an hour more"></button></div></div>
 <div class="edit-line"><label for="whatBreak" data-t="Pause|Break"></label><div class="edit-set"><button type="button" class="icon" id="whatBreakLess" data-label="Eine Woche weniger Pause|One week less off"></button><input id="whatBreak" inputmode="numeric" autocomplete="off"><button type="button" class="icon" id="whatBreakMore" data-label="Eine Woche mehr Pause|One week more off"></button></div></div>
-<div id="whatFromLine" class="edit-line" hidden><label for="whatFrom" data-t="Pause ab|Break from"></label><input id="whatFrom" type="date" required></div></div>
+<div id="whatFromLine" class="edit-line" hidden><label for="whatFrom" data-t="Pause ab|Break from"></label><input id="whatFrom" type="date" required></div>
+<div class="edit-line" id="whatGoalLine"><label for="whatGoal"><span data-t="Ziel-FTP|Target FTP"></span><small id="whatIfToday"></small></label><div class="edit-set"><button type="button" class="icon" id="whatGoalLess" data-label="Niedrigeres Ziel|Lower target"></button><input id="whatGoal" inputmode="numeric" autocomplete="off"><button type="button" class="icon" id="whatGoalMore" data-label="Höheres Ziel|Higher target"></button></div></div></div>
 <div id="whatIfKey"></div>
 <details id="whatIfBasis" hidden><summary><span data-t="Worauf das beruht|What this rests on"></span></summary><div id="whatIfBasisText"></div></details></div>
 <div class="sheet-foot"><button id="whatIfPlan" type="button" disabled><span></span></button></div></dialog>
@@ -17893,6 +17897,41 @@ const w={id:'ROUTE-'+id,name:route.name,category:'Freies Training',type:'free',r
 byId.set(w.id,w);
 return w;
 }
+const FR_TWIN_GOAL = Object.freeze({step: 5, share: [0.6, 1.6], hours: 10, most: 20});
+function frTwinChance({watts, low, high}, goal) {
+const sd = (goal > watts ? high - watts : watts - low) / FR_TWIN.RANGE;
+return sd > 0 ? FR_TWIN.above((goal - watts) / sd) : +(watts >= goal);
+}
+function frTwinGoal({goal, day, hours, usual}, at) {
+const on = (h) => at(h).find((p) => p.days === day), enough = (p) => frTwinChance(p, goal) >= 0.45, there = (h) => enough(on(h)), half = (h) => Math.round(h * 2) / 2;
+const most = Math.max(hours, Math.min(FR_TWIN_GOAL.most, Math.max(FR_TWIN_GOAL.hours, half(2 * usual)))), point = on(hours), now = there(hours);
+const result = {chance: frTwinChance(point, goal), hours: null, day: at(hours).find((p) => p.days > 0 && enough(p))?.days ?? null, best: null};
+if (!there(most)) return now ? {...result, hours} : {...result, best: on(most).watts};
+let low = 0.5, high = there(low) ? low : most;
+while (high - low > 0.5) { const middle = half((low + high) / 2); if (there(middle)) high = middle; else low = middle; }
+return {...result, hours: now ? Math.min(high, hours) : high > hours ? high : null};
+}
+function frTwinGoalWords({goal, today, hours, found, by, when = null}) {
+const both = (say) => ({de: say(true), en: say(false)}), tens = Math.round(found.chance * 10), hold = goal <= today, fewer = !hold && found.hours && found.hours < hours, w = (v) => Math.round(v) + '\u00a0W';
+const time = (de, h) => String(h).replace('.', de ? ',' : '.') + (de ? h === 1 ? ' Stunde' : ' Stunden' : h === 1 ? ' hour' : ' hours');
+const main = both((de) => {
+if (tens < 1) return de ? `${w(goal)} ${by.de} sind so kaum zu erreichen.` : `${w(goal)} ${by.en} are hardly within reach like this.`;
+if (tens > 9) return de ? `${w(goal)} ${hold ? 'hältst' : 'erreichst'} du so ${by.de} so gut wie sicher.` : `Like this you are almost certain to ${hold ? 'hold' : 'reach'} ${w(goal)} ${by.en}.`;
+return de ? `${w(goal)} ${hold ? 'hältst' : 'erreichst'} du so ${by.de} in etwa ${tens}\u00a0von\u00a010 Fällen.` : `Like this you ${hold ? 'hold' : 'reach'} ${w(goal)} ${by.en} in about ${tens}\u00a0of\u00a010 cases.`;
+});
+const more = both((de) => {
+if (found.best !== null) return [when && (de ? `So weit bist du damit eher ${when.de}.` : `You are more likely to be there ${when.en}.`),
+Math.round(found.best) > Math.round(today) ? de ? `Mit mehr Stunden sind bis dahin etwa ${w(found.best)} zu erwarten.` : `With more hours about ${w(found.best)} can be expected by then.` : de ? 'Mehr Stunden ändern bis dahin wenig.' : 'More hours change little by then.'].filter(Boolean).join(' ');
+if (found.hours > hours) return (de ? `Mit ${time(de, found.hours)} pro Woche wären es etwa 5\u00a0von\u00a010` : `With ${time(de, found.hours)} a week it would be about 5\u00a0of\u00a010`) + (when ? de ? `, mit ${time(de, hours)} erst ${when.de}.` : `, with ${time(de, hours)} only ${when.en}.` : '.');
+if (fewer) return de ? `Für 5\u00a0von\u00a010 genügen etwa ${time(de, found.hours)} pro Woche.` : `For 5\u00a0of\u00a010, about ${time(de, found.hours)} a week are enough.`;
+return '';
+});
+return {main, more, pick: found.hours > hours || fewer ? both((de) => time(de, found.hours)) : null};
+}
+if (typeof module !== 'undefined' && module.exports) {
+globalThis.FR_TWIN ??= require('./13-twin-model.js');
+module.exports = {FR_TWIN_GOAL, frTwinChance, frTwinGoal, frTwinGoalWords};
+}
 const FR_TWIN_ERROR = Object.freeze({least: 0.02, common: 0.012, unknown: 0.04, stated: 0.08});
 const FR_TWIN_LEAST_DAYS = 42;
 function frTwinInput(digests, {now, today, profile = null, model = null, other = []}) {
@@ -17937,9 +17976,8 @@ const FR_TWIN = (() => {
 'use strict';
 const HALF = 20;
 const PRIOR = Object.freeze({
-response: Object.freeze({mean: 0.11, sd: 0.04}),
-rest: Object.freeze({sd: 0.04, days: 700}),
-season: Object.freeze({sd: 0.04, days: 180}),
+response: Object.freeze({mean: 0.11, sd: 0.06}),
+rest: Object.freeze({sd: 0.07, days: 350}),
 taus: Object.freeze([[42, 0.5], [28, 0.25], [63, 0.25]]),
 form: Object.freeze({share: 0.5, least: 0.02}),
 restless: Object.freeze([[0.6, 0.3], [1, 0.4], [1.6, 0.3]]),
@@ -17976,13 +18014,17 @@ return y;
 }};
 }
 const dot = (u, v) => { let sum = 0; for (let i = 0; i < u.length; i++) sum += u[i] * v[i]; return sum; };
+function above(z) {
+const t = 1 / (1 + 0.2316419 * Math.abs(z));
+const tail = density(z) * t * (0.31938153 + t * (-0.356563782 + t * (1.781477937 + t * (-1.821255978 + t * 1.330274429))));
+return z > 0 ? tail : 1 - tail;
+}
+const density = (z) => Math.exp(-z * z / 2) / Math.sqrt(2 * Math.PI);
 function positive(mean, variance) {
 const sd = Math.sqrt(variance), z = mean / sd;
 if (z > 6) return {mean, variance};
 if (z < -6) return {mean: -sd / z * (1 - 2 / (z * z)), variance: variance / (z * z)};
-const density = Math.exp(-z * z / 2) / Math.sqrt(2 * Math.PI), t = 1 / (1 + 0.2316419 * Math.abs(z));
-const tail = density * t * (0.31938153 + t * (-0.356563782 + t * (1.781477937 + t * (-1.821255978 + t * 1.330274429))));
-const ratio = density / Math.max(1e-12, z > 0 ? 1 - tail : tail);
+const ratio = density(z) / Math.max(1e-12, above(-z));
 return {mean: mean + sd * ratio, variance: Math.max(variance * (1 - ratio * (ratio + z)), variance * 1e-3)};
 }
 function posterior(seen, curves, restless, {response, rest}) {
@@ -18043,13 +18085,12 @@ if (i - start >= 41) most = Math.max(most, sum / 42);
 return most;
 }
 function forecast(twin, loads, at) {
-const courses = new Map(), {rest, season} = twin.prior;
+const courses = new Map(), {rest} = twin.prior;
 for (const node of twin.nodes) if (!courses.has(node.days)) courses.set(node.days, fitness(loads, node.days, node.fitness).map(curve));
 return at.map((days) => {
 const back = Math.exp(-days / rest.days), fresh = 1 - back * back, on = (node, day) => courses.get(node.days)[Math.min(day, loads.length)];
 const part = (weights) => pool(twin.nodes.map((node) => { const {mean, variance} = mix(node, weights(node)); return {weight: node.weight, mean, variance: variance + node.sd ** 2 * fresh}; }));
 const level = part((node) => [1, on(node, days), back]), change = part((node) => [0, on(node, days) - on(node, 0), back - 1]);
-change.sd = Math.hypot(change.sd, season.sd * Math.sqrt(2 * (1 - Math.exp(-days / season.days))));
 return {days, ...range(level, Math.exp), ...level, change: range(change, percent)};
 });
 }
@@ -18077,7 +18118,7 @@ if (list.length < CHECK.least) return null;
 const typical = (key) => list.map((x) => Math.abs(x[key])).sort((a, b) => a - b)[Math.floor(list.length / 2)];
 return {count: list.length, inside: list.filter((x) => x.inside).length, off: typical('off'), naive: typical('naive')};
 }
-return Object.freeze({PRIOR, RANGE, CHECK, HALF, learn, forecast, difference, check, fitness, curve});
+return Object.freeze({PRIOR, RANGE, CHECK, HALF, learn, forecast, difference, check, fitness, curve, above});
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = FR_TWIN;
 const FR_TWIN_AHEAD = Object.freeze({usual: 26, most: 40});
@@ -23444,7 +23485,7 @@ this.line.style.bottom=(hours/this.scale*100).toFixed(2)+'%';
 frUiText(this.line.firstChild,frWeekHoursText(hours));
 }
 }
-const frWhat={known:null,hours:0,away:null,chart:null,weeks:null,read:0,day:0,low:Infinity,high:-Infinity,typing:false,opened:0};
+const frWhat={known:null,hours:0,away:null,goal:null,chart:null,weeks:null,read:0,day:0,low:Infinity,high:-Infinity,typing:false,opened:0};
 const FR_WHAT_MISSING={
 rides:[['Nach sechs Wochen mit Fahrten siehst du hier, wohin dein Training führt. Schneller geht es mit den Fahrten, die du schon hast.','After six weeks of rides this shows where your training leads. The rides you already have make it faster.'],['Fahrten mitbringen','Bring your rides'],()=>goWorkspace('transfer')],
 level:[['Für einen Ausblick fehlt noch, wo du heute stehst. Trag deine FTP ein, oder fahr einen Test.','What is missing for an outlook is where you stand today. Enter your FTP, or ride a test.'],['Leistungstests','Power tests'],()=>goWorkspace('tests')],
@@ -23476,7 +23517,7 @@ return;
 }
 const target=(known.event?frTwinDay(known.event.date):frTwinDay(known.start)+7*FR_WHAT_TARGET)-frTwinDay(known.today);
 known.axis=frWhatAxis(known);
-Object.assign(frWhat,{known,hours:known.usual,away:null,read:target,day:target,low:Infinity,high:-Infinity});
+Object.assign(frWhat,{known,hours:known.usual,away:null,goal:null,read:target,day:target,low:Infinity,high:-Infinity});
 frWhat.chart??=Object.assign(new FrWhatChart($('whatIfChart'),''),{moved:stop=>{if(stop.x>0)frWhatSay(stop.x);}});
 const {chart}=frWhat;
 if(!$('whatIfKey').contains(chart.legend)){$('whatIfKey').append(chart.legend,chart.more.parentElement,chart.table);$('whatIfKey').classList.add('chart');chart.title.after(frUiEl('small',{class:'evidence',text:frLang(...FR_EVIDENCE.model)}));}
@@ -23499,7 +23540,7 @@ let frWhatFrame=0;
 const frWhatSoon=()=>{frWhatFrame||=requestAnimationFrame(()=>{frWhatFrame=0;if(frWhat.known)frWhatPaint();});};
 function frWhatPaint(){
 const {known,hours,away}=frWhat,{twin,axis,place}=known,way=frTwinAhead(known,{hours,away}),base=frTwinAhead(known,{hours:known.usual}),proven=known.anchor==='proven',same=way===base;
-const ahead=FR_TWIN.forecast(twin,way.loads,axis.days).map(place.at),usual=same?null:FR_TWIN.forecast(twin,base.loads,axis.days).map(place.at),now=place.today.watts;
+const ahead=frWhatPoints(way),usual=same?null:frWhatPoints(base),now=place.today.watts,goal=proven?frWhat.goal:null;
 Object.assign(frWhat,{way,base,proven,ahead,usual});
 const unit=proven?' W':' %',digits=proven?0:1,number=v=>frUiNumber(v,digits),signed=v=>frWhatSign(v,digits),to=frLang(' bis ',' to '),value=x=>proven?x.watts:100*(x.watts/now-1);
 const past=twin.past.map(place.at),all=[...past.map(p=>({x:p.days,y:value(p)})),...ahead.map(a=>({x:a.days,y:value(a),band:proven?a.band:[a.change.low,a.change.high],range:proven?[a.low,a.high]:[a.change.low,a.change.high]}))];
@@ -23510,16 +23551,16 @@ if(!gap||gap.low===gap.high)return {...p,title,value:(proven?number(p.y):signed(
 const scale=proven?next.watts/100:1;
 return {...p,title,value:signed(gap.pct*scale)+unit,note:signed(gap.low*scale)+to+signed(gap.high*scale)+unit+(proven?frLang(', etwa ',', about ')+number(p.y)+frLang(' statt ',' instead of ')+number(next.watts)+unit:frLang(' gegenüber '+(hours===known.usual?'ohne Pause':frWeekHoursText(known.usual)),' against '+(hours===known.usual?'no break':frWeekHoursText(known.usual))))};
 });
-const reach=all.flatMap(p=>[p.y,...p.band??[]]);
+const reach=[...all.flatMap(p=>[p.y,...p.band??[]]),...goal?[goal]:[]];
 frWhat.low=Math.min(frWhat.low,...reach);frWhat.high=Math.max(frWhat.high,...reach);
 const target=all.findIndex(p=>p.x===frWhat.read),words={plan:[' wie in deinem Plan',' as in your plan'],settings:[' wie eingestellt',' as set'],rides:[' wie bisher',' as so far']}[known.kind];
 frWhat.chart.show({
 label:frLang('FTP bisher und im Ausblick','FTP so far and ahead'),
 x:axis,
 y:{ticks:frChartTicks(frWhat.low,frWhat.high)},
-line:all.map(p=>[p.x,p.y]),other:usual?usual.map(u=>[u.days,value(u)]):null,band:all.map(p=>[p.x,...p.band??[null,null]]),
+rule:goal,line:all.map(p=>[p.x,p.y]),other:usual?usual.map(u=>[u.days,value(u)]):null,band:all.map(p=>[p.x,...p.band??[null,null]]),
 stops:read,rest:target<0?all.length-1:target,
-legend:[['line',frWhatChosen()],usual&&['dash',frWeekHoursText(known.usual)+frLang(...words)],['band',frLang('Spanne der Veränderung in 8 von 10 Fällen','Range of the change in 8 of 10 cases')]].filter(Boolean),
+legend:[['line',frWhatChosen()],usual&&['dash',frWeekHoursText(known.usual)+frLang(...words)],goal&&['rule',frLang('Ziel ','Target ')+number(goal)+unit],['band',frLang('Spanne der Veränderung in 8 von 10 Fällen','Range of the change in 8 of 10 cases')]].filter(Boolean),
 table:{head:[frLang('Tag','Day'),proven?'FTP':frLang('Veränderung','Change'),frLang('Spanne','Range')],rows:frWhat.weeks.pull?[]:all.filter(p=>p.x>=0).map(p=>[frUiDate(frWhatDate(p.x),{day:'numeric',month:'short',year:'numeric'}),(proven?number(p.y):signed(p.y))+unit,p.x?p.range.map(proven?number:signed).join(to)+unit:'–'])}
 });
 const planned=(w,done=0)=>{
@@ -23535,6 +23576,7 @@ frUiText(button.firstElementChild,same?frLang('Zum Trainingsplan','To the traini
 const stop=frWhat.chart.spec.stops[frWhat.chart.index];
 frWhatSay(stop?.x>0?stop.x:frWhat.day);
 }
+const frWhatPoints=way=>way.points??=FR_TWIN.forecast(frWhat.known.twin,way.loads,frWhat.known.axis.days).map(frWhat.known.place.at);
 function frWhatChosen(changed=false){
 const {hours,away,known}=frWhat,time=frWeekHoursText(hours),weeks=away?.weeks,off=weeks&&frLang(weeks+(weeks===1?' Woche':' Wochen')+' Pause',weeks+(weeks===1?' week':' weeks')+' off');
 return !weeks?time:changed&&hours===known.usual?off:time+frLang(' und ',' and ')+off;
@@ -23546,9 +23588,17 @@ const {twin,today}=known,date=frWhatWord(frWhatDate(day),'day'),at=list=>list.fi
 const gap=FR_TWIN.difference(twin,base.loads,way.loads,day),{change}=at(ahead),race=known.road&&day===frTwinDay(known.event.date)-frTwinDay(today);
 const words=frTwinWords({watts:proven?at(usual??ahead).watts:null,hours,usual:known.usual,away:!!away,gap,change,road:race?known.road((usual?gap:change).pct):null,trend:frTwinTrend(twin,way.loads,day),
 low:away&&ends<day?FR_TWIN.difference(twin,base.loads,way.loads,ends):null,reach,when:hours>known.usual&&reach.week>2?frWhatAbout(way.weeks[reach.week].start):null,steep:hours>known.usual&&frTwinSteep(twin,way.loads,day),by:{de:'bis '+date.de,en:'by '+date.en}});
-frUiText($('whatIfText'),frLang(words.main.de,words.main.en));frUiText($('whatIfNote'),frLang(words.more.de,words.more.en));
+const goal=proven&&frWhat.goal?frWhatGoal(day,{de:'bis '+date.de,en:'by '+date.en}):null,{main,more}=goal?.words??words;
+frUiText($('whatIfText'),frLang(main.de,main.en));
+const note=frLang(more.de,more.en),pick=goal?.words.pick&&frLang(goal.words.pick.de,goal.words.pick.en),[before,...after]=pick?note.split(pick):[note];
+$('whatIfNote').replaceChildren(before,...(pick?[frUiEl('button',{type:'button',class:'what-pick',text:pick,onclick:()=>{frWhat.hours=goal.hours;frWhatPaint();$('whatIfWeeks').focus({preventScroll:true});}}),after.join(pick)]:[]));
 const host=$('whatIfWeeks');
 host.setAttribute('aria-valuenow',hours);host.setAttribute('aria-valuetext',frWeekHoursText(hours)+frLang(' pro Woche. ',' per week. ')+$('whatIfText').textContent);
+}
+function frWhatGoal(day,by){
+const {known,hours,away,goal}=frWhat,found=frTwinGoal({goal,day,hours,usual:known.usual},h=>frWhatPoints(frTwinAhead(known,{hours:h,away})));
+const words=frTwinGoalWords({goal,today:known.place.today.watts,hours,found,by,when:found.day>day?frWhatAbout(frWhatDate(found.day)):null});
+return {words,hours:found.hours};
 }
 function frWhatFields(){
 const {hours,away,known,typing}=frWhat,weeks=away?.weeks??0;
@@ -23556,6 +23606,8 @@ const same=hours===known.usual,[as,was]={plan:[['wie in deinem Plan','as in your
 frUiText($('whatIfUsual'),same?frLang(...as):frLang(...was)+frWeekHoursText(known.usual));
 if(typing!=='hours'){$('whatHours').value=frWeekHoursText(hours);$('whatHours').removeAttribute('aria-invalid');}
 if(typing!=='break'){$('whatBreak').value=weeks?weeks+(weeks===1?frLang(' Woche',' week'):frLang(' Wochen',' weeks')):frLang('keine','none');$('whatBreak').removeAttribute('aria-invalid');}
+$('whatGoalLine').hidden=!frWhat.proven;frUiText($('whatIfToday'),frLang('heute ','today ')+frUiNumber(known.place.today.watts,0)+' W');
+if(typing!=='goal'){$('whatGoal').value=frWhat.goal?frWhat.goal+' W':frLang('keine','none');$('whatGoal').removeAttribute('aria-invalid');}
 $('whatFromLine').hidden=!weeks;
 const from=$('whatFrom');
 from.min=plusDays(known.today,1);from.max=plusDays(known.start,7*(known.weeks-2));
@@ -23570,12 +23622,13 @@ const {twin,check,anchor,kept,input,road}=frWhat.known,{tests}=twin.seen,{mean,s
 const months=Math.round(input.loads.length/30.4),time=months<24?months+frLang(' Monaten',' months'):number(months/12)+frLang(' Jahren',' years');
 const lines=[anchor==='proven'?tests===1?frLang('Gelernt aus '+time+' Training. Ein Stand deiner Schwelle ist durch eine volle Belastung belegt.','Learnt from '+time+' of training. One state of your threshold is proven by an all-out effort.'):frLang('Gelernt aus '+time+' Training und '+tests+' belegten Ständen deiner Schwelle.','Learnt from '+time+' of training and '+tests+' proven states of your threshold.'):
 frLang('Deine Schwelle ist noch durch keine volle Belastung belegt. Deshalb steht hier nur die Veränderung. Nach einem FTP-Test sind es Watt.','Your threshold is not proven by an all-out effort yet, so only the change is shown. After an FTP test it will be watts.'),
-sd>usual.sd*.85?frLang('Wie stark gerade du auf Training reagierst, zeigen deine Fahrten noch nicht. So lange zählt, was in den Fahrten von 146 anderen üblich war.','How strongly you respond to training does not show in your rides yet. Until then, what was usual in the rides of 146 others counts.'):
-mean>usual.mean*1.2?frLang('Du reagierst nach deinen Fahrten eher stärker auf Training als üblich.','Your rides suggest that you respond to training rather more than usual.'):
-mean<usual.mean*.8?frLang('Du reagierst nach deinen Fahrten eher schwächer auf Training als üblich.','Your rides suggest that you respond to training rather less than usual.'):frLang('Du reagierst nach deinen Fahrten etwa so stark auf Training wie üblich.','Your rides suggest that you respond to training about as much as usual.'),
+mean-sd>usual.mean?frLang('Du reagierst nach deinen Fahrten eher stärker auf Training als üblich.','Your rides suggest that you respond to training rather more than usual.'):
+mean+sd<usual.mean?frLang('Du reagierst nach deinen Fahrten eher schwächer auf Training als üblich.','Your rides suggest that you respond to training rather less than usual.'):
+sd>usual.sd*.6?frLang('Wie stark gerade du auf Training reagierst, zeigen deine Fahrten noch nicht. So lange zählt, was in den Fahrten von 1.097 anderen üblich war.','How strongly you respond to training does not show in your rides yet. Until then, what was usual in the rides of 1,097 others counts.'):frLang('Du reagierst nach deinen Fahrten etwa so stark auf Training wie üblich.','Your rides suggest that you respond to training about as much as usual.'),
 check&&frLang('Im Rückblick geprüft: '+check.inside+' von '+check.count+' Ständen lagen in der Spanne, die acht Wochen vorher hier gestanden hätte.','Checked against your past: '+check.inside+' of '+check.count+' states lay in the range that would have been shown here eight weeks before.')+' '+
 (check.off<check.naive*.95?frLang('Typisch lag die Prognose '+number(check.off*100)+' % daneben, die Annahme „alles bleibt gleich“ '+number(check.naive*100)+' %.','The forecast was typically '+number(check.off*100)+' % off, the assumption that nothing changes '+number(check.naive*100)+' %.'):
 frLang('Genauer als die Annahme „alles bleibt gleich“ war die Prognose bei dir bisher nicht.','For you the forecast has not been more accurate so far than assuming that nothing changes.')),
+anchor==='proven'&&frLang('Die Chancen auf eine Ziel-FTP sind an 295 anderen geprüft: Wo 3 von 10 stand, wurde sie in 3 von 10 Fällen erreicht, wo 8 von 10 stand, in 9 von 10.','The chances of a target FTP were checked on 295 others: where it said 3 of 10, it was reached in 3 of 10 cases, where it said 8 of 10, in 9 of 10.'),
 road&&frLang('Die Zeit auf deiner Strecke rechnet mit deinem Gewicht und ohne Wind.','The time on your route counts on your weight and no wind.'),
 frLang('Es gilt für ausgeruhte Tage und nur, wenn du so fährst.','It holds for rested days, and only if you ride like this.')+(kept.share>=.97?'':' '+(kept.weeks?frLang('Zuletzt hast du etwa '+Math.round(kept.share*100)+' % des Geplanten gefahren. Damit rechnet es weiter.','Lately you rode about '+Math.round(kept.share*100)+' % of what was planned. It goes on with that.'):
 frLang('Gerechnet ist mit '+Math.round(kept.share*100)+' % des Geplanten, weil selten alles klappt.','It counts on '+Math.round(kept.share*100)+' % of what is planned, because rarely everything works out.')))+' '+
@@ -23587,6 +23640,12 @@ const dialog=$('whatIfDialog'),clamp=(v,[a,b])=>frShapeClamp(v,a,b),wait=()=>{$(
 const type=(name,run)=>value=>{frWhat.typing=name;run(value);frWhat.typing=false;$('whatIfPlan').disabled=false;};
 frUiExact('whatHours',{read:text=>frWeekHours(text,...FR_WHAT_HOURS),type:type('hours',value=>{frWhat.hours=value;frWhatPaint();}),step:way=>{if(!frWhat.known)return;frWhat.hours=clamp(frUiStep(frWhat.hours,way,()=>.5),FR_WHAT_HOURS);frWhatPaint();},bad:wait,rest});
 frUiExact('whatBreak',{read:text=>{const m=text.trim().match(/^(\d{1,2})(\s*\D*)?$/);return !text.trim()||/^(keine|none)$/i.test(text.trim())?0:m&&+m[1]<=FR_WHAT_BREAK?+m[1]:NaN;},type:type('break',frWhatBreak),step:way=>{if(frWhat.known)frWhatBreak(clamp((frWhat.away?.weeks??0)+way,[0,FR_WHAT_BREAK]));},bad:wait,rest});
+const near=()=>frWhat.known.place.today.watts,reach=()=>FR_TWIN_GOAL.share.map(x=>x*near()),put=value=>{frWhat.goal=value;frWhatPaint();};
+frUiExact('whatGoal',{read:text=>{const m=text.trim().match(/^(\d{2,3})\s*w?$/i);return !text.trim()||/^(kein\w*|none)$/i.test(text.trim())?null:m&&frWhat.known&&+m[1]>=reach()[0]&&+m[1]<=reach()[1]?+m[1]:NaN;},type:type('goal',put),step:way=>{
+if(!frWhat.known)return;
+const next=frUiStep(frWhat.goal??near()+1,way,()=>FR_TWIN_GOAL.step);
+put(way<0&&(!frWhat.goal||next<near())?null:Math.min(next,Math.floor(reach()[1])));
+},bad:wait,rest});
 $('whatFrom').oninput=()=>{const {value,min,max}=$('whatFrom');if(value&&value>=min&&value<=max){frWhat.away={...frWhat.away,from:value};frWhatPaint();}};
 $('whatFrom').onblur=rest;
 const keep=()=>{const stop=frWhat.chart?.spec?.stops[frWhat.chart.index];if(stop){frWhat.read=stop.x;frWhat.chart.spec.rest=frWhat.chart.index;if(stop.x>0)frWhat.day=stop.x;}};
