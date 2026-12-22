@@ -301,7 +301,6 @@ body[data-ride-controls]:not([data-ride-mini]) .app-header,body[data-workspace=l
 .week-block{display:block;position:relative;width:100%;height:max(1px,calc(var(--fill,0)*52px));background:var(--m)}
 .week-block.ridden::before{content:'';position:absolute;left:50%;bottom:100%;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--ink)}
 .week-name{font-size:.8125rem;color:var(--ink-2);text-align:left}
-.week-day>.day-sport{margin-top:-3px}
 .week-day[aria-current] .week-name{color:var(--ink);font-weight:640}
 .week-day[aria-pressed=true] .week-name{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}
 .view-back{justify-self:start;background:none;padding:0;margin-left:-8px;gap:2px;font-weight:500}
@@ -400,9 +399,8 @@ body:has(.hint.show) .view{padding-bottom:calc(var(--s8) + var(--tabs) + var(--m
 .day.drop .day-num{padding-left:0;justify-items:center;box-shadow:0 0 0 1.5px var(--ink)}
 .day.range{background:var(--surface)}
 .day.lift .day-block{opacity:.4}
-.day-sport{display:block;width:12px;height:3px;border-radius:1.5px;background:var(--ink-3)}
-.day .day-sport{grid-area:1/1;justify-self:end;align-self:center}
-.day.outside .day-sport{opacity:.45}
+:is(.day,.week-col):has(.beside) :is(.day-block,.week-block):not(.beside){width:auto;margin-right:calc(34% + 2px)}
+:is(.day-block,.week-block).beside{width:auto;margin-left:66%}
 .month.moving .day:disabled{opacity:.3}
 .plan-links{margin-top:var(--s3);border-top:1px solid var(--line);padding-top:var(--s3)}
 .plan-day{grid-area:1/2/span 2;position:sticky;top:var(--s5);display:grid;gap:var(--s4)}
@@ -489,8 +487,9 @@ label.plan-goal svg{display:inline-block;width:.62em;height:.62em;margin-left:.2
 .week-beyond{margin-top:var(--s3)}
 .plan-sheet .sheet-foot .links{justify-content:center}
 .plan-sheet .coach-preview{margin-top:0}
-.plan-sheet .coach-week+.coach-week{margin-top:0}
-.plan-sheet .coach-week{border-top:1px solid var(--line)}
+.sheet-scroll .coach-weeks>details+details{margin-top:0}
+.plan-sheet .coach-preview{gap:var(--s4)}
+.plan-sheet .sheet-top>*+p{margin-top:var(--s4)}
 @media(max-height:520px) and (orientation:landscape){.plan-sheet .sheet-field{height:auto}}
 .coach-preview{margin-top:var(--s5);transition:opacity .15s .25s}
 .coach-preview.waiting{opacity:.45}
@@ -545,6 +544,8 @@ label.plan-goal svg{display:inline-block;width:.62em;height:.62em;margin-left:.2
 .import-choose{width:100%;min-height:58px;font-size:1.0625rem;margin-block:var(--s4) var(--s6)}
 #importContent h3{margin-bottom:var(--s3)}
 .import-note{margin-top:var(--s5)}
+.transfer-sports{display:flex;align-items:center;gap:var(--s3);min-height:44px;margin-bottom:var(--s2);color:var(--ink)}
+.transfer-sports input{margin-inline:0}
 .search{display:block;width:min(300px,46vw)}
 .search.long{width:min(520px,100%)}
 @media(max-width:760px){.view-head:has(.search.long) h1{display:none}}
@@ -702,6 +703,7 @@ label.plan-goal svg{display:inline-block;width:.62em;height:.62em;margin-left:.2
 .edit-lines{border-top:1px solid var(--line)}
 .edit-line,label.edit-line:has(>input){display:flex;align-items:center;justify-content:space-between;gap:var(--s3);min-height:60px;border-bottom:1px solid var(--line);color:var(--ink);font-size:1rem}
 .edit-line label{display:block;color:inherit;font-size:inherit;line-height:1.25}
+:is(.edit-line label:has(small),label.edit-line){padding-block:var(--s2)}
 .edit-line small{display:block;color:var(--ink-2);font-feature-settings:'tnum'}
 .edit-unit{display:block;min-height:0;padding:4px 16px 12px 0;margin-bottom:-12px;background:none;border-radius:0;color:var(--ink-2);font-size:.875rem;font-weight:440;line-height:1.3;text-align:left;font-feature-settings:'tnum';text-decoration:underline;text-decoration-color:var(--line);text-decoration-thickness:1.5px;text-underline-offset:4px}
 .edit-set{display:flex;align-items:center;flex:none;margin-right:-11px}
@@ -1470,7 +1472,7 @@ input[type=checkbox]:checked::before{background:HighlightText}
 <div id="calendarGrid" class="month" role="group"></div>
 </div>
 <aside id="planDay" class="plan-day" aria-live="polite"></aside>
-<div class="links plan-links"><button id="frAdaptive" type="button" data-t="Woche anpassen|Adjust the week"></button><button id="plannerOpen" type="button" data-t="Neuer Plan|New plan"></button><button id="whatIfOpen" type="button" data-t="Was wäre, wenn|What if"></button><button id="eventActions" type="button" data-t="Event eintragen|Add an event"></button></div>
+<div class="links plan-links"><button id="frAdaptive" type="button" data-t="Woche anpassen|Adjust the week"></button><button id="plannerOpen" type="button" data-t="Neuer Plan|New plan"></button><button id="whatIfOpen" type="button" data-t="Was wäre, wenn|What if"></button></div>
 </div>
 </section>
 <section id="workoutsView" class="page view" data-view="catalog" aria-labelledby="workoutsTitle" data-fr-localized>
@@ -1763,9 +1765,9 @@ input[type=checkbox]:checked::before{background:HighlightText}
 <div class="edit-line"><label for="hardMax" data-t="Harte Tage pro Woche|Hard days per week"></label><div class="edit-set"><button type="button" class="icon" id="hardMaxLess" data-label="Weniger harte Tage|Fewer hard days"></button><input id="hardMax" inputmode="numeric" autocomplete="off"><button type="button" class="icon" id="hardMaxMore" data-label="Mehr harte Tage|More hard days"></button></div></div>
 <div id="planBlocksLine" class="edit-line" hidden><label for="planBlocks"><span data-t="Harte Einheiten bündeln|Bundle hard sessions"></span><small id="planBlocksNote"></small></label><input id="planBlocks" type="checkbox"></div>
 <div class="edit-line"><label for="experience" data-t="Erfahrung|Experience"></label><select id="experience"><option value="new" data-t="Neu oder Wiedereinstieg|New or returning"></option><option value="trained" data-t="Regelmäßig|Regular"></option><option value="advanced" data-t="Sehr gut trainiert|Highly trained"></option></select></div>
-<div id="planEvents" class="plan-events"></div></div>
-<div><label id="planKeepLabel" class="check"><input id="planKeep" type="checkbox"><span id="planKeepText"></span></label>
-<label id="planTestLabel" class="check"><input id="planTest" type="checkbox"><span id="planTestText"></span></label></div>
+<div id="planEvents" class="plan-events"></div>
+<label id="planKeepLabel" class="edit-line"><span id="planKeepText"></span><input id="planKeep" type="checkbox"></label>
+<label id="planTestLabel" class="edit-line"><span id="planTestText"></span><input id="planTest" type="checkbox"></label></div>
 <div id="planPreview" class="coach-preview sheet-main"></div></div>
 <div class="sheet-foot"><p id="plannerStatus" class="muted" role="status"></p><button id="applyPlan" class="primary" type="button" disabled><span data-t="Plan übernehmen|Apply plan"></span><span id="planUntil"></span></button><div class="links"><button id="saveAvailability" class="quiet" type="button" data-t="Nur Einstellungen speichern|Save settings only"></button></div></div></dialog>
 <dialog id="frAdaptiveDialog" class="sheet plan-sheet wide" aria-labelledby="frAdaptiveTitle" data-fr-localized>
@@ -6583,7 +6585,7 @@ const fail=code=>Object.assign(Error(code),{code,transfer:true});
 const FIT_EPOCH=631065600;
 const FIT_TYPES={0:[1,'getUint8',255],1:[1,'getInt8',127],2:[1,'getUint8',255],3:[2,'getInt16',32767],4:[2,'getUint16',65535],
 5:[4,'getInt32',2147483647],6:[4,'getUint32',4294967295],7:[1,'string'],10:[1,'getUint8',0],11:[2,'getUint16',0],12:[4,'getUint32',0],13:[1,'getUint8',255]};
-const FIT_FIELDS={0:{0:'type',1:'maker',8:'product'},12:{3:'name'},31:{5:'name'},18:{2:'start',5:'sport',6:'kind',9:'distance',22:'climb',45:'ftp',253:'time'},19:{253:'time'},21:{0:'event',1:'kind',253:'time'},
+const FIT_FIELDS={0:{0:'type',1:'maker',8:'product'},12:{3:'name'},31:{5:'name'},18:{2:'start',5:'sport',6:'kind',8:'timer',9:'distance',22:'climb',45:'ftp',253:'time'},19:{253:'time'},21:{0:'event',1:'kind',253:'time'},
 23:{0:'index',1:'kind',2:'maker',3:'serial',21:'radio',25:'link',27:'label'},
 20:{253:'time',0:'north',2:'height',78:'fastHeight',3:'hr',4:'cadence',5:'distance',6:'speed',7:'power',73:'fastSpeed'}};
 let fitTable;
@@ -6679,14 +6681,27 @@ samples.push({t:fitTime(m.time),power:m.power,hr:m.hr,cadence:m.cadence,speed:sp
 const sessions=messages.filter(m=>m.global===18&&m.start&&m.time);
 const common={type:'fit',device:id?.product||'',name:messages.find(m=>m.global===12)?.name||'',laps,pauses,meter:fitPowerMeter(messages)};
 if(id?.type===6)return [{...common,sport:'',samples:[],road:samples,name:messages.find(m=>m.global===31)?.name||common.name}];
-const facts=(s,within)=>({sport:fitSport(s),ftp:s?.ftp,distance:s?.distance===undefined?undefined:s.distance/100,climb:s?.climb,
+const facts=(s,within)=>({...fitSport(s),...(s?{start:fitTime(s.start),seconds:s.timer===undefined?undefined:s.timer/1000}:{}),ftp:s?.ftp,distance:s?.distance===undefined?undefined:s.distance/100,climb:s?.climb,
 place:[5,6,58].includes(s?.kind)||id?.maker===260?'inside':placed.some(within)||[7,8,9,11,46,47,48,49].includes(s?.kind)?'outside':''});
 if(sessions.length<2)return [{...common,...facts(sessions[0],()=>true),samples}];
 return sessions.map(s=>{const within=t=>t>=fitTime(s.start)&&t<=fitTime(s.time);return {...common,...facts(s,within),samples:samples.filter(x=>within(x.t))};});
 }
+const FIT_SPORTS={1:'Laufen',5:'Schwimmen',12:'Langlauf',13:'Skifahren',14:'Skifahren',15:'Rudern',16:'Wandern',17:'Wandern',31:'Klettern',35:'Wandern',48:'Klettern',62:'Fitness',84:'Fitness',86:'Yoga'};
+const FIT_GYM={1:'Laufen',14:'Rudern',19:'Yoga',20:'Krafttraining',27:null,43:'Yoga',44:'Yoga',45:'Laufen',62:null};
+const FIT_QUIET=new Set([3,11,20,22,23,24,25,26,28,29,32,34,36,46,56,63,67,69,79,81,87]);
 function fitSport({sport,kind=0}={}){
-if(sport===undefined||sport===2||sport===21||sport===4&&[5,6].includes(kind))return '';
-return sport===0||sport===4&&!kind?'unclear':'other';
+if(sport===undefined)return {sport:'',unnamed:true};
+if(sport===2||sport===21||sport===4&&[5,6].includes(kind))return {sport:''};
+if(sport===0||sport===4&&!kind)return {sport:'unclear'};
+if(sport===4||sport===10)return {sport:'other',other:Object.hasOwn(FIT_GYM,kind)?FIT_GYM[kind]:'Fitness'};
+return {sport:'other',other:FIT_QUIET.has(sport)?null:FIT_SPORTS[sport]??'Sonstiges'};
+}
+const SPORT_WORDS=[[null,/walk|spazier|golf|\bsail|segel|motor/],['Sonstiges',/skat|eislauf|tennis|badminton|squash|padd?[le]|pickle|canoe|kayak|kanu|kajak|surf|soccer|ball\b|danc|tanz|box/],['Langlauf',/nordic|cross.?country|langlauf|roller.?ski|skiroller/],['Skifahren',/\bski|snowboard/],
+['Laufen',/run(ning)?\b|\blauf|lauf$|jog/],['Schwimmen',/swim|schwimm/],['Krafttraining',/weight|strength|kraft|gewicht/],['Yoga',/yoga|pilates|stretch|dehn/],['Wandern',/hik|wander|snowshoe|schneeschuh/],
+['Rudern',/\brow|ruder/],['Klettern',/climb|kletter/],['Fitness',/elliptical|crosstrainer|crossfit|high.intensity|hiit|stair|treppe|workout/],['',/ride$|\brad|fahrrad|cycl|bik|velo|mtb/]];
+function sportOf(text){
+const words=String(text??'').toLowerCase().replace(/_/g,' '),found=words&&SPORT_WORDS.find(([,pattern])=>pattern.test(words));
+return found?found[0]===''?{sport:''}:{sport:'other',other:found[0]}:null;
 }
 const ENTITIES={amp:'&',lt:'<',gt:'>',quot:'"',apos:"'"};
 const xmlText=s=>s.replace(/&(#x?[\da-f]+|\w+);/gi,(all,e)=>{
@@ -6718,7 +6733,7 @@ function readTcx(text){
 const out=[];
 let ride=null,point=null;
 readXml(text,(name,a)=>{
-if(name==='activity'){ride={type:'tcx',device:'',name:'',sport:/^(biking|)$/i.test(a.sport||'')?'':/^other$/i.test(a.sport)?'unclear':'other',laps:[],pauses:[],samples:[]};out.push(ride);}
+if(name==='activity'){ride={type:'tcx',device:'',name:'',...(!a.sport?{sport:'',unnamed:true}:/^other$/i.test(a.sport)?{sport:'unclear'}:sportOf(a.sport)??{sport:'other',other:'Sonstiges'}),laps:[],pauses:[],samples:[]};out.push(ride);}
 else if(name==='course'){ride={type:'tcx',device:'',name:'',sport:'',laps:[],pauses:[],samples:[],road:[]};out.push(ride);}
 else if(name==='lap'&&ride&&ride.samples.length)ride.laps.push(ride.samples.at(-1).t);
 else if(name==='trackpoint')point={};
@@ -6750,7 +6765,7 @@ const out=[];
 let ride=null,point=null,last=null,distance=0,device='';
 readXml(text,(name,a)=>{
 if(name==='gpx')device=a.creator||'';
-else if(name==='trk'||name==='rte'){ride={type:'gpx',device,name:'',sport:'',place:/zwift/i.test(device)?'inside':'outside',laps:[],pauses:[],samples:[],road:[]};out.push(ride);last=null;distance=0;}
+else if(name==='trk'||name==='rte'){ride={type:'gpx',device,name:'',sport:'',unnamed:true,place:/zwift/i.test(device)?'inside':'outside',laps:[],pauses:[],samples:[],road:[]};out.push(ride);last=null;distance=0;}
 else if(name==='trkpt'||name==='rtept'){
 const here={lat:+a.lat,lon:+a.lon};
 if(Number.isFinite(here.lat)&&Number.isFinite(here.lon)){if(last)distance+=metres(last,here);last=here;}
@@ -6769,8 +6784,11 @@ else if(name==='ele')point.altitude=number(value);
 else if(name==='power'||name==='powerinwatts')point.power=number(value);
 }else if(['trk','rte'].includes(stack.at(-1))&&ride){
 if(name==='name')ride.name=value;
-else if(name==='type'&&/run|walk|hik|swim|row|ski|^(9|10|16)$/i.test(value))ride.sport='other';
-else if(name==='type'&&/virtual/i.test(value))ride.place='inside';
+else if(name==='type'&&value){
+const known=sportOf(value)??(/^(9|10|16)$/.test(value)?{sport:'other',other:value==='9'?'Laufen':null}:null);
+if(known)Object.assign(ride,known,{unnamed:false});
+if(/virtual/i.test(value))ride.place='inside';
+}
 }
 });
 if(!out.length)throw fail('activity');
@@ -6794,18 +6812,17 @@ let last=heights[0];
 return {...out,climb:Math.round(up),hills:sums.map(([sum,n])=>last=n?whole(sum/n):last)};
 }
 const bound=(v,max,min=0)=>Number.isFinite(v)&&v>=min&&v<=max?v:null;
-function toRide(activity,{fallbackName=''}={}){
-if(activity.sport==='other')throw fail('sport');
-if(!activity.samples.length)throw fail('activity');
-const samples=[],{pauses,laps,place=''}=activity,outside=place==='outside';
-for(const s of activity.samples){
+function bySecond(list){
+const samples=[];
+for(const s of list){
 const t=Math.round(s.t/1000)*1000,last=samples.at(-1);
 if(!last||t>last.t)samples.push({...s,t});
 else if(t===last.t)for(const k of Object.keys(s))if(k!=='t'&&s[k]!==undefined)last[k]=s[k];
 }
-if(samples.length<30)throw fail('short');
-const rows=[];
-let elapsed=0,pause=0,lap=0,prev=null;
+return samples;
+}
+function* steps(samples,pauses){
+let pause=0,prev=null;
 for(const s of samples){
 let gap=1;
 if(prev){
@@ -6813,6 +6830,18 @@ gap=(s.t-prev.t)/1000;
 while(pause<pauses.length&&pauses[pause][1]<=prev.t)pause++;
 if(gap>30||pause<pauses.length&&pauses[pause][0]<s.t)gap=1;
 }
+yield [s,gap,prev];
+prev=s;
+}
+}
+function toRide(activity,{fallbackName=''}={}){
+if(activity.sport==='other')throw fail('sport');
+if(!activity.samples.length)throw fail('activity');
+const {pauses,laps,place=''}=activity,outside=place==='outside',samples=bySecond(activity.samples);
+if(samples.length<30)throw fail('short');
+const rows=[];
+let elapsed=0,lap=0;
+for(const [s,gap,prev] of steps(samples,pauses)){
 elapsed+=gap;
 while(lap<laps.length&&laps[lap]<s.t)lap++;
 let speed=s.speed;
@@ -6820,7 +6849,6 @@ if(speed===undefined&&prev&&s.distance!==undefined&&prev.distance!==undefined)sp
 rows.push({time:new Date(s.t).toISOString(),elapsed,demo:false,power:bound(s.power,3500),target:null,hr:bound(s.hr,255,1),
 cadence:bound(s.cadence,250),speed:speed===undefined?null:bound(Math.round(speed*100)/100,180),lap,
 ...(outside&&bound(s.altitude,9000,-500)!==null?{altitude:whole(s.altitude)}:{})});
-prev=s;
 }
 if(rows.length>100000||elapsed>172800)throw fail('size');
 const created=rows[0].time;
@@ -6828,6 +6856,23 @@ return {id:'import-'+created.slice(0,19).replace(/\D/g,''),name:(activity.name||
 ftp:bound(activity.ftp,800,30),planned:null,finished:true,demo:false,rows,upload:null,workoutId:null,testId:null,rampStopped:false,
 ...(activity.meter&&rows.some(row=>row.power!==null)?{sources:{power:{role:'pedals',name:activity.meter}}}:{}),
 imported:{type:activity.type,device:(activity.device||'').slice(0,80),place,...(outside?outsideOf(activity,samples,rows):{})}};
+}
+const EFFORT={top:.91,middle:.82,hard:480,part:1/3};
+function toSport(activity,{max=0,lthr=0}={}){
+if(activity.sport!=='other'||!activity.other)throw fail('sport');
+const samples=bySecond(activity.samples),top=Math.max(lthr,max*EFFORT.top),middle=top*EFFORT.middle/EFFORT.top,start=activity.start??samples[0]?.t;
+let seconds=0,beats=0,above=0,hard=0;
+for(const [s,gap] of steps(samples,activity.pauses)){
+seconds+=gap;
+if(bound(s.hr,250,30)===null)continue;
+beats+=gap;if(s.hr>=middle)above+=gap;if(s.hr>=top)hard+=gap;
+}
+seconds=bound(activity.seconds,172800,1)??seconds;
+if(!Number.isFinite(start)||!seconds)throw fail('activity');
+if(seconds<300)throw fail('short');
+const measured=top>0&&beats>=seconds/2&&!['Krafttraining','Yoga'].includes(activity.other);
+return {start:new Date(start).toISOString().slice(0,16)+'Z',sport:activity.other,minutes:Math.min(600,Math.round(seconds/60)),measured,
+effort:measured?hard>=EFFORT.hard?'hard':above>=beats*EFFORT.part?'moderate':'easy':['Yoga','Wandern'].includes(activity.other)?'easy':'moderate'};
 }
 function fitKind(bytes){
 const at=bytes[0],count=bytes[at+5];
@@ -6858,10 +6903,10 @@ if(m[3]!==','){if(!m[3])break;rows.push([]);}
 }
 return rows.filter(row=>row.length);
 }
-function stravaTitles(text){
-const titles=new Map(),file=/^activities\/[^/]+\.(fit|tcx|gpx)(\.gz)?$/i;
-for(const row of readCsv(text)){const path=row.find((value,i)=>i>2&&file.test(value));if(path&&row[2].trim())titles.set(path,row[2].trim());}
-return titles;
+function stravaTable(text){
+const rows=new Map(),file=/^activities\/[^/]+\.(fit|tcx|gpx)(\.gz)?$/i;
+for(const row of readCsv(text)){const path=row.find((value,i)=>i>2&&file.test(value));if(path)rows.set(path,{title:row[2].trim(),kind:row[3].trim()});}
+return rows;
 }
 async function unpack(blob,format,limit){
 const reader=blob.stream().pipeThrough(new DecompressionStream(format)).getReader();
@@ -6945,7 +6990,7 @@ return new Blob([...parts,...index,record(22,[[0,4,0x06054b50],[8,2,count],[10,2
 },
 };
 }
-return {fitKind,readFit,readTcx,readGpx,readXml,readCsv,stravaTitles,toRide,toRoute,sameRide,rideIndex,unpack,zipEntries,zipWriter,fail};
+return {fitKind,readFit,readTcx,readGpx,readXml,readCsv,stravaTable,sportOf,toRide,toSport,toRoute,sameRide,rideIndex,unpack,zipEntries,zipWriter,fail};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports={frActivityFiles};
 function makeFIT(r){
@@ -11027,7 +11072,7 @@ const frSports = (() => {
 'use strict';
 const KINDS = Object.freeze({'Laufen': 'run', 'Schwimmen': 'swim', 'Krafttraining': 'strength', 'Yoga': 'mobility', 'Core / Stabilität': 'mobility', 'Outdoor Rad': 'ride', 'Sonstiges': 'other'});
 const NAMES = Object.freeze(Object.keys(KINDS)), EFFORTS = Object.freeze(['easy', 'moderate', 'hard']);
-const MINUTES = Object.freeze([5, 600]), MOST = 400, KEPT_DAYS = 400;
+const MINUTES = Object.freeze([5, 600]), MOST = 400, MOST_A_DAY = 12, KEPT_DAYS = 400;
 const AWAY = Object.freeze(['blocked', 'vacation', 'camp']);
 const isDay = v => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) && Number.isFinite(Date.parse(v + 'T12:00:00Z')) && plus(v, 0) === v;
 const plus = (date, n) => new Date(Date.parse(date + 'T12:00:00Z') + n * 864e5).toISOString().slice(0, 10);
@@ -11035,6 +11080,9 @@ const weekdayOf = date => (new Date(date + 'T12:00:00Z').getUTCDay() + 6) % 7;
 const kind = name => Object.hasOwn(KINDS, name) ? KINDS[name] : 'other';
 const sound = o => !!o && typeof o.sport === 'string' && o.sport.length > 0 && o.sport.length <= 80 && Number.isFinite(o.minutes) && o.minutes >= MINUTES[0] && o.minutes <= MINUTES[1] && EFFORTS.includes(o.effort);
 const plain = ({sport, minutes, effort}) => ({sport, minutes, effort});
+const isStart = v => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}Z$/.test(v) && Number.isFinite(Date.parse(v));
+const single = o => ({...plain(o), ...(isStart(o.start) ? {start: o.start} : {})});
+const cleanDay = list => list.slice(0, MOST_A_DAY).filter(sound).map(single);
 const isId = v => typeof v === 'string' && /^w[\da-z]{1,24}$/.test(v);
 function cleanRules(list) {
 const seen = new Set();
@@ -11049,7 +11097,7 @@ const weekday = weekdayOf(date);
 return plan.sports.filter(r => r.weekday === weekday && r.from <= date && comes(plan, r, date, checkins));
 }
 function on(plan, date, checkins = {}) {
-return [...(plan.days?.[date]?.other ?? []).map((o, at) => ({...plain(o), weekly: null, at})), ...rulesOn(plan, date, checkins).map(r => ({...plain(r), weekly: r.id, at: null}))];
+return [...(plan.days?.[date]?.other ?? []).map((o, at) => ({...single(o), weekly: null, at})), ...rulesOn(plan, date, checkins).map(r => ({...plain(r), weekly: r.id, at: null}))];
 }
 function days(plan, from, to, checkins = {}, ridden = null) {
 const out = {...plan.days}, told = plan.sports?.some(r => r.usual) ? toldBefore(plan) : null;
@@ -11101,7 +11149,7 @@ return {...plan, sports: plan.sports.flatMap(r => r.id !== entry.weekly ? [r] : 
 }
 function add(plan, date, entry, {every = false, usual = false} = {}) {
 if (!sound(entry)) return plan;
-if (!every) return withDay(plan, date, day => { day.other = [...(day.other ?? []), plain(entry)]; });
+if (!every) return withDay(plan, date, day => { day.other = [...(day.other ?? []), single(entry)]; });
 const kept = (plan.sports ?? []).filter(r => !(r.until < plus(date, -KEPT_DAYS)));
 let id, n = 0;
 do id = 'w' + date.replaceAll('-', '') + (n++).toString(36); while (kept.some(r => r.id === id));
@@ -11110,7 +11158,7 @@ return {...plan, sports: [...kept, {id, weekday: weekdayOf(date), ...plain(entry
 function change(plan, date, old, entry, {every = false} = {}) {
 if (!sound(entry)) return plan;
 const rule = plan.sports?.find(r => r.id === old.weekly), usual = !!rule?.usual && rule.from >= date;
-let next = add(remove(plan, date, old, {every}), date, entry, {every, usual});
+let next = add(remove(plan, date, old, {every}), date, {...entry, start: old.start}, {every, usual});
 if (!every || !rule) return next;
 const {id} = next.sports.at(-1);
 if (rule.until) next = {...next, sports: next.sports.map(r => r.id === id ? {...r, until: rule.until} : r)};
@@ -11118,7 +11166,31 @@ for (const [day, info] of Object.entries(next.days ?? {})) if (day > date && inf
 next = withDay(next, day, d => { d.without = d.without.map(x => x === old.weekly ? id : x); });
 return next;
 }
-return Object.freeze({NAMES, EFFORTS, MINUTES, kind, clean: cleanRules, cleanWithout, on, days, room, usualRoom, add, remove, change});
+function adopt(plan, list, today) {
+const end = o => Date.parse(o.start) + o.minutes * 6e4, taken = [], added = [];
+for (const day of Object.values(plan.days ?? {})) for (const o of day?.other ?? []) if (isStart(o.start)) taken.push(o);
+taken.sort((a, b) => a.start < b.start ? -1 : 1);
+let next = plan, known = 0;
+for (const found of [...list].sort((a, b) => a.start < b.start ? -1 : 1)) {
+if (!sound(found) || !isStart(found.start) || !isDay(found.date)) continue;
+let low = 0, high = taken.length;
+while (low < high) { const mid = low + high >> 1; if (taken[mid].start < found.start) low = mid + 1; else high = mid; }
+if (low > 0 && end(taken[low - 1]) > Date.parse(found.start) || low < taken.length && Date.parse(taken[low].start) < end(found)) { known++; continue; }
+const others = next.days?.[found.date]?.other ?? [], at = others.findIndex(o => !isStart(o.start) && kind(o.sport) === kind(found.sport));
+if (at < 0 && others.length >= MOST_A_DAY) continue;
+const entry = single(at < 0 ? found : {...found, effort: others[at].effort});
+next = withDay(next, found.date, day => { day.other = at < 0 ? [...others, entry] : others.map((o, i) => i === at ? entry : o); });
+const monday = plus(found.date, -weekdayOf(found.date)), days = [found.date, ...Array.from({length: 7}, (_, i) => plus(monday, i)).filter(d => d !== found.date && d < today)];
+for (const date of days) {
+const rule = rulesOn(next, date).find(r => kind(r.sport) === kind(found.sport));
+if (rule) { next = remove(next, date, {weekly: rule.id}); break; }
+}
+taken.splice(low, 0, entry);
+added.push({date: found.date, ...entry});
+}
+return {plan: next, added, known};
+}
+return Object.freeze({NAMES, EFFORTS, MINUTES, KEPT_DAYS, kind, clean: cleanRules, cleanDay, cleanWithout, adopt, on, days, room, usualRoom, add, remove, change});
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = frSports;
 var safetyLatched=false,safetyStopping=false,startingRide=false,lastWatch=performance.now(),recoverable=null;
@@ -12198,6 +12270,11 @@ var FR_TRANSLATIONS={
 "Schwimmen":"Swimming",
 "Outdoor Rad":"Outdoor cycling",
 "Sonstiges":"Other",
+"Wandern":"Hiking",
+"Langlauf":"Cross-country skiing",
+"Skifahren":"Skiing",
+"Rudern":"Rowing",
+"Klettern":"Climbing",
 "Minuten":"Minutes",
 "Belastung":"Effort",
 "Locker":"Easy",
@@ -12555,7 +12632,7 @@ async function frExclusive(fn){if(frLeaseRelease||!navigator.locks?.request)retu
 const frNum=(x,min,max)=>typeof x==='number'&&Number.isFinite(x)&&x>=min&&x<=max;
 function frDate(k){return typeof k==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(k)&&Number.isFinite(Date.parse(k+'T12:00:00Z'))&&new Date(k+'T12:00:00Z').toISOString().slice(0,10)===k;}
 function frString(s,n=200){return typeof s==='string'&&s.length<=n;}
-function frCleanPlan(x){let out={days:{},weeks:{},availability:[1,1,1,1,1,2,2],hours:7,recent:4,experience:'new',hard:1,goal:'balanced',feedback:{},seriesDone:{}};if(!x||typeof x!=='object')return out;for(let [k,d] of Object.entries(x.days||{})){if(!frDate(k)||!d||typeof d!=='object')continue;let v={};if(['rest','blocked','vacation','limited','camp'].includes(d.kind))v.kind=d.kind;if(frNum(d.cap,0,600))v.cap=Math.round(d.cap);if(Array.isArray(d.other))v.other=d.other.slice(0,12).filter(o=>o&&frString(o.sport,80)&&frNum(o.minutes,5,600)&&['easy','moderate','hard'].includes(o.effort)).map(o=>({sport:o.sport,minutes:o.minutes,effort:o.effort}));const without=frSports.cleanWithout(d.without);if(without.length)v.without=without;out.days[k]=v;}for(let [k,v] of Object.entries(x.weeks||{}))if(frDate(k)&&['','low','medium','high','recovery'].includes(v))out.weeks[k]=v;if(Array.isArray(x.availability)&&x.availability.length===7&&x.availability.every(v=>frNum(v,0,10)))out.availability=x.availability.slice();for(let k of ['hours','recent'])if(frNum(x[k],k==='hours'?1:0,30))out[k]=x[k];if(frNum(x.longest,.25,10))out.longest=x.longest;if(frNum(x.known,1,30))out.known=x.known;if(['new','trained','advanced'].includes(x.experience))out.experience=x.experience;if([0,1,2,3].includes(x.hard))out.hard=x.hard;if(typeof x.blocks==='boolean')out.blocks=x.blocks;if(x.sports!==undefined)out.sports=frSports.clean(x.sports);if(['base','balanced','ftp','vo2','durability','next'].includes(x.goal))out.goal=x.goal;for(const key of ['until','recentOn'])if(frDate(x[key]))out[key]=x[key];for(let [k,v] of Object.entries(x.feedback||{}).slice(0,10000))if(!['__proto__','constructor','prototype'].includes(k)&&/^[\w-]{1,120}$/.test(k)&&v&&['easy','moderate','hard','veryhard','failed'].includes(v.value)&&frDate(v.date)&&frString(v.workout,100))out.feedback[k]={value:v.value,date:v.date,workout:v.workout};for(let id of SERIES.flatMap(s=>s.ids))if(x.seriesDone?.[id]===true)out.seriesDone[id]=true;if(x.cpResult&&frNum(x.cpResult.cp,10,1000)&&frNum(x.cpResult.wprime,0,200000)&&frNum(x.cpResult.r2,0,1)&&Number.isFinite(Date.parse(x.cpResult.date)))out.cpResult={cp:x.cpResult.cp,wprime:x.cpResult.wprime,r2:x.cpResult.r2,date:x.cpResult.date,...(frNum(x.cpResult.rmse,0,1000)?{rmse:x.cpResult.rmse}:{}),...(Array.isArray(x.cpResult.ids)&&x.cpResult.ids.length<=12&&x.cpResult.ids.every(id=>frString(id,120))?{ids:x.cpResult.ids.slice()}:{})};return out;}
+function frCleanPlan(x){let out={days:{},weeks:{},availability:[1,1,1,1,1,2,2],hours:7,recent:4,experience:'new',hard:1,goal:'balanced',feedback:{},seriesDone:{}};if(!x||typeof x!=='object')return out;for(let [k,d] of Object.entries(x.days||{})){if(!frDate(k)||!d||typeof d!=='object')continue;let v={};if(['rest','blocked','vacation','limited','camp'].includes(d.kind))v.kind=d.kind;if(frNum(d.cap,0,600))v.cap=Math.round(d.cap);if(Array.isArray(d.other))v.other=frSports.cleanDay(d.other);const without=frSports.cleanWithout(d.without);if(without.length)v.without=without;out.days[k]=v;}for(let [k,v] of Object.entries(x.weeks||{}))if(frDate(k)&&['','low','medium','high','recovery'].includes(v))out.weeks[k]=v;if(Array.isArray(x.availability)&&x.availability.length===7&&x.availability.every(v=>frNum(v,0,10)))out.availability=x.availability.slice();for(let k of ['hours','recent'])if(frNum(x[k],k==='hours'?1:0,30))out[k]=x[k];if(frNum(x.longest,.25,10))out.longest=x.longest;if(frNum(x.known,1,30))out.known=x.known;if(['new','trained','advanced'].includes(x.experience))out.experience=x.experience;if([0,1,2,3].includes(x.hard))out.hard=x.hard;if(typeof x.blocks==='boolean')out.blocks=x.blocks;if(x.sports!==undefined)out.sports=frSports.clean(x.sports);if(['base','balanced','ftp','vo2','durability','next'].includes(x.goal))out.goal=x.goal;for(const key of ['until','recentOn'])if(frDate(x[key]))out[key]=x[key];for(let [k,v] of Object.entries(x.feedback||{}).slice(0,10000))if(!['__proto__','constructor','prototype'].includes(k)&&/^[\w-]{1,120}$/.test(k)&&v&&['easy','moderate','hard','veryhard','failed'].includes(v.value)&&frDate(v.date)&&frString(v.workout,100))out.feedback[k]={value:v.value,date:v.date,workout:v.workout};for(let id of SERIES.flatMap(s=>s.ids))if(x.seriesDone?.[id]===true)out.seriesDone[id]=true;if(x.cpResult&&frNum(x.cpResult.cp,10,1000)&&frNum(x.cpResult.wprime,0,200000)&&frNum(x.cpResult.r2,0,1)&&Number.isFinite(Date.parse(x.cpResult.date)))out.cpResult={cp:x.cpResult.cp,wprime:x.cpResult.wprime,r2:x.cpResult.r2,date:x.cpResult.date,...(frNum(x.cpResult.rmse,0,1000)?{rmse:x.cpResult.rmse}:{}),...(Array.isArray(x.cpResult.ids)&&x.cpResult.ids.length<=12&&x.cpResult.ids.every(id=>frString(id,120))?{ids:x.cpResult.ids.slice()}:{})};return out;}
 function frCleanWorkout(w){if(!validCustom(w)||!/^CUSTOM-[\w-]+$/.test(w.id)||!frString(w.name,100)||!Object.hasOwn(frColors,w.category)||!w.blocks.every(b=>Number.isInteger(b[0]))||w.duration>14400||w.duration<60)throw Error('Ungültiges eigenes Workout / invalid custom workout');let c=Array.isArray(w.cadence)?w.cadence:[];if(c.some(v=>v!==null&&(!Array.isArray(v)||v.length!==2||!frNum(v[0],50,120)||!frNum(v[1],v[0],120))))throw Error('Ungültige Kadenz / invalid cadence');let win=[],sum=0,n=0,fourth=0;for(let [d,a,b] of w.blocks)for(let i=0;i<d;i++){let v=a+(b-a)*i/d;win.push(v);sum+=v;if(win.length>30)sum-=win.shift();if(win.length===30){fourth+=(sum/30)**4;n++}}let intensity=n?(fourth/n)**.25:0;return {id:w.id,name:w.name,category:w.category,blocks:w.blocks.map(b=>b.slice()),cadence:w.blocks.map((_,i)=>c[i]||null),duration:w.duration,intensity,tss:Math.round(w.duration/3600*intensity**2*1000)/10,family:'Eigenes Workout',notes:'Individuell erstellt',variability:w.blocks.length<5?'gering':w.blocks.length<12?'mittel':'hoch',level:5};}
 const FR_ROW_KEYS=new Set(['time','elapsed','demo','power','target','hr','cadence','speed','lap','phase']);
 const FR_RIDE_KEYS=new Set(['id','name','created','date','ftp','planned','finished','demo','rows','upload','workoutId','testId','rampStopped','testRecovery','sources','testResult']);
@@ -13126,8 +13203,8 @@ if(foreign.length){
 if(!frFolderIdle())return {seen,applied,note,action,pending,stopped:true};
 const some=foreign.slice(0,FR_FOLDER_RIDES);
 try{
-const added=await frReadFolderRides(some,seen);
-if(added)applied.push(['',{added,better:0}]);
+const {added,sports}=await frReadFolderRides(some,seen);
+if(added||sports.length)applied.push(['',{added,better:0,sports}]);
 }catch(error){
 if(!['busy','interrupted'].includes(error.code))throw error;
 return {seen,applied,note,action,pending,stopped:true};
@@ -13138,17 +13215,17 @@ return {seen,applied,note,action,pending,names};
 }
 async function frReadFolderRides(entries,seen){
 const files=await Promise.all(entries.map(entry=>entry.getFile()));
-let broken=[],added=0;
+let broken=[],added=0,sports=[];
 try{
 const source=await frOpenImport(files,()=>{},false),plan=await frPreviewTransfer(source);
 broken=source.broken;
-if(!plan.same)({added}=await frCommitTransfer(source));
+if(!plan.same)({added}=await frCommitTransfer(source),sports=frWanted(source));
 }catch(error){
 if(!error.broken)throw error;
 ({broken}=error);
 }
 for(const file of files)seen[file.name]=broken.includes(file.name)?frFileMark(file):1;
-return added;
+return {added,sports};
 }
 async function frWriteFolder(folder,names){
 const {device}=(await frTransferLocal()).record,stale=new Set(folder.stale),written={};
@@ -13183,7 +13260,7 @@ await frUpdateFolder(r=>{r.seen=read.seen;});
 if(read.applied.length){
 frDropPack();
 say(read.applied.map(([name,done])=>name?frLang('Abgeglichen mit ','Synchronised with ')+name+
-(done.added+done.better?': '+frRides(done.added+done.better):''):frLang('Neu aus dem Ordner: ','New from the folder: ')+frRides(done.added)).join(' · '));
+(done.added+done.better?': '+frRides(done.added+done.better):''):frLang('Neu aus dem Ordner: ','New from the folder: ')+[done.added?frRides(done.added):'',frSportCounts(done.sports)].filter(Boolean).join(', ')).join(' · '));
 }
 if(read.more)frScheduleFolder(1000);
 if(read.stopped)return;
@@ -13266,8 +13343,8 @@ folder&&frUiEl('details',{},frUiEl('summary',{},frUiEl('span',{text:frLang('Neue
 frUiEl('div',{},frUiEl('p',{text:frLang('Legt eine App ihre Dateien in einem Ordner ab, etwa in iCloud Drive oder Dropbox, holt FreeRide neue Fahrten dort ab, sobald es offen ist. In denselben Ordner legt FreeRide auch den Stand für deine anderen Geräte.',
 'If an app keeps its files in a folder, for example in iCloud Drive or Dropbox, FreeRide picks up new rides there whenever it is open. FreeRide also keeps the data for your other devices in that folder.')}),
 frUiEl('div',{class:'links'},frUiEl('button',{type:'button',id:'importFolder',onclick:()=>{dialog.close();frOpenTransferView();void frConnectFolder();}},frLang('Ordner wählen','Choose folder')))))),
-frUiEl('p',{class:'muted import-note',text:frLang('Fahrten, die schon da sind, und andere Sportarten lässt FreeRide aus. Wo du warst, wird nicht gespeichert.',
-'FreeRide leaves out rides it already has and other sports. Where you were is not stored.')}));
+frUiEl('p',{class:'muted import-note',text:frLang('Was schon da ist, lässt FreeRide aus. Läufe und anderer Sport der letzten zwölf Monate kommen auf Wunsch mit, sie zählen für Ermüdung und Plan. Wo du warst, wird nicht gespeichert.',
+'FreeRide leaves out what it already has. Runs and other sports of the last twelve months come along if you like, they count towards fatigue and the plan. Where you were is not stored.')}));
 dialog.showModal();
 }
 const FR_IMPORT_FILE=96*1048576,FR_IMPORT_ZIP=4096*1048576,FR_IMPORT_FILES=200000;
@@ -13281,8 +13358,8 @@ else yield {name:file.name,direct,blob:async()=>{if(file.size>FR_IMPORT_FILE)thr
 }
 async function* frZipImports(zip,inner=false){
 const entries=await frActivityFiles.zipEntries(zip),table=entries.find(e=>/(^|\/)activities\.csv$/i.test(e.name));
-let titles=new Map();
-if(table)try{titles=frActivityFiles.stravaTitles(await (await table.blob(FR_IMPORT_FILE)).text());}catch{}
+let known=new Map();
+if(table)try{known=frActivityFiles.stravaTable(await (await table.blob(FR_IMPORT_FILE)).text());}catch{}
 const root=table?table.name.length-'activities.csv'.length:0;
 for(const entry of entries){
 if(/\.zip$/i.test(entry.name)){
@@ -13291,7 +13368,7 @@ try{yield* frZipImports(await entry.blob(FR_IMPORT_ZIP),true);}
 catch(error){yield {name:entry.name,direct:true,blob:async()=>{throw error;}};}
 }
 else if(/\.(fit|tcx|gpx|zwo|erg|mrc)(\.gz)?$/i.test(entry.name))
-yield {name:entry.name,title:titles.get(entry.name.slice(root)),blob:()=>entry.blob(FR_IMPORT_FILE)};
+yield {name:entry.name,...known.get(entry.name.slice(root)),blob:()=>entry.blob(FR_IMPORT_FILE)};
 }
 }
 const frImportName=name=>name.split(/[\\/]/).at(-1).replace(/(\.(fit|tcx|gpx|zwo|erg|mrc))?(\.gz)?$/i,'');
@@ -13320,8 +13397,23 @@ const frImportRide=(activity,{name,title})=>frActivityFiles.toRide(title?{...act
 function frImportRoute(activity,{name:file}){
 try{const {name,points}=frActivityFiles.toRoute(activity);return frRouteBuild(points,name||frImportName(file));}catch{return null;}
 }
+function frImportSport(activity,{kind}){
+if(kind&&(activity.unnamed||activity.sport))Object.assign(activity,frActivityFiles.sportOf(kind));
+return activity;
+}
+function frImportSports(list){
+const today=dayISO(new Date()),since=plusDays(today,-frSports.KEPT_DAYS),dated=list.map(o=>({...o,date:dayISO(new Date(o.start))})).filter(o=>o.date<=today),young=dated.filter(o=>o.date>=since);
+const {plan,added,known}=frSports.adopt(planExtra,young,today),values=Object.create(null);
+for(const [date,day] of Object.entries(plan.days))if(day!==planExtra.days[date])values['plan/day/'+date]=day;
+return {added,known,old:dated.length-young.length,values,wanted:true,guessed:young.some(o=>!o.measured)};
+}
+function frWantSports(source,wanted){
+const {sports,state}=source;
+sports.wanted=wanted;
+for(const key of Object.keys(sports.values))if(wanted)state.values[key]=sports.values[key];else delete state.values[key];
+}
 async function frOpenImport(files,progress=()=>{},direct=true){
-const rides=[],known=frActivityFiles.rideIndex(),values=Object.create(null),skipped={},notes=[],broken=[];
+const heart=frHeartLimits(),others=[],rides=[],known=frActivityFiles.rideIndex(),values=Object.create(null),skipped={},notes=[],broken=[];
 let seen=0,shown=performance.now(),first=null;
 const skip=(error,{name})=>{
 const code=error?.transfer?error.code:'damaged';
@@ -13345,6 +13437,12 @@ notes.push(workout.name+' · '+Math.round(workout.duration/60)+' min'+(open?' ·
 continue;
 }
 for(const [index,activity] of content.activities.entries())try{
+if(content.activities.length===1)frImportSport(activity,entry);
+if(activity.sport==='other'){
+if(!activity.samples.length&&!activity.seconds)throw frActivityFiles.fail('activity');
+if(!activity.other)throw frActivityFiles.fail('light');
+others.push(frActivityFiles.toSport(activity,heart));continue;
+}
 if(activity.sport==='unclear'&&!entry.direct&&!activity.samples.some(s=>s.power>0))throw frActivityFiles.fail('sport');
 const ride=frCleanSession(frImportRide(activity,entry)),found={id:ride.id,created:ride.created,seconds:ride.rows.at(-1).elapsed,finished:true,demo:false,entry,index};
 if(!known.find(found)){rides.push(found);known.add(found);}
@@ -13356,9 +13454,12 @@ values['route/'+frRouteId(route)]=route;
 notes.push(route.name+' · '+frRouteFacts(route));
 }
 }
-if(!rides.length&&!Object.keys(values).length)throw Object.assign(first||frTransferCore.fail('format'),{broken});
-return {legacy:true,imported:true,made:null,device:'',name:'',skipped,broken,notes,rides,state:{clock:{},items:{},values,dropped:0},
-read:async ride=>frImportRide((await frReadImport(ride.entry)).activities[ride.index],ride.entry)};
+const sports=Object.assign(frImportSports(others),{blind:!heart.max&&!heart.lthr});
+if(sports.old&&!sports.added.length&&!sports.known)first??=frTransferCore.fail('old');
+Object.assign(values,sports.values);
+if(!rides.length&&!Object.keys(values).length&&!sports.known)throw Object.assign(first||frTransferCore.fail('format'),{broken});
+return {legacy:true,imported:true,made:null,device:'',name:'',skipped,broken,notes,rides,sports,state:{clock:{},items:{},values,dropped:0},
+read:async ride=>frImportRide(frImportSport((await frReadImport(ride.entry)).activities[ride.index],ride.entry),ride.entry)};
 }
 async function frOpenFiles(files,progress){
 const devices=new Map(),foreign=[];
@@ -13518,12 +13619,14 @@ document.addEventListener('visibilitychange',()=>{
 if(!document.hidden&&frCalendarExternalWrite&&frDbCanYield()&&!document.querySelector('dialog[open]')
 &&['today','calendar','catalog','history','rides','settings','transfer'].includes(document.body.dataset.workspace)&&!frTransferView.busy)location.reload();
 });
+let frLinkCopied='';
 function frForwardPanel(url){
 const ios=DeviceManager.appleMobile()&&!navigator.bluetooth;
+const label=()=>frLinkCopied===url?frLang('Link kopiert','Link copied'):frLang('Link kopieren','Copy link');
 const copy=frEl('button',{type:'button',className:ios?'btn':'btn primary',id:'linkCopy',onclick:async()=>{
-try{await frWriteClipboard(Promise.resolve({text:url}));copy.textContent=frLang('Link kopiert','Link copied');}
+try{await frWriteClipboard(Promise.resolve({text:url}));frLinkCopied=url;$('linkCopy').textContent=label();}
 catch{prompt(frLang('Link zum Kopieren','Link to copy'),url);}
-}},frLang('Link kopieren','Copy link'));
+}},label());
 return [frEl('h1',{id:'transferTitle',tabIndex:-1},ios?frLang('In Bluefy öffnen','Open in Bluefy'):frLang('Woanders öffnen','Open elsewhere')),
 frEl('p',{role:'alert'},ios?frLang('Dieser Browser kennt dein anderes Gerät noch nicht. Fährst du in Bluefy, gehört der Link dorthin.','This browser does not know your other device yet. If you ride in Bluefy, the link belongs there.'):
 frLang('Dieser Browser kennt dein anderes Gerät noch nicht. Kopiere den Link und öffne ihn in dem Browser, in dem du FreeRide benutzt.','This browser does not know your other device yet. Copy the link and open it in the browser where you use FreeRide.')),
@@ -14029,6 +14132,8 @@ const frTransferErrors={
 format:['Diese Datei kann FreeRide nicht lesen.','FreeRide cannot read this file.'],
 activity:['Diese Datei enthält keine Trainingsaufzeichnung.','This file contains no recorded activity.'],
 sport:['Diese Aufzeichnung ist keine Radfahrt.','This activity is not a ride.'],
+light:['Spaziergänge und Ähnliches belasten kaum und zählen in FreeRide nicht.','Walks and the like are hardly any load and do not count in FreeRide.'],
+old:['Dieser Sport ist länger als ein Jahr her und ändert an deinem Plan nichts mehr.','This was more than a year ago and no longer changes your plan.'],
 short:['Diese Aufzeichnung enthält zu wenige Messpunkte.','This activity has too few samples.'],
 workout:['Dieses Workout kann FreeRide nicht lesen.','FreeRide cannot read this workout.'],
 range:['Dieses Workout überschreitet 1000 % FTP, 4 Stunden oder 500 Abschnitte.','This workout exceeds 1000% FTP, 4 hours or 500 sections.'],
@@ -14268,8 +14373,9 @@ frPaintTransfer();
 try{
 const done=await frCommitTransfer(source,{mode,choose:frChooser(),progress(n,all){v.progress=n/all;frPaintTransferLine();}});
 frAskPersistence();
-const parts=[done.added+done.better?frRides(done.added+done.better):'',
-mode==='merge'&&done.taken?frCount(done.taken,'Änderung','Änderungen','change','changes'):''].filter(Boolean);
+const sports=frWanted(source),other=done.taken-(sports.length?Object.keys(source.sports.values).length:0);
+const parts=[done.added+done.better?frRides(done.added+done.better):'',sports.length?frSportCounts(sports):'',
+mode==='merge'&&other>0?frCount(other,'Änderung','Änderungen','change','changes'):''].filter(Boolean);
 v.result={text:mode==='replace'?frLang('Stand aus der Datei hergestellt.','Data restored from the file.'):
 parts.length?frLang('Übernommen: ','Applied: ')+parts.join(frLang(' und ',' and '))+'.':frLang('Abgeglichen.','Synchronised.'),
 warn:[done.failed?frRides(done.failed)+frLang(' in der Datei nicht lesbar. Alles andere ist übernommen.',' in the file could not be read. Everything else was applied.'):'',unread].filter(Boolean).join(' '),
@@ -14310,7 +14416,7 @@ if(v.plan||frTransferNext()||frNothingHere()&&frTransferReady())return '';
 if(v.link)return (v.link.fresh?frCount(v.link.fresh,'neue Fahrt','neue Fahrten','new ride','new rides')+frLang(', Planung und Profil',', planning and profile'):frLang('Planung und Profil','Planning and profile'))+frLang(' als Link',' as a link');
 if(v.packing)return frLang('Wird vorbereitet …','Preparing …')+percent;
 if(!frTransferReady())return frLang(...frTransferErrors.busy);
-if(v.pack)return frRides(v.pack.rides)+frLang(', Planung und Profil · ',', planning and profile · ')+frFileSize(v.pack.blob.size);
+if(v.pack)return (v.pack.rides?frRides(v.pack.rides)+frLang(', Planung und Profil',', planning and profile'):frLang('Planung und Profil','Planning and profile'))+' · '+frFileSize(v.pack.blob.size);
 return '';
 }
 function frPaintTransferLine(){const line=$('transferLine');if(line)line.textContent=frTransferLine();}
@@ -14333,10 +14439,29 @@ option('transferPick'+i,'remote',other+': '+(c.unread?frLang('Angabe aus einer n
 option('transferPick'+i,'local',here+': '+frStateValue(c.key,c.local),chosen==='local',()=>{v.picks[c.key]='local';}));
 })));
 }
-function frImportNotes({doubles,source}){
-const s=source.skipped||{},n=(...codes)=>codes.reduce((sum,code)=>sum+(s[code]||0),0),twice=doubles.length+n('twice');
-return [twice?frRides(twice)+frLang(' schon vorhanden',' already here'):'',
-n('sport')?frCount(n('sport'),'andere Sportart ausgelassen','andere Sportarten ausgelassen','other sport skipped','other sports skipped'):'',
+function frSportCounts(list){
+const counts=new Map();
+for(const {sport} of list)counts.set(sport,(counts.get(sport)||0)+1);
+return [...counts].sort((a,b)=>b[1]-a[1]).map(([sport,n])=>n+' × '+localizedText(sport)).join(', ');
+}
+const frWanted=source=>source.sports?.wanted?source.sports.added:[];
+function frKnownNote({source,added,better}){
+const rides=source.imported?source.rides.length-added.length-better.length+(source.skipped.twice||0):0,sports=source.sports?.known||0;
+const parts=[rides?frRides(rides):'',sports?frCount(sports,'Einheit anderer Sport','Einheiten anderer Sport','other activity','other activities'):''].filter(Boolean);
+return parts.length?parts.join(frLang(' und ',' and '))+frLang(' schon vorhanden',' already here'):'';
+}
+function frSportsNote(source){
+if(!frWanted(source).length)return '';
+if(source.sports.blind)return frLang('Anderer Sport zählt im Plan mit. Dein Maximalpuls steht noch nicht im Profil, deshalb gilt die Anstrengung meist als „moderat“. Am Tag im Kalender kannst du sie ändern.',
+'Other sports count in the plan. Your maximum heart rate is not in your profile yet, so effort mostly counts as “moderate”. You can change it on the day in the calendar.');
+return frLang('Anderer Sport zählt im Plan mit. Die Anstrengung ist aus dem Puls geschätzt'+(source.sports.guessed?', ohne Puls gilt meist „moderat“':'')+'. Am Tag im Kalender kannst du sie ändern.',
+'Other sports count in the plan. Effort is estimated from heart rate'+(source.sports.guessed?', without it mostly “moderate”':'')+'. You can change it on the day in the calendar.');
+}
+function frImportNotes({source}){
+const s=source.skipped||{},n=(...codes)=>codes.reduce((sum,code)=>sum+(s[code]||0),0),old=source.sports?.old;
+return [old?frCount(old,'Einheit anderer Sport ausgelassen','Einheiten anderer Sport ausgelassen','other activity skipped','other activities skipped')+frLang(', älter als ein Jahr und ohne Wirkung auf den Plan',', older than a year and without effect on the plan'):'',
+n('light')?frCount(n('light'),'Spaziergang oder Ähnliches ausgelassen','Spaziergänge und Ähnliches ausgelassen','walk or similar skipped','walks and the like skipped'):'',
+n('sport')?frCount(n('sport'),'Aufzeichnung ohne klare Sportart ausgelassen','Aufzeichnungen ohne klare Sportart ausgelassen','activity without a clear sport skipped','activities without a clear sport skipped'):'',
 n('short')?frCount(n('short'),'zu kurze Aufzeichnung ausgelassen','zu kurze Aufzeichnungen ausgelassen','very short activity skipped','very short activities skipped'):'',
 n('activity')?frCount(n('activity'),'Datei ohne Aufzeichnung ausgelassen','Dateien ohne Aufzeichnung ausgelassen','file without a recording skipped','files without a recording skipped'):'',
 n('format','damaged','truncated','size','workout','range')?frCount(n('format','damaged','truncated','size','workout','range'),
@@ -14364,6 +14489,7 @@ const {source}=plan;
 return [...(plan.added.length?[frRides(plan.added.length)+frLang(' neu',' new')+(source.imported?' · '+frRideSpan(plan.added):'')]:[]),
 ...(plan.better.length?[frRides(plan.better.length)+frLang(' vervollständigt',' completed')]:[]),
 ...(source.imported?source.notes:[]),
+...(frWanted(source).length?[frSportCounts(frWanted(source))+frLang(' neu',' new')+' · '+frRideSpan(frWanted(source).map(o=>({created:o.start})))]:[]),
 ...frPlanChanges(plan)];
 }
 const frSourceTitle=source=>source.imported?frLang('Import aus Dateien','Import from files'):source.legacy?frLang('Frühere Sicherung','Earlier backup'):
@@ -14376,7 +14502,9 @@ return frEl('div',{id:'transferPanel',tabIndex:-1,className:'transfer-panel',rol
 v.result?frEl('p',{role:'status'},v.result.text):null,
 frEl('h3',{id:'transferPreviewTitle'},frSourceTitle(source)),
 frEl('ul',{},frPlanLines(plan).map(text=>frEl('li',{},text))),
-...frImportNotes(plan).map(text=>frEl('p',{className:'muted'},text)),
+source.sports?.added.length?frEl('label',{className:'transfer-sports'},frEl('input',{type:'checkbox',id:'transferSports',checked:source.sports.wanted,onchange:event=>void frChooseSports(event.target.checked)}),
+frLang('Anderen Sport mit übernehmen','Take over other sports too')):null,
+...[frSportsNote(source),frKnownNote(plan),...frImportNotes(plan)].filter(Boolean).map(text=>frEl('p',{className:'muted'},text)),
 frUnreadNote(plan)?frEl('p',{className:'muted'},frUnreadNote(plan)):null,
 frOlderNote(plan)?frEl('p',{className:'muted'},frOlderNote(plan)):null,
 frConflictPanel(plan),
@@ -14385,6 +14513,13 @@ frEl('div',{className:'controls'},
 frEl('button',{type:'button',className:'primary btn',id:'transferAccept',onclick:()=>void frAcceptTransfer('merge')},frLang('Übernehmen','Apply')),
 frEl('button',{type:'button',className:'btn quiet',onclick:()=>{Object.assign(v,{source:null,plan:null,queue:[]});frPaintTransfer();$('transferReceive').focus();if(!v.pack)void frPrepareTransfer();}},frLang('Abbrechen','Cancel'))),
 frCanReplace(plan)?frReplaceOption(plan.onlyHere.length):null);
+}
+async function frChooseSports(wanted){
+const v=frTransferView,{source}=v;
+if(!source?.sports||v.busy)return;
+frWantSports(source,wanted);
+try{const plan=await frPreviewTransfer(source);if(v.source===source)v.plan=plan;}catch(error){Object.assign(v,{error:frTransferMessage(error),source:null,plan:null});}
+frPaintTransfer();
 }
 function frReplaceOption(onlyHere){
 return frEl('details',{},frEl('summary',{},frLang('Genau diesen Stand wiederherstellen','Restore exactly this data')),
@@ -19165,6 +19300,12 @@ const top=ride?block((event?' event':'')+' ridden',frRideToneOf(ride.head,ride.h
 frEventMark(top,event);
 return outline?[outline,top]:[top];
 }
+function frUiSportBlock(name,sports,longest,beside){
+if(!sports.length)return null;
+const node=frUiEl('span',{class:name+' sport'+(beside?' beside':''),data:{tone:0}});
+node.style.setProperty('--fill',Math.min(1,Math.max(.12,sports.reduce((n,a)=>n+a.minutes*60,0)/longest)).toFixed(3));
+return node;
+}
 function frUiWeek(start,{onpick,selected=null}={}){
 const today=frUiToday(),rows=frSeasonWeekSnapshot(start,today).days,checkins=frCoachStore.checkins();
 const longest=Math.max(5400,...rows.map(d=>Math.max(d.workout?.seconds||0,frUiDayShown(d.date).ride?.total||0)));
@@ -19175,8 +19316,8 @@ const facts=[frUiDate(day.date,{weekday:'long',day:'numeric',month:'long'}),
 return frUiEl('button',{type:'button',class:'week-day',data:{date:day.date},'aria-label':facts.join(', '),
 'aria-current':day.isToday?'date':null,'aria-pressed':selected?String(selected===day.date):null,
 onclick:()=>onpick?.(day.date)},
-frUiEl('span',{class:'week-col'},...frUiDayBlocks('week-block',day.date,longest)),
-frUiEl('span',{class:'week-name',text:frUiDate(day.date,{weekday:'short'}).replace('.','')}),!!sports.length&&frUiEl('i',{class:'day-sport','aria-hidden':'true'}));
+frUiEl('span',{class:'week-col'},...frUiDayBlocks('week-block',day.date,longest),frUiSportBlock('week-block',sports,longest,!!(shown.length||event))),
+frUiEl('span',{class:'week-name',text:frUiDate(day.date,{weekday:'short'}).replace('.','')}));
 }));
 }
 function frUiAsk({title,text='',confirm,cancel=frLang('Abbrechen','Cancel')}){
@@ -19610,7 +19751,6 @@ renderCalendar();
 document.dispatchEvent(new CustomEvent('freeride:plan'));
 }}));
 };
-$('eventActions').onclick=()=>{if(!locked())frEventOpen(frEventOn(chosenDate),chosenDate>=plusDays(frUiToday(),-FR_EVENT_PAST)?chosenDate:null);};
 function frEventRows(){
 return [...frCoachEvents().filter(e=>e.date>=frUiToday()).map(e=>frUiEl('button',{type:'button',class:'list-row',onclick:()=>frEventOpen(e)},
 frUiEl('strong',{text:frEventName(e)}),frUiEl('span',{class:'value num',text:frUiDate(e.date,{day:'numeric',month:'short',...(e.date.slice(0,4)===frUiToday().slice(0,4)?{}:{year:'numeric'})})}))),
@@ -19687,16 +19827,16 @@ if(wrong){wrong=false;return minutes.focus();}
 const now=read(),next=old?frSports.change(planExtra,date,old,now,{every:every()}):frSports.add(planExtra,date,now,{every:every(),usual:scope.value==='usual'});
 frSportForm=null;
 if(!frSportWrite(next,frSportText(now)+(old?frLang(' geändert.',' changed.'):every()?frLang(' jede Woche eingetragen.',' added every week.'):frLang(' eingetragen für ',' added on ')+on+'.')))frPlanDay();
-$('sportAdd')?.focus({preventScroll:true});
+$('planAddMore')?.focus({preventScroll:true});
 }},row(frLang('Sportart','Sport'),sport),
 row(frLang('Dauer','Duration'),frUiEl('div',{class:'edit-set'},button('Less','Kürzer','Shorter'),minutes,button('More','Länger','Longer'))),
 row(frLang('Anstrengung','Effort'),effort),row(old?.weekly?frLang('Gilt','Applies'):frLang('Wie oft','How often'),scope),note,
 frUiEl('button',{type:'submit',id:'sportSave',text:old?frLang('Speichern','Save'):frLang('Eintragen','Add')}),
-frUiEl('div',{class:'links'},frUiEl('button',{type:'button',text:frLang('Abbrechen','Cancel'),onclick:()=>frSportClose('sportAdd')}),
+frUiEl('div',{class:'links'},frUiEl('button',{type:'button',text:frLang('Abbrechen','Cancel'),onclick:()=>frSportClose('planAddMore')}),
 old&&frUiEl('button',{type:'button',id:'sportRemove',text:frLang('Entfernen','Remove'),onclick:()=>{
 frSportForm=null;
 if(!frSportWrite(frSports.remove(planExtra,date,old,{every:every()}),frSportName(old)+(old.weekly&&every()?frLang(' ab diesem Tag entfernt.',' removed from this day on.'):frLang(' entfernt.',' removed.'))))frPlanDay();
-$('sportAdd')?.focus({preventScroll:true});
+$('planAddMore')?.focus({preventScroll:true});
 }})));
 form.addEventListener('change',say);say();
 const show=()=>{minutes.value=frUiDuration(entry.minutes*60);minutes.removeAttribute('aria-invalid');};
@@ -19712,8 +19852,7 @@ if(frSportForm?.old&&!list.some(same))frSportForm=null;
 const {old,node}=frSportForm||{};
 return [...list.map(a=>same(a)?node:frUiEl('button',{type:'button',class:'list-row sport',disabled:frCalendarReloadRequired,onclick:()=>frSportOpen(date,a)},
 frUiEl('strong',{text:frSportName(a)}),frUiEl('span',{class:'value',text:[frUiDuration(a.minutes*60),frSportEffort(a.effort),a.weekly&&frLang('jede Woche','every week')].filter(Boolean).join(', ')}))),
-node&&!old?node:frUiEl('button',{type:'button',class:'list-row',id:'sportAdd',disabled:frCalendarReloadRequired,onclick:()=>frSportOpen(date)},
-frUiEl('strong',{text:frLang('Anderer Sport','Other sport')}),frUiEl('span',{class:'value',text:frLang('Eintragen','Add')}))];
+node&&!old&&node].filter(Boolean);
 }
 let frPlanMove=null;
 const frPlanEntry=date=>DATA.days.find(d=>d.date===date)||null;
@@ -19814,7 +19953,7 @@ else if(sports.length)text.append(name(frSportName(sports[0])),frUiEl('span',{te
 return frUiEl('button',{type:'button',class:'day'+(date.slice(0,7)!==dayISO(month).slice(0,7)?' outside':'')+(frPlanMove===date?' lift':'')+(open&&!left&&!ride?' missed':''),
 data:{date},'aria-label':frPlanFacts(date,w,sports),'aria-pressed':String(date===chosenDate),'aria-current':date===today?'date':null,
 disabled:!!frPlanMove&&(date<today||ridden)},
-frUiEl('span',{class:'day-num',text:String(+date.slice(8))}),!!sports.length&&frUiEl('i',{class:'day-sport','aria-hidden':'true'}),...blocks,text);
+frUiEl('span',{class:'day-num',text:String(+date.slice(8))}),...blocks,frUiSportBlock('day-block',sports,longest,!block.classList.contains('none')),text);
 }
 function frPlanHours(minutes){return minutes?Math.floor(minutes/60)+':'+String(Math.round(minutes%60)).padStart(2,'0')+' h':'';}
 function frPlanMonth(){
@@ -19857,11 +19996,21 @@ if(day.cap===null)delete day.cap;
 });
 }
 const FR_PLAN_AWAY=['rest','blocked','vacation'];
-let frPlanOpened=false;
+let frPlanOpened=false,frPlanAdding=null;
+function frPlanAdd(date){
+const today=frUiToday(),ways=[
+date<=today&&['rideAdd',frLang('Fahrt','Ride'),frLang('Fahrt importieren','Import a ride'),frImportOpen],
+['sportAdd',frLang('Sport','Sport'),frLang('Anderer Sport','Other sport'),()=>frSportOpen(date)],
+date>=today&&!frEventOn(date)&&['eventAdd','Event',frLang('Rennen oder Event','Race or event'),()=>{if(!locked())frEventOpen(null,date);}]].filter(Boolean);
+if(frPlanAdding!==date)frPlanAdding=null;
+return frUiEl('details',{id:'planAdd',open:!!frPlanAdding},
+frUiEl('summary',{id:'planAddMore',onclick:event=>{frPlanAdding=event.currentTarget.parentNode.open?null:date;}},frUiEl('span',{text:frLang('Eintragen','Add')}),frUiEl('span',{class:'value',text:ways.map(way=>way[1]).join(', ')})),
+frUiEl('div',{},...ways.map(([id,,name,run])=>frUiEl('button',{type:'button',class:'list-row',id,disabled:frCalendarReloadRequired,onclick:()=>{frPlanAdding=null;run();}},frUiEl('strong',{text:name})))));
+}
 function frPlanFrame(date){
 const info=dayInfo(date),holds=FR_PLAN_AWAY.includes(info.kind)?localizedText(kindLabel(info.kind)):frWeekHoursText(dayLimit(date)/60);
-return frUiEl('details',{id:'planFrame',open:frPlanOpened,ontoggle:event=>{frPlanOpened=event.target.open;}},
-frUiEl('summary',{},frUiEl('span',{text:frLang('Zeit und Abwesenheit','Time and time away')}),frUiEl('span',{class:'value',text:holds})),
+return frUiEl('details',{id:'planFrame',open:frPlanOpened},
+frUiEl('summary',{onclick:event=>{frPlanOpened=!event.currentTarget.parentNode.open;}},frUiEl('span',{text:frLang('Zeit und Abwesenheit','Time and time away')}),frUiEl('span',{class:'value',text:holds})),
 frUiEl('div',{},...frPlanTimeRows(date),
 frUiEl('button',{type:'button',class:'list-row',id:'rangeActions',onclick:()=>{if(!locked())openRange(date,date);}},frUiEl('strong',{text:frLang('Urlaub oder Trainingslager','Time away or training camp')}))));
 }
@@ -19895,7 +20044,9 @@ function frPlanDay(){
 if(frPlanTime)return frPlanTimeKeep(),frPlanDay();
 const date=chosenDate,today=frUiToday(),ridden=frPlanRidden(date),{w,ride,open,left}=frUiDayShown(date),past=date<today,unknown=!ridden&&!ride&&frPlanUnknown(date);
 const fresh=date===today&&!w&&!ridden&&!ride&&!unknown&&!frEventOn(date)&&!FR_PLAN_AWAY.includes(dayInfo(date).kind)&&!DATA.days.some(d=>d.date>=today);
-const host=$('planDay'),nodes=[];
+const host=$('planDay'),nodes=[],active=document.activeElement;
+if(frSportForm?.date===date&&host.contains(frSportForm.node)&&frSportForm.node.contains(active))return;
+const focused=host.contains(active)?active.id:'';
 const link=(de,en,run)=>frUiEl('button',{type:'button',text:frLang(de,en),onclick:run,disabled:frCalendarReloadRequired});
 const head=[frUiEl('p',{class:'plan-date',text:date===today?frLang('Heute','Today')+', '+frUiDate(date,{day:'numeric',month:'long'}):frUiDate(date,{weekday:'long',day:'numeric',month:'long'})})];
 if(frPlanMove){
@@ -19908,8 +20059,8 @@ return;
 }
 const info=dayInfo(date),status=info.kind&&info.kind!=='limited'?localizedText(kindLabel(info.kind)):isBlocked(date)?frLang('Keine Radzeit','No cycling time'):'';
 const event=frEventOn(date);
-const did=past?frDaySports(date).filter(a=>frSports.kind(a.sport)!=='mobility').map(frSportName).join(frLang(' und ',' and ')):'';
-const title=event?[frEventName(event)]:w&&!ride?[frUiTitle(w),' ',frUiShape(w)&&frUiEl('span',{class:'shape',text:frUiShape(w)})]:[ride?frRideName(ride.head):ridden?frLang('Gefahren','Ridden'):unknown?frLang('Geplant','Planned'):fresh?frLang('Noch kein Plan','No plan yet'):status||did||frLang('Noch frei','Nothing planned'),' ',ride&&frRidePattern(ride.head)&&frUiEl('span',{class:'shape',text:frRidePattern(ride.head)})];
+const sport=frDaySports(date).filter(a=>frSports.kind(a.sport)!=='mobility').map(frSportName).join(frLang(' und ',' and '));
+const title=event?[frEventName(event)]:w&&!ride?[frUiTitle(w),' ',frUiShape(w)&&frUiEl('span',{class:'shape',text:frUiShape(w)})]:[ride?frRideName(ride.head):ridden?frLang('Gefahren','Ridden'):unknown?frLang('Geplant','Planned'):fresh?frLang('Noch kein Plan','No plan yet'):sport||status||(past?frLang('Nichts gefahren','No ride'):frLang('Noch frei','Nothing planned')),' ',ride&&frRidePattern(ride.head)&&frUiEl('span',{class:'shape',text:frRidePattern(ride.head)})];
 nodes.push(frUiEl('div',{},...head,frUiEl('h2',{},...title.filter(Boolean))));
 if(event){
 const road=frEventRoute(event);
@@ -19928,7 +20079,7 @@ nodes.push(tile);
 if(ride)void frRideLine(ride.head).then(finer=>finer&&tile.querySelector('path').setAttribute('d',frUiHillPath(frRideShape(ride.head))));
 if(ride)nodes.push(frUiEl('p',{class:'muted',text:frUiDuration(ride.seconds)+(ride.free||!w||ride.share>=.95?'':frLang(' von geplanten ',' of the planned ')+frUiMinutes(w))+frLang(' gefahren',' ridden')}));
 else if(!left)nodes.push(frUiEl('p',{class:'muted',text:frUiMinutes(w)+frLang(' geplant, nicht gefahren',' planned, not ridden')}));
-else if(frPlanConflict(date,w))nodes.push(frUiEl('p',{class:'muted',text:frLang('Dauert ','Takes ')+frUiMinutes(w)+frLang('. Du hast an diesem Tag ','. You have ')+(isBlocked(date)?frLang('keine Radzeit eingetragen.','no cycling time that day.'):dayLimit(date)+frLang(' min.',' min that day.'))}));
+else if(frPlanConflict(date,w))nodes.push(frUiEl('p',{class:'muted',text:frLang('Dauert ','Takes ')+frUiMinutes(w)+frLang('. Du hast an diesem Tag ','. You have ')+(isBlocked(date)?frLang('keine Radzeit eingetragen.','no cycling time that day.'):frUiDuration(dayLimit(date)*60)+frLang('.',' that day.'))}));
 else nodes.push(frUiEl('p',{class:'muted',text:past?frUiMinutes(w):frTodayPurpose(w)}));
 }
 if(unknown)nodes.push(frUiEl('p',{class:'muted',text:frPlanUnknownText()}));
@@ -19941,17 +20092,16 @@ frUiEl('span',{text:frLang('Losfahren','Ride')}),frUiEl('span',{class:'num',text
 else if(fresh)nodes.push(frUiEl('p',{class:'muted',text:frLang('FreeRide plant deine Wochen nach deiner Zeit und deinem Ziel.','FreeRide plans your weeks around your time and your goal.')}),
 frUiEl('button',{type:'button',class:'primary',onclick:()=>frPlannerOpen()},frUiEl('span',{text:frLang('Plan erstellen','Create a plan')})),
 frUiEl('div',{class:'links'},link('Einheit wählen','Choose a session',()=>frWorkoutsFor(date))));
-else if(!w&&!past&&!ridden&&!ride&&!unknown&&!event)nodes.push(frUiEl('button',{type:'button',class:'primary',onclick:()=>frWorkoutsFor(date)},frUiEl('span',{text:frLang('Einheit wählen','Choose a session')})));
+else if(!w&&!past&&!ridden&&!ride&&!unknown&&!event)nodes.push(sport?frUiEl('div',{class:'links'},link('Einheit wählen','Choose a session',()=>frWorkoutsFor(date))):
+frUiEl('button',{type:'button',class:'primary',onclick:()=>frWorkoutsFor(date)},frUiEl('span',{text:frLang('Einheit wählen','Choose a session')})));
 if(w&&!past&&!ridden)nodes.push(frUiEl('div',{class:'links'},
 date===today&&open&&!left&&link('Trotzdem fahren','Ride anyway',go),
 link('Verschieben','Move',()=>{frPlanMove=date;renderCalendar();$('calendarGrid').querySelector('[data-date="'+date+'"]')?.focus({preventScroll:true});}),
 left&&link('Tauschen','Replace',()=>frWorkoutsFor(date)),
 link('Entfernen','Remove',()=>frPlanWrite(DATA.days.filter(d=>d.date!==date),frUiTitle(w)+frLang(' entfernt.',' removed.')))));
 else if(unknown&&!past)nodes.push(frUiEl('div',{class:'links'},link('Tauschen','Replace',()=>frWorkoutsFor(date)),link('Entfernen','Remove',()=>frPlanWrite(DATA.days.filter(d=>d.date!==date),frLang('Einheit entfernt.','Session removed.')))));
-if(date<=today)nodes.push(frUiEl('div',{class:'links'},link('Fahrt importieren','Import a ride',frImportOpen)));
 if(event&&date>=plusDays(today,-FR_EVENT_PAST))nodes.push(frUiEl('div',{class:'links'},link('Event ändern','Change event',()=>frEventOpen(event))));
-nodes.push(frUiEl('div',{class:'list'},...frSportRows(date),...(past?[]:[frPlanFrame(date)])));
-const focused=host.contains(document.activeElement)?document.activeElement.id:'';
+nodes.push(frUiEl('div',{class:'list'},...frSportRows(date),!(frSportForm&&!frSportForm.old)&&frPlanAdd(date),!past&&frPlanFrame(date)));
 host.replaceChildren(...nodes);
 frPlanTimeWire(date);
 if(focused)$(focused)?.focus({preventScroll:true});
@@ -20147,8 +20297,8 @@ const frPlannerFocus=week=>frCoachDraft.focus(week,DATA.days,id=>frCoachIndex.by
 function frPlannerWeekRow(week,longest){
 const total=week.totals.plannedMinutes+week.totals.doneMinutes,range=frPlannerRange(week.start,plusDays(week.start,6));
 const rows=week.days.filter(d=>d.minutes||d.status==='race').map(day=>{
-const outdoor=day.status==='fixed'&&day.free,w=outdoor?null:byId.get(day.workoutId??frPlanEntry(day.date)?.key);
-const text=day.status==='race'?frPlannerRace(day.date):outdoor?localizedText('Outdoor Rad')+', '+Math.round(day.minutes)+' min':day.status==='done'?frLang('Gefahren, ','Ridden, ')+Math.round(day.minutes)+' min':w?frUiLabel(w):Math.round(day.minutes)+' min';
+const time=frUiDuration(Math.round(day.minutes)*60),outdoor=day.status==='fixed'&&day.free,w=outdoor?null:byId.get(day.workoutId??frPlanEntry(day.date)?.key);
+const text=day.status==='race'?frPlannerRace(day.date):outdoor?localizedText('Outdoor Rad')+', '+time:day.status==='done'?frLang('Gefahren, ','Ridden, ')+time:w?frUiLabel(w):time;
 return frUiEl('li',{},frUiEl('strong',{text:frPlannerDay(day.date)}),frUiEl('i',{data:{tone:day.status==='race'?7:w?frUiWorkoutTone(w):2},'aria-hidden':'true'}),frUiEl('span',{text}));
 });
 return frUiEl('details',{class:'coach-week'},frUiEl('summary',{},
@@ -20200,7 +20350,7 @@ if(why?.recent)$('recentHoursLine').hidden=false;
 if(asks!==frPlan.asks){frPlan.asks=asks;frPlanPaint();}
 $('planWhy').hidden=!why;$('planSource').hidden=!!why||!frPlan.hint;frUiText($('planWhy'),frPlannerText(why));
 const open=new Set([...$('planPreview').querySelectorAll('[open]')].map(row=>row.dataset.week));
-$('planPreview').replaceChildren(frUiEl('h3',{text:weeks.length===4?frLang('Die nächsten vier Wochen','The next four weeks'):frLang('Woche für Woche','Week by week')}),...weeks.map(w=>{const row=frPlannerWeekRow(w,longest);row.dataset.week=w.start;row.open=open.has(w.start);return row;}));
+$('planPreview').replaceChildren(frUiEl('h3',{text:weeks.length===4?frLang('Die nächsten vier Wochen','The next four weeks'):frLang('Woche für Woche','Week by week')}),frUiEl('div',{class:'coach-weeks'},...weeks.map(w=>{const row=frPlannerWeekRow(w,longest);row.dataset.week=w.start;row.open=open.has(w.start);return row;})));
 const {settings}=frPlannerRead(),time=settings.availability.reduce((n,h)=>n+h,0),notes=[];
 if(!time)notes.push(frLang('Trage mindestens einen Tag mit Trainingszeit ein.','Enter at least one day with time to train.'));
 else if(time<settings.hours)notes.push(frLang('An deinen Tagen sind zusammen '+frWeekHoursText(time)+' Zeit. Mehr plant FreeRide nicht ein.','Your days add up to '+frWeekHoursText(time)+'. FreeRide does not plan more than that.'));
@@ -22512,11 +22662,11 @@ if(other)svg.append(frUiSvg('path',{class:'other',d:path(other)}));
 svg.append(frUiSvg('path',{class:'line',d:path(line)}));
 return frUiEl('span',{class:'curve-mark'+(ground?' on-ground':''),'aria-hidden':'true'},svg,frUiEl('i',{style:`left:${end[0]}%;top:${end[1]}%`}));
 }
-function frPaintFormPower(profile,recent){
+function frPaintFormPower(profile,recent,finding){
 const held=$('formPower').contains(document.activeElement)?frFocusSpot(document.activeElement):null;
 const curves=frFormCurves(profile),host=$('formFtp'),ftp=curves.find(c=>c.kind==='ftp');
 host.hidden=!recent;
-host.replaceChildren(...recent?[frFtpStatement(),...ftp?[frUiEl('button',{type:'button',class:'curve-open',data:{curve:'ftp'},'aria-label':ftp.title,onclick:()=>frCurveOpen('ftp')},frCurveMark(ftp.spec(),true))]:[]]:[]);
+host.replaceChildren(...recent?[frFtpStatement(finding),...ftp?[frUiEl('button',{type:'button',class:'curve-open',data:{curve:'ftp'},'aria-label':ftp.title,onclick:()=>frCurveOpen('ftp')},frCurveMark(ftp.spec(),true))]:[]]:[]);
 $('formRows').replaceChildren(...curves.filter(c=>c!==ftp||!recent).map(c=>frUiEl('button',{type:'button',class:'ride-row',data:{curve:c.kind},onclick:()=>frCurveOpen(c.kind)},
 frCurveMark(c.spec()),frUiEl('span',{class:'ride-copy'},frUiEl('strong',{text:c.name}),c.note&&frUiEl('small',{text:c.note})),frUiEl('span',{class:'ride-time num',text:c.value}))));
 if(held)frFocusRescue(held);
@@ -22851,35 +23001,39 @@ else if(action.ftp||action.maxHR)openProfileProposal({ftp:action.ftp,maxHR:actio
 else frWorkoutOpen(TESTS.find(t=>t.id===action.workoutId)||byId.get(action.workoutId));
 }
 const frUnitsKept=text=>text.replace(/(\d) (?=(?:W|kJ|kcal|g|min|h)(?![\wäöüß]))/g,'$1\u00a0');
+const frInsightLink=({text,action})=>action&&frUiEl('div',{class:'links'},frUiEl('button',{type:'button',text:frInsightWords(action.label),onclick:()=>frInsightAct(action,text)}));
 function frInsightItem({title,text,evidence,action}){
 const words=frUnitsKept(frInsightWords(text));
 return frUiEl('div',{class:'insight'},frUiEl('h3',{text:frInsightWords(title)}),
 frUiEl('p',{class:'muted'},words&&words+' ',evidence&&frUiEl('small',{class:'evidence',text:frLang(...FR_EVIDENCE[evidence])})),
-action&&frUiEl('div',{class:'links'},frUiEl('button',{type:'button',text:frInsightWords(action.label),onclick:()=>frInsightAct(action,text)})));
+frInsightLink({text,action}));
 }
 const frInsightCurrent=()=>frInsightProfile??=frCachedPerformanceProfile();
-function frFtpStatement(){
+const FR_FTP_VERDICTS={ftp_confirmed:['das passt','that fits'],ftp_higher:['wahrscheinlich zu niedrig','probably too low'],ftp_lower:['derzeit wahrscheinlich zu hoch','probably too high at the moment'],ftp_open:['noch nicht bestätigt','not confirmed yet']};
+function frFtpStatement(finding=null){
 const p=frInsightCurrent(),ftp=p?.ftp,known=!!ftp&&ftp.value!==null,lower=ftp?.bound==='lower';
 const set=frStatedProfile()?.ftp,heart=!known||lower?p?.byHeart:null,parts=[];
 if(known&&!lower)parts.push(ftp.low+' '+frLang('bis','to')+' '+ftp.high+' W, '+frLang('Sicherheit ','confidence ')+frLang(...FR_GRADES[ftp.grade]||FR_GRADES.low));
 const own=!!set&&!heart&&(!known||lower&&set>=ftp.low),open=!set&&!heart&&(!known||lower&&p.rides<FR_PROFILE_FEW_RIDES);
 if(known&&lower&&!(own&&ftp.low<.9*set))parts.push(own||open?frLang('Deine Fahrten belegen bisher mindestens ','So far your rides prove at least ')+ftp.low+' W':heart?frLang('Belegt sind mindestens ','Your rides prove at least ')+ftp.low+' W':frLang('So viel belegen deine Fahrten','Proven by your rides'));
-if((known||heart)&&set&&!own)parts.push(frLang('Eingestellt: ','Set to ')+set+' W');
+const verdict=finding&&(FR_FTP_VERDICTS[finding.code]||(set>ftp.value?['eher hoch','rather high']:['eher niedrig','rather low']));
+if((known||heart)&&set&&!own)parts.push(frLang('Eingestellt: ','Set to ')+set+' W'+(verdict?', '+frLang(...verdict):''));
 if(!known&&!heart)parts.push(frLang('Für eine Einschätzung fehlen passende Fahrten','There are no suitable rides for an estimate yet'));
 return frUiEl('div',{class:'form-ftp'},
 frUiEl('p',{class:'eyebrow',text:heart?.check?frLang('FTP, aus deiner Einstufung','FTP, from your fitness check'):heart?frLang('FTP, aus deinen Fahrten','FTP, from your rides'):own?frLang('FTP, eingestellt','FTP, as set'):open?'FTP':lower?frLang('FTP, mindestens','FTP, at least'):frLang('FTP, geschätzt','FTP, estimated')}),
 frUiEl('p',{class:'form-big num'+(heart?' range':''),text:open?frLang('offen','open'):(heart?heart.low+'–'+heart.high:own?set:lower?ftp.low:ftp.value)+' W'}),
-parts.length?frUiEl('p',{class:'muted',text:frUnitsKept(parts.join('. ')+'.')}):null);
+parts.length?frUiEl('p',{class:'muted',text:frUnitsKept(parts.join('. ')+'.')}):null,finding&&frInsightLink(finding));
 }
 function frPaintInsights(profile=frInsightProfile){
 frInsightProfile=profile;
 if(document.body.dataset.workspace!=='history')return;
-const host=$('formInsights'),recent=!!frFormCourseView,findings=profile&&recent&&profile.rides?frPerformanceInsights(profile):[];
+const host=$('formInsights'),recent=!!frFormCourseView,all=profile&&recent&&profile.rides?frPerformanceInsights(profile):[];
+const ftp=profile?.ftp?.bound==='lower'&&profile.byHeart?null:all.find(x=>x.code in FR_FTP_VERDICTS||x.code==='ftp_edge'),findings=all.filter(x=>x!==ftp);
 if(recent&&!frCoachIndex)void frCoachWarm().then(()=>frPaintInsights());
 if(recent){frPaintFormWeeks();frAttemptsSoon();}
 host.hidden=!findings.length;
 host.replaceChildren(...findings.map(frInsightItem));
-frPaintFormPower(profile,recent);
+frPaintFormPower(profile,recent,ftp);
 }
 function frTestResultNodes(outcome,text){
 if(!outcome)return [frUiEl('p',{text:localizedText(text)})];
