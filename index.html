@@ -161,7 +161,6 @@ dialog{margin:auto 0 0;width:100vw;border-radius:20px 20px 0 0;max-height:90dvh}
 @media(max-width:640px){
 .dialog-act{flex-wrap:wrap}.dialog-act .primary{flex:1}
 .dialog-act .quiet{order:1;flex:1 0 100%;min-height:44px;margin:-6px 0 -10px}
-#plannerDialog .dialogGrid :is(label:first-child,.wide){grid-column:1/-1}
 }
 .list-row:has(>.seg){display:flex;flex-wrap:wrap;justify-content:space-between}
 @media(max-width:359px){
@@ -352,15 +351,44 @@ body[data-ride-controls] .app-header,body[data-workspace=live] .app-nav{display:
 .day-block.ridden::before{width:8px;height:8px;margin-left:-4px}
 .day-block.none{height:0}
 }
-.coach-preview{margin-top:var(--s5);transition:opacity .15s}
+.plan-sheet .sheet-field{height:clamp(270px,40dvh,360px)}
+.plan-sheet .field-date{font-size:1rem;letter-spacing:-.006em;line-height:1.45;margin-bottom:0}
+.plan-goal{position:relative;z-index:1;display:block;align-self:start;max-width:100%;color:inherit;font-size:clamp(1.5rem,1.2rem + 1.5vw,2.25rem);font-weight:560;letter-spacing:-.04em;line-height:1.15;padding:6px 0}
+label.plan-goal svg{display:inline-block;width:.62em;height:.62em;margin-left:.22em;vertical-align:-.02em;rotate:90deg;stroke-width:2.4}
+.plan-goal select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:1rem}
+.plan-goal:has(select:focus-visible){outline:2px solid var(--i);outline-offset:3px;border-radius:4px}
+.plan-sheet .sheet-read{margin-top:0}
+.plan-sheet .sheet-hill{height:calc(100% - 128px);touch-action:none;cursor:ns-resize;user-select:none;-webkit-user-select:none}
+.plan-sheet .hill-done{display:none}
+.plan-sheet .season-view .hill-done{display:inline}
+.plan-days{position:absolute;inset:0;display:grid;grid-template-columns:repeat(7,1fr);align-items:end;pointer-events:none}
+.plan-days i{margin-inline:1px;background:var(--m);transition:height .28s var(--ease),background-color .28s}
+.plan-days i.race{background:var(--ink)}
+.plan-need{border-top-style:dashed;opacity:.6}
+.plan-sheet .sheet-scroll{padding-top:var(--s3)}
+.plan-sheet .availability{margin:0 calc(-1*var(--s5));gap:0}
+.plan-day-time{position:relative;display:grid;justify-items:stretch;width:calc(100% - 6px);max-width:72px;margin-inline:auto}
+.plan-day-time label{display:block;margin-bottom:4px;text-align:center;font-size:.8125rem;color:var(--ink-2)}
+.plan-day-time .icon{width:100%;min-height:34px;height:34px;padding:0;background:var(--surface);color:var(--ink-2);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.plan-day-time label+.icon{border-radius:var(--r-s) var(--r-s) 0 0}.plan-day-time .icon:last-child{border-radius:0 0 var(--r-s) var(--r-s)}
+.plan-day-time svg{width:16px;height:16px;rotate:-90deg}.plan-day-time .icon:last-child svg{rotate:90deg}
+.plan-day-time input{width:100%;min-height:34px;height:34px;padding:0;border-radius:0;text-align:center;font-weight:560;font-feature-settings:'tnum';color:var(--ink)}
+.plan-day-time input.none{color:var(--ink-3)}
+.plan-sheet .season-view{margin:0}
+#planLong:not(:empty){margin-top:var(--s3)}
+.plan-events .list-row strong{font-weight:inherit}
+.plan-sheet .edit-line>select{width:auto;flex:0 1 auto;min-width:0;padding-right:30px;background-position:right 4px center;border:0;background-color:transparent;text-align:right;padding-left:0}
+.plan-sheet .sheet-foot .links{justify-content:center}
+.plan-sheet .coach-preview{margin-top:0}
+.plan-sheet .coach-week+.coach-week{margin-top:0}
+.plan-sheet .coach-week{border-top:1px solid var(--line)}
+@media(max-height:520px) and (orientation:landscape){.plan-sheet .sheet-field{height:auto}}
+.coach-preview{margin-top:var(--s5);transition:opacity .15s .25s}
 .coach-preview.waiting{opacity:.45}
 .coach-preview:empty{display:none}
 .coach-preview h3{margin-top:var(--s5)}
 .coach-preview>h3:first-child{margin-top:0}
-.coach-preview .season{margin:0 0 var(--s5)}
-.coach-preview .season-phase.short>span{opacity:0}
 .coach-lead{margin-bottom:var(--s3)}
-#planLong{margin-bottom:var(--s4)}
 .coach-week>summary{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr) auto;gap:var(--s4);align-items:end;padding:12px 0}
 .coach-week-text{display:grid;gap:2px}
 .coach-week-text strong{font-weight:540}
@@ -379,10 +407,9 @@ body[data-ride-controls] .app-header,body[data-workspace=live] .app-nav{display:
 .coach-feel{display:flex;margin:var(--s2) 0 var(--s4)}
 .coach-feel button{flex:1;padding-inline:4px}
 #frAdaptiveDialog>.coach-preview{margin-top:var(--s4)}
-:is(#frWeekStatus,#plannerStatus):not(:empty){margin-top:var(--s4)}
-#planKeepLabel{margin-top:var(--s3)}
-#eventDialog :is(.wide,label:has(+[hidden])),.dialogGrid>:has(>#planEvents){grid-column:1/-1}
-#planEventsTitle{margin:0 0 var(--s3)}
+#frWeekStatus:not(:empty){margin-top:var(--s4)}
+#plannerStatus:not(:empty){margin-bottom:var(--s3);font-size:.9375rem}
+#eventDialog :is(.wide,label:has(+[hidden])){grid-column:1/-1}
 #transferSection>*{max-width:720px}
 #transferSection>h2{font-size:clamp(2.15rem,1.7rem + 2vw,3.25rem);letter-spacing:-.04em;line-height:1.02;margin-bottom:clamp(20px,2.6vw,36px)}
 .transfer-actions{display:grid;grid-template-columns:1fr 1fr;gap:var(--s3)}
@@ -501,19 +528,21 @@ body[data-ride-controls] .app-header,body[data-workspace=live] .app-nav{display:
 .sheet[open]:has(>.sheet-field){display:grid;grid-template:minmax(0,1fr) auto/minmax(0,2fr) minmax(0,3fr);width:min(860px,100vw);height:100dvh}
 .sheet-field{grid-row:1/span 2;height:auto;padding-left:max(var(--s5),env(safe-area-inset-left,0px))}
 }
-#workoutEditor .sheet-field{height:clamp(250px,42dvh,380px)}
-#workoutEditor .sheet-hill{height:calc(100% - 118px);touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
-#workoutEditor .sheet-hill:active{cursor:grabbing}
-#workoutEditor .sheet-hill:focus-visible{outline:2px solid var(--i);outline-offset:-4px;border-radius:0}
-#editorUndo{right:54px}
-#workoutEditor .field-date{padding-right:92px;font-size:1rem;letter-spacing:-.006em;line-height:1.45;margin-bottom:0}
-#editorName{height:auto;min-height:44px;padding:2px 0;border:0;border-radius:0;background:none;color:inherit;font-weight:560;font-size:clamp(1.75rem,1.4rem + 1.6vw,2.5rem);letter-spacing:-.045em;line-height:1.1;text-overflow:ellipsis}
-#editorName::placeholder{color:inherit;opacity:.5}
-#editorName:focus-visible{box-shadow:inset 0 -2px 0 currentColor}
-#workoutEditor .sheet-read{margin-top:2px}
+.edit-sheet .sheet-field{height:clamp(250px,42dvh,380px)}
+.edit-sheet .sheet-hill{height:calc(100% - 118px);touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.edit-sheet .sheet-hill:active{cursor:grabbing}
+.edit-sheet .sheet-hill:focus-visible{outline:2px solid var(--i);outline-offset:-4px;border-radius:0}
+.edit-undo{right:54px}
+.edit-sheet .field-date{padding-right:92px;font-size:1rem;letter-spacing:-.006em;line-height:1.45;margin-bottom:0}
+.edit-name{height:auto;min-height:44px;padding:2px 0;border:0;border-radius:0;background:none;color:inherit;font-weight:560;font-size:clamp(1.75rem,1.4rem + 1.6vw,2.5rem);letter-spacing:-.045em;line-height:1.1;text-overflow:ellipsis}
+.edit-name::placeholder{color:inherit;opacity:.5}
+.edit-name:focus-visible{box-shadow:inset 0 -2px 0 currentColor}
+.edit-sheet .sheet-read{margin-top:2px}
+:is(.edit-sheet,.plan-sheet) .sheet-read{pointer-events:none}
 .edit-ftp{position:absolute;inset:0 0 auto;height:0;border-top:1px solid;opacity:.34;font-size:.75rem;line-height:1.5;text-align:right;padding-right:10px;pointer-events:none}
 .edit-shape .hill-rider{pointer-events:none}
-#workoutEditor .sheet-scroll{padding-top:var(--s3);gap:var(--s3)}
+.edit-sheet .sheet-scroll{padding-top:var(--s3);gap:var(--s3)}
+.edit-sheet .sheet-scroll>.chips{padding-top:var(--s2)}
 .edit-head{display:flex;align-items:center;justify-content:space-between}
 .edit-head h3{display:flex;align-items:center;gap:10px}
 .edit-head i{width:12px;height:12px;background:var(--m)}
@@ -528,21 +557,21 @@ body[data-ride-controls] .app-header,body[data-workspace=live] .app-nav{display:
 .edit-set .icon{touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .edit-pair{display:flex;align-items:center;gap:6px;color:var(--ink-2)}
 .edit-pair input{width:56px;padding-inline:4px;text-align:center;font-feature-settings:'tnum'}
-#editorLimit{margin-bottom:var(--s3);font-size:.9375rem;line-height:1.35}
-#editorLimit small{color:var(--ink-2)}
+.edit-limit{margin-bottom:var(--s3);font-size:.9375rem;line-height:1.35}
+.edit-limit small{color:var(--ink-2)}
 .edit-line [aria-invalid=true]{border-color:var(--danger)}
 @media(max-width:359px){
 .edit-set>input:not([type=checkbox]){width:72px;padding-inline:6px}.edit-pair input{width:48px}
 .daypick{gap:3px}.daypick button{letter-spacing:-.04em}
 .search{width:50vw}.search input{background-position:9px center;padding:10px 4px 10px 36px}
 }
-@media(max-height:520px) and (orientation:landscape){#workoutEditor .sheet-field{height:auto}}
+@media(max-height:520px) and (orientation:landscape){.edit-sheet .sheet-field{height:auto}}
 .ride{min-height:100dvh;height:100dvh;overflow:hidden;display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr);user-select:none;-webkit-user-select:none}
 .ride[data-phase=running],.ride[data-phase=running] .ride-act{transition:background-color .8s}
 .ride-top{grid-area:1/1;z-index:2;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;min-height:calc(var(--bar) + var(--safe-t));padding:var(--safe-t) max(var(--gutter),env(safe-area-inset-right,0px)) 0 max(var(--gutter),env(safe-area-inset-left,0px))}
 .ride-top>:last-child{justify-self:end;color:inherit;max-width:42vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ride-top .icon{justify-self:start;margin-left:-11px}
-#rideBack{grid-column:1}#rideDevices{grid-column:3}
+#rideBack,#rideFloat{grid-column:1;grid-row:1}#rideDevices{grid-column:3}
 #rideClock{grid-column:2;grid-row:1;font-size:1.0625rem;font-weight:500;text-align:center}
 @media(max-width:599px){.ride[data-mate] .ride-top{grid-template-columns:auto minmax(0,1fr);column-gap:var(--s3)}.ride[data-mate] #rideClock{grid-column:1}.ride[data-mate] #rideDevices{grid-column:2;max-width:100%}}
 .ride-plan{grid-area:2/1;align-self:start;padding-top:clamp(10px,3vh,40px)}
@@ -711,6 +740,26 @@ body[data-ride-controls] .recovery{display:none}
 .ride-tune .quiet{padding-inline:0}
 }
 @media(max-height:600px) and (orientation:portrait){#rideHill{height:11dvh}#rideResultHill{height:38%}.ride-act{padding-block:var(--s3) calc(var(--s3) + var(--safe-b))}.ride-power dd{font-size:min(36vw,21dvh)}}
+.ride:not([data-phase=running],[data-phase=paused],[data-phase=stopping]) #rideFloat{display:none}
+@media(max-width:599px){#rideFloat{display:none}}
+.float{height:100dvh;min-height:0;overflow:hidden;display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:var(--t);color:var(--i);user-select:none;-webkit-user-select:none;transition:background-color .8s}
+.float-now{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1.25fr) minmax(0,1fr);align-items:end;gap:0 4vw;padding:min(12px,4vh) 14px 0}
+.float-now dt{font-size:clamp(.6875rem,3.6vw,1rem);font-weight:500;opacity:.8;white-space:nowrap;min-height:1.3em;line-height:1.3;font-feature-settings:'tnum'}
+.float-now dd{font-size:min(10vw,17vh);font-weight:520;line-height:1;letter-spacing:-.045em;white-space:nowrap;font-feature-settings:'tnum'}
+.float-power dd{font-size:min(18vw,30vh);font-weight:560;letter-spacing:-.065em;line-height:.9;margin-left:-.04em}
+.float-title .float-now{display:block}.float-title dt{display:none}
+.float-title .float-now dd{font-size:min(8.5vw,16vh);letter-spacing:-.045em;line-height:1.08;margin:0;overflow:hidden;text-overflow:ellipsis}
+.float-title .float-left dd{font-weight:420;opacity:.7}
+.float-hill{position:relative;align-self:end;height:100%;max-height:34vh;margin-bottom:-1px}
+.float-hill>svg{position:absolute;inset:0}
+.float-act{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;padding:8px 14px 14px;background:var(--h)}
+.float-act button{min-height:44px;padding:6px 10px;font-size:1rem}
+.float-end{background:none;box-shadow:inset 0 0 0 1.5px var(--i)}
+.float-end:hover:not(:disabled){background:none;opacity:.7}
+.float-say{position:absolute;z-index:1;inset:auto 0 66px;padding:6px 14px;font-size:.9375rem;font-weight:500;line-height:1.25;background:var(--h)}
+.float-say:empty{display:none}
+.float-say[data-warning]{background:#131516;color:#fff}
+@media(max-height:170px){.float-hill{visibility:hidden}.float-act{padding-block:6px}}
 .form-top{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,3fr) minmax(0,5fr);gap:var(--s5) clamp(28px,4vw,72px);align-items:start;margin-bottom:clamp(32px,4vw,56px)}
 .form-top .muted{max-width:22em}
 .insights{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:0 clamp(28px,4vw,72px);margin-bottom:clamp(36px,5vw,72px)}
@@ -967,7 +1016,7 @@ input[type=checkbox]:checked::before{background:HighlightText}
 <div id="workoutMore" aria-hidden="true"></div>
 </section>
 <section id="rideView" class="ride field" data-view="live" data-tone="0" data-phase="idle" aria-labelledby="rideTitle" data-fr-localized>
-<header class="ride-top"><button id="rideBack" class="icon" type="button" data-label="Zurück|Back"></button><p id="rideClock" class="num"></p><button id="rideDevices" class="quiet" type="button" aria-haspopup="dialog"></button></header>
+<header class="ride-top"><button id="rideBack" class="icon" type="button" data-label="Zurück|Back"></button><button id="rideFloat" class="icon" type="button" data-label="Als kleines Fenster über Film oder Browser|As a small window over a film or browser" hidden></button><p id="rideClock" class="num"></p><button id="rideDevices" class="quiet" type="button" aria-haspopup="dialog"></button></header>
 <div class="ride-plan field-copy">
 <p id="rideNote" class="field-date"></p><h1 id="rideTitle" tabindex="-1"></h1><p id="rideShape" class="field-shape"></p>
 </div>
@@ -1036,7 +1085,7 @@ input[type=checkbox]:checked::before{background:HighlightText}
 <label><span data-fr-localized data-t="Höchstens|At most"></span><input id="rampMax" type="number" min="50" max="2200" value="600"></label></div>
 <button id="rampConfig" type="button"><span data-fr-localized data-t="Übernehmen|Apply"></span></button></div></details>
 <details id="cpPanel"><summary><span data-fr-localized data-t="Critical Power berechnen|Calculate critical power"></span></summary><div>
-<p class="muted">Drei separate, maximale Tests über 3, 7 und 15 Minuten, möglichst innerhalb von 21 Tagen und bei vergleichbaren Bedingungen. Mindestens 48 h Abstand als praktische Empfehlung. Nur vollständige Messdaten; FTP wird nicht verändert.</p>
+<p class="muted" data-fr-localized data-t="Drei Tests mit voller Kraft über 3, 7 und 15 Minuten. Fahr sie innerhalb von drei Wochen, mit mindestens zwei Tagen Abstand. Deine FTP bleibt, wie sie ist.|Three all-out tests over 3, 7 and 15 minutes. Ride them within three weeks, at least two days apart. Your FTP stays as it is."></p>
 <div id="cpInputs" class="dialogGrid">
 <label>3 Minuten<select id="cp3"></select></label>
 <label>7 Minuten<select id="cp7"></select></label>
@@ -1089,7 +1138,7 @@ input[type=checkbox]:checked::before{background:HighlightText}
 <label class="list-row"><strong data-t="An Essen und Trinken erinnern|Remind me to eat and drink"></strong><input id="frFuelOn" type="checkbox"><small data-t="Alle 20 Minuten, ab einer Stunde Fahrt|Every 20 minutes on rides of an hour or more"></small></label>
 <details><summary data-t="Eigene Mengen|Your own amounts"></summary><div><div class="dialogGrid">
 <label><span data-t="Kohlenhydrate, g pro Stunde|Carbohydrate, g per hour"></span><input type="number" id="frCarbs" min="0" max="120" step="5" inputmode="numeric" placeholder="Auto"></label>
-<label><span data-t="Trinken, ml pro Stunde|Fluid, ml per hour"></span><input type="number" id="frFluid" min="0" max="1500" step="50" inputmode="numeric" placeholder="–"></label></div>
+<label><span data-t="Trinken, ml pro Stunde|Fluid, ml per hour"></span><input type="number" id="frFluid" min="0" max="1500" step="50" inputmode="numeric"></label></div>
 <p id="frFuelHint" class="muted"></p></div></details>
 </div>
 </div>
@@ -1149,12 +1198,20 @@ input[type=checkbox]:checked::before{background:HighlightText}
 <div id="routeField" class="field sheet-field" data-tone="0"><button id="routeSheetClose" class="icon sheet-close" type="button" data-label="Schließen|Close"></button><h2 autofocus tabindex="-1" id="routeSheetTitle"></h2><p id="routeSheetRead" class="sheet-read"></p><div id="routeSheetHill" class="sheet-hill" aria-hidden="true"></div></div>
 <div id="routeSheetScroll" class="sheet-scroll"></div>
 <div id="routeSheetFoot" class="sheet-foot"></div></dialog>
+<dialog id="drawDialog" class="sheet edit-sheet" aria-labelledby="drawTitle" data-fr-localized>
+<div id="drawField" class="field sheet-field" data-tone="0"><button type="button" class="icon sheet-close" data-close="drawDialog" data-label="Schließen|Close">×</button><button id="drawUndo" type="button" class="icon sheet-close edit-undo" data-label="Rückgängig|Undo" hidden></button><h2 autofocus tabindex="-1" id="drawTitle" class="field-date" data-t="Strecke zeichnen|Draw a route"></h2><input id="drawName" class="edit-name" maxlength="80" autocomplete="off" data-label="Name|Name"><p id="drawStatus" class="sheet-read" role="status"></p><div id="drawHill" class="sheet-hill" role="group" tabindex="0" data-label="Höhenprofil. Pfeile links und rechts bewegen die Scheibe, hoch und runter heben oder senken die Straße dort.|Height profile. Left and right move the disc, up and down raise or lower the road there."></div></div>
+<div class="sheet-scroll"><div id="drawShapes" class="chips" role="group" data-label="Vorlage|Template"></div>
+<div class="edit-lines">
+<div class="edit-line"><label for="drawLength"><span data-t="Länge|Length"></span></label><div class="edit-set"><button type="button" class="icon" id="drawLengthLess" data-label="Kürzer|Shorter"></button><input id="drawLength" inputmode="numeric" autocomplete="off"><button type="button" class="icon" id="drawLengthMore" data-label="Länger|Longer"></button></div></div>
+<div class="edit-line"><label for="drawHeight"><span data-t="Höchster Punkt|Highest point"></span><small id="drawSteep"></small></label><div class="edit-set"><button type="button" class="icon" id="drawHeightLess" data-label="Niedriger|Lower"></button><input id="drawHeight" inputmode="numeric" autocomplete="off"><button type="button" class="icon" id="drawHeightMore" data-label="Höher|Higher"></button></div></div>
+</div></div>
+<div class="sheet-foot"><button id="drawSave" class="primary" type="button"><span data-t="Speichern|Save"></span><span id="drawTime"></span></button></div></dialog>
 <dialog id="seriesDialog" class="sheet" aria-labelledby="seriesDialogTitle" data-fr-localized>
 <div class="dialogHead"><h2 autofocus tabindex="-1" id="seriesDialogTitle"></h2><button type="button" data-close="seriesDialog" data-label="Schließen|Close">×</button></div>
 <div id="seriesDialogBody" class="sheet-scroll"></div></dialog>
 <dialog id="askDialog" class="ask" aria-labelledby="askTitle" aria-describedby="askText" data-fr-localized><h2 autofocus tabindex="-1" id="askTitle"></h2><p id="askText" class="muted"></p><div class="ask-act"><button id="askNo" type="button"></button><button id="askYes" class="primary" type="button"></button></div></dialog>
-<dialog id="workoutEditor" class="sheet" aria-labelledby="workoutEditorTitle" data-fr-localized>
-<div id="editorField" class="field sheet-field" data-tone="0"><button type="button" class="icon sheet-close" data-close="workoutEditor" data-label="Schließen|Close">×</button><button id="editorUndo" type="button" class="icon sheet-close" data-label="Rückgängig|Undo" hidden></button><h2 autofocus tabindex="-1" id="workoutEditorTitle" class="field-date"></h2><input id="editorName" maxlength="100" autocomplete="off" data-label="Name|Name"><p id="editorStatus" class="sheet-read" role="status"></p><div id="editorShape" class="sheet-hill" role="group" tabindex="0" data-label="Verlauf. Pfeile links und rechts wählen einen Abschnitt, hoch und runter ändern die Leistung, mit Umschalttaste links und rechts die Dauer.|Shape. Left and right choose a step, up and down change its power, with shift left and right change its time."></div></div>
+<dialog id="workoutEditor" class="sheet edit-sheet" aria-labelledby="workoutEditorTitle" data-fr-localized>
+<div id="editorField" class="field sheet-field" data-tone="0"><button type="button" class="icon sheet-close" data-close="workoutEditor" data-label="Schließen|Close">×</button><button id="editorUndo" type="button" class="icon sheet-close edit-undo" data-label="Rückgängig|Undo" hidden></button><h2 autofocus tabindex="-1" id="workoutEditorTitle" class="field-date"></h2><input id="editorName" class="edit-name" maxlength="100" autocomplete="off" data-label="Name|Name"><p id="editorStatus" class="sheet-read" role="status"></p><div id="editorShape" class="sheet-hill" role="group" tabindex="0" data-label="Verlauf. Pfeile links und rechts wählen einen Abschnitt, hoch und runter ändern die Leistung, mit Umschalttaste links und rechts die Dauer.|Shape. Left and right choose a step, up and down change its power, with shift left and right change its time."></div></div>
 <div class="sheet-scroll"><div class="edit-head"><button id="editorBack" type="button" class="icon" data-label="Vorheriger Abschnitt|Previous step"></button><h3 id="editorStep"></h3><button id="editorNext" type="button" class="icon" data-label="Nächster Abschnitt|Next step"></button></div>
 <div class="edit-lines">
 <div class="edit-line" id="editorTimeLine"><label for="editorTime"><span id="editorTimeLabel" data-t="Dauer|Time"></span></label><div class="edit-set"><button type="button" class="icon" id="editorTimeLess" data-label="Kürzer|Shorter"></button><input id="editorTime" inputmode="text" autocomplete="off"><button type="button" class="icon" id="editorTimeMore" data-label="Länger|Longer"></button></div></div>
@@ -1165,7 +1222,7 @@ input[type=checkbox]:checked::before{background:HighlightText}
 <div class="edit-line"><label for="editorCadence"><span data-t="Kadenz|Cadence"></span></label><div class="edit-set"><span id="editorCadenceSet" class="edit-pair" hidden><input id="editorCadenceMin" inputmode="numeric" autocomplete="off" data-label="Kadenz von|Cadence from"><span aria-hidden="true">–</span><input id="editorCadenceMax" inputmode="numeric" autocomplete="off" data-label="Kadenz bis|Cadence to"></span><input id="editorCadence" type="checkbox"></div></div>
 </div>
 <div class="links"><button id="editorInsert" type="button" data-t="Abschnitt danach|Step after this"></button><button id="editorSplit" type="button" data-t="Einzeln ändern|Edit one by one"></button><button id="editorRemove" type="button" data-t="Entfernen|Remove"></button></div></div>
-<div class="sheet-foot"><p id="editorLimit" role="status" hidden></p><button id="editorSave" class="primary" type="button"><span data-t="Speichern|Save"></span><span id="editorTotal"></span></button><div class="links" id="editorCopyRow"><button id="editorCopy" type="button" data-t="Als Kopie speichern|Save as a copy"></button></div></div></dialog>
+<div class="sheet-foot"><p id="editorLimit" class="edit-limit" role="status" hidden></p><button id="editorSave" class="primary" type="button"><span data-t="Speichern|Save"></span><span id="editorTotal"></span></button><div class="links" id="editorCopyRow"><button id="editorCopy" type="button" data-t="Als Kopie speichern|Save as a copy"></button></div></div></dialog>
 <dialog id="rangeDialog" aria-labelledby="rangeTitle" data-fr-localized>
 <div class="dialogHead"><h2 autofocus tabindex="-1" id="rangeTitle" data-t="Abwesenheit eintragen|Add time away"></h2><button type="button" data-close="rangeDialog" data-label="Schließen|Close">×</button></div>
 <div class="dialogGrid">
@@ -1187,23 +1244,23 @@ input[type=checkbox]:checked::before{background:HighlightText}
 <label class="wide"><span data-t="Wie wichtig ist es dir?|How important is it to you?"></span><select id="eventMain"><option value="A" data-t="Ein Ziel der Saison|A goal of the season"></option><option value="B" data-t="Ein Rennen auf dem Weg dorthin|A race on the way there"></option></select></label></div>
 <p id="eventNote" class="muted" role="status"></p>
 <div class="dialog-act"><button id="eventRemove" class="quiet" type="button" data-t="Entfernen|Remove"></button><button id="eventSave" class="primary" type="button" data-t="Speichern|Save"></button></div></dialog>
-<dialog id="plannerDialog" aria-labelledby="plannerTitle" data-fr-localized>
-<div class="dialogHead"><h2 autofocus tabindex="-1" id="plannerTitle" data-t="Trainingsplan|Training plan"></h2><button type="button" data-close="plannerDialog" data-label="Schließen|Close">×</button></div>
-<p id="planSource" class="muted" hidden data-t="Deine übliche Woche aus den letzten zwölf Wochen ist schon eingetragen. Ändere, was nicht mehr passt.|Your usual week from the last twelve weeks is already filled in. Change whatever no longer fits."></p>
-<div class="dialogGrid">
-<label id="planGoalLabel" class="wide"><span data-t="Worauf trainierst du hin?|What are you working towards?"></span><select id="planGoal"><option value="balanced" data-t="Rundum stärker werden|Get stronger all round"></option><option value="base" data-t="Ausdauer aufbauen|Build endurance"></option><option value="ftp" data-t="Schwelle anheben|Raise my threshold"></option><option value="vo2" data-t="VO₂max verbessern|Improve VO₂max"></option><option value="durability" data-t="Lange Ausfahrten schaffen|Handle long rides"></option></select></label>
-<div class="wide"><h3 id="planEventsTitle" hidden data-t="Worauf trainierst du hin?|What are you working towards?"></h3><div id="planEvents" class="list"></div></div>
-<label><span data-t="Stunden pro Woche|Hours per week"></span><input id="weekHours" type="number" min="1" max="30" step="0.5" inputmode="decimal"></label>
-<label><span data-t="Harte Tage pro Woche|Hard days per week"></span><select id="hardMax"><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></label>
-<label class="wide"><span data-t="Erfahrung|Experience"></span><select id="experience"><option value="new" data-t="Neu oder Wiedereinstieg|New or returning"></option><option value="trained" data-t="Regelmäßig|Regular"></option><option value="advanced" data-t="Sehr gut trainiert|Highly trained"></option></select></label>
-<label id="recentHoursLabel" class="wide"><span data-t="So viele Stunden fährst du bisher pro Woche|Hours you ride per week so far"></span><input id="recentHours" type="number" min="0" max="30" step="0.5" inputmode="decimal"></label></div>
-<h3 data-t="Zeit je Wochentag, in Stunden|Time per weekday, in hours"></h3>
-<div id="availability" class="availability"></div>
-<label id="planKeepLabel" class="check"><input id="planKeep" type="checkbox"><span id="planKeepText"></span></label>
-<label id="planTestLabel" class="check"><input id="planTest" type="checkbox"><span id="planTestText"></span></label>
-<div id="planPreview" class="coach-preview" aria-live="polite"></div>
-<p id="plannerStatus" class="muted" role="status"></p>
-<div class="dialog-act"><button id="saveAvailability" class="quiet" type="button" data-t="Nur Einstellungen speichern|Save settings only"></button><button id="applyPlan" class="primary" type="button" disabled data-t="Plan übernehmen|Apply plan"></button></div></dialog>
+<dialog id="plannerDialog" class="sheet plan-sheet" aria-labelledby="plannerTitle" data-fr-localized>
+<div id="planField" class="field sheet-field" data-tone="0"><button type="button" class="icon sheet-close" data-close="plannerDialog" data-label="Schließen|Close">×</button><h2 autofocus tabindex="-1" id="plannerTitle" class="field-date" data-t="Trainingsplan|Training plan"></h2>
+<label id="planGoalLabel" class="plan-goal"><span id="planGoalText" aria-hidden="true"></span><select id="planGoal" data-label="Worauf trainierst du hin?|What are you working towards?"><option value="balanced" data-t="Rundum stärker werden|Get stronger all round"></option><option value="base" data-t="Ausdauer aufbauen|Build endurance"></option><option value="ftp" data-t="Schwelle anheben|Raise my threshold"></option><option value="vo2" data-t="VO₂max verbessern|Improve VO₂max"></option><option value="durability" data-t="Lange Ausfahrten schaffen|Handle long rides"></option></select></label><p id="planAim" class="plan-goal" hidden></p>
+<p id="planRead" class="sheet-read" role="status"></p><div id="planShape" class="sheet-hill"></div></div>
+<div class="sheet-scroll"><div id="availability" class="availability" role="group" data-label="Zeit je Wochentag, in Stunden|Time per weekday, in hours"></div>
+<p id="planSource" class="muted" hidden></p>
+<div><div id="planAhead" class="season-view" hidden></div><p id="planLong" class="muted"></p></div>
+<div class="edit-lines">
+<div class="edit-line"><label for="weekHours" data-t="Stunden pro Woche|Hours per week"></label><div class="edit-set"><button type="button" class="icon" id="weekHoursLess" data-label="Weniger Stunden|Fewer hours"></button><input id="weekHours" inputmode="decimal" autocomplete="off"><button type="button" class="icon" id="weekHoursMore" data-label="Mehr Stunden|More hours"></button></div></div>
+<div id="recentHoursLine" class="edit-line"><label for="recentHours" data-t="Bisher pro Woche|So far per week"></label><div class="edit-set"><button type="button" class="icon" id="recentHoursLess" data-label="Weniger Stunden|Fewer hours"></button><input id="recentHours" inputmode="decimal" autocomplete="off"><button type="button" class="icon" id="recentHoursMore" data-label="Mehr Stunden|More hours"></button></div></div>
+<div class="edit-line"><label for="hardMax" data-t="Harte Tage pro Woche|Hard days per week"></label><div class="edit-set"><button type="button" class="icon" id="hardMaxLess" data-label="Weniger harte Tage|Fewer hard days"></button><input id="hardMax" inputmode="numeric" autocomplete="off"><button type="button" class="icon" id="hardMaxMore" data-label="Mehr harte Tage|More hard days"></button></div></div>
+<div class="edit-line"><label for="experience" data-t="Erfahrung|Experience"></label><select id="experience"><option value="new" data-t="Neu oder Wiedereinstieg|New or returning"></option><option value="trained" data-t="Regelmäßig|Regular"></option><option value="advanced" data-t="Sehr gut trainiert|Highly trained"></option></select></div>
+<div id="planEvents" class="plan-events"></div></div>
+<div><label id="planKeepLabel" class="check"><input id="planKeep" type="checkbox"><span id="planKeepText"></span></label>
+<label id="planTestLabel" class="check"><input id="planTest" type="checkbox"><span id="planTestText"></span></label></div>
+<div id="planPreview" class="coach-preview"></div></div>
+<div class="sheet-foot"><p id="plannerStatus" class="muted" role="status"></p><button id="applyPlan" class="primary" type="button" disabled><span data-t="Plan übernehmen|Apply plan"></span><span id="planUntil"></span></button><div class="links"><button id="saveAvailability" class="quiet" type="button" data-t="Nur Einstellungen speichern|Save settings only"></button></div></div></dialog>
 <dialog id="frAdaptiveDialog" aria-labelledby="frAdaptiveTitle" data-fr-localized>
 <div class="dialogHead"><h2 autofocus tabindex="-1" id="frAdaptiveTitle" data-t="Woche anpassen|Adjust the week"></h2><button type="button" data-close="frAdaptiveDialog" data-label="Schließen|Close">×</button></div>
 <p id="frFeelTitle" data-t="Wie fühlst du dich heute?|How do you feel today?"></p>
@@ -6497,7 +6554,7 @@ function frFuelPlan({seconds, intensity = null, ftp = null, kj = null, target = 
 if (!Number.isFinite(seconds) || seconds <= 0) return null;
 const hours = seconds / 3600, hard = Number.isFinite(intensity) && intensity >= 0.8;
 const range = hours < 1 ? (hard ? [0, 30] : [0, 0]) : hours <= 2.5 ? [30, 60] : [60, 90];
-const chosen = Number.isFinite(target) && target >= 0 && target <= 120 ? target
+const chosen = hours >= 1 && Number.isFinite(target) && target >= 0 && target <= 120 ? target
 : range[1] === 0 ? 0 : hard ? range[1] : Math.round((range[0] + range[1]) / 2 / 5) * 5;
 const work = Number.isFinite(kj) ? kj
 : Number.isFinite(intensity) && Number.isFinite(ftp) ? intensity * ftp * seconds / 1000 : null;
@@ -7121,6 +7178,22 @@ const share = (i) => 0.2 + 0.8 * (frRouteAt(land, length * i / count).altitude -
 const points = Array.from({length: count + 1}, (_, i) => share(i));
 return points.slice(1).map((to, i) => [length / count, points[i], to]);
 }
+const FR_ROUTE_DRAWN = Object.freeze({valley: 100, steep: 0.16});
+function frRouteGentle(line, {length, height}) {
+const last = line.length - 1, reach = length / last * FR_ROUTE_DRAWN.steep / height, road = Array.from(line, (y) => Math.max(0, Math.min(1, y)));
+for (let i = 1; i <= last; i++) road[i] = Math.min(road[i], road[i - 1] + reach);
+for (let i = last - 1; i >= 0; i--) road[i] = Math.min(road[i], road[i + 1] + reach);
+return road;
+}
+function frRouteDrawn(line, {length, height}, name = '') {
+return frRouteBuild(frRouteGentle(line, {length, height}).map((y, i) => ({distance: i / (line.length - 1) * length, altitude: FR_ROUTE_DRAWN.valley + y * height})), name);
+}
+function frRouteSteepest(land) {
+const reach = Math.max(1, Math.round(100 / land.step));
+let steep = 0;
+for (let i = reach; i < land.heights.length; i++) steep = Math.max(steep, (land.heights[i] - land.heights[i - reach]) / (reach * land.step));
+return steep;
+}
 const FR_ROUTE_PASSES = [[0, 480], [11, 540], [25, 1390], [40, 700], [49, 730], [60, 1490], [77, 610], [86, 660], [103, 1870], [120, 760]];
 function frRoutePasses(x) {
 const next = Math.max(1, FR_ROUTE_PASSES.findIndex(([km]) => km * 1000 >= x)), [a, low] = FR_ROUTE_PASSES[next - 1], [b, high] = FR_ROUTE_PASSES[next];
@@ -7139,7 +7212,7 @@ const own = FR_ROUTE_OWN.find((r) => r.id === id);
 if (!own) return null;
 return own.route ??= frRouteBuild(Array.from({length: own.length / 10 + 1}, (_, i) => ({distance: i * 10, altitude: own.height(i * 10)})), own.name[0]);
 }
-if (typeof module !== 'undefined' && module.exports) module.exports = {FR_ROUTE_POINTS, FR_ROUTE_OWN, FR_ROUTE_BIKE, frRouteBuild, frRouteClean, frRouteLand, frRouteAt, frRouteClimbs, frRouteMass, frRouteStep, frRoutePace, frRouteTime, frRouteTrail, frRouteTrailAt, frRouteTrailTime, frRouteTrailCut, frRoutePart, frRouteCut, frRouteResume, frRouteJourney, frRouteTimes, frRouteRidden, frRouteSplits, frRouteOutline, frRouteOwn, frRouteEven};
+if (typeof module !== 'undefined' && module.exports) module.exports = {FR_ROUTE_POINTS, FR_ROUTE_OWN, FR_ROUTE_BIKE, frRouteBuild, frRouteClean, frRouteLand, frRouteAt, frRouteClimbs, frRouteMass, frRouteStep, frRoutePace, frRouteTime, frRouteTrail, frRouteTrailAt, frRouteTrailTime, frRouteTrailCut, frRoutePart, frRouteCut, frRouteResume, frRouteJourney, frRouteTimes, frRouteRidden, frRouteSplits, frRouteOutline, frRouteOwn, frRouteEven, frRouteGentle, frRouteDrawn, frRouteSteepest};
 const FR_RIDE_STORES = ['rides', 'samples', 'sessions'];
 function frSplitRide(session) {
 const {rows, sampleCount, stats, ...head} = session;
@@ -8450,7 +8523,7 @@ const FR_SERIES_INFO = {
 'Sprint Development': ['Kurze, kräftige Antritte. Echte Maximalsprints fährst du frei, nicht im ERG-Modus.', 'Short, powerful surges. Ride true maximal sprints freely, not in ERG mode.'],
 };
 const frMethod = workout => FR_METHODS[workout.family] || null;
-var FR_TRANSLATIONS={"Grundlage":"Endurance","Subschwelle":"Sub-threshold","Sehr locker":"Very easy","Sehr hart":"Very hard","ERG aktiv · Ziel wird automatisch gesetzt.":"ERG active · targets are set automatically.","Eigene Workouts":"Custom workouts","Leistungsmessung":"Power data coverage","Analyse":"Analysis","Bestwerte":"Best efforts","Fahrten":"Rides","Planen":"Plan","Fahren":"Ride","Hauptnavigation":"Main navigation","Kalender":"Calendar","Katalog":"Library","Serien":"Series","Leistungstests":"Performance tests","Training":"Training","Verlauf":"History","Nicht verbunden":"Not connected","Profil":"Profile","Hilfe & Anleitung":"Help & instructions","Rundgang starten":"Start tour","App installieren":"Install app","Integrationen":"Integrations","Trainingswissenschaft & Sicherheit":"Training science & safety","Kalender und Einstellungen werden lokal gespeichert.":"Calendar and settings are stored locally.","Zu freeride zurückkehren, gegebenenfalls Seite neu laden und Geräte verbinden. Bluetooth-Systemfreigabe bestätigen.":"Return to freeride, reload if needed, and connect your devices. Approve the system Bluetooth permission.","Einrichtungsanleitung ↗":"Setup instructions ↗","Verbindung erneut prüfen":"Check connection again","Später":"Later","Chrome herunterladen ↗":"Download Chrome ↗","Edge herunterladen ↗":"Download Edge ↗","Trainingsgeräte über einen kompatiblen Bluetooth-Browser verbinden. Andere steuernde Trainingsapps schließen.":"Connect your training devices with a compatible Bluetooth browser. Close other apps controlling the trainer.","Für lange Einheiten Bildschirm wach halten. Hintergrundbetrieb ist nicht garantiert.":"Keep the screen awake for long sessions. Background operation is not guaranteed.","Trainingsgeräte":"Training devices","Smarttrainer":"Smart trainer","Verbinden":"Connect","Herzfrequenz":"Heart rate","Wattmessung / Pedale":"Power meter / pedals","Kadenz / Geschwindigkeit":"Cadence / speed","Bekanntes Gerät beim Verbinden bevorzugen":"Prefer previously known devices","Bluetooth prüfen":"Check Bluetooth","Radumfang (mm)":"Wheel circumference (mm)","Demo starten / beenden":"Start / stop demo","Alle trennen":"Disconnect all","Messdaten":"Sensor readings","Datenquellen":"Data sources","Bei mehreren Sensoren die Quelle je Messwert festlegen. Diese bleibt während der Einheit unverändert. Smarttrainer steuert weiterhin den Widerstand.":"Choose one source for each metric if multiple sensors are connected. Sources remain fixed for the session. The smart trainer still controls resistance.","Leistung (W)":"Power (W)","Trittfrequenz (rpm)":"Cadence (rpm)","Herzfrequenz (bpm)":"Heart rate (bpm)","Geschwindigkeit (km/h)":"Speed (km/h)","Keine Geräte verbunden.":"No devices connected.","Bluetooth FTMS für Trainersteuerung, Bluetooth LE für Sensoren. Falls der Trainer keinen gültigen Leistungsbereich meldet, gilt vorsorglich 350 W bis zur Hardwareprüfung. ANT+ FE-C und WLAN-Trainersteuerung sind in dieser Version noch nicht verfügbar. Externe Wattmessung kann als Aufzeichnungsquelle ausgewählt werden. PowerMatch ist separat und experimentell; ohne PowerMatch regelt der Trainer selbst. Kein automatischer Wiederanlauf nach Verbindungsverlust.":"Bluetooth FTMS controls the trainer; Bluetooth LE connects sensors. If no valid power range is reported, a precautionary 350 W limit applies until hardware verification. ANT+ FE-C and Wi-Fi control are not yet available. An external power meter can be selected as the recording source. PowerMatch is separate and experimental; otherwise the trainer regulates itself. No automatic restart after connection loss.","Persönliche Trainingssteuerung":"Personal training settings","Schließen":"Close","Leistungs- und Herzfrequenzzonen werden unabhängig eingestellt. Nur gespeicherte Werte steuern deine Trainings. Unbekannte Herzfrequenzwerte leer lassen.":"Power and heart-rate zones are configured independently. Only saved values control workouts. Leave unknown heart-rate values blank.","Vorschlag aus Leistungstest":"Suggested test result","Schwellenpuls":"Threshold heart rate","In Entwurf übernehmen":"Apply to draft","Verwerfen":"Discard","Gewicht · kg":"Weight · kg","Größe · cm":"Height · cm","Geschlecht":"Sex","Keine Angabe":"Not specified","Weiblich":"Female","Männlich":"Male","Divers / andere Angabe":"Other / diverse","Maximale Herzfrequenz · bpm":"Maximum heart rate · bpm","Schwellenpuls (LTHR) · bpm":"Threshold heart rate (LTHR) · bpm","Ruhepuls · bpm":"Resting heart rate · bpm","Leistungsmodell":"Power zone model","Coggan · 6 Wattzonen":"Coggan · 6 power zones","7 Wattzonen · Sprint-Näherung":"7 power zones · sprint approximation","Individuelle Wattzonen (z. B. 3-Zonen-Modell)":"Custom power zones (e.g. 3-zone model)","Herzfrequenzmodell":"Heart-rate zone model","5 Zonen · % HFmax":"5 zones · % HRmax","Friel Rad · 7 Zonen / LTHR":"Friel cycling · 7 zones / LTHR","5 Zonen · Herzfrequenzreserve":"5 zones · heart-rate reserve","Individuelle Pulszonen":"Custom heart-rate zones","Leistungszonen":"Power zones","Herzfrequenzzonen":"Heart rate zones","Bei manuellen Modellen definierst du die untere Grenze jeder Zone; die obere ergibt sich aus der nächsten Zone. Die letzte Zone ist offen. Individuelle Grenzen werden durch neue Testwerte nicht automatisch überschrieben.":"For custom models, specify the lower boundary of each zone. Its upper boundary is the start of the next zone; the last zone is open-ended. New test values do not automatically replace custom boundaries.","Profil speichern":"Save profile","Änderungen verwerfen":"Discard changes","Leistungstest auswählen":"Choose performance test","Grundlagen:":"References:","HFmax-Zonen":"HRmax zones",". Die siebte Wattzone ist eine praktische Anzeigegrenze, keine physiologisch gemessene Sprintschwelle. Bei HFmax/HF-Reserve wird auch der Bereich unter 50 % als Z1 angezeigt; dies ist eine Anzeigevereinfachung. HF-Zielbereiche orientieren sich bei bekanntem LTHR am Friel-Radmodell, sonst an groben HFmax-Bereichen. Keine starre Umrechnung von Watt in Puls; Wärme, Ermüdung und zeitliche Verzögerung beachten.":". The seventh power zone is a display convention, not a measured sprint threshold. For HRmax/HR reserve, values below 50% are also displayed as Z1. Heart-rate targets use the Friel cycling model if LTHR is known, otherwise approximate HRmax ranges. Power cannot be converted directly to heart rate; consider heat, fatigue and response lag.","Planung":"Planning","Trainingskalender":"Training calendar","Critical Power & W′ berechnen":"Calculate Critical Power & W′","Drei separate, maximale Tests über 3, 7 und 15 Minuten, möglichst innerhalb von 21 Tagen und bei vergleichbaren Bedingungen. Mindestens 48 h Abstand als praktische Empfehlung. Nur vollständige Messdaten; FTP wird nicht verändert.":"Three separate maximal efforts of 3, 7 and 15 minutes, preferably within 21 days under comparable conditions. Allow at least 48 hours between efforts as a practical guideline. Complete recordings only; FTP is not changed.","3 Minuten":"3 minutes","7 Minuten":"7 minutes","15 Minuten":"15 minutes","Alle drei Belastungen waren maximal und vergleichbar.":"All three efforts were maximal and comparable.","CP berechnen":"Calculate CP","Ergebnis speichern":"Save result","Tests werden nur auf Wunsch gestartet. Maximale Tests nur ausgeruht, gesund und mit Kühlung durchführen. Bei Schwindel, Brustschmerz oder ungewöhnlicher Atemnot abbrechen.":"Tests start only on request. Perform maximal tests rested, healthy and with cooling. Stop for dizziness, chest pain or unusual shortness of breath.","Ramp / Stufentest konfigurieren":"Configure ramp / step test","Startleistung (W)":"Starting power (W)","Steigerung je Stufe (W)":"Increase per step (W)","Persönliche Testgrenze (W)":"Personal test limit (W)","Testprofil aktualisieren":"Update test profile","Ramp: 60 s / Stufe; Stufentest: 180 s / Stufe. Grenze ist kein Ziel. Freie Kadenz, möglichst konstant.":"Ramp: 60 s per step; step test: 180 s per step. The limit is not a target. Self-selected, preferably steady cadence.","KW:":"Week:","Niedrig":"Low","· Mittel ·":"· Medium ·","Hoch":"High","Entlastung":"Recovery","· Stunden je Woche":"· hours per week","Wähle ein Datum erneut, um Tagesaktionen zu öffnen. Unter „Zeitraum“ kannst du mehrere Tage ändern. Mit der Kalenderwoche links änderst du die Wochenbelastung.":"Select a date again to open its actions. Use ‘Date range’ to edit several days. Select the week on the left to change its load.","Datum":"Date","Workout suchen":"Find workout","Eintrag entfernen":"Remove entry","Tag bearbeiten":"Edit day","Zeitraum":"Date range","Plan erstellen":"Create plan","+ Eigenes Workout":"+ Custom workout","Auswahl als Vorlage kopieren":"Copy selection as a template","Leistungswechsel":"Power variation","Alle":"All","gering":"low","mittel":"medium","hoch":"high","Kadenz":"Cadence","Strukturiert":"Structured","Frei":"Free","Methode":"Method","Suche":"Search","Kategorie":"Category","Weitere Filter · Dauer, TSS, IF & Sortierung":"More filters · Duration, TSS, IF & sorting","Dauer min":"Duration min","bis":"to","TSS min":"TSS min","IF min":"IF min","Sortierung":"Sort by","Dauer ↑":"Duration ↑","Dauer ↓":"Duration ↓","Zurücksetzen":"Reset","‹ Zurück":"‹ Previous","Weiter ›":"Next ›","IF/TSS sind Soll-Schätzungen bei 100 % Intensität; tatsächliche Belastung hängt von FTP und Aufzeichnung ab. Kein automatischer FTP-Test. Eigenständig erzeugte Varianten, keine Kopien kommerzieller Kataloge.":"IF/TSS are estimates at 100% intensity; actual load depends on FTP and the recording. No automatic FTP test. Independently generated variants, not copies of commercial libraries.","Steigere erst, wenn die vorherige Stufe kontrolliert gelang. Keine Pflicht, alle Stufen nacheinander zu absolvieren.":"Progress only once the previous level is manageable. Completing every level in order is not required.","Live-Training":"Live workout","Kompaktansicht":"Compact view","Safari: Seitenmenü → Symbolleiste ausblenden, falls verfügbar. Zum Einblenden unten auf den Bildschirm tippen. Bildschirm nicht sperren.":"Safari: page menu → hide toolbar, if available. Tap the bottom of the screen to show it again. Do not lock the screen.","Aufzeichnung wiederherstellen":"Recover recording","Ziel · Watt":"Target · watts","Ist · Watt":"Actual · watts","Herzfrequenz · bpm":"Heart rate · bpm","Trittfrequenz · rpm":"Cadence · rpm","Trainingszeit":"Workout time","Intervall verbleibend":"Interval remaining","Leistungszone":"Power zone","Soll · aktueller Abschnitt":"Target · current interval","Ist · aktuell":"Actual · current","Herzfrequenzzone":"Heart-rate zone","Soll · Orientierung":"Target · guidance","Trainingsintensität":"Workout intensity","Wirkt sofort auf die Sollleistung.":"Immediately changes target power.","Training starten":"Start workout","Pause":"Pause","Testbelastung beenden / ausrollen":"End test effort / cool down","Beenden / ERG stoppen":"Finish / stop ERG","Exportieren ▾":"Export ▾","FIT · empfohlen für Wahoo, Strava, Garmin":"FIT · recommended for Wahoo, Strava, Garmin","TCX · Alternative für Garmin, Wahoo, Strava":"TCX · alternative for Garmin, Wahoo, Strava","CSV · empfohlen für Excel / Numbers":"CSV · recommended for Excel / Numbers","JSON · Rohdaten & Auswertung":"JSON · raw data & analysis","Free Ride · frei fahren":"Free Ride · ride freely","Abschnitt überspringen":"Skip interval","Keine Aufzeichnung.":"No recording.","Belastung nach Training":"Post-workout effort","Auswählen":"Select","Leicht":"Easy","Moderat":"Moderate","Anstrengend":"Hard","Sehr anstrengend":"Very hard","Nicht vollständig absolviert":"Not completed","Feedback speichern":"Save feedback","Testergebnis ins Profil übernehmen":"Apply test result to profile","Upload ▾ · Strava, Wahoo & Garmin":"Upload ▾ · Strava, Wahoo & Garmin","FIT exportieren (empfohlen) oder TCX exportieren und Upload-Seite öffnen. Dort die heruntergeladene Datei auswählen. Für beide Plattformen genügt dieselbe Datei.":"Export FIT (recommended) or TCX, open the upload page and select the downloaded file. The same file can be used on multiple platforms.","Strava · Upload öffnen ↗":"Strava · open upload ↗","Wahoo · Upload öffnen ↗":"Wahoo · open upload ↗","Wahoo: Upload historical data → Bulk upload files. Automatischer Strava-Upload optional unten einrichten. Keine Demo-Daten hochladen.":"Wahoo: Upload historical data → Bulk upload files. Optional automatic Strava upload can be configured below. Do not upload demo data.","Ausgewählt":"Selected","Workout-Übersicht":"Workout overview","Profil erkunden":"Explore profile","Live / zurück":"Live / back","Mit Cursor oder Finger über das Profil fahren. Die Vorschau verändert die ERG-Steuerung nicht.":"Move the cursor or your finger across the profile. Preview does not change ERG control.","Ausgewähltes Workout einplanen":"Schedule selected workout","Zum Training →":"Go to workout →","Trainingseinstellungen · FTP, Intensität, Kadenz & Auto-Pause":"Workout settings · FTP, intensity, cadence & auto-pause","FTP (bitte persönlich einstellen)":"FTP (set your own)","Max. Sollleistung":"Max. target power","Intensität":"Intensity","Kadenzvorgabe":"Cadence guidance","Auto-Pause bei 0 W":"Auto-pause at 0 W","Bildschirm wach halten":"Keep screen awake","Externe Leistungsanpassung (PowerMatch, experimentell)":"External power matching (PowerMatch, experimental)","Nur bei Smarttrainer und externem Leistungsmesser. Erst bei geringer Leistung testen; nicht während Leistungstests.":"Requires a smart trainer and external power meter. Test at low power first; not during performance tests.","Alle Trainingsabschnitte anzeigen":"Show all workout intervals","Technische Hinweise & Sicherheit":"Technical notes & safety","Mac nicht zuklappen oder schlafen lassen. Das Training wird zusätzlich durch Trainer-Messpakete getaktet, damit es auch beim Minimieren weiterlaufen kann. Chrome kann Tabs dennoch einfrieren; Hintergrundbetrieb zuerst bei niedriger Belastung testen. Bei einer erkannten Unterbrechung stoppt das Programm die Steuerung soweit die Verbindung noch besteht. Bei einem Verbindungsverlust kann der Trainer den letzten Sollwert behalten: aufhören zu treten und bei Bedarf den Trainer ausschalten. Wahoo-App ggf. parallel nur im passiven Modus verwenden. Demo-Daten sind simuliert. FIT/CSV/TCX lokal; optionaler Strava-Upload über lokalen Dienst. Keine medizinische Überwachung.":"Do not close the Mac lid or let it sleep. Trainer notifications also drive timing, allowing operation while minimised when the browser remains active. Chrome may still freeze tabs; test background operation at low load first. On detected interruption, control stops if the connection still permits it. On connection loss the trainer may retain its last setpoint: stop pedalling and switch off the trainer if necessary. Use the Wahoo app in passive mode only if running alongside. Demo data are simulated. FIT/CSV/TCX are local; optional Strava upload uses a local service. No medical monitoring.","Verbindungen":"Integrations","Lokaler Dienst wird geprüft …":"Checking local service …","Strava API einrichten":"Set up Strava API","Auf":"Visit","eine eigene Anwendung anlegen. Authorization Callback Domain:":"and create your own application. Authorization Callback Domain:",". Client-ID und Client Secret nur hier lokal eingeben.":". Enter client ID and client secret locally here only.","API-Daten speichern":"Save API credentials","Geheimnis bleibt lokal im Python-Dienst. Nicht per Chat versenden.":"The secret stays in the local Python service. Do not send it via chat.","Strava verbinden":"Connect Strava","Lokal trennen":"Disconnect locally","Echte Trainings nach dem Beenden automatisch an Strava senden":"Automatically send real workouts to Strava after finishing","Trainingsverlauf":"Workout history","Leistungsbestwerte & Trainingsbelastung":"Power records & training load","Nur gemessene, lückenlose Abschnitte. TSS und IF sind Schätzungen auf Basis der zum Training gespeicherten FTP.":"Measured, continuous intervals only. TSS and IF are estimates based on the FTP stored with each workout.","Letzte Aufzeichnung sichern":"Save last recording","Historie als JSON sichern":"Export history as JSON","Historie importieren":"Import history","Kalender: ✓ vollständig (mindestens 95 % der Solldauer), ◐ begonnen/verkürzt. Demodaten werden getrennt geführt. Wahoo erhält die Aktivität über deine Strava-Verbindung; der Empfang bei Wahoo kann hier nicht geprüft werden.":"Calendar: ✓ completed (at least 95% of planned duration), ◐ started/shortened. Demo data are separate. Wahoo receives the activity via your Strava connection; receipt cannot be verified here.","Ausgewähltes Workout":"Selected workout","Einplanen":"Schedule","Training →":"Workout →","Radtraining aus Katalog":"Cycling workout from library","Ruhetag":"Rest day","Nicht verfügbar":"Unavailable","Urlaub":"Vacation","Andere Aktivitäten":"Other activities","Aktivität":"Activity","Laufen":"Running","Core / Stabilität":"Core / stability","Krafttraining":"Strength training","Schwimmen":"Swimming","Outdoor Rad":"Outdoor cycling","Sonstiges":"Other","Minuten":"Minutes","Belastung":"Effort","Locker":"Easy","Hart":"Hard","Rad-Zeitlimit (min)":"Cycling time limit (min)","Aktivität hinzufügen":"Add activity","Zeitlimit speichern":"Save time limit","Tagesmarkierungen löschen":"Clear day markers","Zeitraum markieren":"Mark date range","Von":"From","Bis":"To","Art":"Type","Wenig Zeit":"Limited time","Markierung entfernen":"Remove marker","Max. Minuten (wenig Zeit)":"Max. minutes (limited time)","Bestehende Workouts bleiben sichtbar und werden als Konflikt markiert.":"Existing workouts remain visible and are marked as conflicts.","Zeitraum übernehmen":"Apply date range","Trainingsplanung":"Training planning","1. Verfügbarkeit im Kalender markieren. 2. Wochenzeit und Ziel festlegen. 3. Vorschau erstellen und übernehmen.":"1. Mark availability in the calendar. 2. Set weekly time and goal. 3. Preview and apply.","Startdatum":"Start date","Plan / Trainingsziel":"Plan / training goal","Grundlagenausdauer · 4 Wochen":"Endurance base · 4 weeks","Ausgewogen · 4 Wochen":"Balanced · 4 weeks","Schwelle / FTP · 6 Wochen":"Threshold / FTP · 6 weeks","VO₂max · 3 Wochen":"VO₂max · 3 weeks","Lange Ausfahrten · 4 Wochen":"Long rides · 4 weeks","Nächste 7 Tage · ausgewogen":"Next 7 days · balanced","Radstunden pro Woche":"Cycling hours per week","Aktueller Radumfang (h/Woche)":"Recent cycling volume (h/week)","Erfahrung":"Experience","Wiedereinstieg / Anfänger":"Returning / beginner","Regelmäßig trainiert":"Regularly trained","Sehr gut trainiert":"Highly trained","Max. intensive Einheiten/Woche":"Max. hard sessions per week","Regelmäßige Verfügbarkeit (Stunden)":"Recurring availability (hours)","0 = blockiert. Individuelle Tagesmarkierungen und geplante Aktivitäten haben Vorrang. Harte Tage mit Abstand; freie Zeit ist ein Maximum, keine Verpflichtung.":"0 = unavailable. Individual day markers and planned activities take priority. Space hard days apart; available time is a maximum, not a requirement.","Verfügbarkeit speichern":"Save availability","Vorschläge berechnen":"Generate suggestions","In Kalender übernehmen":"Apply to calendar","freeride · Hilfe":"freeride · Help","Willkommen bei freeride.":"Welcome to freeride.","Ist das dein erster Besuch? Lerne die wichtigsten Funktionen in einem kurzen Rundgang kennen.":"First visit? Learn the main features in a short tour.","Ja, Rundgang starten":"Yes, start tour","Nein / später":"No / later","Rundgang":"Tour","Zurück":"Back","Weiter":"Next","Beenden":"Finish","Regeneration":"Recovery","Schwelle":"Threshold","Anaerob":"Anaerobic","Je Zeile ein Abschnitt: Sekunden; Start-%FTP; Ende-%FTP; Kadenz min; Kadenz max. Leere Kadenz = frei. Ein-/Ausfahren selbst einplanen. Leistung max. 250 % FTP vor Intensitätsskalierung.":"One interval per line: seconds; start %FTP; end %FTP; cadence min; cadence max. Empty cadence = free. Include your own warm-up and cool-down. Max. 250% FTP before intensity scaling.","Prüfen & Vorschau":"Validate & preview","Als neues Workout speichern":"Save as new workout","Optional":"Optional","Unbekannt":"Unknown","Menü":"Menu","freeride · Kalender":"freeride · Calendar","Trainingsprofil; Cursor oder Schieberegler zur Vorschau verwenden":"Workout profile; use cursor or slider to preview","Zeitpunkt im Trainingsprofil":"Time in workout profile","Bibliothek":"Library","Workout-Katalog":"Workout library","Diagnostik":"Diagnostics","Profilvorschau":"Profile preview","Regeneration & Grundlage":"Recovery & endurance","Tempo & Schwelle":"Tempo & threshold","Hochintensives Training":"High-intensity training","Spezielle Trainingsmethoden":"Special training methods","Zone 2 · Grundlagenausdauer":"Zone 2 · aerobic endurance","Anaerob · Kapazität":"Anaerobic · capacity","Durability · Ermüdungsresistenz":"Durability · fatigue resistance","Weitere Kategorien":"More categories","Keine Messquelle":"No data source","Quelle auswählen …":"Select a source …","Nicht aufzeichnen":"Do not record","Keine Quelle":"No source","HF-Sensor":"HR sensor","Leistungsmesser":"Power meter","Kadenz-/Geschwindigkeitssensor":"Cadence / speed sensor","Keine Kadenzvorgabe":"No cadence target","Demo · keine Steuerung":"Demo · no control","FTMS · bereit":"FTMS · ready","Fortsetzen":"Resume","Bereit":"Ready","Verbunden":"Connected","Fertig":"Done","Test auswählen":"Select test","Erhol.":"Recov.","KW":"Wk","Mo":"Mon","Di":"Tue","Mi":"Wed","Do":"Thu","Fr":"Fri","Sa":"Sat","So":"Sun","Keine Radzeit":"No cycling time","Leistungstest":"Performance test","Schwellenpuls · 30 Minuten":"Threshold heart rate · 30 minutes","FTP · 20 Minuten":"FTP · 20 minutes","Ramp · MAP / FTP-Schätzung":"Ramp · MAP / FTP estimate","Leistungsprofil · 5 Minuten":"Power profile · 5 minutes","Leistungsprofil · 3 Minuten":"Power profile · 3 minutes","Aerobe Effizienz · 60 Minuten":"Aerobic efficiency · 60 minutes","Aerobe Effizienz · 90 Minuten":"Aerobic efficiency · 90 minutes","Stufentest · Herzfrequenz/Leistung":"Step test · heart rate / power","Sprint · 15 Sekunden":"Sprint · 15 seconds","Training zuerst beenden.":"Finish the workout first.","Keine Geräte verbunden":"No devices connected","Bildschirm-Wake-Lock aktiv.":"Screen wake lock active.","Bildschirm-Wake-Lock deaktiviert.":"Screen wake lock disabled.","System-Schlafschutz angefordert (lokaler Dienst).":"System sleep prevention requested (local service).","Browser-Wake-Lock nur im sichtbaren Tab; Startskript für zusätzlichen Schlafschutz verwenden.":"Browser wake lock only in the visible tab; use the launcher for additional system sleep prevention.","Einheiten frei wählen, bei hoher Ermüdung wiederholen.":"Choose sessions freely; repeat a level if highly fatigued.","Gespräch möglich; bei steigender HF oder RPE Leistung reduzieren.":"Conversation should be possible; reduce power if heart rate or RPE rises.","Kurze hohe Belastung, vollständige Erholung beachten.":"Short hard efforts; allow full recovery.","Hart, aber wiederholbar; kein All-out.":"Hard but repeatable; not all-out.","Sehr locker, ohne zusätzlichen Ermüdungsreiz.":"Very easy; avoid adding fatigue.","Kontrollierte, längere submaximale Intervalle.":"Controlled, longer submaximal intervals.","Wechsel knapp unter und über FTP; kontrolliert.":"Controlled alternation just below and above FTP.","Vorermüdung mit kontrolliertem Abschluss.":"Prior fatigue followed by a controlled finish.","Kontrolliert, deutlich unter maximaler Belastung.":"Controlled, well below maximal effort.","Nur erholt; letzte Wiederholung muss kontrollierbar sein.":"Start rested; the final repetition should remain manageable.","Safari & Home-Bildschirm":"Safari & Home Screen","Datenquellen & PowerMatch":"Data sources & PowerMatch","Critical Power und Editor":"Critical Power & editor","Erste Schritte":"Getting started","Kalender & Planung":"Calendar & planning","Katalog & Serien":"Library & series","Training & Geräte":"Training & devices","Geräte & Sicherung":"Devices & backup","Export & Integrationen":"Export & integrations","iPhone / iPad – Home-Bildschirm":"iPhone / iPad – Home Screen","Android – Home-Bildschirm":"Android – Home Screen","Hintergrundbetrieb & Sicherheit":"Background operation & safety","Trainingswissenschaft":"Training science","Stufe":"Level","Stufen":"levels","Ziel":"Target","Ist":"Actual","Geschwindigkeit":"Speed","Leistung":"Power","Trittfrequenz":"Cadence","freie Leistung":"free power","frei":"free","Rest":"remaining","Abschnitt":"Interval","Gesamt":"Total","Testprotokoll":"Test protocol","Planungsdatum":"Planning date","Seite":"Page","erledigt":"completed","pausiert":"paused","beendet":"finished","bereit":"ready","simuliert":"simulated","lokal":"local","Messpunkte":"samples","Aufzeichnung läuft":"recording","Auto-Fortsetzung bereit":"Auto-resume ready","Keine Daten":"No data","Wochenbelastung ab":"Weekly load from","ändern":"change","min verfügbar":"min available","Grundlagenausdauer":"Aerobic endurance","Ermüdungsresistenz":"Fatigue resistance","Kapazität":"Capacity","Stufentest":"Step test","FTP-Schätzung":"FTP estimate","Aerobe Effizienz":"Aerobic efficiency","Leistungsprofil":"Power profile","Sekunden":"seconds","Critical Power":"Critical Power","Sprint-Näherung":"Sprint approximation","Maximale Herzfrequenz":"Maximum heart rate","Ruhepuls":"Resting heart rate","Wiederholen":"Repeat","Bei guter Erholung kann die nächste Stufe passen.":"If well recovered, consider the next level.","Stufe zunächst wiederholen.":"Repeat this level first.","Belastung reduzieren und Erholung priorisieren.":"Reduce load and prioritise recovery.","Eigenes Workout gespeichert.":"Custom workout saved.","Workout ungültig.":"Invalid workout.","Tag ist blockiert. Trotzdem einplanen?":"This day is blocked. Schedule anyway?","Vorhandenes Workout an diesem Tag ersetzen?":"Replace existing workout on this day?","Workout eingeplant:":"Workout scheduled:","Kalender konnte nicht gespeichert werden:":"Could not save calendar:","Laden fehlgeschlagen:":"Loading failed:","Ungültiger freeride-Stand":"Invalid freeride backup","Der geladene Stand ersetzt Kalender, Einstellungen und Trainingshistorie dieses Browserprofils. Sichere deinen bisherigen Stand zuerst. Fortfahren?":"The imported data replaces this browser profile’s calendar, settings and history. Back up your current data first. Continue?","Stand geladen. Strava bleibt mit dem bisherigen lokalen Konto verbunden. Bei Benutzerwechsel Strava trennen bzw. neu verbinden.":"Data loaded. Strava remains connected to the previous local account. Disconnect or reconnect Strava when changing users.","Bekanntes Gerät nicht verfügbar. Erneut auf Verbinden tippen, um das Gerät neu auszuwählen.":"Known device unavailable. Tap Connect again to choose a device.","Nicht gegen hohen Widerstand weiterfahren. Fortsetzen nur manuell.":"Do not pedal against high resistance. Resume manually only.","20 min Einrollen, 5 min hart frei, 10 min locker, 20 min maximal gleichmäßig frei, 10 min Ausrollen. Schätzung: 95 % der 20-min-Leistung.":"20 min warm-up, 5 min hard self-paced, 10 min easy, 20 min maximal steady self-paced, 10 min cool-down. Estimate: 95% of 20-minute power.","15 min einrollen, 30 min maximal gleichmäßig frei, 10 min ausrollen. Die letzten 20 Minuten liefern eine LTHR-Schätzung; keine automatische Änderung der FTP.":"15 min warm-up, 30 min maximal steady self-paced, 10 min cool-down. The final 20 minutes estimate LTHR; FTP is not changed automatically.","10 min einrollen; konfigurierbare Rampe. Bei Ausbelastung Belastung beenden, dann 10 min ausrollen. FTP-Schätzung aus bester vollständiger Minute.":"10 min warm-up; configurable ramp. End the effort at exhaustion, then cool down for 10 min. FTP estimate from the best complete minute.","15 min Einrollen, 5 min maximal gleichmäßig frei, 10 min Ausrollen. Ergebnis: 5-min-Mittelleistung; keine direkte VO₂max-Messung.":"15 min warm-up, 5 min maximal steady self-paced, 10 min cool-down. Result: 5-minute mean power, not a direct VO₂max measurement.","15 min Einrollen, 3 min maximal frei, 10 min Ausrollen. Ergebnis: 3-min-Mittelleistung, keine CP-Bestimmung.":"15 min warm-up, 3 min maximal self-paced, 10 min cool-down. Result: 3-minute mean power, not a CP determination.","10 min einrollen, 45 min konstant bei 60 % FTP, 5 min ausrollen. Vergleich von Leistung/Puls in beiden Hälften, Drift und RPE. Kein Laktattest.":"10 min warm-up, 45 min steady at 60% FTP, 5 min cool-down. Compare power/heart rate in both halves, drift and RPE. Not a lactate test.","10 min einrollen, 75 min konstant bei 60 % FTP, 5 min ausrollen. Auswertung wie beim 60-min-Test.":"10 min warm-up, 75 min steady at 60% FTP, 5 min cool-down. Analysis as in the 60-minute test.","Konfigurierbare 3-Minuten-Stufen. Ohne Laktatmessung keine Laktatschwelle.":"Configurable 3-minute stages. No lactate threshold without lactate measurements.","20 min einrollen, 15 s maximal frei, 10 min ausrollen. Beste 5/10/15 Sekunden.":"20 min warm-up, 15 s maximal self-paced, 10 min cool-down. Best 5/10/15 seconds.","Vor dem Training bei mehreren Quellen pro Messwert auswählen: Watt, Kadenz, Puls und Geschwindigkeit. Nur gemeldete Sensorfunktionen stehen zur Auswahl. Die Quellen bleiben für die Einheit fixiert. Der Trainer bleibt der einzige Widerstandsaktor. PowerMatch ist optional, experimentell und nur mit externer Wattquelle verfügbar. Bei Ausfall der gewählten Leistungs- oder Kadenzquelle erfolgt eine Sicherheitspause; Puls/Geschwindigkeit bleiben bei fehlenden Daten leer. Erneut verbinden und manuell fortsetzen.":"Before training choose a source for each metric: power, cadence, heart rate and speed. Only reported sensor functions are available. Sources stay fixed for the session. The trainer alone controls resistance. PowerMatch is optional, experimental and requires external power. Loss of the selected power or cadence source triggers a safety pause; missing heart rate/speed remain blank. Reconnect and resume manually.","Drei separate maximale CP-Tests (3, 7, 15 min) im Testbereich kombinieren. Eigene Workouts im Katalog erstellen; Intensität und Dauer prüfen. Externe Leistungsanpassung ist experimentell und standardmäßig aus.":"Combine three separate maximal CP tests (3, 7, 15 min) in the test area. Create your own workouts in the library; check intensity and duration. External power matching is experimental and off by default.","Profil öffnen, FTP und optional HF-Zonen, Gewicht, Größe speichern. Die FTP bestimmt Wattziele; Gewicht dient W/kg. Geschlecht beeinflusst nicht pauschal die Leistungsvorgaben.":"Open Profile and save FTP and optionally heart-rate zones, weight and height. FTP determines target power; weight is used for W/kg. Sex does not automatically change power targets.","Datum erneut anklicken: Workout, Ruhetag, Abwesenheit, andere Sportarten oder Zeitlimit. Mit Maus über Tage ziehen oder Zeitraum wählen. KW-Schaltfläche wechselt die Wochenfarbe. Plan erstellen: verfügbare Stunden, bisheriges Training und Ziel angeben, Vorschau prüfen.":"Click the date again: workout, rest, absence, other sports or time limit. Drag across dates or select a date range. The week button changes the week colour. Create plan: specify availability, recent training and goal, then preview.","Nach Kategorie, Dauer, IF, TSS, Kadenz und Leistungswechsel filtern. Serien sind optionale Progressionen, keine verbindliche Wochenfolge.":"Filter by category, duration, IF, TSS, cadence and power variation. Series are optional progressions, not mandatory weekly schedules.","Maximale Tests nur gesund und ausgeruht. Ausbelastung beenden startet aktive Erholung; sofortiger Sicherheitsstopp bleibt möglich. Ergebnisse sind Schätzungen, keine Laborwerte. Profilübernahme freiwillig.":"Perform maximal tests only when healthy and rested. Ending the effort starts active recovery; an immediate safety stop remains possible. Results are estimates, not laboratory values. Applying them to the profile is optional.","Unter ••• → Geräte & Sicherung: „Senden“ gibt Planung, Profil und alle Fahrten als eine Datei weiter, zum Beispiel per AirDrop oder in iCloud Drive. „Empfangen“ führt sie auf dem anderen Gerät zusammen, doppelte Fahrten entstehen dabei nicht. Die letzte Übernahme lässt sich rückgängig machen. Zugangsdaten sind nicht enthalten. Safari und die App auf dem Home-Bildschirm speichern getrennt. Bei mehreren Personen getrennte Browserprofile nutzen.":"Under ••• → Devices & backup: Send shares planning, profile and all rides as one file, for example with AirDrop or iCloud Drive. Receive merges it on the other device without creating duplicate rides. You can undo the last transfer. Credentials are not included. Safari and the Home Screen app keep separate storage. Use separate browser profiles for different people.","FIT ist für Garmin Connect, Wahoo und Strava empfohlen. TCX ist Alternative, CSV für Tabellen, JSON für Rohdaten. Upload-Portale manuell bedienen. Automatische Strava-Integration braucht den lokalen Dienst; GitHub Pages stellt kein Backend bereit.":"FIT is recommended for Garmin Connect, Wahoo and Strava. TCX is an alternative, CSV for spreadsheets, JSON for raw data. Use upload portals manually. Automatic Strava integration requires a local service; GitHub Pages has no backend.","Planung nutzt überwiegend lockere Einheiten, Erholung und begrenzte harte Reize. Regeln sind Heuristiken, kein validiertes Coaching. Literatur: Seiler 2013 (PMID 21812820), Rønnestad 2020 (31977120), Hansen 2017 (28095074), Periodisierung 2023 (36640771).":"Planning uses mainly easy sessions, recovery and limited hard efforts. Rules are heuristics, not validated coaching. References: Seiler 2013 (PMID 21812820), Rønnestad 2020 (31977120), Hansen 2017 (28095074), periodisation 2023 (36640771).","Hinterlege FTP, Pulszonen und optionale Körperdaten. Unbekannte Werte bleiben leer.":"Enter FTP, heart-rate zones and optional body data. Leave unknown values blank.","Klicke zweimal auf einen Tag. Plane Workouts, markiere Ruhetage oder Abwesenheiten und setze deine Wochenverfügbarkeit. Plan erstellen zeigt Vorschläge vor der Übernahme.":"Click a date twice. Schedule workouts, mark rest days or absences and set weekly availability. Create plan shows suggestions before applying.","Filtere die Bibliothek. Mit Cursor oder Finger kannst du ein Workout erkunden und anschließend einplanen.":"Filter the library. Explore workouts with the cursor or your finger, then schedule them.","Wähle systematische Progressionen, ohne dich auf einen festen Wochenrhythmus festzulegen.":"Choose systematic progressions without committing to a fixed weekly rhythm.","Wähle Testprotokoll und speichere geeignete Ergebnisse freiwillig im Profil.":"Choose a test protocol and optionally save suitable results to your profile.","Verbinde Trainer und Sensoren oben. Start, Pause, ERG und Export sind hier. FIT eignet sich für Strava, Wahoo und Garmin.":"Connect the trainer and sensors above. Start, pause, ERG and export are here. FIT is suitable for Strava, Wahoo and Garmin.","Hier findest du deine aufgezeichneten Aktivitäten und Testergebnisse.":"Find your recorded activities and test results here.","Geräte und Sicherung":"Devices and backup","Stand mitnehmen":"Take data with you","Über ••• → Geräte & Sicherung bringst du deinen Stand auf ein anderes Gerät oder sicherst ihn als Datei. Dort findest du auch Hilfe und Installationsanleitung.":"Use ••• → Devices & backup to move your data to another device or save it as a file. Help and installation instructions are in the same menu.","Periodisierung – systematischer Review":"Periodisation – systematic review","Intervallgestaltung – Seiler et al.":"Interval design – Seiler et al.","Mikrointervalle – Rønnestad et al.":"Microintervals – Rønnestad et al.","Kadenz – systematischer Review":"Cadence – systematic review","Workout-Serien":"Workout series","Workout-Editor":"Workout editor","FTP · Watt":"FTP · watts","Client-ID":"Client ID","Sichere Verbindung erforderlich":"Secure connection required","Öffne freeride über die GitHub-Pages-HTTPS-Adresse. Kalender und Katalog bleiben verfügbar.":"Open freeride at its GitHub Pages HTTPS address. Calendar and library remain available.","Diese Home-Bildschirm-Web-App hat keinen Bluetooth-Zugriff. Sichere ggf. zuerst deinen Stand (JSON). Öffne den kopierten Link in Safari, lade dort deinen Stand und füge die Verknüpfung neu hinzu: „Als Web-App öffnen“ ausschalten (iOS/iPadOS 26+). Entferne die alte Verknüpfung erst nach erfolgreicher Datenübernahme.":"This Home Screen web app has no Bluetooth access. Back up your data (JSON) first if needed. Open the copied link in Safari, load your backup there, and add the shortcut again with Open as Web App disabled (iOS/iPadOS 26+). Remove the old shortcut only after transferring your data successfully.","Home-Bildschirm-Verknüpfung korrigieren":"Correct Home Screen shortcut","Die Schnittstelle ist vorhanden, aber die Prüfung dauert. Geräteverbindung versuchen oder erneut prüfen.":"The interface is present, but checking is taking time. Try connecting a device or check again.","Bluetooth-Schnittstelle verfügbar. Geräte per Klick verbinden.":"Bluetooth interface available. Click to connect devices.","Starte Start.command für die Strava-Verbindung.":"Run Start.command for the Strava connection.","Strava lokal autorisiert · Upload bereit (Token wird bei Bedarf erneuert).":"Strava authorised locally · upload ready (token refreshed as needed).","API-Daten gespeichert · Strava verbinden.":"API credentials saved · connect Strava.","Strava noch nicht eingerichtet.":"Strava not set up yet.","Bitte erst Training beenden.":"Finish the workout first.","Training lokal gespeichert.":"Workout saved locally.","Einheit bereits in Historie gesichert.":"Workout already saved in history.","Noch keine echten Einheiten in der Historie.":"No real workouts in history yet.","FIT speichern":"Save FIT","Strava erfolgreich · Wahoo nicht geprüft":"Strava succeeded · Wahoo not verified","Strava verarbeitet":"Strava processing","Noch nicht synchronisiert":"Not synchronised yet","Uploadstatus prüfen":"Check upload status","Bei Strava öffnen":"Open in Strava","An Strava senden":"Send to Strava","Upload zurücksetzen":"Reset upload","Wattmesser":"Power meter","getrennt":"disconnected","Keine aktuellen Messdaten":"No recent sensor data","fixiert":"locked","automatisch":"automatic","ausgewählt":"selected","Auswahl erforderlich":"Selection required","Optional / keine Daten":"Optional / no data","Externe Wattmessung getrennt.":"External power meter disconnected.","Externe Leistungsmessung: Datenlücke erkannt.":"External power meter: data gap detected.","Browser/Computer war unterbrochen. ERG pausiert.":"Browser/computer execution was interrupted. ERG paused.","PowerMatch: Messdaten fehlen.":"PowerMatch: sensor data missing.","Keine aktuellen Leistungsdaten der gewählten Quelle.":"No recent power readings from the selected source.","Keine aktuellen Kadenzdaten der gewählten Quelle.":"No recent cadence readings from the selected source.","Verspätete Bluetooth-Daten der Steuerung oder gewählten Quelle. Training pausiert.":"Delayed Bluetooth data from the controller or selected source. Workout paused.","Messpakete oder Ausführung unterbrochen.":"Sensor packets or execution interrupted.","Ausführungslücke erkannt.":"Execution gap detected.","Seite verlassen. Training pausiert.":"Page left. Workout paused.","Seite nach Unterbrechung wiederhergestellt.":"Page restored after interruption.","Browser hat die Ausführung angehalten.":"Browser suspended execution.","Kadenz-/Geschwindigkeitssensor getrennt.":"Cadence/speed sensor disconnected.","Freie Leistung":"Self-paced power","Steuerkanal nicht verfügbar":"Control channel unavailable","Keine FTMS-Bestätigung":"No FTMS acknowledgement","Trainer meldet keine Target-Power-Unterstützung":"Trainer does not report target power support","FTMS-Steuerung bestätigt. Training starten, sobald du locker pedalierst.":"FTMS control confirmed. Start the workout once you are pedalling easily.","Pulsmessung: Datenlücke erkannt. Fehlende Werte werden nicht ergänzt.":"Heart rate: data gap detected. Missing values are not filled in.","Keine Trainersteuerung verbunden":"No trainer controller connected","Demo aktiv – keine echten Daten und keine Trainersteuerung.":"Demo active – no real data or trainer control.","Trainer unterstützt keine FTMS-Simulation. Freie Testabschnitte nicht sicher steuerbar.":"Trainer does not support FTMS simulation. Self-paced test intervals cannot be controlled safely.","Unterbrechung während des Starts":"Interruption during start","Demo läuft.":"Demo running.","Pausiert. Zum Fortsetzen „Weiterfahren“ wählen.":"Paused. Select Resume to continue.","Training beendet. Messdaten exportieren.":"Workout finished. Export your recorded data.","FTP über Schnellfeld aktualisiert.":"FTP updated using the quick entry field.","Simulierte Daten exportieren? Nicht als echtes Training hochladen.":"Export simulated data? Do not upload as a real workout.","Letzte lokale Aufzeichnung wiederhergestellt. Vor neuem Training bei Bedarf exportieren.":"Last local recording recovered. Export if needed before starting a new workout.","Keine Aufzeichnung vorhanden.":"No recording available.","Freie Leistung nicht unterstützt.":"Self-paced power not supported.","Test unvollständig oder zu wenige gültige Messdaten.":"Test incomplete or insufficient valid data.","Zu wenige gültige HF-/Leistungsdaten für Drift.":"Insufficient valid heart rate/power data for drift.","Sicherungsdatei erstellt. Enthält persönliche Trainingsdaten, keine Zugangsdaten.":"Backup created. Contains personal training data, not credentials.","Bitte passende Referenzwerte eingeben.":"Enter suitable reference values.","Während eines Trainings ist das Profil schreibgeschützt.":"Profile is read-only during a workout.","FTP muss zwischen 30 und 800 W liegen.":"FTP must be between 30 and 800 W.","Bitte die Reihenfolge Ruhepuls < Schwellenpuls ≤ HFmax prüfen.":"Check that resting HR < threshold HR ≤ max HR.","Manuelle Zonen: erste Untergrenze 0, weitere ganzzahlig und strikt aufsteigend; jede Zone braucht einen Namen.":"Custom zones: first lower bound 0, subsequent bounds strictly increasing integers; every zone needs a name.","Profil gespeichert. Automatische Zonen aktualisiert; manuelle Grenzen unverändert.":"Profile saved. Automatic zones updated; custom boundaries unchanged.","Testprotokoll · feste Intensität":"Test protocol · fixed intensity","1 Prozentpunkt je Klick · 25–200 % · bis 2.200 W Sollleistung, begrenzt durch Trainer und Sicherheitsgrenze.":"1 percentage point per click · 25–200% · up to 2,200 W target, subject to trainer and safety limits.","Keine aktuellen Messwerte":"No recent readings","Über Sollzone":"Above target zone","HF-Modell im Profil mit Referenzwerten oder manuellen Zonen konfigurieren.":"Configure the HR model in Profile using reference values or custom zones.","Für HF-Soll zusätzlich HFmax oder LTHR hinterlegen.":"Enter max HR or LTHR for HR targets.","Orientierung für stabile Belastung · kein ERG-Steuersignal.":"Guidance for steady efforts · not an ERG control signal.","Entwurf zurückgesetzt.":"Draft reset.","Testwerte im Entwurf. Modell prüfen und mit Profil speichern bestätigen.":"Test values added to draft. Check the model and confirm with Save profile.","Verfügbar":"Available","Bitte einen gültigen Zeitraum bis 367 Tage wählen.":"Select a valid date range of up to 367 days.","Regelbasiert: Umfang aus bisherigem Training, moderate Steigerung, Entlastung, überwiegend lockere Arbeit; keine validierte individuelle Trainingsprognose. Nicht genutzte Zeit bleibt frei.":"Rule-based: volume based on recent training, moderate progression, recovery and mainly easy work; not a validated individual prediction. Unused time remains free.","Trainingsvorschläge übernommen. Bestehende Einträge bleiben unverändert.":"Training suggestions applied. Existing entries are unchanged.","Startleistung liegt über dem Trainerlimit.":"Starting power exceeds trainer limit.","Entlastung nicht bestätigt. Bitte nicht weiter gegen Widerstand treten.":"Load reduction not confirmed. Do not continue pedalling against resistance.","Test beendet. Fortsetzen startet das Ausrollen.":"Test finished. Resume starts the cool-down.","Keine vollständige Stufe.":"No complete stage.","Keine bestätigte Ausbelastung; keine FTP-Schätzung.":"Exhaustion not confirmed; no FTP estimate.","CP-Test ungültig: vollständige, zusammenhängende Belastung erforderlich.":"Invalid CP test: a complete continuous effort is required.","Vorzeitig beendet; keine gültige Standard-Testschätzung.":"Ended early; no valid standard test estimate.","Freies Training":"Free ride","Freie Leistung über Gänge und simulierten flachen Widerstand.":"Self-paced power using gears and simulated flat resistance.","In Chrome die Seite öffnen → ⋮ → App installieren. Bluetooth ist in Chrome eingebaut, ein Zusatz ist nicht nötig. Beim ersten Verbinden fragt Android nach Geräten in der Nähe.":"Open the page in Chrome → ⋮ → Install app. Bluetooth is built into Chrome, nothing else is needed. Android asks for nearby devices the first time you connect.","Planung, Verlauf und Demo funktionieren in Safari. Bluetooth-Geräte lässt Safari nicht zu. Zum Fahren mit Trainer und Sensoren FreeRide im kostenlosen Browser Bluefy öffnen; die Schritte stehen unter „Fahren“. Bluefy am besten nur für FreeRide verwenden.":"Planning, history and demo work in Safari. Safari does not allow Bluetooth devices. To ride with a trainer and sensors, open FreeRide in the free Bluefy browser; the steps are under Ride. Best use Bluefy for FreeRide only.","Auch vom Home-Bildschirm aus lässt iOS keine Bluetooth-Verbindung zu. Zum Fahren Bluefy öffnen und FreeRide dort als Lesezeichen sichern. Jeder Browser speichert getrennt: vor dem Wechsel unter „Geräte & Sicherung“ senden und in Bluefy empfangen.":"iOS does not allow Bluetooth from the Home Screen either. Open Bluefy to ride and bookmark FreeRide there. Each browser stores data separately: before switching, send your data under Devices & backup and receive it in Bluefy.","Beim Fahren FreeRide sichtbar lassen. Auf iPhone und iPad entlastet FreeRide den Trainer sofort und pausiert, wenn du die Seite verlässt oder den Bildschirm sperrst, auf Android nach 30 Sekunden. Nach einem Abriss verbindet sich FreeRide selbst neu, weiter geht es nur mit deinem Tippen. Reißt die Verbindung ganz ab, kann der Trainer die letzte Last halten: aufhören zu treten und ihn notfalls ausschalten.":"Keep FreeRide visible while riding. On iPhone and iPad, FreeRide releases the trainer and pauses at once when you leave the page or lock the screen, on Android after 30 seconds. After a dropout it reconnects by itself, but only continues when you tap. If the connection is lost completely, the trainer may hold the last load: stop pedalling and switch it off if necessary.","FreeRide nicht mehr sichtbar. Training pausiert.":"FreeRide is no longer visible. Workout paused."};
+var FR_TRANSLATIONS={"Grundlage":"Endurance","Subschwelle":"Sub-threshold","Sehr locker":"Very easy","Sehr hart":"Very hard","ERG aktiv · Ziel wird automatisch gesetzt.":"ERG active · targets are set automatically.","Eigene Workouts":"Custom workouts","Leistungsmessung":"Power data coverage","Analyse":"Analysis","Bestwerte":"Best efforts","Fahrten":"Rides","Planen":"Plan","Fahren":"Ride","Hauptnavigation":"Main navigation","Kalender":"Calendar","Katalog":"Library","Serien":"Series","Leistungstests":"Performance tests","Training":"Training","Verlauf":"History","Nicht verbunden":"Not connected","Profil":"Profile","Hilfe & Anleitung":"Help & instructions","Rundgang starten":"Start tour","App installieren":"Install app","Integrationen":"Integrations","Trainingswissenschaft & Sicherheit":"Training science & safety","Kalender und Einstellungen werden lokal gespeichert.":"Calendar and settings are stored locally.","Zu freeride zurückkehren, gegebenenfalls Seite neu laden und Geräte verbinden. Bluetooth-Systemfreigabe bestätigen.":"Return to freeride, reload if needed, and connect your devices. Approve the system Bluetooth permission.","Einrichtungsanleitung ↗":"Setup instructions ↗","Verbindung erneut prüfen":"Check connection again","Später":"Later","Chrome herunterladen ↗":"Download Chrome ↗","Edge herunterladen ↗":"Download Edge ↗","Trainingsgeräte über einen kompatiblen Bluetooth-Browser verbinden. Andere steuernde Trainingsapps schließen.":"Connect your training devices with a compatible Bluetooth browser. Close other apps controlling the trainer.","Für lange Einheiten Bildschirm wach halten. Hintergrundbetrieb ist nicht garantiert.":"Keep the screen awake for long sessions. Background operation is not guaranteed.","Trainingsgeräte":"Training devices","Smarttrainer":"Smart trainer","Verbinden":"Connect","Herzfrequenz":"Heart rate","Wattmessung / Pedale":"Power meter / pedals","Kadenz / Geschwindigkeit":"Cadence / speed","Bekanntes Gerät beim Verbinden bevorzugen":"Prefer previously known devices","Bluetooth prüfen":"Check Bluetooth","Radumfang (mm)":"Wheel circumference (mm)","Demo starten / beenden":"Start / stop demo","Alle trennen":"Disconnect all","Messdaten":"Sensor readings","Datenquellen":"Data sources","Bei mehreren Sensoren die Quelle je Messwert festlegen. Diese bleibt während der Einheit unverändert. Smarttrainer steuert weiterhin den Widerstand.":"Choose one source for each metric if multiple sensors are connected. Sources remain fixed for the session. The smart trainer still controls resistance.","Leistung (W)":"Power (W)","Trittfrequenz (rpm)":"Cadence (rpm)","Herzfrequenz (bpm)":"Heart rate (bpm)","Geschwindigkeit (km/h)":"Speed (km/h)","Keine Geräte verbunden.":"No devices connected.","Bluetooth FTMS für Trainersteuerung, Bluetooth LE für Sensoren. Falls der Trainer keinen gültigen Leistungsbereich meldet, gilt vorsorglich 350 W bis zur Hardwareprüfung. ANT+ FE-C und WLAN-Trainersteuerung sind in dieser Version noch nicht verfügbar. Externe Wattmessung kann als Aufzeichnungsquelle ausgewählt werden. PowerMatch ist separat und experimentell; ohne PowerMatch regelt der Trainer selbst. Kein automatischer Wiederanlauf nach Verbindungsverlust.":"Bluetooth FTMS controls the trainer; Bluetooth LE connects sensors. If no valid power range is reported, a precautionary 350 W limit applies until hardware verification. ANT+ FE-C and Wi-Fi control are not yet available. An external power meter can be selected as the recording source. PowerMatch is separate and experimental; otherwise the trainer regulates itself. No automatic restart after connection loss.","Persönliche Trainingssteuerung":"Personal training settings","Schließen":"Close","Leistungs- und Herzfrequenzzonen werden unabhängig eingestellt. Nur gespeicherte Werte steuern deine Trainings. Unbekannte Herzfrequenzwerte leer lassen.":"Power and heart-rate zones are configured independently. Only saved values control workouts. Leave unknown heart-rate values blank.","Vorschlag aus Leistungstest":"Suggested test result","Schwellenpuls":"Threshold heart rate","In Entwurf übernehmen":"Apply to draft","Verwerfen":"Discard","Gewicht · kg":"Weight · kg","Größe · cm":"Height · cm","Geschlecht":"Sex","Keine Angabe":"Not specified","Weiblich":"Female","Männlich":"Male","Divers / andere Angabe":"Other / diverse","Maximale Herzfrequenz · bpm":"Maximum heart rate · bpm","Schwellenpuls (LTHR) · bpm":"Threshold heart rate (LTHR) · bpm","Ruhepuls · bpm":"Resting heart rate · bpm","Leistungsmodell":"Power zone model","Coggan · 6 Wattzonen":"Coggan · 6 power zones","7 Wattzonen · Sprint-Näherung":"7 power zones · sprint approximation","Individuelle Wattzonen (z. B. 3-Zonen-Modell)":"Custom power zones (e.g. 3-zone model)","Herzfrequenzmodell":"Heart-rate zone model","5 Zonen · % HFmax":"5 zones · % HRmax","Friel Rad · 7 Zonen / LTHR":"Friel cycling · 7 zones / LTHR","5 Zonen · Herzfrequenzreserve":"5 zones · heart-rate reserve","Individuelle Pulszonen":"Custom heart-rate zones","Leistungszonen":"Power zones","Herzfrequenzzonen":"Heart rate zones","Bei manuellen Modellen definierst du die untere Grenze jeder Zone; die obere ergibt sich aus der nächsten Zone. Die letzte Zone ist offen. Individuelle Grenzen werden durch neue Testwerte nicht automatisch überschrieben.":"For custom models, specify the lower boundary of each zone. Its upper boundary is the start of the next zone; the last zone is open-ended. New test values do not automatically replace custom boundaries.","Profil speichern":"Save profile","Änderungen verwerfen":"Discard changes","Leistungstest auswählen":"Choose performance test","Grundlagen:":"References:","HFmax-Zonen":"HRmax zones",". Die siebte Wattzone ist eine praktische Anzeigegrenze, keine physiologisch gemessene Sprintschwelle. Bei HFmax/HF-Reserve wird auch der Bereich unter 50 % als Z1 angezeigt; dies ist eine Anzeigevereinfachung. HF-Zielbereiche orientieren sich bei bekanntem LTHR am Friel-Radmodell, sonst an groben HFmax-Bereichen. Keine starre Umrechnung von Watt in Puls; Wärme, Ermüdung und zeitliche Verzögerung beachten.":". The seventh power zone is a display convention, not a measured sprint threshold. For HRmax/HR reserve, values below 50% are also displayed as Z1. Heart-rate targets use the Friel cycling model if LTHR is known, otherwise approximate HRmax ranges. Power cannot be converted directly to heart rate; consider heat, fatigue and response lag.","Planung":"Planning","Trainingskalender":"Training calendar","Critical Power & W′ berechnen":"Calculate Critical Power & W′","3 Minuten":"3 minutes","7 Minuten":"7 minutes","15 Minuten":"15 minutes","Alle drei Belastungen waren maximal und vergleichbar.":"All three efforts were maximal and comparable.","CP berechnen":"Calculate CP","Ergebnis speichern":"Save result","Tests werden nur auf Wunsch gestartet. Maximale Tests nur ausgeruht, gesund und mit Kühlung durchführen. Bei Schwindel, Brustschmerz oder ungewöhnlicher Atemnot abbrechen.":"Tests start only on request. Perform maximal tests rested, healthy and with cooling. Stop for dizziness, chest pain or unusual shortness of breath.","Ramp / Stufentest konfigurieren":"Configure ramp / step test","Startleistung (W)":"Starting power (W)","Steigerung je Stufe (W)":"Increase per step (W)","Persönliche Testgrenze (W)":"Personal test limit (W)","Testprofil aktualisieren":"Update test profile","Ramp: 60 s / Stufe; Stufentest: 180 s / Stufe. Grenze ist kein Ziel. Freie Kadenz, möglichst konstant.":"Ramp: 60 s per step; step test: 180 s per step. The limit is not a target. Self-selected, preferably steady cadence.","KW:":"Week:","Niedrig":"Low","· Mittel ·":"· Medium ·","Hoch":"High","Entlastung":"Recovery","· Stunden je Woche":"· hours per week","Wähle ein Datum erneut, um Tagesaktionen zu öffnen. Unter „Zeitraum“ kannst du mehrere Tage ändern. Mit der Kalenderwoche links änderst du die Wochenbelastung.":"Select a date again to open its actions. Use ‘Date range’ to edit several days. Select the week on the left to change its load.","Datum":"Date","Workout suchen":"Find workout","Eintrag entfernen":"Remove entry","Tag bearbeiten":"Edit day","Zeitraum":"Date range","Plan erstellen":"Create plan","+ Eigenes Workout":"+ Custom workout","Auswahl als Vorlage kopieren":"Copy selection as a template","Leistungswechsel":"Power variation","Alle":"All","gering":"low","mittel":"medium","hoch":"high","Kadenz":"Cadence","Strukturiert":"Structured","Frei":"Free","Methode":"Method","Suche":"Search","Kategorie":"Category","Weitere Filter · Dauer, TSS, IF & Sortierung":"More filters · Duration, TSS, IF & sorting","Dauer min":"Duration min","bis":"to","TSS min":"TSS min","IF min":"IF min","Sortierung":"Sort by","Dauer ↑":"Duration ↑","Dauer ↓":"Duration ↓","Zurücksetzen":"Reset","‹ Zurück":"‹ Previous","Weiter ›":"Next ›","IF/TSS sind Soll-Schätzungen bei 100 % Intensität; tatsächliche Belastung hängt von FTP und Aufzeichnung ab. Kein automatischer FTP-Test. Eigenständig erzeugte Varianten, keine Kopien kommerzieller Kataloge.":"IF/TSS are estimates at 100% intensity; actual load depends on FTP and the recording. No automatic FTP test. Independently generated variants, not copies of commercial libraries.","Steigere erst, wenn die vorherige Stufe kontrolliert gelang. Keine Pflicht, alle Stufen nacheinander zu absolvieren.":"Progress only once the previous level is manageable. Completing every level in order is not required.","Live-Training":"Live workout","Kompaktansicht":"Compact view","Safari: Seitenmenü → Symbolleiste ausblenden, falls verfügbar. Zum Einblenden unten auf den Bildschirm tippen. Bildschirm nicht sperren.":"Safari: page menu → hide toolbar, if available. Tap the bottom of the screen to show it again. Do not lock the screen.","Aufzeichnung wiederherstellen":"Recover recording","Ziel · Watt":"Target · watts","Ist · Watt":"Actual · watts","Herzfrequenz · bpm":"Heart rate · bpm","Trittfrequenz · rpm":"Cadence · rpm","Trainingszeit":"Workout time","Intervall verbleibend":"Interval remaining","Leistungszone":"Power zone","Soll · aktueller Abschnitt":"Target · current interval","Ist · aktuell":"Actual · current","Herzfrequenzzone":"Heart-rate zone","Soll · Orientierung":"Target · guidance","Trainingsintensität":"Workout intensity","Wirkt sofort auf die Sollleistung.":"Immediately changes target power.","Training starten":"Start workout","Pause":"Pause","Testbelastung beenden / ausrollen":"End test effort / cool down","Beenden / ERG stoppen":"Finish / stop ERG","Exportieren ▾":"Export ▾","FIT · empfohlen für Wahoo, Strava, Garmin":"FIT · recommended for Wahoo, Strava, Garmin","TCX · Alternative für Garmin, Wahoo, Strava":"TCX · alternative for Garmin, Wahoo, Strava","CSV · empfohlen für Excel / Numbers":"CSV · recommended for Excel / Numbers","JSON · Rohdaten & Auswertung":"JSON · raw data & analysis","Free Ride · frei fahren":"Free Ride · ride freely","Abschnitt überspringen":"Skip interval","Keine Aufzeichnung.":"No recording.","Belastung nach Training":"Post-workout effort","Auswählen":"Select","Leicht":"Easy","Moderat":"Moderate","Anstrengend":"Hard","Sehr anstrengend":"Very hard","Nicht vollständig absolviert":"Not completed","Feedback speichern":"Save feedback","Testergebnis ins Profil übernehmen":"Apply test result to profile","Upload ▾ · Strava, Wahoo & Garmin":"Upload ▾ · Strava, Wahoo & Garmin","FIT exportieren (empfohlen) oder TCX exportieren und Upload-Seite öffnen. Dort die heruntergeladene Datei auswählen. Für beide Plattformen genügt dieselbe Datei.":"Export FIT (recommended) or TCX, open the upload page and select the downloaded file. The same file can be used on multiple platforms.","Strava · Upload öffnen ↗":"Strava · open upload ↗","Wahoo · Upload öffnen ↗":"Wahoo · open upload ↗","Wahoo: Upload historical data → Bulk upload files. Automatischer Strava-Upload optional unten einrichten. Keine Demo-Daten hochladen.":"Wahoo: Upload historical data → Bulk upload files. Optional automatic Strava upload can be configured below. Do not upload demo data.","Ausgewählt":"Selected","Workout-Übersicht":"Workout overview","Profil erkunden":"Explore profile","Live / zurück":"Live / back","Mit Cursor oder Finger über das Profil fahren. Die Vorschau verändert die ERG-Steuerung nicht.":"Move the cursor or your finger across the profile. Preview does not change ERG control.","Ausgewähltes Workout einplanen":"Schedule selected workout","Zum Training →":"Go to workout →","Trainingseinstellungen · FTP, Intensität, Kadenz & Auto-Pause":"Workout settings · FTP, intensity, cadence & auto-pause","FTP (bitte persönlich einstellen)":"FTP (set your own)","Max. Sollleistung":"Max. target power","Intensität":"Intensity","Kadenzvorgabe":"Cadence guidance","Auto-Pause bei 0 W":"Auto-pause at 0 W","Bildschirm wach halten":"Keep screen awake","Externe Leistungsanpassung (PowerMatch, experimentell)":"External power matching (PowerMatch, experimental)","Nur bei Smarttrainer und externem Leistungsmesser. Erst bei geringer Leistung testen; nicht während Leistungstests.":"Requires a smart trainer and external power meter. Test at low power first; not during performance tests.","Alle Trainingsabschnitte anzeigen":"Show all workout intervals","Technische Hinweise & Sicherheit":"Technical notes & safety","Mac nicht zuklappen oder schlafen lassen. Das Training wird zusätzlich durch Trainer-Messpakete getaktet, damit es auch beim Minimieren weiterlaufen kann. Chrome kann Tabs dennoch einfrieren; Hintergrundbetrieb zuerst bei niedriger Belastung testen. Bei einer erkannten Unterbrechung stoppt das Programm die Steuerung soweit die Verbindung noch besteht. Bei einem Verbindungsverlust kann der Trainer den letzten Sollwert behalten: aufhören zu treten und bei Bedarf den Trainer ausschalten. Wahoo-App ggf. parallel nur im passiven Modus verwenden. Demo-Daten sind simuliert. FIT/CSV/TCX lokal; optionaler Strava-Upload über lokalen Dienst. Keine medizinische Überwachung.":"Do not close the Mac lid or let it sleep. Trainer notifications also drive timing, allowing operation while minimised when the browser remains active. Chrome may still freeze tabs; test background operation at low load first. On detected interruption, control stops if the connection still permits it. On connection loss the trainer may retain its last setpoint: stop pedalling and switch off the trainer if necessary. Use the Wahoo app in passive mode only if running alongside. Demo data are simulated. FIT/CSV/TCX are local; optional Strava upload uses a local service. No medical monitoring.","Verbindungen":"Integrations","Lokaler Dienst wird geprüft …":"Checking local service …","Strava API einrichten":"Set up Strava API","Auf":"Visit","eine eigene Anwendung anlegen. Authorization Callback Domain:":"and create your own application. Authorization Callback Domain:",". Client-ID und Client Secret nur hier lokal eingeben.":". Enter client ID and client secret locally here only.","API-Daten speichern":"Save API credentials","Geheimnis bleibt lokal im Python-Dienst. Nicht per Chat versenden.":"The secret stays in the local Python service. Do not send it via chat.","Strava verbinden":"Connect Strava","Lokal trennen":"Disconnect locally","Echte Trainings nach dem Beenden automatisch an Strava senden":"Automatically send real workouts to Strava after finishing","Trainingsverlauf":"Workout history","Leistungsbestwerte & Trainingsbelastung":"Power records & training load","Nur gemessene, lückenlose Abschnitte. TSS und IF sind Schätzungen auf Basis der zum Training gespeicherten FTP.":"Measured, continuous intervals only. TSS and IF are estimates based on the FTP stored with each workout.","Letzte Aufzeichnung sichern":"Save last recording","Historie als JSON sichern":"Export history as JSON","Historie importieren":"Import history","Kalender: ✓ vollständig (mindestens 95 % der Solldauer), ◐ begonnen/verkürzt. Demodaten werden getrennt geführt. Wahoo erhält die Aktivität über deine Strava-Verbindung; der Empfang bei Wahoo kann hier nicht geprüft werden.":"Calendar: ✓ completed (at least 95% of planned duration), ◐ started/shortened. Demo data are separate. Wahoo receives the activity via your Strava connection; receipt cannot be verified here.","Ausgewähltes Workout":"Selected workout","Einplanen":"Schedule","Training →":"Workout →","Radtraining aus Katalog":"Cycling workout from library","Ruhetag":"Rest day","Nicht verfügbar":"Unavailable","Urlaub":"Vacation","Andere Aktivitäten":"Other activities","Aktivität":"Activity","Laufen":"Running","Core / Stabilität":"Core / stability","Krafttraining":"Strength training","Schwimmen":"Swimming","Outdoor Rad":"Outdoor cycling","Sonstiges":"Other","Minuten":"Minutes","Belastung":"Effort","Locker":"Easy","Hart":"Hard","Rad-Zeitlimit (min)":"Cycling time limit (min)","Aktivität hinzufügen":"Add activity","Zeitlimit speichern":"Save time limit","Tagesmarkierungen löschen":"Clear day markers","Zeitraum markieren":"Mark date range","Von":"From","Bis":"To","Art":"Type","Wenig Zeit":"Limited time","Markierung entfernen":"Remove marker","Max. Minuten (wenig Zeit)":"Max. minutes (limited time)","Bestehende Workouts bleiben sichtbar und werden als Konflikt markiert.":"Existing workouts remain visible and are marked as conflicts.","Zeitraum übernehmen":"Apply date range","Trainingsplanung":"Training planning","1. Verfügbarkeit im Kalender markieren. 2. Wochenzeit und Ziel festlegen. 3. Vorschau erstellen und übernehmen.":"1. Mark availability in the calendar. 2. Set weekly time and goal. 3. Preview and apply.","Startdatum":"Start date","Plan / Trainingsziel":"Plan / training goal","Grundlagenausdauer · 4 Wochen":"Endurance base · 4 weeks","Ausgewogen · 4 Wochen":"Balanced · 4 weeks","Schwelle / FTP · 6 Wochen":"Threshold / FTP · 6 weeks","VO₂max · 3 Wochen":"VO₂max · 3 weeks","Lange Ausfahrten · 4 Wochen":"Long rides · 4 weeks","Nächste 7 Tage · ausgewogen":"Next 7 days · balanced","Radstunden pro Woche":"Cycling hours per week","Aktueller Radumfang (h/Woche)":"Recent cycling volume (h/week)","Erfahrung":"Experience","Wiedereinstieg / Anfänger":"Returning / beginner","Regelmäßig trainiert":"Regularly trained","Sehr gut trainiert":"Highly trained","Max. intensive Einheiten/Woche":"Max. hard sessions per week","Regelmäßige Verfügbarkeit (Stunden)":"Recurring availability (hours)","0 = blockiert. Individuelle Tagesmarkierungen und geplante Aktivitäten haben Vorrang. Harte Tage mit Abstand; freie Zeit ist ein Maximum, keine Verpflichtung.":"0 = unavailable. Individual day markers and planned activities take priority. Space hard days apart; available time is a maximum, not a requirement.","Verfügbarkeit speichern":"Save availability","Vorschläge berechnen":"Generate suggestions","In Kalender übernehmen":"Apply to calendar","freeride · Hilfe":"freeride · Help","Willkommen bei freeride.":"Welcome to freeride.","Ist das dein erster Besuch? Lerne die wichtigsten Funktionen in einem kurzen Rundgang kennen.":"First visit? Learn the main features in a short tour.","Ja, Rundgang starten":"Yes, start tour","Nein / später":"No / later","Rundgang":"Tour","Zurück":"Back","Weiter":"Next","Beenden":"Finish","Regeneration":"Recovery","Schwelle":"Threshold","Anaerob":"Anaerobic","Je Zeile ein Abschnitt: Sekunden; Start-%FTP; Ende-%FTP; Kadenz min; Kadenz max. Leere Kadenz = frei. Ein-/Ausfahren selbst einplanen. Leistung max. 250 % FTP vor Intensitätsskalierung.":"One interval per line: seconds; start %FTP; end %FTP; cadence min; cadence max. Empty cadence = free. Include your own warm-up and cool-down. Max. 250% FTP before intensity scaling.","Prüfen & Vorschau":"Validate & preview","Als neues Workout speichern":"Save as new workout","Optional":"Optional","Unbekannt":"Unknown","Menü":"Menu","freeride · Kalender":"freeride · Calendar","Trainingsprofil; Cursor oder Schieberegler zur Vorschau verwenden":"Workout profile; use cursor or slider to preview","Zeitpunkt im Trainingsprofil":"Time in workout profile","Bibliothek":"Library","Workout-Katalog":"Workout library","Diagnostik":"Diagnostics","Profilvorschau":"Profile preview","Regeneration & Grundlage":"Recovery & endurance","Tempo & Schwelle":"Tempo & threshold","Hochintensives Training":"High-intensity training","Spezielle Trainingsmethoden":"Special training methods","Zone 2 · Grundlagenausdauer":"Zone 2 · aerobic endurance","Anaerob · Kapazität":"Anaerobic · capacity","Durability · Ermüdungsresistenz":"Durability · fatigue resistance","Weitere Kategorien":"More categories","Keine Messquelle":"No data source","Quelle auswählen …":"Select a source …","Nicht aufzeichnen":"Do not record","Keine Quelle":"No source","HF-Sensor":"HR sensor","Leistungsmesser":"Power meter","Kadenz-/Geschwindigkeitssensor":"Cadence / speed sensor","Keine Kadenzvorgabe":"No cadence target","Demo · keine Steuerung":"Demo · no control","FTMS · bereit":"FTMS · ready","Fortsetzen":"Resume","Bereit":"Ready","Verbunden":"Connected","Fertig":"Done","Test auswählen":"Select test","Erhol.":"Recov.","KW":"Wk","Mo":"Mon","Di":"Tue","Mi":"Wed","Do":"Thu","Fr":"Fri","Sa":"Sat","So":"Sun","Keine Radzeit":"No cycling time","Leistungstest":"Performance test","Schwellenpuls · 30 Minuten":"Threshold heart rate · 30 minutes","FTP · 20 Minuten":"FTP · 20 minutes","Ramp · MAP / FTP-Schätzung":"Ramp · MAP / FTP estimate","Leistungsprofil · 5 Minuten":"Power profile · 5 minutes","Leistungsprofil · 3 Minuten":"Power profile · 3 minutes","Aerobe Effizienz · 60 Minuten":"Aerobic efficiency · 60 minutes","Aerobe Effizienz · 90 Minuten":"Aerobic efficiency · 90 minutes","Stufentest · Herzfrequenz/Leistung":"Step test · heart rate / power","Sprint · 15 Sekunden":"Sprint · 15 seconds","Training zuerst beenden.":"Finish the workout first.","Keine Geräte verbunden":"No devices connected","Bildschirm-Wake-Lock aktiv.":"Screen wake lock active.","Bildschirm-Wake-Lock deaktiviert.":"Screen wake lock disabled.","System-Schlafschutz angefordert (lokaler Dienst).":"System sleep prevention requested (local service).","Browser-Wake-Lock nur im sichtbaren Tab; Startskript für zusätzlichen Schlafschutz verwenden.":"Browser wake lock only in the visible tab; use the launcher for additional system sleep prevention.","Einheiten frei wählen, bei hoher Ermüdung wiederholen.":"Choose sessions freely; repeat a level if highly fatigued.","Gespräch möglich; bei steigender HF oder RPE Leistung reduzieren.":"Conversation should be possible; reduce power if heart rate or RPE rises.","Kurze hohe Belastung, vollständige Erholung beachten.":"Short hard efforts; allow full recovery.","Hart, aber wiederholbar; kein All-out.":"Hard but repeatable; not all-out.","Sehr locker, ohne zusätzlichen Ermüdungsreiz.":"Very easy; avoid adding fatigue.","Kontrollierte, längere submaximale Intervalle.":"Controlled, longer submaximal intervals.","Wechsel knapp unter und über FTP; kontrolliert.":"Controlled alternation just below and above FTP.","Vorermüdung mit kontrolliertem Abschluss.":"Prior fatigue followed by a controlled finish.","Kontrolliert, deutlich unter maximaler Belastung.":"Controlled, well below maximal effort.","Nur erholt; letzte Wiederholung muss kontrollierbar sein.":"Start rested; the final repetition should remain manageable.","Safari & Home-Bildschirm":"Safari & Home Screen","Datenquellen & PowerMatch":"Data sources & PowerMatch","Critical Power und Editor":"Critical Power & editor","Erste Schritte":"Getting started","Kalender & Planung":"Calendar & planning","Katalog & Serien":"Library & series","Training & Geräte":"Training & devices","Geräte & Sicherung":"Devices & backup","Export & Integrationen":"Export & integrations","iPhone / iPad – Home-Bildschirm":"iPhone / iPad – Home Screen","Android – Home-Bildschirm":"Android – Home Screen","Hintergrundbetrieb & Sicherheit":"Background operation & safety","Trainingswissenschaft":"Training science","Stufe":"Level","Stufen":"levels","Ziel":"Target","Ist":"Actual","Geschwindigkeit":"Speed","Leistung":"Power","Trittfrequenz":"Cadence","freie Leistung":"free power","frei":"free","Rest":"remaining","Abschnitt":"Interval","Gesamt":"Total","Testprotokoll":"Test protocol","Planungsdatum":"Planning date","Seite":"Page","erledigt":"completed","pausiert":"paused","beendet":"finished","bereit":"ready","simuliert":"simulated","lokal":"local","Messpunkte":"samples","Aufzeichnung läuft":"recording","Auto-Fortsetzung bereit":"Auto-resume ready","Keine Daten":"No data","Wochenbelastung ab":"Weekly load from","ändern":"change","min verfügbar":"min available","Grundlagenausdauer":"Aerobic endurance","Ermüdungsresistenz":"Fatigue resistance","Kapazität":"Capacity","Stufentest":"Step test","FTP-Schätzung":"FTP estimate","Aerobe Effizienz":"Aerobic efficiency","Leistungsprofil":"Power profile","Sekunden":"seconds","Critical Power":"Critical Power","Sprint-Näherung":"Sprint approximation","Maximale Herzfrequenz":"Maximum heart rate","Ruhepuls":"Resting heart rate","Wiederholen":"Repeat","Bei guter Erholung kann die nächste Stufe passen.":"If well recovered, consider the next level.","Stufe zunächst wiederholen.":"Repeat this level first.","Belastung reduzieren und Erholung priorisieren.":"Reduce load and prioritise recovery.","Eigenes Workout gespeichert.":"Custom workout saved.","Workout ungültig.":"Invalid workout.","Tag ist blockiert. Trotzdem einplanen?":"This day is blocked. Schedule anyway?","Vorhandenes Workout an diesem Tag ersetzen?":"Replace existing workout on this day?","Workout eingeplant:":"Workout scheduled:","Kalender konnte nicht gespeichert werden:":"Could not save calendar:","Laden fehlgeschlagen:":"Loading failed:","Ungültiger freeride-Stand":"Invalid freeride backup","Der geladene Stand ersetzt Kalender, Einstellungen und Trainingshistorie dieses Browserprofils. Sichere deinen bisherigen Stand zuerst. Fortfahren?":"The imported data replaces this browser profile’s calendar, settings and history. Back up your current data first. Continue?","Stand geladen. Strava bleibt mit dem bisherigen lokalen Konto verbunden. Bei Benutzerwechsel Strava trennen bzw. neu verbinden.":"Data loaded. Strava remains connected to the previous local account. Disconnect or reconnect Strava when changing users.","Bekanntes Gerät nicht verfügbar. Erneut auf Verbinden tippen, um das Gerät neu auszuwählen.":"Known device unavailable. Tap Connect again to choose a device.","Nicht gegen hohen Widerstand weiterfahren. Fortsetzen nur manuell.":"Do not pedal against high resistance. Resume manually only.","20 min Einrollen, 5 min hart frei, 10 min locker, 20 min maximal gleichmäßig frei, 10 min Ausrollen. Schätzung: 95 % der 20-min-Leistung.":"20 min warm-up, 5 min hard self-paced, 10 min easy, 20 min maximal steady self-paced, 10 min cool-down. Estimate: 95% of 20-minute power.","15 min einrollen, 30 min maximal gleichmäßig frei, 10 min ausrollen. Die letzten 20 Minuten liefern eine LTHR-Schätzung; keine automatische Änderung der FTP.":"15 min warm-up, 30 min maximal steady self-paced, 10 min cool-down. The final 20 minutes estimate LTHR; FTP is not changed automatically.","10 min einrollen; konfigurierbare Rampe. Bei Ausbelastung Belastung beenden, dann 10 min ausrollen. FTP-Schätzung aus bester vollständiger Minute.":"10 min warm-up; configurable ramp. End the effort at exhaustion, then cool down for 10 min. FTP estimate from the best complete minute.","15 min Einrollen, 5 min maximal gleichmäßig frei, 10 min Ausrollen. Ergebnis: 5-min-Mittelleistung; keine direkte VO₂max-Messung.":"15 min warm-up, 5 min maximal steady self-paced, 10 min cool-down. Result: 5-minute mean power, not a direct VO₂max measurement.","15 min Einrollen, 3 min maximal frei, 10 min Ausrollen. Ergebnis: 3-min-Mittelleistung, keine CP-Bestimmung.":"15 min warm-up, 3 min maximal self-paced, 10 min cool-down. Result: 3-minute mean power, not a CP determination.","10 min einrollen, 45 min konstant bei 60 % FTP, 5 min ausrollen. Vergleich von Leistung/Puls in beiden Hälften, Drift und RPE. Kein Laktattest.":"10 min warm-up, 45 min steady at 60% FTP, 5 min cool-down. Compare power/heart rate in both halves, drift and RPE. Not a lactate test.","10 min einrollen, 75 min konstant bei 60 % FTP, 5 min ausrollen. Auswertung wie beim 60-min-Test.":"10 min warm-up, 75 min steady at 60% FTP, 5 min cool-down. Analysis as in the 60-minute test.","Konfigurierbare 3-Minuten-Stufen. Ohne Laktatmessung keine Laktatschwelle.":"Configurable 3-minute stages. No lactate threshold without lactate measurements.","20 min einrollen, 15 s maximal frei, 10 min ausrollen. Beste 5/10/15 Sekunden.":"20 min warm-up, 15 s maximal self-paced, 10 min cool-down. Best 5/10/15 seconds.","Vor dem Training bei mehreren Quellen pro Messwert auswählen: Watt, Kadenz, Puls und Geschwindigkeit. Nur gemeldete Sensorfunktionen stehen zur Auswahl. Die Quellen bleiben für die Einheit fixiert. Der Trainer bleibt der einzige Widerstandsaktor. PowerMatch ist optional, experimentell und nur mit externer Wattquelle verfügbar. Bei Ausfall der gewählten Leistungs- oder Kadenzquelle erfolgt eine Sicherheitspause; Puls/Geschwindigkeit bleiben bei fehlenden Daten leer. Erneut verbinden und manuell fortsetzen.":"Before training choose a source for each metric: power, cadence, heart rate and speed. Only reported sensor functions are available. Sources stay fixed for the session. The trainer alone controls resistance. PowerMatch is optional, experimental and requires external power. Loss of the selected power or cadence source triggers a safety pause; missing heart rate/speed remain blank. Reconnect and resume manually.","Drei separate maximale CP-Tests (3, 7, 15 min) im Testbereich kombinieren. Eigene Workouts im Katalog erstellen; Intensität und Dauer prüfen. Externe Leistungsanpassung ist experimentell und standardmäßig aus.":"Combine three separate maximal CP tests (3, 7, 15 min) in the test area. Create your own workouts in the library; check intensity and duration. External power matching is experimental and off by default.","Profil öffnen, FTP und optional HF-Zonen, Gewicht, Größe speichern. Die FTP bestimmt Wattziele; Gewicht dient W/kg. Geschlecht beeinflusst nicht pauschal die Leistungsvorgaben.":"Open Profile and save FTP and optionally heart-rate zones, weight and height. FTP determines target power; weight is used for W/kg. Sex does not automatically change power targets.","Datum erneut anklicken: Workout, Ruhetag, Abwesenheit, andere Sportarten oder Zeitlimit. Mit Maus über Tage ziehen oder Zeitraum wählen. KW-Schaltfläche wechselt die Wochenfarbe. Plan erstellen: verfügbare Stunden, bisheriges Training und Ziel angeben, Vorschau prüfen.":"Click the date again: workout, rest, absence, other sports or time limit. Drag across dates or select a date range. The week button changes the week colour. Create plan: specify availability, recent training and goal, then preview.","Nach Kategorie, Dauer, IF, TSS, Kadenz und Leistungswechsel filtern. Serien sind optionale Progressionen, keine verbindliche Wochenfolge.":"Filter by category, duration, IF, TSS, cadence and power variation. Series are optional progressions, not mandatory weekly schedules.","Maximale Tests nur gesund und ausgeruht. Ausbelastung beenden startet aktive Erholung; sofortiger Sicherheitsstopp bleibt möglich. Ergebnisse sind Schätzungen, keine Laborwerte. Profilübernahme freiwillig.":"Perform maximal tests only when healthy and rested. Ending the effort starts active recovery; an immediate safety stop remains possible. Results are estimates, not laboratory values. Applying them to the profile is optional.","Unter ••• → Geräte & Sicherung: „Senden“ gibt Planung, Profil und alle Fahrten als eine Datei weiter, zum Beispiel per AirDrop oder in iCloud Drive. „Empfangen“ führt sie auf dem anderen Gerät zusammen, doppelte Fahrten entstehen dabei nicht. Die letzte Übernahme lässt sich rückgängig machen. Zugangsdaten sind nicht enthalten. Safari und die App auf dem Home-Bildschirm speichern getrennt. Bei mehreren Personen getrennte Browserprofile nutzen.":"Under ••• → Devices & backup: Send shares planning, profile and all rides as one file, for example with AirDrop or iCloud Drive. Receive merges it on the other device without creating duplicate rides. You can undo the last transfer. Credentials are not included. Safari and the Home Screen app keep separate storage. Use separate browser profiles for different people.","FIT ist für Garmin Connect, Wahoo und Strava empfohlen. TCX ist Alternative, CSV für Tabellen, JSON für Rohdaten. Upload-Portale manuell bedienen. Automatische Strava-Integration braucht den lokalen Dienst; GitHub Pages stellt kein Backend bereit.":"FIT is recommended for Garmin Connect, Wahoo and Strava. TCX is an alternative, CSV for spreadsheets, JSON for raw data. Use upload portals manually. Automatic Strava integration requires a local service; GitHub Pages has no backend.","Planung nutzt überwiegend lockere Einheiten, Erholung und begrenzte harte Reize. Regeln sind Heuristiken, kein validiertes Coaching. Literatur: Seiler 2013 (PMID 21812820), Rønnestad 2020 (31977120), Hansen 2017 (28095074), Periodisierung 2023 (36640771).":"Planning uses mainly easy sessions, recovery and limited hard efforts. Rules are heuristics, not validated coaching. References: Seiler 2013 (PMID 21812820), Rønnestad 2020 (31977120), Hansen 2017 (28095074), periodisation 2023 (36640771).","Hinterlege FTP, Pulszonen und optionale Körperdaten. Unbekannte Werte bleiben leer.":"Enter FTP, heart-rate zones and optional body data. Leave unknown values blank.","Klicke zweimal auf einen Tag. Plane Workouts, markiere Ruhetage oder Abwesenheiten und setze deine Wochenverfügbarkeit. Plan erstellen zeigt Vorschläge vor der Übernahme.":"Click a date twice. Schedule workouts, mark rest days or absences and set weekly availability. Create plan shows suggestions before applying.","Filtere die Bibliothek. Mit Cursor oder Finger kannst du ein Workout erkunden und anschließend einplanen.":"Filter the library. Explore workouts with the cursor or your finger, then schedule them.","Wähle systematische Progressionen, ohne dich auf einen festen Wochenrhythmus festzulegen.":"Choose systematic progressions without committing to a fixed weekly rhythm.","Wähle Testprotokoll und speichere geeignete Ergebnisse freiwillig im Profil.":"Choose a test protocol and optionally save suitable results to your profile.","Verbinde Trainer und Sensoren oben. Start, Pause, ERG und Export sind hier. FIT eignet sich für Strava, Wahoo und Garmin.":"Connect the trainer and sensors above. Start, pause, ERG and export are here. FIT is suitable for Strava, Wahoo and Garmin.","Hier findest du deine aufgezeichneten Aktivitäten und Testergebnisse.":"Find your recorded activities and test results here.","Geräte und Sicherung":"Devices and backup","Stand mitnehmen":"Take data with you","Über ••• → Geräte & Sicherung bringst du deinen Stand auf ein anderes Gerät oder sicherst ihn als Datei. Dort findest du auch Hilfe und Installationsanleitung.":"Use ••• → Devices & backup to move your data to another device or save it as a file. Help and installation instructions are in the same menu.","Periodisierung – systematischer Review":"Periodisation – systematic review","Intervallgestaltung – Seiler et al.":"Interval design – Seiler et al.","Mikrointervalle – Rønnestad et al.":"Microintervals – Rønnestad et al.","Kadenz – systematischer Review":"Cadence – systematic review","Workout-Serien":"Workout series","Workout-Editor":"Workout editor","FTP · Watt":"FTP · watts","Client-ID":"Client ID","Sichere Verbindung erforderlich":"Secure connection required","Öffne freeride über die GitHub-Pages-HTTPS-Adresse. Kalender und Katalog bleiben verfügbar.":"Open freeride at its GitHub Pages HTTPS address. Calendar and library remain available.","Diese Home-Bildschirm-Web-App hat keinen Bluetooth-Zugriff. Sichere ggf. zuerst deinen Stand (JSON). Öffne den kopierten Link in Safari, lade dort deinen Stand und füge die Verknüpfung neu hinzu: „Als Web-App öffnen“ ausschalten (iOS/iPadOS 26+). Entferne die alte Verknüpfung erst nach erfolgreicher Datenübernahme.":"This Home Screen web app has no Bluetooth access. Back up your data (JSON) first if needed. Open the copied link in Safari, load your backup there, and add the shortcut again with Open as Web App disabled (iOS/iPadOS 26+). Remove the old shortcut only after transferring your data successfully.","Home-Bildschirm-Verknüpfung korrigieren":"Correct Home Screen shortcut","Die Schnittstelle ist vorhanden, aber die Prüfung dauert. Geräteverbindung versuchen oder erneut prüfen.":"The interface is present, but checking is taking time. Try connecting a device or check again.","Bluetooth-Schnittstelle verfügbar. Geräte per Klick verbinden.":"Bluetooth interface available. Click to connect devices.","Starte Start.command für die Strava-Verbindung.":"Run Start.command for the Strava connection.","Strava lokal autorisiert · Upload bereit (Token wird bei Bedarf erneuert).":"Strava authorised locally · upload ready (token refreshed as needed).","API-Daten gespeichert · Strava verbinden.":"API credentials saved · connect Strava.","Strava noch nicht eingerichtet.":"Strava not set up yet.","Bitte erst Training beenden.":"Finish the workout first.","Training lokal gespeichert.":"Workout saved locally.","Einheit bereits in Historie gesichert.":"Workout already saved in history.","Noch keine echten Einheiten in der Historie.":"No real workouts in history yet.","FIT speichern":"Save FIT","Strava erfolgreich · Wahoo nicht geprüft":"Strava succeeded · Wahoo not verified","Strava verarbeitet":"Strava processing","Noch nicht synchronisiert":"Not synchronised yet","Uploadstatus prüfen":"Check upload status","Bei Strava öffnen":"Open in Strava","An Strava senden":"Send to Strava","Upload zurücksetzen":"Reset upload","Wattmesser":"Power meter","getrennt":"disconnected","Keine aktuellen Messdaten":"No recent sensor data","fixiert":"locked","automatisch":"automatic","ausgewählt":"selected","Auswahl erforderlich":"Selection required","Optional / keine Daten":"Optional / no data","Externe Wattmessung getrennt.":"External power meter disconnected.","Externe Leistungsmessung: Datenlücke erkannt.":"External power meter: data gap detected.","Browser/Computer war unterbrochen. ERG pausiert.":"Browser/computer execution was interrupted. ERG paused.","PowerMatch: Messdaten fehlen.":"PowerMatch: sensor data missing.","Keine aktuellen Leistungsdaten der gewählten Quelle.":"No recent power readings from the selected source.","Keine aktuellen Kadenzdaten der gewählten Quelle.":"No recent cadence readings from the selected source.","Verspätete Bluetooth-Daten der Steuerung oder gewählten Quelle. Training pausiert.":"Delayed Bluetooth data from the controller or selected source. Workout paused.","Messpakete oder Ausführung unterbrochen.":"Sensor packets or execution interrupted.","Ausführungslücke erkannt.":"Execution gap detected.","Seite verlassen. Training pausiert.":"Page left. Workout paused.","Seite nach Unterbrechung wiederhergestellt.":"Page restored after interruption.","Browser hat die Ausführung angehalten.":"Browser suspended execution.","Kadenz-/Geschwindigkeitssensor getrennt.":"Cadence/speed sensor disconnected.","Freie Leistung":"Self-paced power","Steuerkanal nicht verfügbar":"Control channel unavailable","Keine FTMS-Bestätigung":"No FTMS acknowledgement","Trainer meldet keine Target-Power-Unterstützung":"Trainer does not report target power support","FTMS-Steuerung bestätigt. Training starten, sobald du locker pedalierst.":"FTMS control confirmed. Start the workout once you are pedalling easily.","Pulsmessung: Datenlücke erkannt. Fehlende Werte werden nicht ergänzt.":"Heart rate: data gap detected. Missing values are not filled in.","Keine Trainersteuerung verbunden":"No trainer controller connected","Demo aktiv – keine echten Daten und keine Trainersteuerung.":"Demo active – no real data or trainer control.","Trainer unterstützt keine FTMS-Simulation. Freie Testabschnitte nicht sicher steuerbar.":"Trainer does not support FTMS simulation. Self-paced test intervals cannot be controlled safely.","Unterbrechung während des Starts":"Interruption during start","Demo läuft.":"Demo running.","Pausiert. Zum Fortsetzen „Weiterfahren“ wählen.":"Paused. Select Resume to continue.","Training beendet. Messdaten exportieren.":"Workout finished. Export your recorded data.","FTP über Schnellfeld aktualisiert.":"FTP updated using the quick entry field.","Simulierte Daten exportieren? Nicht als echtes Training hochladen.":"Export simulated data? Do not upload as a real workout.","Letzte lokale Aufzeichnung wiederhergestellt. Vor neuem Training bei Bedarf exportieren.":"Last local recording recovered. Export if needed before starting a new workout.","Keine Aufzeichnung vorhanden.":"No recording available.","Freie Leistung nicht unterstützt.":"Self-paced power not supported.","Test unvollständig oder zu wenige gültige Messdaten.":"Test incomplete or insufficient valid data.","Zu wenige gültige HF-/Leistungsdaten für Drift.":"Insufficient valid heart rate/power data for drift.","Sicherungsdatei erstellt. Enthält persönliche Trainingsdaten, keine Zugangsdaten.":"Backup created. Contains personal training data, not credentials.","Bitte passende Referenzwerte eingeben.":"Enter suitable reference values.","Während eines Trainings ist das Profil schreibgeschützt.":"Profile is read-only during a workout.","FTP muss zwischen 30 und 800 W liegen.":"FTP must be between 30 and 800 W.","Bitte die Reihenfolge Ruhepuls < Schwellenpuls ≤ HFmax prüfen.":"Check that resting HR < threshold HR ≤ max HR.","Manuelle Zonen: erste Untergrenze 0, weitere ganzzahlig und strikt aufsteigend; jede Zone braucht einen Namen.":"Custom zones: first lower bound 0, subsequent bounds strictly increasing integers; every zone needs a name.","Profil gespeichert. Automatische Zonen aktualisiert; manuelle Grenzen unverändert.":"Profile saved. Automatic zones updated; custom boundaries unchanged.","Testprotokoll · feste Intensität":"Test protocol · fixed intensity","1 Prozentpunkt je Klick · 25–200 % · bis 2.200 W Sollleistung, begrenzt durch Trainer und Sicherheitsgrenze.":"1 percentage point per click · 25–200% · up to 2,200 W target, subject to trainer and safety limits.","Keine aktuellen Messwerte":"No recent readings","Über Sollzone":"Above target zone","HF-Modell im Profil mit Referenzwerten oder manuellen Zonen konfigurieren.":"Configure the HR model in Profile using reference values or custom zones.","Für HF-Soll zusätzlich HFmax oder LTHR hinterlegen.":"Enter max HR or LTHR for HR targets.","Orientierung für stabile Belastung · kein ERG-Steuersignal.":"Guidance for steady efforts · not an ERG control signal.","Entwurf zurückgesetzt.":"Draft reset.","Testwerte im Entwurf. Modell prüfen und mit Profil speichern bestätigen.":"Test values added to draft. Check the model and confirm with Save profile.","Verfügbar":"Available","Bitte einen gültigen Zeitraum bis 367 Tage wählen.":"Select a valid date range of up to 367 days.","Regelbasiert: Umfang aus bisherigem Training, moderate Steigerung, Entlastung, überwiegend lockere Arbeit; keine validierte individuelle Trainingsprognose. Nicht genutzte Zeit bleibt frei.":"Rule-based: volume based on recent training, moderate progression, recovery and mainly easy work; not a validated individual prediction. Unused time remains free.","Trainingsvorschläge übernommen. Bestehende Einträge bleiben unverändert.":"Training suggestions applied. Existing entries are unchanged.","Startleistung liegt über dem Trainerlimit.":"Starting power exceeds trainer limit.","Entlastung nicht bestätigt. Bitte nicht weiter gegen Widerstand treten.":"Load reduction not confirmed. Do not continue pedalling against resistance.","Test beendet. Fortsetzen startet das Ausrollen.":"Test finished. Resume starts the cool-down.","Keine vollständige Stufe.":"No complete stage.","Keine bestätigte Ausbelastung; keine FTP-Schätzung.":"Exhaustion not confirmed; no FTP estimate.","CP-Test ungültig: vollständige, zusammenhängende Belastung erforderlich.":"Invalid CP test: a complete continuous effort is required.","Vorzeitig beendet; keine gültige Standard-Testschätzung.":"Ended early; no valid standard test estimate.","Freies Training":"Free ride","Freie Leistung über Gänge und simulierten flachen Widerstand.":"Self-paced power using gears and simulated flat resistance.","In Chrome die Seite öffnen → ⋮ → App installieren. Bluetooth ist in Chrome eingebaut, ein Zusatz ist nicht nötig. Beim ersten Verbinden fragt Android nach Geräten in der Nähe.":"Open the page in Chrome → ⋮ → Install app. Bluetooth is built into Chrome, nothing else is needed. Android asks for nearby devices the first time you connect.","Planung, Verlauf und Demo funktionieren in Safari. Bluetooth-Geräte lässt Safari nicht zu. Zum Fahren mit Trainer und Sensoren FreeRide im kostenlosen Browser Bluefy öffnen; die Schritte stehen unter „Fahren“. Bluefy am besten nur für FreeRide verwenden.":"Planning, history and demo work in Safari. Safari does not allow Bluetooth devices. To ride with a trainer and sensors, open FreeRide in the free Bluefy browser; the steps are under Ride. Best use Bluefy for FreeRide only.","Auch vom Home-Bildschirm aus lässt iOS keine Bluetooth-Verbindung zu. Zum Fahren Bluefy öffnen und FreeRide dort als Lesezeichen sichern. Jeder Browser speichert getrennt: vor dem Wechsel unter „Geräte & Sicherung“ senden und in Bluefy empfangen.":"iOS does not allow Bluetooth from the Home Screen either. Open Bluefy to ride and bookmark FreeRide there. Each browser stores data separately: before switching, send your data under Devices & backup and receive it in Bluefy.","Beim Fahren FreeRide sichtbar lassen. Auf iPhone und iPad entlastet FreeRide den Trainer sofort und pausiert, wenn du die Seite verlässt oder den Bildschirm sperrst, auf Android nach 30 Sekunden. Nach einem Abriss verbindet sich FreeRide selbst neu, weiter geht es nur mit deinem Tippen. Reißt die Verbindung ganz ab, kann der Trainer die letzte Last halten: aufhören zu treten und ihn notfalls ausschalten.":"Keep FreeRide visible while riding. On iPhone and iPad, FreeRide releases the trainer and pauses at once when you leave the page or lock the screen, on Android after 30 seconds. After a dropout it reconnects by itself, but only continues when you tap. If the connection is lost completely, the trainer may hold the last load: stop pedalling and switch it off if necessary.","FreeRide nicht mehr sichtbar. Training pausiert.":"FreeRide is no longer visible. Workout paused."};
 var frLanguage='de';try{frLanguage=localStorage.getItem('freeride-language')==='en'?'en':'de'}catch{}
 var frOriginal=new WeakMap(),frAttrs=new WeakMap();
 function localizedText(text,lang=frLanguage){if(lang!=='en'||typeof text!=='string')return text;let trimmed=text.trim();if(!trimmed)return text;let exact=FR_TRANSLATIONS?.[trimmed];if(exact)return text.replace(trimmed,exact);
@@ -12218,16 +12291,14 @@ module.exports = {FR_CALENDAR_META_VERSION, frProjectCalendarMeta, frReduceCalen
 var frCoachPrefs={fuel:false,voice:false,carbs:null,fluid:null};try{let stored=JSON.parse(localStorage.getItem('freeride-coach')||'null');frCoachPrefs=frCleanCoach(stored);frCoachPrefs.voice=!!stored?.voice}catch{}
 function frSaveCoach(){try{localStorage.setItem('freeride-coach',JSON.stringify(frCoachPrefs))}catch{}}
 function frLoadCoach(){$('frFuelOn').checked=frCoachPrefs.fuel;$('frVoiceOn').checked=frCoachPrefs.voice;$('frCarbs').value=frCoachPrefs.carbs??'';$('frFluid').value=frCoachPrefs.fluid??'';frFuelHint();}
-function frFuelRange(seconds,hard){let h=seconds/3600;if(h<1)return hard?[0,30]:[0,0];if(h<=2.5)return [30,60];return [60,90];}
-function frFuelTotalNote(range,target){
-const hard=range[1]===30||hardCats.has(workout.category)||!!workout.type;
-const intensity=Number.isFinite(workout.intensity)&&workout.intensity>0?workout.intensity:hard?.85:.65;
-const plan=frFuelPlan({seconds:total(),intensity,ftp:riderProfile?.ftp,target});
-if(!plan||!plan.total)return '';
-return ' · '+frLang('für diese Einheit etwa ','for this ride about ')+plan.total+' g'+
-(plan.energy?frLang(' bei rund ',' for roughly ')+plan.energy.kj+' kJ':'');
+const frFuelFor=(seconds,w=workout)=>frFuelPlan({seconds,intensity:w?.intensity>0?w.intensity:hardCats.has(w?.category)||w?.type&&w.type!=='free'?.85:.65,ftp:riderProfile?.ftp,target:frCoachPrefs.carbs});
+function frFuelHint(){
+const own=frCoachPrefs.carbs;
+$('frFluid').placeholder=frLang('Nach Durst','To thirst');
+$('frFuelHint').textContent=own===null?frLang('Unter einer Stunde musst du unterwegs meist nichts essen. Danach rechnet FreeRide mit 30 bis 60 g, ab 2,5 Stunden mit 60 bis 90 g.','Under an hour you usually need not eat on the way. Beyond that FreeRide assumes 30 to 60 g, from 2.5 hours on 60 to 90 g.'):
+frLang('Gilt für Fahrten ab einer Stunde. Auf kürzeren musst du unterwegs meist nichts essen.','Applies to rides of an hour or more. On shorter ones you usually need not eat on the way.')+
+(own>60?frLang(' Mehr als 60 g verträgt der Magen nur mit Übung und als Mischung aus Glukose und Fruktose.',' More than 60 g takes practice and a mix of glucose and fructose.'):'');
 }
-function frFuelHint(){if(!workout)return;let r=frFuelRange(total(),hardCats.has(workout.category)||!!workout.type),v=frCoachPrefs.carbs;let text=frLang('Orientierung: ','Guide: ')+r.join('–')+' g '+frLang('Kohlenhydrate/h','carbohydrate/h')+(v!==null?' · '+frLang('Dein Ziel: ','Your target: ')+v+' g/h':'')+frFuelTotalNote(r,v)+'. '+frLang('Lange/intensive Einheiten eher am oberen Ende; hohe Zufuhr langsam trainieren. Trinken individuell nach Schweißverlust, Durst und Temperatur; nicht erzwingen.','Long/hard rides tend toward the upper end; practice higher intakes gradually. Adjust fluid to sweat losses, thirst and temperature; do not force intake.');$('frFuelHint').textContent=text;}
 for(let id of ['frFuelOn','frVoiceOn','frCarbs','frFluid'])$(id).onchange=()=>{frCoachPrefs={fuel:$('frFuelOn').checked,voice:$('frVoiceOn').checked,carbs:$('frCarbs').value===''?null:Math.max(0,Math.min(120,+$('frCarbs').value||0)),fluid:$('frFluid').value===''?null:Math.max(0,Math.min(1500,+$('frFluid').value||0))};frSaveCoach();frFuelHint();if(frCoachPrefs.voice)frSpeak(frLang('Ansagen sind an.','Spoken cues are on.'))};
 function frSpeak(t){if(!frCoachPrefs.voice||!('speechSynthesis'in window)||document.hidden)return;try{if(speechSynthesis.speaking||speechSynthesis.pending)return;let u=new SpeechSynthesisUtterance(t);u.lang=frLanguage==='en'?'en-GB':'de-DE';u.rate=1;speechSynthesis.speak(u)}catch{}}
 let frNoticeTimer=0;
@@ -12262,7 +12333,8 @@ if(r.balance<r.min)r.min=r.balance;
 function frLiveReserveState(){
 return frLiveReserve&&active&&frSamePowerMeter(frLiveModel.meter,sessionSources?.power?.name)?{share:frLiveReserve.balance/frLiveModel.wPrime,minShare:frLiveReserve.min/frLiveModel.wPrime}:null;
 }
-function frCoachTick(){try{if(!active||!workout)return;if(frCoachSession!==sessionId){frCoachSession=sessionId;frCoachBlock=-1;frFuelIndex=Math.floor(elapsed/1200);frCoachChecked=0;frWarnStreak=0;frLastWarning=0;$('frCoachStatus').hidden=true;frFuelHint();frBindLiveModel()}frAdvanceLiveReserve();let block=at(elapsed).i;if(block!==frCoachBlock){frCoachBlock=block;const cue=frRideCueNow(block);if(cue)frSpeak(cue);}if(frCoachPrefs.fuel&&total()>=3600&&Math.floor(elapsed/1200)>frFuelIndex){frFuelIndex=Math.floor(elapsed/1200);let r=frFuelRange(total(),hardCats.has(workout.category)),c=frCoachPrefs.carbs??Math.round((r[0]+r[1])/2),t=frLang('Zeit zu essen und zu trinken: etwa ','Time to eat and drink: about ')+Math.round(c/3)+frLang(' g Kohlenhydrate, ',' g of carbohydrate, ')+(frCoachPrefs.fluid!==null?Math.round(frCoachPrefs.fluid/3)+' ml.':frLang('trinken nach Durst.','drink to thirst.'));frNotice(t,true);}if(demo||workout.type&&workout.type!=='free'||elapsed<900||elapsed-frCoachChecked<60)return;frCoachChecked=elapsed;let strain=!frLiveModel?.aerobic||!frSamePowerMeter(frLiveModel.aerobic.source,sessionSources?.power?.name)||elapsed-frStrainNoticed<1200?null:frHeartStrain(rows,frLiveModel.aerobic,{ftp:sessionFTP});let high=!!strain?.high;frWarnStreak=frIntervalShortfall(rows)||high?frWarnStreak+1:0;if(frWarnStreak>=2&&elapsed-frLastWarning>=300){frLastWarning=elapsed;if(high)frStrainNoticed=elapsed;let msg=high?frLang('Dein Puls liegt etwa ','Your heart rate is about ')+strain.delta+frLang(' Schläge höher als zuletzt bei dieser Leistung. Das kann an Hitze, Durst, Müdigkeit oder am Sensor liegen.',' beats higher than recently at this power. Heat, thirst, fatigue or the sensor can be the reason.'):frLang('Du liegst seit einer Weile unter dem Ziel.','You have been below the target for a while.');frNotice(msg+' '+frLang('Fühlt es sich zu schwer an, mach es mit − leichter oder fahr locker aus.','If it feels too hard, make it easier with − or ride easily to the end.'),true)}}catch(e){console.debug('Coach:',e.message)}}
+const frFuelSeconds=()=>workout.type==='free'&&!workout.task?elapsed:frRidePlanned();
+function frCoachTick(){try{if(!active||!workout)return;if(frCoachSession!==sessionId){frCoachSession=sessionId;frCoachBlock=-1;frFuelIndex=Math.floor(elapsed/1200);frCoachChecked=0;frWarnStreak=0;frLastWarning=0;$('frCoachStatus').hidden=true;frBindLiveModel()}frAdvanceLiveReserve();let block=at(elapsed).i;if(block!==frCoachBlock){frCoachBlock=block;const cue=frRideCueNow(block);if(cue)frSpeak(cue);}if(frCoachPrefs.fuel&&frFuelSeconds()>=3600&&Math.floor(elapsed/1200)>frFuelIndex){frFuelIndex=Math.floor(elapsed/1200);let c=frFuelFor(frFuelSeconds()).suggested,t=frLang('Zeit zu essen und zu trinken: etwa ','Time to eat and drink: about ')+Math.round(c/3)+frLang(' g Kohlenhydrate, ',' g of carbohydrate, ')+(frCoachPrefs.fluid!==null?Math.round(frCoachPrefs.fluid/3)+' ml.':frLang('trinken nach Durst.','drink to thirst.'));frNotice(t,true);}if(demo||workout.type&&workout.type!=='free'||elapsed<900||elapsed-frCoachChecked<60)return;frCoachChecked=elapsed;let strain=!frLiveModel?.aerobic||!frSamePowerMeter(frLiveModel.aerobic.source,sessionSources?.power?.name)||elapsed-frStrainNoticed<1200?null:frHeartStrain(rows,frLiveModel.aerobic,{ftp:sessionFTP});let high=!!strain?.high;frWarnStreak=frIntervalShortfall(rows)||high?frWarnStreak+1:0;if(frWarnStreak>=2&&elapsed-frLastWarning>=300){frLastWarning=elapsed;if(high)frStrainNoticed=elapsed;let msg=high?frLang('Dein Puls liegt etwa ','Your heart rate is about ')+strain.delta+frLang(' Schläge höher als zuletzt bei dieser Leistung. Das kann an Hitze, Durst, Müdigkeit oder am Sensor liegen.',' beats higher than recently at this power. Heat, thirst, fatigue or the sensor can be the reason.'):frLang('Du liegst seit einer Weile unter dem Ziel.','You have been below the target for a while.');frNotice(msg+' '+frLang('Fühlt es sich zu schwer an, mach es mit − leichter oder fahr locker aus.','If it feels too hard, make it easier with − or ride easily to the end.'),true)}}catch(e){console.debug('Coach:',e.message)}}
 setInterval(frCoachTick,1000);
 let frCalendarMarkRead=0;
 async function frRefreshCalendarMarks(){
@@ -13289,6 +13361,7 @@ function frUiText(node,text){if(node&&node.textContent!==text)node.textContent=t
 const FR_UI_ICONS={
 chevron:'<path d="m8 5 6 6-6 6"/>',back:'<path d="m13 5-6 6 6 6"/>',close:'<path d="m6 6 10 10M16 6 6 16"/>',
 search:'<circle cx="10" cy="10" r="5.5"/><path d="m14.2 14.2 3.8 3.8"/>',plus:'<path d="M11 5v12M5 11h12"/>',minus:'<path d="M5 11h12"/>',
+float:'<path d="M18.5 9.5v-3A1.5 1.5 0 0 0 17 5H5a1.5 1.5 0 0 0-1.5 1.5v9A1.5 1.5 0 0 0 5 17h3.5"/><path d="M11.5 12.5h7V17h-7z"/>',
 undo:'<path d="M8 4.5 4.5 8 8 11.5"/><path d="M5 8h8a4.5 4.5 0 0 1 0 9H9"/>'
 };
 function frUiIcon(name){
@@ -13487,6 +13560,42 @@ $('askNo').onclick=()=>dialog.close();
 dialog.addEventListener('close',()=>resolve(answer),{once:true});
 dialog.showModal();
 });
+}
+function frUiHold(button,icon,run){
+let timer=0,held=false;
+const stop=()=>{clearTimeout(timer);};
+button.append(frUiIcon(icon));
+button.addEventListener('pointerdown',event=>{
+if(event.button)return;
+const again=()=>{held=true;run();timer=setTimeout(again,90);};
+held=false;timer=setTimeout(again,420);
+});
+button.addEventListener('pointerup',stop);
+for(const name of ['pointercancel','pointerleave'])button.addEventListener(name,()=>{stop();held=false;});
+button.addEventListener('contextmenu',event=>event.preventDefault());
+button.addEventListener('click',()=>{stop();if(!held)run();held=false;});
+}
+function frUiExact(id,{read,type,step,rest,bad}){
+const input=$(id);
+if(step)for(const [end,icon,way] of [['Less','minus',-1],['More','plus',1]])frUiHold($(id+end),icon,()=>step(way));
+input.addEventListener('focus',()=>input.select());
+input.addEventListener('input',()=>{
+const value=read(input.value);
+if(Number.isNaN(value)){input.setAttribute('aria-invalid','true');bad?.();}
+else{input.removeAttribute('aria-invalid');type(value);}
+});
+input.addEventListener('blur',rest);
+input.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();input.blur();}});
+}
+const frUiStep=(value,way,grid)=>{const by=grid(way>0?value:value-1e-6);return way>0?(Math.floor(value/by+1e-6)+1)*by:(Math.ceil(value/by-1e-6)-1)*by;};
+function frUiFit(input){
+input.style.fontSize='';
+for(let size=parseFloat(getComputedStyle(input).fontSize);size>18&&input.scrollWidth>input.clientWidth;)input.style.fontSize=(size-=1)+'px';
+}
+function frUiFitName(input){
+input.addEventListener('input',()=>frUiFit(input));
+addEventListener('resize',()=>{if(input.offsetWidth)frUiFit(input);});
+input.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();input.blur();}});
 }
 let frUiSayTimer=0;
 function frUiSay(text,action){
@@ -14086,6 +14195,7 @@ const live={
 get preview(){return preview;},
 stop(){revision++;clearTimeout(timer);preview=null;},
 soon(){revision++;preview=null;show(null);clearTimeout(timer);timer=setTimeout(live.now,220);},
+flow(){if(preview)timer=setTimeout(live.now,60);revision++;preview=null;},
 async now(){
 clearTimeout(timer);
 const own=++revision;
@@ -14114,23 +14224,20 @@ else frUiText(status,frPlannerText(problem));
 dialog.addEventListener('close',live.stop);
 return live;
 }
-function frPlannerRead(){
-return {settings:{
-goal:$('planGoal').value,
-availability:Array.from({length:7},(_,i)=>Math.max(0,Math.min(10,Number($('avail'+i).value)||0))),
-hours:Math.max(1,Math.min(30,Number($('weekHours').value)||planExtra.hours)),
-recent:Math.max(0,Math.min(30,Number($('recentHours').value)||0)),
-experience:$('experience').value,hard:Number($('hardMax').value)
-}};
-}
+let frPlan=null,frPlanHill=null,frPlanSeasonView=null;
+const FR_PLAN_MOST=10,FR_PLAN_STEP=.5,FR_PLAN_FLOOR=.02;
+const frPlanClock=hours=>hours?Math.floor(hours+1e-6)+':'+String(Math.round(hours*60)%60).padStart(2,'0'):'0',frPlanHoursText=hours=>frPlanClock(hours)+'\u00a0h';
+const frPlannerRead=()=>({settings:{goal:frPlan.goal,availability:[...frPlan.availability],hours:frPlan.hours,recent:frPlan.recent,experience:frPlan.experience,hard:frPlan.hard}});
 const frPlanner=frPlannerLive($('plannerDialog'),$('plannerStatus'),()=>{
 const {settings}=frPlannerRead();
 return {scope:'plan',settings,keepOwn:$('planKeep').checked,test:$('planTest').checked?'new':'none'};
 },frPlannerShow);
 const frPlannerMain=()=>frCoachEvents().find(e=>frEventMain(e)&&e.date>=frUiToday())??null;
 function frPlannerEvents(){
-const main=!!frPlannerMain();
-$('planGoalLabel').hidden=main;$('planEventsTitle').hidden=!main;
+const main=frPlannerMain();
+$('planGoalLabel').hidden=!!main;$('planAim').hidden=!main;
+frUiText($('planAim'),main?frEventName(main):'');
+frUiText($('planGoalText'),$('planGoal').selectedOptions[0]?.textContent??'');
 $('planEvents').replaceChildren(...frEventRows());
 }
 function frPlannerHabits(){
@@ -14140,17 +14247,50 @@ return untouched?frCachedHistoryStart()?.habits??null:null;
 function frPlannerOpen(){
 if(rideControlsNeeded()||locked()||frImportBusy)return;
 const habits=frPlannerHabits(),usual=habits||planExtra;
-$('planGoal').value=planExtra.goal==='next'?'balanced':planExtra.goal;
-$('weekHours').value=usual.hours;$('recentHours').value=usual.recent;$('experience').value=usual.experience;$('hardMax').value=usual.hard;
-$('planSource').hidden=!habits;
-$('recentHoursLabel').hidden=new Set(frCachedRideDigests().filter(r=>!r.demo&&r.date>=plusDays(frUiToday(),-42)).map(r=>r.date)).size>=6;
-$('availability').replaceChildren(...Array.from({length:7},(_,i)=>frUiEl('label',{},frPlannerDay(plusDays('2024-01-01',i)),
-frUiEl('input',{id:'avail'+i,type:'number',min:0,max:10,step:.25,inputmode:'decimal',value:String(usual.availability[i]??0)}))));
+frPlan={goal:planExtra.goal==='next'?'balanced':planExtra.goal,hours:+usual.hours,recent:+usual.recent,experience:usual.experience,hard:+usual.hard,
+availability:Array.from({length:7},(_,i)=>usual.availability[i]??0),at:weekday(frUiToday()),reading:false,need:0,days:null};
+frPlan.scale=frPlanScale();
+$('planGoal').value=frPlan.goal;$('experience').value=frPlan.experience;
+frUiText($('planSource'),habits?frLang('Deine übliche Woche aus den letzten zwölf Wochen ist schon eingetragen. Ändere, was nicht mehr passt.','Your usual week from the last twelve weeks is already filled in. Change whatever no longer fits.'):
+frLang('Zieh jeden Tag so hoch, wie du Zeit hast, oder nimm die Pfeile.','Pull each day as high as you have time, or use the arrows.'));
+$('planSource').hidden=!habits&&!!DATA.days.length;
+$('recentHoursLine').hidden=new Set(frCachedRideDigests().filter(r=>!r.demo&&r.date>=plusDays(frUiToday(),-42)).map(r=>r.date)).size>=6;
 $('planKeep').checked=$('planTest').checked=true;$('planKeepLabel').hidden=$('planTestLabel').hidden=true;
-$('planPreview').replaceChildren();frUiText($('plannerStatus'),'');
+$('planPreview').replaceChildren();$('planAhead').hidden=true;frUiText($('plannerStatus'),'');frUiText($('planLong'),'');
 frPlannerEvents();
-$('plannerDialog').showModal();
+$('plannerDialog').showModal();$('plannerDialog').querySelector('.sheet-scroll').scrollTop=0;
+frPlanPaint();
 void frPlanner.now();
+}
+const frPlanScale=()=>Math.max(3,...frPlan.availability,frPlan.need);
+function frPlanPaint(){
+const {availability,scale,days,at,need}=frPlan,y=h=>FR_PLAN_FLOOR+(1-FR_PLAN_FLOOR)*h/scale;
+frPlanHill.show({duration:7,blocks:availability.map(h=>[1,y(h),y(h)])},(at+.5)/7);
+for(const [i,bar] of [...$('planDays').children].entries()){
+const day=days?.[i];
+bar.dataset.tone=day?.tone??0;bar.classList.toggle('race',!!day?.race);
+bar.style.height=(day?.race?100:day?.minutes?y(day.minutes/60)/1.06*100:0).toFixed(1)+'%';
+const input=$('avail'+i);
+if(!frPlan.typing)input.value=frPlanClock(availability[i]);
+input.classList.toggle('none',!availability[i]);$('avail'+i+'Less').disabled=!availability[i];$('avail'+i+'More').disabled=availability[i]>=FR_PLAN_MOST;input.removeAttribute('aria-invalid');
+}
+$('planNeed').hidden=!need;$('planNeed').style.bottom=(y(need)/1.06*100).toFixed(1)+'%';
+frUiText($('planNeed'),need?frUiDuration(need*3600):'');
+for(const [id,text] of [['weekHours',frPlanHoursText(frPlan.hours)],['hardMax',String(frPlan.hard)],['recentHours',frPlanHoursText(frPlan.recent)]])
+if(!frPlan.typing){$(id).value=text;$(id).removeAttribute('aria-invalid');}
+frPlanReadLine();
+}
+function frPlanReadLine(){
+const {availability,at,reading,days}=frPlan,free=availability.reduce((n,h)=>n+h,0),planned=days?.reduce((n,d)=>n+d.minutes,0);
+frUiText($('planRead'),reading?frUiDate(plusDays('2024-01-01',at),{weekday:'long'})+', '+(availability[at]?frPlanHoursText(availability[at]):frLang('frei','off')):
+days?(days.next?frLang('Nächste Woche ','Next week '):frLang('Diese Woche ','This week '))+(planned?frUiDuration(planned*60):frLang('Pause','rest'))+frLang(' von ',' of ')+frPlanHoursText(free):frPlanHoursText(free));
+}
+function frPlanWeek(weeks){
+const next=weekday(frUiToday())>0&&weeks.length>1,week=weeks[next?1:0];
+return Object.assign(week.days.map(day=>{
+const w=byId.get(day.workoutId??(day.status==='fixed'?frPlanEntry(day.date)?.key:null));
+return {minutes:day.minutes||0,tone:w?frUiWorkoutTone(w):2,race:day.status==='race'};
+}),{next});
 }
 function frPlannerBars(week,longest){
 return frUiEl('span',{class:'coach-bars','aria-hidden':'true'},...week.days.map(day=>{
@@ -14165,6 +14305,7 @@ const month=from.slice(0,7)===to.slice(0,7),options={day:'numeric',month:'short'
 return month?new Intl.DateTimeFormat(frLang('de-DE','en-GB'),options).formatRange(new Date(from+'T12:00:00'),new Date(to+'T12:00:00')):frUiDate(from,options)+' – '+frUiDate(to,options);
 }
 const frPlannerRace=date=>{const event=frEventOn(date);return event?frEventName(event):frLang('Event','Event');};
+const frPlannerFocus=week=>frCoachDraft.focus(week,DATA.days,id=>frCoachIndex.byId.get(id)?.ability);
 function frPlannerWeekRow(week,longest){
 const total=week.totals.plannedMinutes+week.totals.doneMinutes,range=frPlannerRange(week.start,plusDays(week.start,6));
 const rows=week.days.filter(d=>d.minutes||d.status==='race').map(day=>{
@@ -14173,7 +14314,7 @@ const text=day.status==='race'?frPlannerRace(day.date):day.status==='done'?frLan
 return frUiEl('li',{},frUiEl('strong',{text:frPlannerDay(day.date)}),frUiEl('i',{data:{tone:day.status==='race'?7:w?frUiWorkoutTone(w):2},'aria-hidden':'true'}),frUiEl('span',{text}));
 });
 return frUiEl('details',{class:'coach-week'},frUiEl('summary',{},
-frUiEl('span',{class:'coach-week-text'},frUiEl('strong',{text:frPlannerText(frCoachDraft.focus(week,DATA.days,id=>frCoachIndex.byId.get(id)?.ability))}),frUiEl('small',{class:'num',text:range+(total?' · '+frPlanHours(total):'')})),
+frUiEl('span',{class:'coach-week-text'},frUiEl('strong',{text:frPlannerText(frPlannerFocus(week))}),frUiEl('small',{class:'num',text:range+(total?' · '+frPlanHours(total):'')})),
 frPlannerBars(week,longest)),
 frUiEl('ul',{class:'coach-days'},...rows,...frCoachDraft.notable(week.reasons).slice(0,1).map(r=>frUiEl('li',{class:'coach-note',text:frPlannerText(r)}))));
 }
@@ -14192,37 +14333,98 @@ frLang('Bis dahin wächst deine lange Fahrt nur noch auf etwa '+reach+'.','By th
 function frPlannerShow(preview){
 $('applyPlan').disabled=!preview;
 $('planPreview').classList.toggle('waiting',!preview);
-if(!preview)return;
-const {result,ownCount}=preview,{event}=result.season,phases=frCoachDraft.season(result).phases;
+if(!preview||!frPlan)return;
+const {result,ownCount}=preview,{event}=result.season,weeks=result.weeks,longest=Math.max(90,...weeks.flatMap(w=>w.days.map(d=>d.minutes)));
 $('planKeepLabel').hidden=!ownCount;
 frUiText($('planKeepText'),ownCount===1?frLang('Deine selbst geplante Einheit behalten','Keep the session you planned yourself'):
 frLang('Deine '+ownCount+' selbst geplanten Einheiten behalten','Keep the '+ownCount+' sessions you planned yourself'));
 if(result.test||$('planTest').checked)$('planTestLabel').hidden=!result.test;
 frUiText($('planTestText'),result.test?frLang('FTP-Test am '+frUiDate(result.test.date,{weekday:'long',day:'numeric',month:'long'})+'. Er zeigt, ob deine Vorgaben noch stimmen.',
 'FTP test on '+frUiDate(result.test.date,{weekday:'long',day:'numeric',month:'long'})+'. It shows whether your targets are still right.'):frLang('FTP-Test einplanen','Schedule an FTP test'));
-const nodes=[],weeks=result.weeks,longest=Math.max(90,...weeks.flatMap(w=>w.days.map(d=>d.minutes)));
-if(event){
-const weeksTo=Math.round(event.daysTo/7);
-nodes.push(frUiEl('p',{class:'coach-lead',text:!event.daysTo?frLang('Heute ist dein Event.','Your event is today.'):event.daysTo<14?frLang('Noch '+event.daysTo+(event.daysTo===1?' Tag':' Tage')+' bis ',event.daysTo+(event.daysTo===1?' day':' days')+' until ')+(event.name||frLang('zum Event','your event'))+'.':
-frLang('Noch '+weeksTo+' Wochen bis ',weeksTo+' weeks until ')+(event.name||frLang('zum Event','your event'))+'.'}));
-}
-if(event&&frPlannerLong(event))nodes.push(frUiEl('p',{class:'muted',id:'planLong',text:frPlannerLong(event)}));
-if(phases.length>1)nodes.push(frUiSeason(phases));
-nodes.push(frUiEl('h3',{text:frLang('Die nächsten vier Wochen','The next four weeks')}),...weeks.map(w=>frPlannerWeekRow(w,longest)));
-$('planPreview').replaceChildren(...nodes);
+frPlan.days=frPlanWeek(weeks);frPlan.need=event?.long?.by==='day'?event.long.need/60:0;
+if(!frPlan.pull)frPlan.scale=frPlanScale();
+frPlanPaint();
+const ahead=frCoachDraft.season(result),season=frSeasonWeeks({...ahead,weeks:ahead.weeks.map(week=>{
+const known=weeks.find(w=>w.start===week.start);
+return known?{...week,minutes:known.totals.plannedMinutes+known.totals.doneMinutes,focus:frPlannerFocus(known)}:week;
+})});
+$('planAhead').hidden=!season;
+if(season)(frPlanSeasonView??=new FrSeason($('planAhead'),{
+open:start=>{const row=$('planPreview').querySelector('[data-week="'+start+'"]');if(row){row.open=true;row.scrollIntoView({block:'nearest',behavior:'smooth'});}},
+rest:(next,end)=>next?[frEventLeft(next.date),frUiDate(next.date,{day:'numeric',month:'long'})]:[frLang('Danach','After that'),frLang('bis ','until ')+frUiDate(end,{day:'numeric',month:'long'})]})).show(season);
+frUiText($('planLong'),event?frPlannerLong(event):'');
+const open=new Set([...$('planPreview').querySelectorAll('[open]')].map(row=>row.dataset.week));
+$('planPreview').replaceChildren(frUiEl('h3',{text:frLang('Die nächsten vier Wochen','The next four weeks')}),...weeks.map(w=>{const row=frPlannerWeekRow(w,longest);row.dataset.week=w.start;row.open=open.has(w.start);return row;}));
 const {settings}=frPlannerRead(),time=settings.availability.reduce((n,h)=>n+h,0),notes=[];
 if(!time)notes.push(frLang('Trage mindestens einen Tag mit Trainingszeit ein.','Enter at least one day with time to train.'));
-else if(time<settings.hours)notes.push(frLang('An deinen Tagen sind zusammen '+frUiNumber(time,2)+' Stunden Zeit. Mehr plant FreeRide nicht ein.','Your days add up to '+frUiNumber(time,2)+' hours. FreeRide does not plan more than that.'));
+else if(time<settings.hours)notes.push(frLang('An deinen Tagen sind zusammen '+frPlanHoursText(time)+' Zeit. Mehr plant FreeRide nicht ein.','Your days add up to '+frPlanHoursText(time)+'. FreeRide does not plan more than that.'));
 if(frPlannerMain()&&!event)notes.push(frLang('Das Event ist noch weit entfernt. Bis dahin baut der Plan deine Form auf.','The event is still far away. Until then the plan builds your fitness.'));
 if(!preview.list.length&&time)notes.push(frLang('Im Kalender ändert sich nichts.','Nothing changes in the calendar.'));
 frUiText($('plannerStatus'),notes.join(' '));
+frUiText($('planUntil'),frLang('bis ','until ')+frUiDate(preview.until,{day:'numeric',month:'short'}));
 $('applyPlan').disabled=!time;
 }
-$('plannerOpen').onclick=frPlannerOpen;
-$('plannerDialog').addEventListener('input',()=>{
-frUiText($('plannerStatus'),'');
-frPlanner.soon();
+{
+const land=$('planShape');
+frPlanHill=new FrHill(land,{radius:13});
+const days=frUiEl('div',{class:'plan-days',id:'planDays','aria-hidden':'true'},...Array.from({length:7},()=>frUiEl('i')));
+frPlanHill.rider.before(days,frUiEl('span',{class:'edit-ftp plan-need',id:'planNeed','aria-hidden':'true',hidden:true}));
+const changed=flow=>{frUiText($('plannerStatus'),'');if(flow)frPlanner.flow();else frPlanner.soon();};
+const hours=event=>{const box=land.getBoundingClientRect(),up=(box.bottom-event.clientY)/box.height*1.06;return frShapeClamp(Math.round((up-FR_PLAN_FLOOR)/(1-FR_PLAN_FLOOR)*frPlan.pull.scale/FR_PLAN_STEP)*FR_PLAN_STEP,0,FR_PLAN_MOST);};
+const pull=event=>{
+const value=hours(event),{at}=frPlan.pull;
+if(value===frPlan.availability[at])return;
+frPlan.availability[at]=value;
+frPlan.scale=Math.max(frPlan.pull.scale,value);
+frPlanPaint();changed(true);
+};
+land.addEventListener('pointerdown',event=>{
+if(event.button||frPlan.pull)return;
+land.setPointerCapture(event.pointerId);
+const box=land.getBoundingClientRect(),at=Math.floor(frShapeClamp((event.clientX-box.left)/box.width,0,.999)*7);
+frPlan.pull={id:event.pointerId,at,scale:frPlan.scale};frPlan.at=at;frPlan.reading=true;
+frPlanPaint();pull(event);
 });
+land.addEventListener('pointermove',event=>{if(event.pointerId===frPlan?.pull?.id)pull(event);});
+for(const name of ['pointerup','pointercancel'])land.addEventListener(name,event=>{
+if(event.pointerId!==frPlan?.pull?.id)return;
+frPlan.pull=null;frPlan.reading=false;frPlan.scale=frPlanScale();frPlanPaint();
+});
+const number=(text,low,high)=>{
+const m=text.trim().match(/^(\d{1,2})(?::([0-5]\d)|[.,](\d{0,2}))?\s*h?$/),v=m?+m[1]+(m[2]?m[2]/60:m[3]?+('.'+m[3]):0):NaN;
+return v>=low&&v<=high?v:NaN;
+};
+const field=(id,low,high,get,set,step)=>frUiExact(id,{read:text=>number(text,low,high),
+type:value=>{set(value);frPlan.typing=true;frPlan.scale=frPlanScale();frPlanPaint();frPlan.typing=false;changed();},
+step:step&&(way=>{set(frShapeClamp(frUiStep(get(),way,()=>step),low,high));frPlanPaint();changed();}),
+bad:()=>{$('applyPlan').disabled=true;},rest:()=>{if(frPlan){frPlanPaint();if(!frPlanner.preview)frPlanner.soon();else $('applyPlan').disabled=!frPlan.availability.some(Boolean);}}});
+const [up,down]=['More','Less'].map(end=>i=>frUiEl('button',{type:'button',class:'icon',id:'avail'+i+end}));
+$('availability').replaceChildren(...Array.from({length:7},(_,i)=>frUiEl('div',{class:'plan-day-time'},frUiEl('label',{for:'avail'+i}),up(i),frUiEl('input',{id:'avail'+i,inputmode:'decimal',autocomplete:'off'}),down(i))));
+for(let i=0;i<7;i++){
+const set=value=>{frPlan.availability[i]=value;frPlan.at=i;},step=way=>{set(frShapeClamp(frUiStep(frPlan.availability[i],way,()=>FR_PLAN_STEP),0,FR_PLAN_MOST));frPlan.scale=frPlanScale();frPlanPaint();changed();};
+field('avail'+i,0,FR_PLAN_MOST,()=>frPlan.availability[i],set);
+frUiHold($('avail'+i+'More'),'chevron',()=>step(1));frUiHold($('avail'+i+'Less'),'chevron',()=>step(-1));
+$('avail'+i).addEventListener('keydown',event=>{const way={ArrowUp:1,ArrowDown:-1}[event.key];if(way){event.preventDefault();step(way);}});
+}
+field('weekHours',1,30,()=>frPlan.hours,value=>{frPlan.hours=value;},.5);
+field('recentHours',0,30,()=>frPlan.recent,value=>{frPlan.recent=value;},.5);
+frUiExact('hardMax',{read:text=>/^[0-3]$/.test(text.trim())?+text:NaN,type:value=>{frPlan.typing=true;frPlan.hard=value;frPlanPaint();frPlan.typing=false;changed();},
+step:way=>{frPlan.hard=frShapeClamp(frPlan.hard+way,0,3);frPlanPaint();changed();},bad:()=>{$('applyPlan').disabled=true;},rest:()=>{if(frPlan)frPlanPaint();}});
+$('planGoalText').after(frUiIcon('chevron'));
+$('planGoal').onchange=()=>{frPlan.goal=$('planGoal').value;frPlannerEvents();changed();};
+$('experience').onchange=()=>{frPlan.experience=$('experience').value;changed();};
+$('planKeep').onchange=$('planTest').onchange=()=>changed();
+frPullToClose($('plannerDialog'),$('planField'));
+const names=()=>{for(let i=0;i<7;i++){
+const day=plusDays('2024-01-01',i),name=frUiDate(day,{weekday:'long'});
+$('avail'+i).previousSibling.previousSibling.textContent=frPlannerDay(day);
+$('avail'+i).setAttribute('aria-label',name+frLang(', Stunden',', hours'));
+$('avail'+i+'More').setAttribute('aria-label',name+frLang(', eine halbe Stunde mehr',', half an hour more'));
+$('avail'+i+'Less').setAttribute('aria-label',name+frLang(', eine halbe Stunde weniger',', half an hour less'));
+}};
+new MutationObserver(names).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});names();
+}
+$('plannerOpen').onclick=frPlannerOpen;
 $('applyPlan').onclick=()=>frPlanner.apply(frLang('Dein Plan steht im Kalender.','Your plan is in the calendar.'));
 $('saveAvailability').onclick=()=>{
 if(rideControlsNeeded()||!frCalendarCanWrite())return frUiText($('plannerStatus'),frCalendarReloadRequired?frCalendarReloadMessage():'');
@@ -14295,8 +14497,7 @@ node.style.setProperty('--weeks',weeks(p));
 return node;
 }));
 }
-function frSeasonWeeks(){
-const plan=frCoachPlan();
+function frSeasonWeeks(plan=frCoachPlan()){
 if(!(plan?.phases.length>1))return null;
 const first=plan.weeks[0].start,end=plan.phases.at(-1).end,from=plusDays(first,-7*FR_SEASON_PAST),done=new Map();
 for(const r of frCachedRideDigests())if(!r.demo&&r.date>=from){const week=monday(r.date);done.set(week,(done.get(week)||0)+r.seconds/60);}
@@ -14305,7 +14506,8 @@ while(past.length&&!past[0].ridden)past.shift();
 return {phases:plan.phases,past:past.length,weeks:[...past,...plan.weeks.filter(w=>w.start<=end).map(w=>({...w,ridden:done.get(w.start)||0}))]};
 }
 class FrSeason{
-constructor(host){
+constructor(host,{open=null,rest=null}={}){
+this.pick=open;this.idle=rest||(next=>next?[frEventName(next),frEventLeft(next.date)]:this.text(this.now));
 this.read=frUiEl('p',{class:'season-read'});
 this.host=frUiEl('div',{class:'season-hill',data:{tone:0},role:'slider',tabindex:0,'aria-orientation':'horizontal','aria-valuemin':0});
 this.picture=frUiEl('div',{class:'season-land'});this.posts=frUiEl('div',{class:'season-posts','aria-hidden':'true'});
@@ -14351,7 +14553,7 @@ spans.forEach((s,i)=>s.parentNode.classList.toggle('tight',tight[i]||!!tight[i-1
 }
 rest(){
 const next=this.events.find(e=>frEventMain(e)&&e.date>=frUiToday());
-return next?[frEventName(next),frEventLeft(next.date)]:this.text(this.now);
+return this.idle(next,plusDays(this.weeks.at(-1).start,6));
 }
 text(index){
 const w=this.weeks[index],end=plusDays(w.start,6),month={day:'numeric',month:'short'},race=this.events.find(e=>e.date>=w.start&&e.date<=end);
@@ -14369,6 +14571,7 @@ this.host.setAttribute('aria-valuenow',index??this.now);this.host.setAttribute('
 }
 open(index){
 const w=this.weeks[index],end=plusDays(w.start,6),race=this.events.find(e=>e.date>=w.start&&e.date<=end);
+if(this.pick)return this.pick(w.start);
 frPlanOpen(race?race.date:index===this.now?frUiToday():w.start);
 }
 }
@@ -14464,11 +14667,6 @@ frEditor={sets,at:0,base:edit&&own?w:null,hint:!w,undo:[],last:'',saved:''};
 $('editorName').value=!w?'':edit&&own?w.name:own?frCopyWorkoutName(w.name):frUiTitle(w)+frLang(', angepasst',', adjusted');
 frEditorShow();
 }
-function frEditorFitName(){
-const input=$('editorName');
-input.style.fontSize='';
-for(let size=parseFloat(getComputedStyle(input).fontSize);size>18&&input.scrollWidth>input.clientWidth;)input.style.fontSize=(size-=1)+'px';
-}
 function frEditorShow(){
 $('editorName').placeholder=frLang('Mein Workout','My workout');
 frUiText($('workoutEditorTitle'),frEditor.base?frLang('Workout ändern','Edit workout'):$('editorName').value?frLang('Kopie anpassen','Edit a copy'):frLang('Eigenes Workout','Your own workout'));
@@ -14483,7 +14681,7 @@ const hard=frShapeRidden(frEditor.sets).findIndex(s=>frShapeShare(s)>=FR_SHAPE_H
 if(!frEditor.saved)frEditor.at=Math.max(0,hard);
 frEditor.saved||=frEditorState();
 $('workoutEditor').showModal();$('workoutEditor').querySelector('.sheet-scroll').scrollTop=0;
-frEditorFitName();frPaintEditor();
+frUiFit($('editorName'));frPaintEditor();
 }
 function frEditorKeep(kind){
 const now=performance.now(),same=kind===frEditor.last&&now-frEditor.time<900;
@@ -14552,34 +14750,11 @@ if(empty!==null)note.replaceChildren(frLang('Nach deiner Leistungskurve reicht d
 }
 function frEditorSay(text){frUiText($('editorStatus'),text);}
 {
-const hold=(button,icon,run)=>{
-let timer=0,held=false;
-const stop=()=>{clearTimeout(timer);};
-button.append(frUiIcon(icon));
-button.addEventListener('pointerdown',event=>{
-if(event.button)return;
-const again=()=>{held=true;run();timer=setTimeout(again,90);};
-held=false;timer=setTimeout(again,420);
-});
-button.addEventListener('pointerup',stop);
-for(const name of ['pointercancel','pointerleave'])button.addEventListener(name,()=>{stop();held=false;});
-button.addEventListener('contextmenu',event=>event.preventDefault());
-button.addEventListener('click',()=>{stop();if(!held)run();held=false;});
-};
-const line=(id,{read,write,step})=>{
-const input=$(id);
-if(step)for(const [end,icon,way] of [['Less','minus',-1],['More','plus',1]])hold($(id+end),icon,()=>frEditorChange(id,(at,n)=>write(at,n,step(frEditor.sets[at],n,way))));
-input.addEventListener('focus',()=>input.select());
-input.addEventListener('input',()=>{
-const value=read(input.value);
-if(Number.isNaN(value)){input.setAttribute('aria-invalid','true');$('editorSave').disabled=$('editorCopy').disabled=true;return;}
-frEditor.typing=true;frEditorChange(id,(at,n)=>write(at,n,value));frEditor.typing=false;
-});
-input.addEventListener('blur',()=>{if(frEditor)frPaintEditor();});
-input.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();input.blur();}});
-};
-const grid=(seconds,way)=>{const size=frShapeGrid(way>0?seconds:seconds-1);return Math.max(5,way>0?(Math.floor(seconds/size)+1)*size:(Math.ceil(seconds/size)-1)*size);};
-const level=set=>way=>way;
+const line=(id,{read,write,step})=>frUiExact(id,{read,
+type:value=>{frEditor.typing=true;frEditorChange(id,(at,n)=>write(at,n,value));frEditor.typing=false;},
+step:step&&(way=>frEditorChange(id,(at,n)=>write(at,n,step(frEditor.sets[at],n,way)))),
+bad:()=>{$('editorSave').disabled=$('editorCopy').disabled=true;},rest:()=>{if(frEditor)frPaintEditor();}});
+const grid=(seconds,way)=>Math.max(5,frUiStep(seconds,way,frShapeGrid));
 line('editorTime',{read:text=>{const s=frEditorSeconds(text);return s>=1&&s<=FR_SHAPE_LIMIT?s:NaN;},write:(at,n,v)=>{frShapeTime(frEditor.sets,at,n,v);},step:(set,n,way)=>grid(set.steps[n].seconds,way)});
 const share=text=>{const v=frEditorPercent(text.replace('%',''));return v<=FR_SHAPE_PEAK?v:NaN;};
 line('editorFrom',{read:share,write:(at,n,v)=>{const s=frEditor.sets[at].steps[n];frShapePower(frEditor.sets,at,n,v,s.from===s.to&&!frEditor.ramp?'both':'from');},step:(set,n,way)=>set.steps[n].from+way/100});
@@ -14619,8 +14794,7 @@ frEditorChange(x?'editorTime':'power',(at,n)=>{const step=frEditor.sets[at].step
 if(x)frShapeTime(frEditor.sets,at,n,grid(step.seconds,x));
 else{const by=y*(event.shiftKey?.01:.05),to=step.to+by;frShapePower(frEditor.sets,at,n,step.from+by,step.from===step.to?'both':'from');if(step.from!==step.to)frShapePower(frEditor.sets,at,n,to,'to');}});
 });
-$('editorName').addEventListener('input',frEditorFitName);addEventListener('resize',()=>{if($('workoutEditor').open)frEditorFitName();});
-$('editorName').addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();event.target.blur();}});
+frUiFitName($('editorName'));
 $('editorSave').onclick=()=>frEditorSave();$('editorCopy').onclick=()=>frEditorSave(true);
 frPullToClose($('workoutEditor'),$('editorField'));
 $('workoutEditor').addEventListener('close',()=>{
@@ -14645,6 +14819,124 @@ frEditor=null;$('workoutEditor').close();
 if(base)frPlanChanged();
 frPaintWorkouts();frWorkoutOpen(byId.get(w.id));
 }catch(e){frEditorSay(e.message);}
+}
+const FR_DRAW_POINTS=240,FR_DRAW_FLOOR=.1;
+const FR_DRAW_SHAPES=[
+{name:['Wellen','Rolling'],length:20000,height:120,at:x=>.45-.3*Math.cos(x*22)-.14*Math.cos(x*37)},
+{name:['Ein Berg','One hill'],length:16000,height:450,at:x=>.04+.92*(x<.62?(1-Math.cos(Math.max(0,(x-.1)/.52)*Math.PI))/2:(1+Math.cos((x-.62)/.38*Math.PI))/2)},
+{name:['Bergankunft','Summit finish'],length:18000,height:800,at:x=>x<.35?.05+.035*Math.sin(x*26):.05+.93*((x-.35)/.65)-.05*Math.sin((x-.35)/.65*Math.PI*4)}
+];
+const frDrawShape=shape=>Array.from({length:FR_DRAW_POINTS+1},(_,i)=>frShapeClamp(shape.at(i/FR_DRAW_POINTS),0,1));
+let frDraw=null,frDrawHill=null;
+const frDrawState=()=>JSON.stringify([frDraw.line.map(y=>+y.toFixed(3)),frDraw.length,frDraw.height,$('drawName').value]);
+function frDrawOpen(){
+if(locked())return;
+const [shape]=FR_DRAW_SHAPES;
+frDraw={line:frDrawShape(shape),length:shape.length,height:shape.height,at:0,undo:[],last:'',saved:''};
+$('drawName').value='';
+frDrawShow();
+}
+function frDrawShow(){
+$('drawName').placeholder=frLang('Meine Strecke','My route');
+$('drawShapes').replaceChildren(...FR_DRAW_SHAPES.map(shape=>frUiEl('button',{type:'button',text:frLang(...shape.name),onclick:()=>{
+frDrawKeep('shape'+shape.name[0]);Object.assign(frDraw,{line:frDrawShape(shape),length:shape.length,height:shape.height,at:0});frDrawBuild();}})));
+frDrawHill??=new FrHill($('drawHill'),{radius:13});
+frDraw.saved||=frDrawState();
+$('drawDialog').showModal();$('drawDialog').querySelector('.sheet-scroll').scrollTop=0;
+frUiFit($('drawName'));frDrawBuild();
+}
+function frDrawKeep(kind){
+const now=performance.now(),same=kind===frDraw.last&&now-frDraw.time<900;
+frDraw.last=kind;frDraw.time=now;
+if(!same)frDraw.undo.push(JSON.stringify([frDraw.line,frDraw.length,frDraw.height]));
+}
+const frDrawBack=()=>{[frDraw.line,frDraw.length,frDraw.height]=JSON.parse(frDraw.undo.pop());frDraw.last='';};
+function frDrawPaint(heights){
+const last=heights.length-1,y=h=>FR_DRAW_FLOOR+(1-FR_DRAW_FLOOR)*h;
+frDrawHill.show({duration:1,blocks:Array.from({length:last},(_,i)=>[1/last,y(heights[i]),y(heights[i+1])])},frDraw.at);
+}
+const frDrawRead=heights=>frUiText($('drawStatus'),frLang('Bei ','At ')+frFormat(Intl.NumberFormat,{minimumFractionDigits:1,maximumFractionDigits:1}).format(frDraw.at*frDraw.length/1000)+'\u00a0km · '+frUiNumber(heights[Math.round(frDraw.at*FR_DRAW_POINTS)]*frDraw.height)+' m');
+function frDrawBuild(){
+const {line,length,height}=frDraw,route=frDraw.route=frRouteDrawn(line,{length,height},$('drawName').value||frLang('Meine Strecke','My route')),land=frRouteLand(route);
+frDrawPaint(frRouteGentle(line,frDraw));
+frUiText($('drawStatus'),frDraw.undo.length?frRouteFacts(route):frLang('Zeichne deine Straße.','Draw your road.'));
+frUiText($('drawSteep'),frLang('am steilsten ','steepest ')+frRouteSlope(frRouteSteepest(land)));
+const pace=frRoutePace(land,frRoutePaceWatts(.75),frRouteMass(riderProfile?.weight));
+frUiText($('drawTime'),pace?frLang('etwa ','about ')+frUiDuration((pace.at.length-1)*pace.every):'');
+for(const [id,text] of [['drawLength',frUiNumber(length/1000)+' km'],['drawHeight',frUiNumber(height)+' m']]){if(!frDraw.typing)$(id).value=text;$(id).removeAttribute('aria-invalid');}
+$('drawUndo').hidden=!frDraw.undo.length;$('drawSave').disabled=false;
+}
+{
+const hill=$('drawHill');
+let pen=null;
+const point=event=>{
+const box=hill.getBoundingClientRect(),up=(box.bottom-event.clientY)/box.height*frUiTop({blocks:[]});
+return {x:frShapeClamp((event.clientX-box.left)/box.width,0,1),y:frShapeClamp((up-FR_DRAW_FLOOR)/(1-FR_DRAW_FLOOR),0,1)};
+};
+const draw=to=>{
+const a=Math.round(pen.x*FR_DRAW_POINTS),b=Math.round(to.x*FR_DRAW_POINTS),way=Math.sign(b-a)||1;
+for(let i=a;;i+=way){frDraw.line[i]=a===b?to.y:pen.y+(to.y-pen.y)*(i-a)/(b-a);pen.low=Math.min(pen.low,i);pen.high=Math.max(pen.high,i);if(i===b)break;}
+pen.x=to.x;pen.y=to.y;frDraw.at=to.x;
+};
+hill.addEventListener('pointerdown',event=>{
+if(event.button||pen)return;
+hill.setPointerCapture(event.pointerId);
+frDrawKeep('pen'+performance.now());
+frDraw.line=frRouteGentle(frDraw.line,frDraw);
+pen={id:event.pointerId,...point(event),low:FR_DRAW_POINTS,high:0};draw(pen);frDrawPaint(frDraw.line);frDrawRead(frDraw.line);
+});
+hill.addEventListener('pointermove',event=>{
+if(event.pointerId!==pen?.id)return;
+const some=event.getCoalescedEvents?.()||[];
+for(const e of some.length?some:[event])draw(point(e));
+frDrawPaint(frDraw.line);frDrawRead(frDraw.line);
+});
+const lift=event=>{
+if(event.pointerId!==pen?.id)return;
+if(pen.low===pen.high){frDrawBack();pen=null;frDrawBuild();return;}
+const {line}=frDraw,from=Math.max(0,pen.low-6),to=Math.min(FR_DRAW_POINTS,pen.high+6),even=frRouteEven(frRouteEven(line.slice(from,to+1),3),3);
+even.forEach((y,i)=>{line[from+i]=y;});
+pen=null;frDrawBuild();
+};
+for(const name of ['pointerup','pointercancel'])hill.addEventListener(name,lift);
+hill.addEventListener('keydown',event=>{
+const x={ArrowLeft:-1,ArrowRight:1}[event.key],y={ArrowUp:1,ArrowDown:-1}[event.key];
+if(!x&&!y)return;
+event.preventDefault();
+if(x)frDraw.at=frShapeClamp(frDraw.at+x*.05,0,1);
+else{frDrawKeep('raise');frDraw.line=frDraw.line.map((h,i)=>frShapeClamp(h+y*.05*Math.exp(-(((i/FR_DRAW_POINTS-frDraw.at)/.08)**2)),0,1));}
+frDrawBuild();frDrawRead(frRouteGentle(frDraw.line,frDraw));
+});
+const size=(id,key,unit,low,high,grid)=>{
+const set=value=>{frDrawKeep(id);frDraw[key]=frShapeClamp(value,low,high)*unit;frDrawBuild();};
+frUiExact(id,{step:way=>set(frUiStep(frDraw[key]/unit,way,grid)),type:value=>{frDraw.typing=true;set(value);frDraw.typing=false;},
+read:text=>{const m=text.trim().replace(/^(\d)[.,](?=\d{3})/,'$1').match(/^(\d{1,4})\s*(km|m)?$/);return m&&+m[1]>=low&&+m[1]<=high?+m[1]:NaN;},
+bad:()=>{$('drawSave').disabled=true;},rest:()=>{if(frDraw)frDrawBuild();}});
+};
+size('drawLength','length',1000,1,200,v=>v<20?1:v<60?5:10);
+size('drawHeight','height',1,10,2500,v=>v<200?10:v<1000?50:100);
+$('drawUndo').append(frUiIcon('undo'));
+$('drawUndo').onclick=()=>{
+frDrawBack();frDrawBuild();
+if($('drawUndo').hidden)hill.focus();
+};
+frUiFitName($('drawName'));
+$('drawSave').onclick=()=>{
+if(locked())return;
+try{
+frDrawBuild();
+const id=frRouteSave(frDraw.route);
+frDraw=null;$('drawDialog').close();frRouteOpen(id,frRoutes()[id]);
+}catch(error){frUiText($('drawStatus'),frLang(...FR_ROUTE_ERRORS[error?.code]||FR_ROUTE_ERRORS.storage));}
+};
+frPullToClose($('drawDialog'),$('drawField'));
+$('drawDialog').addEventListener('close',()=>{
+const left=frDraw;
+pen=null;
+if(!left||frDrawState()===left.saved)return;
+const name=$('drawName').value;
+frUiSay(frLang('Nicht gespeichert.','Not saved.'),{label:frLang('Weiter zeichnen','Keep drawing'),run:()=>{if(locked())return;frDraw=left;$('drawName').value=name;frDrawShow();}});
+});
 }
 const FR_PLAN_NAMES=[[.9,'Volle Kraft','All-out'],[.75,'Zügig','Brisk'],[.6,'Locker','Easy']];
 const frPlanWatts=watts=>Math.round(watts/5)*5;
@@ -14749,7 +15041,7 @@ frUiEl('button',{type:'button',class:'quiet num',text:frLang('Alle ','All ')+frR
 frRouteTiles(frRouteAll().slice(0,4)));
 }
 function frGalleryRoutePage(){
-return [frUiEl('div',{class:'route-intro'},frUiEl('div',{class:'links'},frUiEl('button',{type:'button',id:'routeAdd',text:frLang('Eigene Strecke hinzufügen','Add your own route'),onclick:()=>frRouteChoose()})),
+return [frUiEl('div',{class:'route-intro'},frUiEl('div',{class:'links'},frUiEl('button',{type:'button',id:'routeAdd',text:frLang('Eigene Strecke hinzufügen','Add your own route'),onclick:()=>frRouteChoose()}),frUiEl('button',{type:'button',id:'routeDraw',text:frLang('Strecke zeichnen','Draw a route'),onclick:()=>frDrawOpen()})),
 frUiEl('p',{class:'muted',text:frLang('Aus einer GPX-, TCX- oder FIT-Datei, geplant oder schon einmal gefahren. FreeRide behält nur Länge und Höhe, keine Orte.','From a GPX, TCX or FIT file, planned or already ridden. FreeRide keeps only length and height, no places.')})),
 frRouteTiles(frRouteAll())];
 }
@@ -14784,9 +15076,7 @@ $('routeField').dataset.tone=event?'event':0;
 frUiText($('routeSheetTitle'),frRouteName(id,route));
 frRouteHill??=new FrHill($('routeSheetHill'),{radius:11});
 frRouteHill.show(frRoutePicture(route),frRouteShown.share);frUiText($('routeSheetRead'),frRouteFacts(route));
-const reach=Math.max(1,Math.round(100/land.step));
-let steep=0;for(let i=reach;i<land.heights.length;i++)steep=Math.max(steep,(land.heights[i]-land.heights[i-reach])/(reach*land.step));
-const nodes=[frUiEl('dl',{class:'facts'},...[[frLang('Länge','Length'),frRouteKm(land.length)],[frLang('Bergauf','Climbing'),frUiNumber(land.up)+' m'],[frLang('Am steilsten','Steepest'),frRouteSlope(steep)]]
+const nodes=[frUiEl('dl',{class:'facts'},...[[frLang('Länge','Length'),frRouteKm(land.length)],[frLang('Bergauf','Climbing'),frUiNumber(land.up)+' m'],[frLang('Am steilsten','Steepest'),frRouteSlope(frRouteSteepest(land))]]
 .map(([k,v])=>frUiEl('div',{},frUiEl('dt',{text:k}),frUiEl('dd',{text:v}))))];
 const far=task&&frUiEl('p',{class:'lead',text:frRouteReach(task,land,0)});
 if(task)nodes.push(far);
@@ -15109,6 +15399,7 @@ else nodes.push(frUiEl('p',{text:localizedText(w.desc||w.notes||'')}),...frTestP
 if(w.easyMinutes)nodes.push(frUiEl('p',{text:frLang('Nach dem harten Teil fährst du '+w.easyMinutes+' Minuten locker weiter. Dort darfst du jederzeit aufhören, die Einheit zählt trotzdem.','After the hard part you ride on easily for '+w.easyMinutes+' minutes. You may stop there whenever you like, the session still counts.')}));
 if(!w.type)nodes.push(frUiEl('dl',{class:'facts'},...[[frLang('Dauer','Duration'),frUiMinutes(w)],[frLang('Belastung','Load'),frUiNumber(w.tss)+' TSS'],[frLang('Intensität','Intensity'),frUiNumber(w.intensity*100)+' %']]
 .map(([k,v])=>frUiEl('div',{},frUiEl('dt',{text:k}),frUiEl('dd',{text:v})))));
+if(!w.type&&w.duration>=5400)nodes.push(frUiEl('p',{class:'muted',id:'workoutFuel',text:frLang('Stell dir etwa '+frFuelFor(w.duration,w).total+' g Kohlenhydrate für unterwegs bereit.','Have about '+frFuelFor(w.duration,w).total+' g of carbohydrate at hand for the ride.')}));
 const steps=[];
 for(const s of frWorkoutSteps(w))if(s.repeat)steps.push(frUiEl('li',{class:'rep',text:s.repeat+' ×'}),...s.steps.map(x=>frStepRow(x,true)));else steps.push(frStepRow(s));
 nodes.push(frUiEl('div',{},frUiEl('h3',{text:frLang('Ablauf','Structure')}),frUiEl('ol',{class:'steps'},...steps)));
@@ -15208,6 +15499,54 @@ if(currentSelection()!==selection||workout?.id!==(DATA.days.find(d=>d.date===sel
 goWorkspace('live');
 frLivePlanAlternative=plan?{...plan,workoutId:selection}:null;
 }
+let frFloat=null;
+const frFloatPossible=()=>'documentPictureInPicture' in window;
+async function frFloatOpen(){
+if(frFloat)return frFloat.pip.focus();
+let pip;
+try{pip=await documentPictureInPicture.requestWindow({width:340,height:236});}
+catch(error){console.warn('Kleines Fenster nicht geöffnet',error);return frUiSay(frLang('Der Browser hat das kleine Fenster nicht geöffnet.','The browser did not open the small window.'));}
+const page=pip.document,part=(name,label)=>frUiEl('div',{class:'float-'+name},frUiEl('dt',{text:label||''}),frUiEl('dd',{text:'–'}));
+for(const style of document.querySelectorAll('style'))page.head.append(style.cloneNode(true));
+page.title='FreeRide';page.documentElement.lang=document.documentElement.lang;
+const power=part('power'),left=part('left'),goal=part('target'),say=frUiEl('p',{class:'float-say',role:'status'}),hill=frUiEl('div',{class:'float-hill','aria-hidden':'true'});
+const main=frUiEl('button',{type:'button',class:'primary'}),end=frUiEl('button',{type:'button',class:'float-end'});
+page.body.className='float field';
+page.body.append(frUiEl('dl',{class:'float-now'},power,left,goal),say,hill,frUiEl('div',{class:'float-act'},main,end));
+frFloat={pip,power,left,goal,say,main,end,hill:new FrHill(hill,{radius:9}),target:null};
+main.onclick=()=>frFloat?.target?.();end.onclick=()=>{if(!$('end').disabled)$('end').click();frFloatPaint();};
+page.addEventListener('keydown',frRideKeys);
+pip.addEventListener('pagehide',()=>{frFloat=null;frPaintRide();});
+let last=-Infinity;
+const beat=now=>{if(frFloat?.pip!==pip)return;if(now-last>=250){last=now;if(document.hidden)render();frFloatPaint();}pip.requestAnimationFrame(beat);};
+pip.addEventListener('resize',()=>frFloatPaint());
+pip.requestAnimationFrame(beat);
+frFloatPaint();
+}
+function frFloatClose(){frFloat?.pip.close();}
+function frFloatPaint(){
+if(!frFloat||!workout)return;
+const {pip,power,left,goal,say,main,end,hill}=frFloat,s=frUiRide(),body=pip.document.body,route=frRouteNow(),done=s.phase==='finished',riding=['running','paused','stopping'].includes(s.phase);
+pip.document.documentElement.dataset.theme=document.documentElement.dataset.theme||'light';
+body.dataset.tone=frRideTone(s);body.dataset.phase=s.phase;
+const put=(node,label,value)=>{frUiText(node.firstChild,label);frUiText(node.lastChild,value);};
+if(done||!riding&&s.phase!=='starting'){
+put(power,'',done?frLang('Geschafft','Done'):frUiTitle(workout));put(left,'',done?frUiDuration(s.elapsed):frUiShape(workout));put(goal,'','');
+}else{
+for(const [node,name] of [[power,'ridePower'],[left,'rideLeft'],[goal,'rideTarget']])put(node,$(name+'Label').textContent,$(name).textContent);
+}
+body.classList.toggle('float-title',done||!riding&&s.phase!=='starting');
+frUiText(say,done?'':frRideMessage(s,riding));say.toggleAttribute('data-warning',!!s.warning);
+hill.show(route?frRoutePicture(workout.route):workout,route?route.at/route.land.length:workout.type==='free'?null:Math.min(1,s.elapsed/Math.max(1,total())));
+const button=done?null:s.phase==='running'?$('pause'):$('start').hidden?null:$('start');
+frFloat.target=button?()=>{if(!button.disabled)button.click();frFloatPaint();}:()=>{window.focus();frFloatClose();};
+frUiText(main,button?s.phase==='running'?'Pause':button.textContent:frLang('Zur Fahrt','To the ride'));
+main.disabled=!!button?.disabled;
+end.hidden=s.phase!=='paused'&&!s.stopOpen;end.disabled=$('end').disabled;frUiText(end,$('end').textContent);
+}
+$('rideFloat').append(frUiIcon('float'));
+$('rideFloat').hidden=!frFloatPossible();
+$('rideFloat').onclick=()=>void frFloatOpen();
 const FR_ROAD_BEHIND=.35,FR_ROAD_GROUND=.55;
 class FrRoad{
 constructor(host,radius){
@@ -15458,7 +15797,7 @@ if(s.phase==='stopping'&&s.target===null&&frRideShown)return Number($('rideView'
 if(['running','paused','stopping','starting'].includes(s.phase)){
 const w=s.target;
 if(w===null)return workout.type==='free'?frUiTone((frRideRecent()??s.power??0)/(sessionFTP||Number($('ftp').value)||200))||1:7;
-return frUiTone(w/(sessionFTP||Number($('ftp').value)||200));
+return frUiTone((w+.5)/(sessionFTP||Number($('ftp').value)||200));
 }
 return frUiWorkoutTone(workout);
 }
@@ -15648,13 +15987,14 @@ $('rideBack').append(frUiIcon('back'));
 $('liveMinus').append(frUiIcon('minus'));$('livePlus').append(frUiIcon('plus'));
 $('rideHill').onclick=()=>{if(workout?.route&&frRideState().phase==='running'){frRideWhole=!frRideWhole;frPaintRide();}};
 $('rideBack').onclick=()=>{if(!rideControlsNeeded())frMove(()=>goWorkspace('today'),[$('rideView'),$('rideHill')],[$('todayField'),$('todayHill')]);};
-document.addEventListener('keydown',event=>{
+function frRideKeys(event){
 if(frRideShown!=='running'||document.body.dataset.workspace!=='live'||event.repeat||event.altKey||event.ctrlKey||event.metaKey||document.querySelector('dialog[open]'))return;
 const button={' ':$('pause'),ArrowUp:$('livePlus'),ArrowDown:$('liveMinus')}[event.key];
 if(!button||event.key===' '&&event.target.matches?.('button:focus-visible'))return;
 event.preventDefault();
 if(!button.disabled)button.click();
-});
+}
+document.addEventListener('keydown',frRideKeys);
 $('rideResultAnyway').onclick=()=>{frRideResultAnyway=true;frPaintRide();};
 $('rideDevices').onclick=()=>frDevicesOpen();
 $('rideConnect').onclick=()=>frDeviceGuide().canConnect?$('trainer').click():frDevicesOpen();
@@ -16279,7 +16619,8 @@ const FR_HELP=[
 ['Trag unter Einstellungen, Profil deine FTP ein. Alle Wattziele richten sich danach. Kennst du sie nicht, hilft ein Leistungstest unter Form.','Enter your FTP under Settings, Profile. All power targets follow from it. If you do not know it, use a power test under Form.'],
 ['Wähle eine Einheit, verbinde den Trainer und tritt locker an. Erst wenn Messwerte ankommen, lässt sich die Fahrt starten.','Choose a session, connect the trainer and pedal lightly. The ride can start once readings arrive.'],
 ['Pause nimmt sofort den Widerstand zurück. Danach fährst du weiter oder beendest die Fahrt.','Pause takes the resistance away at once. Then continue or end the ride.'],
-['Am Computer pausiert auch die Leertaste. Die Pfeiltasten nach oben und unten ändern die Intensität.','On a computer the space bar pauses too. The up and down arrows change the intensity.']]},
+['Am Computer pausiert auch die Leertaste. Die Pfeiltasten nach oben und unten ändern die Intensität.','On a computer the space bar pauses too. The up and down arrows change the intensity.'],
+['Schaust du dabei einen Film, öffne unterwegs oben links das kleine Fenster. Es bleibt in Chrome und Edge am Computer über allen anderen Fenstern.','If you watch a film while riding, open the small window at the top left. In Chrome and Edge on a computer it stays above all other windows.']]},
 {id:'devices',title:['Trainer und Sensoren','Trainer and sensors'],text:[
 ['Verbunden wird über Bluetooth direkt aus dem Browser. Das können Chrome und Edge auf Mac, Windows und Android. Auf iPhone und iPad führt der Weg über den Browser Bluefy, das ist noch in Erprobung. Safari kann es nicht.','Devices connect over Bluetooth directly from the browser. Chrome and Edge can do this on Mac, Windows and Android. On iPhone and iPad the way is the Bluefy browser, which is still being tried out. Safari cannot do it.'],
 ['Der Trainer muss das Protokoll FTMS sprechen. Schließe andere Apps, die ihn steuern.','The trainer has to speak the FTMS protocol. Close other apps that control it.'],
@@ -16582,6 +16923,7 @@ for(const node of root.querySelectorAll('[data-t]'))frUiText(node,frLang(...node
 for(const node of root.querySelectorAll('[data-label]'))node.setAttribute('aria-label',frLang(...node.dataset.label.split('|')));
 }
 function frPaintSettings(){
+frFuelHint();
 frUiText($('settingsFtp'),riderProfile?frProfileUnset()?frLang('Einrichten','Set up'):riderProfile.ftp+' W FTP':'');
 frUiText($('settingsDevices'),demo?'Demo':ready?sourceDevice('trainer')?.name||frLang('Verbunden','Connected'):'');
 }
