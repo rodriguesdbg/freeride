@@ -704,7 +704,9 @@ body[data-workspace=transfer] #transferSection{display:block;grid-column:1/-1;ma
 .transfer-error{color:var(--danger,#a1372c)}
 .transfer-list{list-style:none;margin:28px 0 12px;padding:0}
 .transfer-list .list-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;min-height:60px;padding:8px 0;border-top:1px solid var(--line)}
-.transfer-list .list-row>div{flex:1 1 160px;min-width:0}
+.transfer-list .list-row>div:first-child{flex:1 1 160px;min-width:0}
+.transfer-pair{display:flex;gap:12px}
+#transferPaste{box-sizing:border-box;width:100%;min-height:72px;margin-top:16px;padding:12px;border:1px solid var(--line);border-radius:12px;background:none;color:inherit;font:inherit}
 .transfer-list .list-row strong,.transfer-list .list-row span{display:block}
 </style></head><body data-workspace="calendar"><main><header class="app-header"><div class="topbar"><a class="wordmark" href="#kalender" id="homeLink" aria-label="freeride · Kalender">freeride<span>.</span></a><nav class="app-nav" aria-label="Hauptnavigation"><button id="navPlan" class="nav-link" type="button" aria-current="location">Planen</button><button class="nav-link live-nav" data-workspace-link="live" id="navLive" type="button"><span class="live-dot" aria-hidden="true"></span>Fahren <span id="navLiveTime"></span></button><button class="nav-link" id="navHistory" data-workspace-link="history" type="button">Verlauf</button></nav><div class="header-actions"><label class="lang-control"><span class="sr-lang" id="languageLabel">Sprache / Language</span><select id="languageSelect" aria-labelledby="languageLabel"><option value="de">DE</option><option value="en">EN</option></select></label><div id="mode">Nicht verbunden</div><button id="openProfile" class="nav-tool" type="button">Profil</button><details class="state-menu" id="moreMenu"><summary aria-label="Menü">•••</summary><div class="state-popover"><button id="transferOpen" type="button">Geräte &amp; Sicherung</button><button id="helpOpen">Hilfe & Anleitung</button><button id="tourOpen">Rundgang starten</button><button id="installOpen">App installieren</button><button id="integrationOpen">Integrationen</button><button id="aboutOpen">Trainingswissenschaft & Sicherheit</button><button type="button" id="historyPreviewOpen" data-fr-localized>Verlaufsvorschau</button><button type="button" id="performanceDirectOpen" data-fr-localized>Leistungsanalyse</button></div></details></div></div><nav id="planningNav" class="route-subnav" aria-label="Planungsnavigation"><button id="calendarTile" class="nav-link selected" data-workspace-link="calendar" type="button">Kalender</button><button id="catalogTile" class="nav-link" data-workspace-link="catalog" type="button">Katalog</button><button class="nav-link" data-workspace-link="series" type="button">Serien</button><button id="seasonHomeOpen" class="nav-link" type="button" data-fr-localized>Woche</button></nav><nav id="recordsNav" class="route-subnav" aria-label="Verlaufsnavigation" hidden><button id="testsTile" class="nav-link" data-workspace-link="tests" type="button">Leistungstests</button></nav><div class="notice-line"><span id="stateStatus" role="status">Kalender und Einstellungen werden lokal gespeichert.</span><span id="rideDialogStatus" role="status"></span></div><div id="rideStopWarning" role="alert"></div></header>
 <div id="rideControls" role="group" aria-label="Training" tabindex="-1" hidden><div class="ride-controls-inner"><button id="pause">Pause</button><button id="end" class="stop">Beenden / ERG stoppen</button></div></div>
@@ -1889,7 +1891,36 @@ const frActivityFiles=(()=>{
   }
   return out;
  }
- return {readFit,readTcx,readGpx,readXml,toRide,sameRide,unpack,zipEntries,fail};
+ let crcTable;
+ function crc32(bytes){
+  crcTable??=Uint32Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?n>>>1^0xEDB88320:n>>>1;return n;});
+  let crc=0xFFFFFFFF;
+  for(const byte of bytes)crc=crc>>>8^crcTable[(crc^byte)&255];
+  return ~crc>>>0;
+ }
+ // Schreibt ein ZIP-Archiv Datei für Datei; Gepacktes liegt in Blobs statt im Skriptspeicher.
+ function zipWriter(){
+  const parts=[],index=[];
+  let offset=0;
+  const record=(size,values)=>{const v=new DataView(new ArrayBuffer(size));for(const [at,bytes,value] of values)bytes===2?v.setUint16(at,value,true):v.setUint32(at,value,true);return new Uint8Array(v.buffer);};
+  return {
+   async add(path,bytes,date){
+    const name=new TextEncoder().encode(path),packed=await new Response(new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate-raw'))).blob();
+    const day=Math.max(0,date.getFullYear()-1980)<<9|date.getMonth()+1<<5|date.getDate(),time=date.getHours()<<11|date.getMinutes()<<5|date.getSeconds()>>1;
+    // Kennzeichen 0x800: Dateinamen in UTF-8.
+    const common=at=>[[at,2,20],[at+2,2,0x800],[at+4,2,8],[at+6,2,time],[at+8,2,day],[at+10,4,crc32(bytes)],[at+14,4,packed.size],[at+18,4,bytes.length],[at+22,2,name.length]];
+    if(index.length>=2*65534||offset+packed.size+name.length+30>4294967294)throw fail('size');
+    parts.push(record(30,[[0,4,0x04034b50],...common(4)]),name,packed);
+    index.push(record(46,[[0,4,0x02014b50],[4,2,20],...common(6),[42,4,offset]]),name);
+    offset+=30+name.length+packed.size;
+   },
+   finish(){
+    const size=index.reduce((n,part)=>n+part.length,0),count=index.length/2;
+    return new Blob([...parts,...index,record(22,[[0,4,0x06054b50],[8,2,count],[10,2,count],[12,4,size],[16,4,offset]])],{type:'application/zip'});
+   },
+  };
+ }
+ return {readFit,readTcx,readGpx,readXml,toRide,sameRide,unpack,zipEntries,zipWriter,fail};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports={frActivityFiles};
 // FIT protocol 2.0, little-endian definitions; no external dependencies.
@@ -2455,7 +2486,7 @@ function validCustom(w){return w&&typeof w.id==='string'&&/^[A-Za-z0-9_-]{1,100}
 // What is an estimate: FTP from CP or a 20-minute effort, the ranges, the
 // strengths and the heart-rate comparison. Ranges are plausibility spans built
 // from stated rules, not statistical confidence intervals.
-const FR_PROFILE_VERSION = 1;
+const FR_PROFILE_VERSION = 2;
 const FR_PROFILE_DAY = 86400000;
 // Test protocols whose free section is ridden all-out, with the window length in seconds.
 const FR_MAXIMAL_TESTS = Object.freeze({
@@ -2530,7 +2561,8 @@ function frProfileEnvelope(rides, from, to, heartMax) {
       const known = best.get(seconds);
       if (known && known.power >= power) continue;
       const hard = tested.includes(seconds) ? 'test' : strained.includes(entry) && !nested(entry) ? 'hr' : null;
-      best.set(seconds, {seconds, power, date: digest.created, time, id: digest.id, hr: hr ?? null, maximal: hard});
+      best.set(seconds, {seconds, power, date: digest.created, time, id: digest.id, hr: hr ?? null, maximal: hard,
+        source: digest.sources?.power ?? null});
     }
   }
   return {points: [...best.values()].sort((a, b) => a.seconds - b.seconds), rides: used};
@@ -2606,7 +2638,11 @@ function frProfileModel(rides, to, windowDays, heartMax) {
     if (fit.wPrime > 35000) basis.push('reserve_high');
     result.stale = Math.max(age(fit.short), age(fit.long));
     const plausible = fit.wPrime >= 8000 && fit.wPrime <= 35000;
-    const grade = longProven && shortProven && plausible && (high - low) / fit.cp <= 0.09 && result.stale <= 56 ? 'high'
+    // Two power meters rarely agree. A line through one effort from each
+    // mixes their difference into CP and W′.
+    const mixed = !!fit.short.source && !!fit.long.source && fit.short.source !== fit.long.source;
+    if (mixed) { low = Math.min(low, fit.cp * 0.95); high = Math.max(high, fit.cp * 1.05); basis.push('mixed_sources'); }
+    const grade = mixed ? 'low' : longProven && shortProven && plausible && (high - low) / fit.cp <= 0.09 && result.stale <= 56 ? 'high'
       : (longProven || shortProven) && plausible ? 'medium' : 'low';
     result.method = 'fit';
     result.anchors = [fit.short, fit.long];
@@ -2677,9 +2713,46 @@ function frProfilePhenotype(points, ftp) {
   return {strength, limiter, scores, ratios, untested};
 }
 
+// Which power meters the window contains, and how far two of them disagree:
+// power at the same heart rate, only where their rides overlap in time, so that
+// a change in fitness is not mistaken for a difference between devices.
+function frProfileSources(rides, now, windowDays, anchors, samples, slope) {
+  const names = new Map();
+  for (const {digest, time} of rides) {
+    const name = digest.sources?.power;
+    if (name && time <= now && time > now - windowDays * FR_PROFILE_DAY) names.set(name, (names.get(name) ?? 0) + 1);
+  }
+  const list = [...names].map(([name, count]) => ({name, rides: count})).sort((a, b) => b.rides - a.rides);
+  const used = [...new Set(anchors.map((p) => p.source).filter(Boolean))];
+  const result = {list, model: used.length === 1 ? used[0] : null, mixed: used.length > 1, offset: null};
+  if (list.length < 2 || slope === null) return result;
+  const side = (name) => {
+    const part = samples.filter((x) => x.source === name && x.days < windowDays);
+    const days = part.map((x) => x.days);
+    return {part, first: Math.max(...days), last: Math.min(...days), rides: new Set(part.map((x) => x.id)).size};
+  };
+  const a = side(list[0].name), b = side(list[1].name);
+  if (a.rides < 3 || b.rides < 3) return result;
+  const from = Math.min(a.first, b.first) + 7, to = Math.max(a.last, b.last) - 7;
+  const within = (part) => part.filter((x) => x.days <= from && x.days >= to);
+  const left = within(a.part), right = within(b.part);
+  if (new Set(left.map((x) => x.id)).size < 3 || new Set(right.map((x) => x.id)).size < 3) return result;
+  const at = frProfileMedian([...left, ...right].map((x) => x.hr));
+  const adjusted = (part) => part.map((x) => x.power - slope * (x.hr - at));
+  const middle = frProfileMedian(adjusted(left)), other = frProfileMedian(adjusted(right));
+  const error = (part, median) => 1.2533 * Math.max(0.01 * median,
+    1.4826 * frProfileMedian(adjusted(part).map((v) => Math.abs(v - median)))) / Math.sqrt(part.length);
+  const change = other / middle - 1, spread = 1.645 * Math.hypot(error(left, middle), error(right, other)) / middle;
+  if (Math.abs(change) >= 0.03 && Math.abs(change) > spread) {
+    result.offset = {from: list[0].name, to: list[1].name, pct: frProfileRound(change * 100, 0)};
+  }
+  return result;
+}
+
 // Power at a fixed heart rate from even stretches below threshold: the last
-// 42 days against days 42–126 before. Heat, fatigue and sensors also move it.
-function frProfileAerobic(rides, now, fallbackFtp) {
+// 42 days against days 42–126 before. Heat, fatigue and sensors also move it,
+// so only rides with the same power meter are compared.
+function frProfileAerobicSamples(rides, now, fallbackFtp) {
   const samples = [];
   const drifts = [];
   for (const {digest, time} of rides) {
@@ -2690,13 +2763,20 @@ function frProfileAerobic(rides, now, fallbackFtp) {
     if (!Number.isFinite(ftp) || digest.quality?.issues?.includes('hr_missing')) continue;
     for (const [, seconds, power, hr] of digest.steady ?? []) {
       if (seconds >= 480 && Number.isFinite(hr) && power >= 0.4 * ftp && power <= 0.9 * ftp) {
-        samples.push({days, power, hr, id: digest.id});
+        samples.push({days, power, hr, id: digest.id, source: digest.sources?.power ?? null});
       }
     }
   }
+  return {samples, drifts};
+}
+function frProfileAerobic({samples: all, drifts}) {
+  const recentBySource = new Map();
+  for (const x of all) if (x.days < 42) recentBySource.set(x.source, (recentBySource.get(x.source) ?? 0) + 1);
+  const source = recentBySource.size ? [...recentBySource].sort((a, b) => b[1] - a[1])[0][0] : all[0]?.source ?? null;
+  const samples = all.filter((x) => x.source === source);
   const decoupling = drifts.length >= 3 ? {median: frProfileRound(frProfileMedian(drifts), 1), rides: drifts.length} : null;
   const none = {changePct: null, low: null, high: null, reference: null, recent: null, earlier: null,
-    samples: samples.length, slope: null, decoupling};
+    samples: samples.length, slope: null, source, decoupling};
   if (samples.length < 6) return none;
   // Robust slope (median of pairwise slopes); fall back to proportionality
   // when the rides do not span enough heart-rate range.
@@ -2724,7 +2804,7 @@ function frProfileAerobic(rides, now, fallbackFtp) {
   return {changePct: frProfileRound(change * 100, 1), low: frProfileRound((change - error) * 100, 1),
     high: frProfileRound((change + error) * 100, 1), reference: frProfileRound(reference),
     recent: frProfileRound(recent.median), earlier: frProfileRound(earlier.median), samples: samples.length,
-    slope: frProfileRound(slope, 2), decoupling};
+    slope: frProfileRound(slope, 2), source, decoupling};
 }
 
 function frProfileQuality(rides, from, to) {
@@ -2772,6 +2852,7 @@ function frPerformanceProfile(digests, {now, profile = null, windowDays = 90, tr
   const weight = Number.isFinite(profile?.weight) && profile.weight >= 25 && profile.weight <= 250 ? profile.weight : null;
   const setFtp = Number.isFinite(profile?.ftp) && profile.ftp >= 30 && profile.ftp <= 800 ? profile.ftp : null;
   const sprint = model.points.find((p) => p.seconds === 5) ?? null;
+  const steady = frProfileAerobicSamples(rides, now, setFtp), aerobic = frProfileAerobic(steady);
   return {
     version: FR_PROFILE_VERSION,
     asOf: new Date(now).toISOString(),
@@ -2791,7 +2872,8 @@ function frPerformanceProfile(digests, {now, profile = null, windowDays = 90, tr
     modelCurve,
     anchors: model.anchors.map((p) => ({seconds: p.seconds, power: frProfileRound(p.power), date: p.date, id: p.id, maximal: p.maximal})),
     phenotype: frProfilePhenotype(model.points, ftp),
-    aerobic: frProfileAerobic(rides, now, setFtp),
+    aerobic,
+    sources: frProfileSources(rides, now, windowDays, model.anchors, steady.samples, aerobic.slope),
     trend,
     gaps: model.gaps,
     stale: model.stale,
@@ -2859,8 +2941,17 @@ function frPerformanceInsights(profile, {limit = 3} = {}) {
   }
   if (aerobic.decoupling && aerobic.decoupling.median >= 5) {
     add(55, 'decoupling', 'measured',
-      ['Der Puls läuft in langen Fahrten davon', 'In ' + aerobic.decoupling.rides + ' gleichmäßigen Fahrten sank Leistung je Pulsschlag in der zweiten Hälfte im Mittel um ' + aerobic.decoupling.median.toFixed(1) + ' %. Üblich gelten bis etwa 5 % als stabil.'],
-      ['Heart rate drifts on long rides', 'In ' + aerobic.decoupling.rides + ' steady rides power per heartbeat fell by a median of ' + aerobic.decoupling.median.toFixed(1) + '% in the second half. Up to about 5% is commonly considered stable.']);
+      ['Der Puls läuft in langen Fahrten davon', 'In ' + aerobic.decoupling.rides + ' gleichmäßigen Fahrten sank Leistung je Pulsschlag in der zweiten Hälfte im Mittel um ' + frDecimal(aerobic.decoupling.median) + ' %. Üblich gelten bis etwa 5 % als stabil.'],
+      ['Heart rate drifts on long rides', 'In ' + aerobic.decoupling.rides + ' steady rides power per heartbeat fell by a median of ' + frDecimal(aerobic.decoupling.median, 'en') + '% in the second half. Up to about 5% is commonly considered stable.']);
+  }
+  const {list: meters, mixed, offset} = profile.sources;
+  if (meters.length > 1 && (mixed || offset)) {
+    const pair = offset ? [offset.to, offset.from] : [meters[0].name, meters[1].name];
+    const gap = offset ? [pair[0] + ' zeigt bei gleichem Puls etwa ' + Math.abs(offset.pct) + ' % ' + (offset.pct > 0 ? 'mehr' : 'weniger') + ' als ' + pair[1] + '. ',
+      pair[0] + ' reads about ' + Math.abs(offset.pct) + '% ' + (offset.pct > 0 ? 'more' : 'less') + ' than ' + pair[1] + ' at the same heart rate. '] : ['', ''];
+    add(mixed ? 85 : 52, 'sources', 'measured',
+      [mixed ? 'Zwei Leistungsmesser gemischt' : 'Deine Leistungsmesser zeigen Verschiedenes an', gap[0] + (mixed ? 'Die Schwelle stützt sich auf Belastungen von beiden und ist deshalb unsicher. ' : '') + 'Nutze für Tests und Vergleiche immer denselben.'],
+      [mixed ? 'Two power meters mixed' : 'Your power meters disagree', gap[1] + (mixed ? 'Your threshold rests on efforts from both and is therefore uncertain. ' : '') + 'Always use the same one for tests and comparisons.']);
   }
   const names = {sprint: ['Sprint', 'sprint'], anaerobic: ['eine Minute', 'one minute'], vo2: ['fünf Minuten', 'five minutes']};
   const {strength, limiter, ratios} = profile.phenotype;
@@ -2876,8 +2967,8 @@ function frPerformanceInsights(profile, {limit = 3} = {}) {
   }
   if (wPrime.value !== null && wPrime.grade !== 'low' && cp.grade !== 'low') {
     add(30, 'model', 'model',
-      ['Critical Power ' + cp.value + ' W', 'Spanne ' + cp.low + '–' + cp.high + ' W, Reserve W′ ' + (wPrime.value / 1000).toFixed(1) + ' kJ. Modell aus deinen besten Belastungen zwischen 2 und 30 Minuten.'],
-      ['Critical power ' + cp.value + ' W', 'Range ' + cp.low + '–' + cp.high + ' W, reserve W′ ' + (wPrime.value / 1000).toFixed(1) + ' kJ. Modelled from your best efforts between 2 and 30 minutes.']);
+      ['Critical Power ' + cp.value + ' W', 'Spanne ' + cp.low + '–' + cp.high + ' W, Reserve W′ ' + frDecimal(wPrime.value / 1000) + ' kJ. Modell aus deinen besten Belastungen zwischen 2 und 30 Minuten.'],
+      ['Critical power ' + cp.value + ' W', 'Range ' + cp.low + '–' + cp.high + ' W, reserve W′ ' + frDecimal(wPrime.value / 1000, 'en') + ' kJ. Modelled from your best efforts between 2 and 30 minutes.']);
   }
   if (profile.quality.grade === 'limited') {
     const smoothed = profile.quality.issues.includes('power_smoothed');
@@ -2889,6 +2980,7 @@ function frPerformanceInsights(profile, {limit = 3} = {}) {
 }
 
 if (typeof module !== 'undefined' && module.exports) {
+  globalThis.frDecimal ??= require('./04-ride-digest.js').frDecimal;
   module.exports = {frPerformanceProfile, frPerformanceInsights, frFitPowerEnvelope, FR_PROFILE_VERSION, FR_MAXIMAL_TESTS};
 }
 // Best mean power over uninterrupted nominal 1 Hz samples, never interpolated.
@@ -3194,7 +3286,52 @@ function frFuelPlan({seconds, intensity = null, ftp = null, kj = null, target = 
   };
 }
 
-function frRideDebrief(session, {profile = null, weight = null, digest = null} = {}) {
+// What this ride can be compared with: the work intervals when there are at
+// least two, otherwise the whole ride, each as mean power and heart rate.
+function frDebriefEffort(d) {
+  const list = d.intervals?.list ?? [];
+  if (list.length >= 2) {
+    if (list.some((x) => x.hrEnd === null)) return null;
+    const seconds = list.reduce((sum, x) => sum + x.seconds, 0);
+    return {kind: 'intervals', count: list.length, seconds,
+      power: list.reduce((sum, x) => sum + x.power * x.seconds, 0) / seconds, hr: list.reduce((sum, x) => sum + x.hrEnd, 0) / list.length};
+  }
+  if (!Number.isFinite(d.power) || d.power <= 0 || !Number.isFinite(d.hr) || d.quality.power < 0.95 || d.quality.hr < 0.95) return null;
+  return {kind: 'ride', count: 1, seconds: d.seconds, power: d.power, hr: d.hr};
+}
+// The same workout before, with the same sensors: up to three rides of the last
+// 120 days and their medians. Power may differ a little; heart rate is judged
+// against what the rider's own relation (watts per beat) expects for it.
+// Exercise heart rate varies by about 3 % from day to day (typical error), so
+// only a difference that chance reaches in about one of five unchanged days
+// counts as one: 3 % · 1.28 · √(1 + 1/rides).
+function frDebriefComparison(d, history, wattsPerBeat) {
+  const now = frDebriefEffort(d), at = Date.parse(d.created);
+  if (!now || !d.workoutId || d.workoutId === 'FREE-RIDE' || d.test || !d.sources?.power || !d.sources?.hr) return null;
+  const rides = [];
+  for (const other of history) {
+    const days = (at - Date.parse(other.created)) / 86400000;
+    if (other.id === d.id || other.demo || other.test || !(days > 0) || days > 120 || other.workoutId !== d.workoutId ||
+        other.sources?.power !== d.sources.power || other.sources?.hr !== d.sources.hr) continue;
+    const effort = frDebriefEffort(other);
+    if (!effort || effort.kind !== now.kind || effort.count !== now.count || Math.abs(effort.seconds - now.seconds) > 0.05 * now.seconds) continue;
+    rides.push({days, date: other.date, effort});
+  }
+  if (!rides.length) return null;
+  rides.sort((a, b) => a.days - b.days);
+  const used = rides.slice(0, 3), middle = (key) => {
+    const values = used.map((x) => x.effort[key]).sort((a, b) => a - b), half = values.length >> 1;
+    return values.length % 2 ? values[half] : (values[half - 1] + values[half]) / 2;
+  };
+  const power = middle('power'), hr = middle('hr'), morePower = now.power / power - 1;
+  if (Math.abs(morePower) > 0.1) return null;
+  const slope = wattsPerBeat > 0 ? wattsPerBeat : power / Math.max(40, hr - 60);
+  const beats = now.hr - hr - (now.power - power) / slope, limit = 0.03 * 1.28 * Math.sqrt(1 + 1 / used.length);
+  return {kind: now.kind, rides: used.length, date: used[0].date, change: beats <= -limit * hr ? 'lower' : beats >= limit * hr ? 'higher' : 'same',
+    beats: frDigestRound(beats, 0), samePower: Math.abs(morePower) <= 0.02, power: [frDigestRound(power, 0), frDigestRound(now.power, 0)], hr: [frDigestRound(hr, 0), frDigestRound(now.hr, 0)]};
+}
+
+function frRideDebrief(session, {profile = null, weight = null, digest = null, history = []} = {}) {
   const d = digest ?? frRideDigest(session);
   const findings = [];
   const add = (priority, code, evidence, de, en) => findings.push({code, priority, evidence,
@@ -3225,6 +3362,24 @@ function frRideDebrief(session, {profile = null, weight = null, digest = null} =
       ['Oft neben der Vorgabe', 'Nur ' + Math.round(d.adherence * 100) + ' % der Zeit lag die Leistung in der Nähe der Vorgabe.'],
       ['Often off target', 'Power was near the target only ' + Math.round(d.adherence * 100) + '% of the time.']);
   }
+  const comparison = frDebriefComparison(d, history, profile?.aerobic?.slope);
+  if (comparison) {
+    const {power, hr, rides, date, change, samePower} = comparison;
+    const day = (locale) => new Date(date + 'T12:00:00').toLocaleDateString(locale, {day: 'numeric', month: 'long'});
+    const facts = (join, before) => power[1] + ' W ' + join + ' ' + hr[1] + ' bpm, ' + before + ' ' + power[0] + ' W ' + join + ' ' + hr[0] + ' bpm. ';
+    const de = facts('bei', rides > 1 ? 'zuletzt im Mittel' : 'am ' + day('de-DE'));
+    const en = facts('at', rides > 1 ? 'recently on average' : 'on ' + day('en-GB'));
+    const text = {
+      same: [rides > 1 ? 'Wie bei den letzten Malen' : 'Wie beim letzten Mal', 'Der Unterschied liegt im Rahmen üblicher Tagesschwankungen.',
+        rides > 1 ? 'Much like the last times' : 'Much like last time', 'The difference is within normal day-to-day variation.'],
+      lower: [samePower ? 'Weniger Puls bei gleicher Leistung' : 'Weniger Puls, als die Leistung erwarten lässt', 'Wiederholt sich das, spricht es für mehr Ausdauer.',
+        samePower ? 'Lower heart rate at the same power' : 'Lower heart rate than the power suggests', 'If this repeats, it points to better endurance.'],
+      higher: [samePower ? 'Mehr Puls bei gleicher Leistung' : 'Mehr Puls, als die Leistung erwarten lässt', 'Wärme, Müdigkeit oder zu wenig Trinken sind häufige Gründe.',
+        samePower ? 'Higher heart rate at the same power' : 'Higher heart rate than the power suggests', 'Heat, fatigue or too little fluid are common reasons.'],
+    }[change];
+    add(change === 'same' ? 42 : change === 'higher' ? 75 : 78, 'compared', 'measured',
+      [text[0], 'Diesmal ' + de + text[1]], [text[2], 'This time ' + en + text[3]]);
+  }
   // Best efforts of the profile window that come from this ride.
   const bests = [];
   if (profile && profile.rides >= 5) {
@@ -3239,7 +3394,9 @@ function frRideDebrief(session, {profile = null, weight = null, digest = null} =
     }
   }
   let reserve = null;
-  if (profile && profile.wPrime.value !== null && profile.cp.grade !== 'low' && Array.isArray(session?.rows)) {
+  // A model from another power meter would misjudge the reserve.
+  if (profile && profile.wPrime.value !== null && profile.cp.grade !== 'low' && Array.isArray(session?.rows) &&
+      frSamePowerMeter(profile.sources?.model, d.sources?.power)) {
     reserve = frWPrimeBalance(session.rows, profile.cp.value, profile.wPrime.value);
     if (reserve && reserve.minShare < -0.1) {
       add(88, 'reserve_exceeded', 'model',
@@ -3253,12 +3410,12 @@ function frRideDebrief(session, {profile = null, weight = null, digest = null} =
   }
   if (d.drift !== null && d.drift >= 5) {
     add(65, 'drift', 'measured',
-      ['Der Puls lief davon', 'Leistung je Pulsschlag sank in der zweiten Hälfte um ' + d.drift.toFixed(1) + ' %. Wärme, zu wenig Trinken oder Müdigkeit sind häufige Gründe.'],
-      ['Heart rate drifted', 'Power per heartbeat fell by ' + d.drift.toFixed(1) + '% in the second half. Heat, too little fluid or fatigue are common reasons.']);
+      ['Der Puls lief davon', 'Leistung je Pulsschlag sank in der zweiten Hälfte um ' + frDecimal(d.drift) + ' %. Wärme, zu wenig Trinken oder Müdigkeit sind häufige Gründe.'],
+      ['Heart rate drifted', 'Power per heartbeat fell by ' + frDecimal(d.drift, 'en') + '% in the second half. Heat, too little fluid or fatigue are common reasons.']);
   } else if (d.drift !== null && d.seconds >= 3600 && d.drift < 3) {
     add(45, 'steady', 'measured',
-      ['Stabil bis zum Schluss', 'Leistung und Puls blieben über ' + minutes(d.seconds) + ' Minuten beieinander (' + d.drift.toFixed(1) + ' % Entkopplung).'],
-      ['Steady to the end', 'Power and heart rate stayed together for ' + minutes(d.seconds) + ' minutes (' + d.drift.toFixed(1) + '% decoupling).']);
+      ['Stabil bis zum Schluss', 'Leistung und Puls blieben über ' + minutes(d.seconds) + ' Minuten beieinander (' + frDecimal(d.drift) + ' % Entkopplung).'],
+      ['Steady to the end', 'Power and heart rate stayed together for ' + minutes(d.seconds) + ' minutes (' + frDecimal(d.drift, 'en') + '% decoupling).']);
   }
   if (d.quality.grade === 'limited' || d.quality.grade === 'poor') {
     const issue = d.quality.issues;
@@ -3282,21 +3439,24 @@ function frRideDebrief(session, {profile = null, weight = null, digest = null} =
   const head = findings[0]?.title ?? {de: 'Fahrt gespeichert', en: 'Ride saved'};
   return {version: 1, id: d.id, headline: head, findings: findings.slice(0, 4),
     facts: {seconds: d.seconds, kj: d.kj, power: d.power, np: d.np, intensity: d.intensity, load: d.load, hr: d.hr},
-    intervals: sets?.list ?? [], bests, reserve: reserve ? {minShare: frDigestRound(reserve.minShare, 2), minAt: reserve.minAt} : null,
+    intervals: sets?.list ?? [], bests, reserve: reserve ? {minShare: frDigestRound(reserve.minShare, 2), minAt: reserve.minAt} : null, comparison,
     energy, refuel, quality: d.quality};
 }
 
 if (typeof module !== 'undefined' && module.exports) {
   const digest = require('./04-ride-digest.js');
   globalThis.frRideDigest ??= digest.frRideDigest;
+  globalThis.frDecimal ??= digest.frDecimal;
   globalThis.frDigestRound ??= (value, digits = 1) => value === null || !Number.isFinite(value) ? null : Math.round(value * 10 ** digits) / 10 ** digits;
-  globalThis.frWPrimeBalance ??= require('./04-wprime-balance.js').frWPrimeBalance;
+  const reserve = require('./04-wprime-balance.js');
+  globalThis.frWPrimeBalance ??= reserve.frWPrimeBalance;
+  globalThis.frSamePowerMeter ??= reserve.frSamePowerMeter;
   module.exports = {frRideDebrief, frFuelPlan, frRideEnergy};
 }
 // Ride digest: everything later analysis needs from one recorded ride, without
 // its samples. Pure and renewable: it can always be rebuilt from the raw ride.
 // Nothing here is a physiological verdict; thresholds are data-quality policy.
-const FR_DIGEST_VERSION = 1;
+const FR_DIGEST_VERSION = 2;
 // Upper limits of the intensity classes as a share of FTP (seven classes).
 const FR_DIGEST_ZONE_LIMITS = Object.freeze([0.55, 0.75, 0.90, 1.05, 1.20, 1.50]);
 
@@ -3456,7 +3616,7 @@ function frIntervalQuality(rows, ftp) {
   };
 }
 
-function frRideDigest(session, metrics = null) {
+function frRideDigest(session, {metrics = null} = {}) {
   const rows = Array.isArray(session?.rows) ? session.rows : [];
   metrics ??= frAnalyzeSession({rows, ftp: session?.ftp});
   const quality = frMeasurementQuality(rows);
@@ -3530,12 +3690,36 @@ function frRideDigest(session, metrics = null) {
   };
 }
 
+// Number inside a finished text: decimal comma in German, no negative zero.
+function frDecimal(value, language = 'de', digits = 1) {
+  const text = ((Math.round(value * 10 ** digits) / 10 ** digits) || 0).toFixed(digits).replace('-', '−');
+  return language === 'de' ? text.replace('.', ',') : text;
+}
+
+// Storage form inside the ride head: text, without what the head already says.
+// Browsers copy one string far faster than hundreds of small arrays, and the
+// heads of all rides are read for every list.
+function frPackRideDigest(digest) {
+  const {id, created, name, samples, sources, ...rest} = digest;
+  return JSON.stringify(rest);
+}
+// The head decides on identity; null means the digest is missing or outdated.
+function frUnpackRideDigest(head) {
+  if (typeof head?.stats?.digest !== 'string') return null;
+  let digest;
+  try { digest = JSON.parse(head.stats.digest); } catch { return null; }
+  if (digest?.v !== FR_DIGEST_VERSION) return null;
+  return {...digest, id: head.id, created: head.created, date: head.date || digest.date, name: head.name ?? null,
+    demo: digest.demo || head.demo === true, samples: head.sampleCount,
+    sources: {power: head.sources?.power?.name ?? null, hr: head.sources?.hr?.name ?? null}};
+}
+
 if (typeof module !== 'undefined' && module.exports) {
   const efforts = require('./04-power-duration.js');
   globalThis.frBestEfforts ??= efforts.frBestEfforts;
   globalThis.FR_EFFORT_DURATIONS ??= efforts.FR_EFFORT_DURATIONS;
   globalThis.frAnalyzeSession ??= require('./04-session-metrics.js').analyze;
-  module.exports = {frRideDigest, frMeasurementQuality, frSteadySegments, frIntervalQuality, FR_DIGEST_VERSION, FR_DIGEST_ZONE_LIMITS};
+  module.exports = {frDecimal, frRideDigest, frPackRideDigest, frUnpackRideDigest, frMeasurementQuality, frSteadySegments, frIntervalQuality, FR_DIGEST_VERSION, FR_DIGEST_ZONE_LIMITS};
 }
 // Kennzahlen je Fahrt, einmal beim Speichern berechnet und im Kopfsatz abgelegt. Rein.
 // Listen, Kalender, Planung und Auswertung lesen nur diese Werte statt der Messdaten.
@@ -3547,12 +3731,12 @@ function frRideStats(session) {
   const metrics = frAnalyzeSession(session);
   let digest = null;
   // Die Auswertung darf das Speichern einer Fahrt nie verhindern.
-  try { digest = frRideDigest(session, metrics); } catch (error) { console.warn('Fahrt ohne Diagnostik gespeichert', error); }
+  try { digest = frPackRideDigest(frRideDigest(session, {metrics})); } catch (error) { console.warn('Fahrt ohne Diagnostik gespeichert', error); }
   return {
     version: FR_RIDE_STATS_VERSION,
     ...metrics,                              // duration, power, hr, cad, np, IF, tss, drift, coverage
     best: frBestMeanPower(session.rows),     // {Sekunden: Watt oder null}
-    digest,                                  // Grundlage des Leistungsprofils (04-ride-digest.js) oder null
+    digest,                                  // Grundlage des Leistungsprofils als Text, lesen mit frUnpackRideDigest; oder null
   };
 }
 // Finalized live timeline only. Wall-clock pauses and target adherence are not reconstructed.
@@ -3986,6 +4170,12 @@ function frWPrimeStep(balance, power, cp, wPrime, seconds = 1) {
     : wPrime - (wPrime - balance) * Math.exp(-(cp - power) * seconds / wPrime);
 }
 
+// Two power meters can differ by several per cent. Compare a ride with a model
+// only when both are known to be from the same one, or one is unknown.
+function frSamePowerMeter(model, ride) {
+  return !model || !ride || model === ride;
+}
+
 function frWPrimeValid(cp, wPrime) {
   return Number.isFinite(cp) && cp > 0 && Number.isFinite(wPrime) && wPrime >= 1000;
 }
@@ -4031,7 +4221,7 @@ function frWorkoutReserve(blocks, {cp, wPrime, ftp, intensity = 1} = {}) {
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = {frWPrimeStep, frWPrimeBalance, frWorkoutReserve};
+  module.exports = {frSamePowerMeter, frWPrimeStep, frWPrimeBalance, frWorkoutReserve};
 }
 // Personal profile, model calculation, custom zones and live feedback.
 const ZCOLORS=['#8c99a5','#46a576','#80ad50','#e1b14a','#e78a48','#d76659','#aa568a','#7665bc','#596a9a','#404b68'];
@@ -5471,6 +5661,85 @@ function frReadLegacyBackup(d){
  }else if(d.format!==undefined)throw frTransferCore.fail('format');
  return {sessions,values};
 }
+// Dritter Weg neben Datei und Ordner: auf einem Gerät kopieren, auf dem anderen einfügen. Apple-Geräte teilen die
+// Zwischenablage; auf einem Gerät verbindet sie Browser mit getrenntem Speicher (Safari, Home-Bildschirm, Bluefy).
+// Inhalt ist eine gewöhnliche .freeride-Datei als Text, mit den jüngsten Fahrten statt der ganzen Historie.
+const FR_CLIP='freeride:',FR_CLIP_RIDES=60;
+
+async function frClipText(){
+ const recent=(await frRideTimes()).slice(0,FR_CLIP_RIDES).map(ride=>ride.id);
+ const pack=await frBuildTransfer({only:recent});
+ const url=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(reader.error);reader.readAsDataURL(pack.blob);});
+ return {text:FR_CLIP+url.slice(url.indexOf(',')+1),rides:pack.rides,more:pack.archive-recent.length};
+}
+function frClipFile(text){
+ const body=text.replace(/\s+/g,'');
+ if(!body.startsWith(FR_CLIP))return null;
+ let raw;
+ try{raw=atob(body.slice(FR_CLIP.length));}catch{throw frTransferCore.fail('truncated');}
+ return new File([Uint8Array.from(raw,c=>c.charCodeAt(0))],'Zwischenablage.freeride');
+}
+// Muss unmittelbar auf eine Berührung folgen; der Inhalt darf danach noch entstehen.
+async function frWriteClipboard(content){
+ if(navigator.clipboard?.write&&typeof ClipboardItem==='function')
+  return navigator.clipboard.write([new ClipboardItem({'text/plain':content.then(({text})=>new Blob([text],{type:'text/plain'}))})]);
+ const {text}=await content;
+ if(navigator.clipboard?.writeText)return navigator.clipboard.writeText(text);
+ const field=frEl('textarea',{value:text,readOnly:true});
+ document.body.append(field);field.select();
+ const copied=document.execCommand('copy');
+ field.remove();
+ if(!copied)throw frTransferCore.fail('clipboard');
+}
+async function frCopyTransfer(){
+ const v=frTransferView;
+ if(v.busy||!frTransferReady())return;
+ Object.assign(v,{error:'',result:null,replace:null,pasting:false,progress:0,busy:frLang('Wird kopiert …','Copying …')});
+ const content=(v.packing||Promise.resolve()).catch(()=>{}).then(frClipText);
+ const written=frWriteClipboard(content);
+ frPaintTransfer();
+ try{
+  await written;
+  const {rides,more}=await content;
+  v.result={text:frLang('Kopiert: ','Copied: ')+(more?frLang('Planung, Profil und die letzten '+rides+' Fahrten.','planning, profile and the latest '+rides+' rides.'):
+    frLang('Planung, Profil','planning, profile')+(rides?frLang(' und ',' and ')+frRides(rides):'')+'.'),
+   warn:frLang('Öffne FreeRide auf dem anderen Gerät und tippe auf „Einfügen“. Das geht zwischen Apple-Geräten mit demselben Apple Account, die nah beieinander sind, und zwischen Browsern auf demselben Gerät.',
+    'Open FreeRide on the other device and tap Paste. This works between nearby Apple devices with the same Apple Account, and between browsers on the same device.')};
+ }catch(error){
+  // Der eigentliche Grund, falls schon das Packen gescheitert ist.
+  const cause=await content.then(()=>null,e=>e);
+  v.error=frTransferMessage(cause||(error?.transfer?error:frTransferCore.fail('clipboard')));
+ }
+ v.busy='';
+ await frRefreshTransferFacts();
+ if(!v.pack)void frPrepareTransfer();
+}
+async function frPasteTransfer(){
+ const v=frTransferView;
+ if(v.busy||!frTransferReady())return;
+ // Ohne Lesezugriff nimmt ein Feld den Inhalt über das Menü „Einfügen“ des Systems entgegen.
+ if(!navigator.clipboard?.readText){Object.assign(v,{error:'',result:null,replace:null,pasting:true});frPaintTransfer();$('transferPaste').focus();return;}
+ try{frTakeText(await navigator.clipboard.readText());}
+ catch(error){v.error=frTransferMessage(error?.transfer?error:frTransferCore.fail('paste'));frPaintTransfer();}
+}
+function frTakeText(text){
+ const file=frClipFile(text);
+ if(!file)throw frTransferCore.fail('empty');
+ frTransferView.pasting=false;
+ frAcceptFiles([file]);
+}
+document.addEventListener('paste',event=>{
+ const data=event.clipboardData,field=event.target;
+ if(!data)return;
+ const text=data.getData('text/plain'),own=text.trimStart().startsWith(FR_CLIP);
+ if(!own&&!(data.files.length&&document.body.dataset.workspace==='transfer')&&field.id!=='transferPaste')return;
+ event.preventDefault();
+ try{if(own||!data.files.length)frTakeText(text);else frAcceptFiles([...data.files]);}
+ catch(error){
+  if(document.body.dataset.workspace!=='transfer')return say(frTransferMessage(error));
+  frTransferView.error=frTransferMessage(error);frPaintTransfer();
+ }
+});
 // Gerätetransfer: reiner Kern ohne DOM, Datenbank und Uhr. Läuft auch in Node.
 //
 // Zusammenführen: Jeder unabhängig änderbare Eintrag trägt den Stempel seiner letzten Änderung
@@ -5643,15 +5912,16 @@ var frTransferCore = (() => {
 
   // Datei: 16 Byte Kennung, gepackter Kopf mit Stand und Fahrtenliste, dann ein Block je Fahrt.
   // Bekannte Fahrten lassen sich so überspringen, ohne sie zu lesen.
-  async function packFile({made, device, name, state, rides}) {
+  // more: So viele weitere Fahrten kennt das Gerät, die in anderen Dateien liegen.
+  async function packFile({made, device, name, state, rides, more = 0}) {
     const head = await packJson({format: 'freeride', version: VERSION, made, device, name, state,
-      rides: rides.map(r => r.head)});
+      ...(more ? {more} : {}), rides: rides.map(r => r.head)});
     if (head.length > LIMITS.head || rides.length > LIMITS.rides) throw fail('size');
     const prefix = new Uint8Array(PREFIX);
     for (let i = 0; i < 8; i++) prefix[i] = MAGIC.charCodeAt(i);
     prefix[8] = VERSION;
     new DataView(prefix.buffer).setUint32(12, head.length, true);
-    return new Blob([prefix, head, ...rides.map(r => r.block)], {type: 'application/octet-stream'});
+    return new Blob([prefix, head, ...rides.flatMap(r => r.block ?? [])], {type: 'application/octet-stream'});
   }
 
   const count = n => Number.isSafeInteger(n) && n >= 0;
@@ -5703,7 +5973,7 @@ var frTransferCore = (() => {
     if (blob.size < offset) throw fail('truncated');
     if (blob.size > offset) throw fail('damaged');
     return {
-      made: head.made, device: head.device, name: String(head.name || '').slice(0, 60),
+      made: head.made, device: head.device, name: String(head.name || '').slice(0, 60), more: count(head.more) ? head.more : 0,
       state: cleanState(head.state, clean), rides,
       block: ride => blob.slice(ride.offset, ride.offset + ride.size),
       async read(ride) {
@@ -5714,16 +5984,96 @@ var frTransferCore = (() => {
     };
   }
 
-  return {stable, digest, newLedger, stamp, merge, encodeRide, decodeRide, packRide, packFile, openFile, fail};
+  // Viele Fahrten auf Dateien verteilen: Jüngeres in die Hauptdatei (''), Älteres nach Jahren. Nur die Hauptdatei
+  // ändert sich oft; Jahresdateien wachsen höchstens einmal im Monat. Kleine Bestände bleiben in einer Datei.
+  function splitRides(rides, now, limit = 300) {
+    const files = new Map([['', []]]), today = new Date(now);
+    const border = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth() - 1, 1)).toISOString();
+    for (const {id, created} of rides) {
+      const start = new Date(created).toISOString(), part = rides.length > limit && start < border ? start.slice(0, 4) : '';
+      if (!files.has(part)) files.set(part, []);
+      files.get(part).push(id);
+    }
+    return files;
+  }
+  // Mehrere Dateien desselben Geräts wie eine lesen: Angaben aus der neuesten, Fahrten aus allen.
+  function joinFiles(sources) {
+    if (sources.length === 1) return sources[0];
+    const order = sources.slice().sort((a, b) => Date.parse(b.made) - Date.parse(a.made)), seen = new Set(), rides = [];
+    const main = order.find(s => Object.keys(s.state.items).length) || order[0];
+    for (const source of [main, ...order.filter(s => s !== main)])
+      for (const ride of source.rides) if (!seen.has(ride.id)) { seen.add(ride.id); rides.push({...ride, source}); }
+    return {made: main.made, device: main.device, name: main.name, state: main.state, rides,
+      more: Math.max(0, main.more - (rides.length - main.rides.length)),
+      block: ride => ride.source.block(ride), read: ride => ride.source.read(ride)};
+  }
+
+  return {splitRides, joinFiles, stable, digest, newLedger, stamp, merge, encodeRide, decodeRide, packRide, packFile, openFile, fail};
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = frTransferCore;
+// Alles in offenen Formaten mitnehmen: jede Fahrt als FIT, eine Übersicht als CSV, eigene Workouts als ZWO.
+const frExportName=text=>text.replace(/[^\p{L}\p{N} ._-]+/gu,' ').replace(/\s+/g,' ').trim().slice(0,80);
+
+// Tabellenprogramme erwarten im Deutschen Semikolon und Dezimalkomma. Namen dürfen dort keine Formel auslösen.
+function frRideTable(rows){
+ const german=frLang('de','en')==='de',mark=german?';':',';
+ const cell=v=>{
+  if(v===null||v===undefined||Number.isNaN(v))return '';
+  if(typeof v==='number')return german?String(v).replace('.',','):String(v);
+  const text=/^[=+\-@\t\r]/.test(v)?"'"+v:v;
+  return /[",;\n\r]/.test(text)?'"'+text.replaceAll('"','""')+'"':text;
+ };
+ return '\uFEFF'+rows.map(row=>row.map(cell).join(mark)).join('\r\n')+'\r\n';
+}
+const frRideTableHead=()=>frLang('Start (UTC)|Name|Dauer (min)|Leistung Ø (W)|Normalized Power (W)|TSS|FTP (W)|Puls Ø|Kadenz Ø|Datei',
+ 'Start (UTC)|Name|Duration (min)|Average power (W)|Normalized Power (W)|TSS|FTP (W)|Average heart rate|Average cadence|File').split('|');
+
+async function frBuildExport(progress=()=>{}){
+ const zip=frActivityFiles.zipWriter(),table=[frRideTableHead()],names=new Set(),failed=[];
+ const heads=(await frArchive.heads()).filter(head=>!head.demo).reverse();
+ const digits=(v,n)=>Number.isFinite(v)?Math.round(v*10**n)/10**n:null;
+ let shown=performance.now();
+ for(const [index,head] of heads.entries()){
+  if(!frTransferReady())throw frTransferCore.fail('interrupted');
+  const start=new Date(head.created),stamp=dayISO(start)+' '+String(start.getHours()).padStart(2,'0')+String(start.getMinutes()).padStart(2,'0');
+  let name=(stamp+' '+frExportName(head.name)).trim();
+  for(let n=2;names.has(name.toLowerCase());n++)name=(stamp+' '+frExportName(head.name)).trim()+' '+n;
+  names.add(name.toLowerCase());
+  const path=frLang('Fahrten','Rides')+'/'+name+'.fit',s=head.stats||{};
+  try{await zip.add(path,makeFIT((await frArchive.ride(head.id)).rows),start);}catch{failed.push(head.name);continue;}
+  table.push([start.toISOString(),head.name,digits(s.duration/60,1),digits(s.power,0),digits(s.np,0),digits(s.tss,1),head.ftp,digits(s.hr,0),digits(s.cad,0),path]);
+  if(performance.now()-shown>60){progress(index+1,heads.length);await frBreathe();shown=performance.now();}
+ }
+ const now=new Date(),text=value=>new TextEncoder().encode(value);
+ const own=Object.values(DATA.workouts).filter(w=>w.id.startsWith('CUSTOM-'));
+ for(const [index,w] of own.entries())await zip.add('Workouts/'+String(index+1).padStart(3,'0')+' '+frExportName(w.name)+'.zwo',text(frWorkoutFiles.writeZwo(w,w.name)),now);
+ if(table.length>1)await zip.add(frLang('Fahrten','Rides')+'.csv',text(frRideTable(table)),now);
+ return {blob:zip.finish(),rides:table.length-1,workouts:own.length,failed};
+}
+async function frExportAll(){
+ const v=frTransferView;
+ if(v.busy||!frTransferReady())return;
+ Object.assign(v,{error:'',result:null,source:null,plan:null,replace:null,queue:[],progress:0,busy:frLang('Fahrten werden als FIT geschrieben …','Writing rides as FIT …')});
+ frPaintTransfer();
+ try{
+  await v.packing?.catch(()=>{});
+  const out=await frBuildExport((n,all)=>{v.progress=n/all;frPaintTransferLine();});
+  frSaveBlob(out.blob,'FreeRide Export '+dayISO(new Date())+'.zip');
+  const parts=[out.rides?frRides(out.rides):'',out.workouts?frCount(out.workouts,'Workout','Workouts','workout','workouts'):''].filter(Boolean);
+  v.result={text:frLang('Gespeichert: ','Saved: ')+parts.join(frLang(' und ',' and '))+' · '+frFileSize(out.blob.size),
+   warn:out.failed.length?frLang('Nicht enthalten: ','Not included: ')+out.failed.join(', '):''};
+ }catch(error){v.error=frTransferMessage(error);}
+ v.busy='';
+ await frRefreshTransferFacts();
+ if(!v.pack)void frPrepareTransfer();
+}
 // Automatischer Abgleich über einen gemeinsamen Ordner (iCloud Drive, OneDrive, Netzlaufwerk …).
 // Jedes Gerät schreibt nur seine eigene Datei und liest die der anderen; so entstehen keine Schreibkonflikte.
 // Nur in Browsern mit Ordnerzugriff. iPhone und iPad legen ihre Datei von Hand in denselben Ordner.
 const FR_FOLDER='fr:sync:folder';
 const frFolder={record:null,note:'',action:'',file:null,running:null,timer:0};
 const frFolderSupported=()=>typeof window.showDirectoryPicker==='function';
-const frFolderFileName=device=>'FreeRide '+frDeviceName()+' '+device.slice(0,4)+'.freeride';
+const frFolderFileName=(device,part)=>['FreeRide',frDeviceName(),device.slice(0,4),part].filter(Boolean).join(' ')+'.freeride';
 
 function frUpdateFolder(change){
  return frTransferDb.tx(['checkpoint'],'readwrite',s=>{
@@ -5735,7 +6085,7 @@ async function frConnectFolder(){
  let handle;
  try{handle=await window.showDirectoryPicker({id:'freeride',mode:'readwrite',startIn:'documents'});}
  catch(error){if(error.name!=='AbortError')frFolder.note=frTransferMessage(error);frPaintTransfer();return;}
- const record={handle,name:handle.name,seen:{},written:'',edits:0,at:null,paused:false};
+ const record={handle,name:handle.name,seen:{},written:{},stale:[],edits:0,at:null,paused:false};
  await frTransferDb.put(FR_FOLDER,record);
  frAskPersistence();
  frFolder.record=record;
@@ -5756,10 +6106,11 @@ async function frResumeFolder(){
  await frSyncFolder();
 }
 
-// Was die eigene Datei enthalten würde, ohne sie zu bauen.
-async function frFolderSignature(){
- const {record}=await frTransferLocal(),ids=await frTransferDb.rideIds(),cached=new Set(await frTransferDb.cachedIds());
- return frTransferCore.digest([record.clock,ids.length,ids.filter(id=>!cached.has(id))]);
+// Was die eigenen Dateien enthalten würden, ohne sie zu bauen.
+async function frFolderParts(){
+ const {record}=await frTransferLocal(),cached=new Set(await frTransferDb.cachedIds());
+ return [...frTransferCore.splitRides(await frRideTimes(),Date.now())].map(([part,ids])=>({part,ids,
+  mark:frTransferCore.digest([part?'':record.clock,ids,ids.filter(id=>!cached.has(id))])}));
 }
 const frFolderIdle=()=>frTransferReady()&&!frImportBusy&&!recoverable&&frCalendarCanWrite()&&!document.hidden
  &&!document.querySelector('dialog[open]')&&!frTransferView.busy&&!frTransferView.source;
@@ -5775,7 +6126,7 @@ async function frReadFolder(folder){
   if(!frFolderIdle())return {seen:{...folder.seen,...seen},applied,note,action,pending,stopped:true};
   try{
    const source=await frOpenTransfer(file),{record}=await frTransferLocal();
-   if(source.device!==record.device||(source.state.clock[record.device]||0)>(record.clock[record.device]||0)){
+   if(source.device!==record.device||!Object.keys(source.state.items).length||(source.state.clock[record.device]||0)>(record.clock[record.device]||0)){
     const plan=await frPreviewTransfer(source);
     if(plan.merged.conflicts.length){
      pending??=file;
@@ -5799,17 +6150,24 @@ async function frReadFolder(folder){
  }
  return {seen,applied,note,action,pending,names};
 }
+// Schreibt nur Dateien, deren Inhalt sich geändert hat. Die Hauptdatei zuletzt: Was sie nicht mehr enthält, liegt dann schon daneben.
 async function frWriteFolder(folder,names){
- const {device}=(await frTransferLocal()).record,name=frFolderFileName(device);
- if(names.has(name)&&folder.written===await frFolderSignature())return folder.written;
- const pack=await frBuildTransfer({allowed:frFolderIdle}),signature=await frFolderSignature();
- const target=await folder.handle.getFileHandle(name,{create:true});
- // Der Browser ersetzt die Datei erst beim Schließen; ein Abbruch lässt die alte stehen.
- const out=await target.createWritable();
- try{await out.write(pack.blob);await out.close();}
- catch(error){await out.abort().catch(()=>{});throw error;}
- await frMarkSent(pack);
- return signature;
+ const {device}=(await frTransferLocal()).record,stale=new Set(folder.stale),written={};
+ for(const {part,ids,mark} of (await frFolderParts()).sort((a,b)=>b.part.localeCompare(a.part))){
+  const name=frFolderFileName(device,part);
+  if(names.has(name)&&folder.written?.[part]===mark&&!ids.some(id=>stale.has(id))){written[part]=mark;continue;}
+  const pack=await frBuildTransfer({allowed:frFolderIdle,only:ids,state:!part});
+  const target=await folder.handle.getFileHandle(name,{create:true});
+  // Der Browser ersetzt die Datei erst beim Schließen; ein Abbruch lässt die alte stehen.
+  const out=await target.createWritable();
+  try{await out.write(pack.blob);await out.close();}
+  catch(error){await out.abort().catch(()=>{});throw error;}
+  // Beim Packen sind Fahrten in den Zwischenspeicher gewandert; der Vergleichswert gilt für danach.
+  written[part]=(await frFolderParts()).find(p=>p.part===part)?.mark;
+  await frUpdateFolder(r=>{r.written={...r.written,[part]:written[part]};});
+  if(!part)await frMarkSent(pack);
+ }
+ return written;
 }
 function frSyncFolder(){
  return frFolder.running??=(async()=>{
@@ -5832,7 +6190,8 @@ function frSyncFolder(){
   }
   if(read.stopped)return;
   const written=await frWriteFolder(folder,read.names);
-  await frUpdateFolder(r=>{r.written=(r.edits||0)===(folder.edits||0)?written:'';r.at=new Date().toISOString();});
+  // Währenddessen geänderte Fahrten bleiben vorgemerkt.
+  await frUpdateFolder(r=>{r.written=written;if((r.edits||0)===(folder.edits||0))r.stale=[];r.at=new Date().toISOString();});
  })().catch(error=>{
   if(['busy','interrupted'].includes(error.code))return;
   Object.assign(frFolder,{file:null,action:error.name==='NotAllowedError'?'resume':'',
@@ -5895,7 +6254,9 @@ async function frReadImport(entry){
  if(/\[COURSE HEADER\]/i.test(head))return {workout:frWorkoutFiles.readCourse(text,riderProfile.ftp)};
  throw frActivityFiles.fail('format');
 }
-const frImportRide=activity=>frActivityFiles.toRide(activity,{fallbackName:frLang('Importierte Fahrt','Imported ride')});
+// FIT-Dateien nennen keinen Titel; im eigenen Export steht er im Dateinamen hinter Datum und Uhrzeit.
+const frImportRide=(activity,file)=>frActivityFiles.toRide(activity,{fallbackName:
+ /(?:^|\/)\d{4}-\d\d-\d\d \d{4} ([^/]+)\.fit$/.exec(file)?.[1]||frLang('Importierte Fahrt','Imported ride')});
 
 async function frOpenImport(files,progress=()=>{}){
  const rides=[],values=Object.create(null),skipped={},notes=[];
@@ -5923,7 +6284,7 @@ async function frOpenImport(files,progress=()=>{}){
    continue;
   }
   for(const [index,activity] of content.activities.entries())try{
-   const ride=frCleanSession(frImportRide(activity)),found={id:ride.id,created:ride.created,seconds:ride.rows.at(-1).elapsed,finished:true,demo:false,entry,index};
+   const ride=frCleanSession(frImportRide(activity,entry.name)),found={id:ride.id,created:ride.created,seconds:ride.rows.at(-1).elapsed,finished:true,demo:false,entry,index};
    if(!rides.some(other=>frActivityFiles.sameRide(other,found)))rides.push(found);
    else skipped.twice=(skipped.twice||0)+1;
   }catch(error){skip(error);}
@@ -5931,14 +6292,23 @@ async function frOpenImport(files,progress=()=>{}){
  // Eine einzelne unbrauchbare Datei ist ein Fehler, in einer größeren Auswahl nur ein Hinweis.
  if(!rides.length&&!Object.keys(values).length)throw first||frTransferCore.fail('format');
  return {legacy:true,imported:true,made:null,device:'',name:'',skipped,notes,rides,state:{clock:{},items:{},values,dropped:0},
-  read:async ride=>frImportRide((await frReadImport(ride.entry)).activities[ride.index])};
+  read:async ride=>frImportRide((await frReadImport(ride.entry)).activities[ride.index],ride.entry.name)};
 }
+// Liefert je Herkunft einen Stand: ein Eintrag je Gerät, dazu einer für alles aus anderen Programmen.
 async function frOpenFiles(files,progress){
- const own=files.find(file=>/\.(freeride|json)$/i.test(file.name));
- if(own)return frOpenTransfer(own);
- if(files.length===1&&!/\.(fit|tcx|gpx|zwo|erg|mrc|zip|gz)$/i.test(files[0].name))
-  try{return await frOpenTransfer(files[0]);}catch(error){if(error.code!=='format')throw error;}
- return frOpenImport(files,progress);
+ const devices=new Map(),foreign=[];
+ for(const file of files){
+  // Manche Programme benennen Dateien um; der Vorspann ist eindeutig.
+  const named=/\.(freeride|json)$/i.test(file.name)||await file.slice(0,8).text()==='FREERIDE';
+  if(!named&&(files.length>1||/\.(fit|tcx|gpx|zwo|erg|mrc|zip|gz)$/i.test(file.name))){foreign.push(file);continue;}
+  try{
+   const source=await frOpenTransfer(file),key=source.legacy?file:source.device;
+   devices.set(key,[...devices.get(key)||[],source]);
+  }catch(error){if(named||error.code!=='format')throw error;foreign.push(file);}
+ }
+ const sources=[...devices.values()].map(frTransferCore.joinFiles);
+ if(foreign.length)sources.push(await frOpenImport(foreign,progress));
+ return sources;
 }
 // Dieselbe Fahrt aus zwei Quellen, etwa hier aufgezeichnet und als FIT-Datei importiert.
 async function frRideTimes(){
@@ -5966,7 +6336,7 @@ async function frSkipDoubles(rides,have){
 function frSaveWorkout(format){
  if(!workout||workout.type)return;
  const name=workout.name,text=format==='zwo'?frWorkoutFiles.writeZwo(workout,name):frWorkoutFiles.writeCourse(workout,name,format,riderProfile.ftp);
- frSaveBlob(new Blob([text],{type:'application/octet-stream'}),name.replace(/[^\p{L}\p{N} ._-]+/gu,' ').replace(/\s+/g,' ').trim().slice(0,80)+'.'+format);
+ frSaveBlob(new Blob([text],{type:'application/octet-stream'}),frExportName(name)+'.'+format);
 }
 for(const button of $('workoutExport').querySelectorAll('button'))button.onclick=()=>frSaveWorkout(button.dataset.format);
 // Was zum Trainingsstand gehört. Jeder Bereich liefert flache, einzeln vergleichbare Einträge.
@@ -6182,8 +6552,8 @@ function frRideWritten(id){
  return frTransferDb.tx(['checkpoint'],'readwrite',s=>{
   const store=s('checkpoint'),req=store.get(FR_FOLDER);
   store.delete(FR_SYNC_RIDE+id);
-  req.onsuccess=()=>{if(req.result)store.put({...req.result,written:'',edits:(req.result.edits||0)+1},FR_FOLDER);};
- }).then(()=>frScheduleFolder(),()=>{});
+  req.onsuccess=()=>{if(req.result)store.put({...req.result,stale:[...new Set([...req.result.stale||[],id])],edits:(req.result.edits||0)+1},FR_FOLDER);};
+ }).then(()=>{frScheduleFolder();return frRemindBackup();}).catch(()=>{});
 }
 
 function frTransferReady(){
@@ -6200,13 +6570,16 @@ function frCheckpointRide(archived){
   finished:x.checkpoint?.finalized===true};
 }
 // Vollständige Transferdatei. Unveränderte Fahrten kommen fertig gepackt aus dem Zwischenspeicher.
-async function frBuildTransfer({progress=()=>{},allowed=frTransferReady}={}){
+// only: nur diese Fahrten; state=false: ohne Angaben, als Ergänzung zu einer Hauptdatei.
+async function frBuildTransfer({progress=()=>{},allowed=frTransferReady,only=null,state=true}={}){
  const guard=()=>{if(!allowed())throw frTransferCore.fail('interrupted');};
  guard();
  await frCheckpointFlush();
  const {record,values,skipped}=await frTransferLocal();
- const ids=await frTransferDb.rideIds(),rides=[],failed=[];
- let shown=performance.now();
+ const all=await frTransferDb.rideIds(),ids=only||all,rides=[],failed=[];
+ let shown=performance.now(),loose=[],bytes=0;
+ // Gepacktes in Blobs auslagern: Die Browser halten sie außerhalb des Skriptspeichers.
+ const settle=()=>{if(loose.length>1){loose[0].block=new Blob(loose.map(r=>r.block));for(const r of loose.slice(1))r.block=null;}loose=[];bytes=0;};
  for(const [index,id] of ids.entries()){
   guard();
   let packed=await frTransferDb.get('checkpoint',FR_SYNC_RIDE+id);
@@ -6218,19 +6591,28 @@ async function frBuildTransfer({progress=()=>{},allowed=frTransferReady}={}){
    // Der Zwischenspeicher ist entbehrlich; volle Speicher dürfen das Senden nicht verhindern.
    if(session.finished)await frTransferDb.put(FR_SYNC_RIDE+id,packed).catch(()=>{});
   }
-  rides.push(packed);
+  const entry={head:packed.head,block:packed.block};
+  rides.push(entry);loose.push(entry);bytes+=entry.block.length;
+  if(bytes>4*1048576)settle();
   if(performance.now()-shown>60){progress(index+1,ids.length);await frBreathe();shown=performance.now();}
  }
- const current=frCheckpointRide(new Set(ids));
+ const current=state?frCheckpointRide(new Set(all)):null;
  if(current)try{rides.push(await frTransferCore.packRide(frCleanSession(current)));}catch{failed.push(current.name);}
  guard();
  const made=new Date().toISOString(),{clock,items}=record;
  const wire=Object.fromEntries(Object.entries(items).map(([k,v])=>[k,v.slice(0,3)]));
- const blob=await frTransferCore.packFile({made,device:record.device,name:frDeviceName(),state:{clock,items:wire,values},rides});
- return {blob,made,rides:rides.length,archive:ids.length,failed,skipped,clock:{...clock}};
+ const blob=await frTransferCore.packFile({made,device:record.device,name:frDeviceName(),
+  state:state?{clock,items:wire,values}:{clock:{},items:{},values:{}},rides,more:all.length-ids.length});
+ return {blob,made,rides:rides.length,archive:all.length,failed,skipped,clock:{...clock}};
+}
+// elsewhere: So viele Fahrten dieses Geräts liegen nach eigenem Wissen noch an einem zweiten Ort.
+// Der Rest ginge mit diesem Browser verloren.
+const frElsewhere=record=>record?.elsewhere??record?.sent?.rides??0;
+function frCountElsewhere(r,plan,added){
+ r.elsewhere=Math.max(frElsewhere(r)+added,plan.have+added-plan.onlyHere.length);
 }
 function frMarkSent(pack){
- return frUpdateSync(r=>{r.sent={at:pack.made,rides:pack.archive,n:pack.clock[r.device]||0};});
+ return frUpdateSync(r=>{r.sent={at:pack.made,rides:pack.archive,n:pack.clock[r.device]||0};r.elsewhere=pack.archive;});
 }
 
 async function frOpenTransfer(file){
@@ -6274,7 +6656,7 @@ async function frPreviewTransfer(source,choose){
  const {kept,doubles,covered}=await frSkipDoubles(added,have);
  const differs=Object.keys({...local.values,...source.state.values})
   .filter(key=>frTransferCore.digest(local.values[key])!==frTransferCore.digest(source.state.values[key]));
- return {source,local:local.values,record,merged,added:kept,doubles,covered,better,onlyHere:[...have].filter(id=>!listed.has(id)),differs,
+ return {source,local:local.values,record,merged,have:have.size,added:kept,doubles,covered,better,onlyHere:[...have].filter(id=>!listed.has(id)),differs,
   exact:!merged.conflicts.length&&frSameValue(merged.values,source.state.values),
   same:!kept.length&&!better.length&&!merged.taken.length};
 }
@@ -6348,10 +6730,14 @@ function frTransferLock(run){
  });
 }
 // Nichts zu übernehmen: nur festhalten, dass beide Geräte denselben Stand kennen.
-function frNoteSameState({source,merged}){
+function frNoteSameState(plan){
+ const {source,merged}=plan;
  return frUpdateSync(r=>{
   Object.assign(r,{clock:merged.ledger.clock,items:merged.ledger.items});
-  if(!source.legacy&&source.device!==r.device)r.peers={...r.peers,[source.device]:{name:source.name,at:new Date().toISOString()}};
+  if(!source.legacy&&source.device!==r.device){
+   r.peers={...r.peers,[source.device]:{name:source.name,at:new Date().toISOString()}};
+   frCountElsewhere(r,plan,0);
+  }
  });
 }
 function frAfterTransfer(){
@@ -6364,8 +6750,8 @@ function frCommitTransfer(source,{mode='merge',choose,progress=()=>{}}={}){
  return frTransferLock(async()=>{
   const plan=await frPreviewTransfer(source,choose),{record,local}=plan;
   const undo={at:new Date().toISOString(),phase:'running',mode,from:source.name,added:[],replaced:[],removed:[],
-   values:{...local},ledger:frLedgerOf(record),after:null};
-  if(mode==='replace'&&!Object.keys(source.state.items).length)throw frTransferCore.fail('format');
+   elsewhere:record.elsewhere,values:{...local},ledger:frLedgerOf(record),after:null};
+  if(mode==='replace'&&(source.more||!Object.keys(source.state.items).length))throw frTransferCore.fail('format');
   await frClearUndo();
   await frTransferDb.put(FR_UNDO,undo);
   const failed=await frWriteRides(source,[...plan.added,...plan.better],undo,progress);
@@ -6401,7 +6787,10 @@ function frCommitTransfer(source,{mode='merge',choose,progress=()=>{}}={}){
   undo.after=Object.fromEntries(Object.entries(values).map(([k,v])=>[k,frTransferCore.digest(v)]));
   await frTransferDb.put(FR_UNDO,undo);
   undo.after=await frAdoptState(values,ledger,local,r=>{
-   if(!source.legacy&&source.device!==r.device)r.peers={...r.peers,[source.device]:{name:source.name,at:undo.at}};
+   if(!source.legacy&&source.device!==r.device){
+    r.peers={...r.peers,[source.device]:{name:source.name,at:undo.at}};
+    frCountElsewhere(r,plan,plan.added.length-failed.length);
+   }
   });
   undo.phase='done';
   await frTransferDb.put(FR_UNDO,undo);
@@ -6424,7 +6813,7 @@ function frUndoTransfer(){
    if(undo.ledger.items[key])items[key]=undo.ledger.items[key];else delete items[key];
   }
   const clock={...undo.ledger.clock,[record.device]:record.clock[record.device]||0};
-  if(undo.after)await frAdoptState(next,{device:record.device,clock,items},values);
+  if(undo.after)await frAdoptState(next,{device:record.device,clock,items},values,r=>{r.elsewhere=undo.elsewhere;});
   for(const id of [...undo.replaced,...undo.removed]){
    const ride=await frTransferDb.get('checkpoint',FR_UNDO_RIDE+id);
    if(ride)await frTransferDb.writeRides({put:[ride]});
@@ -6442,7 +6831,7 @@ function frUndoTransfer(){
  });
 }
 // Ansicht „Geräte & Sicherung“: senden, empfangen, zusammenführen, rückgängig machen.
-const frTransferView={pack:null,packing:null,progress:0,source:null,plan:null,bulk:null,picks:Object.create(null),
+const frTransferView={pack:null,packing:null,progress:0,source:null,plan:null,queue:[],bulk:null,picks:Object.create(null),pasting:false,
  result:null,error:'',busy:'',undo:null,record:null,rides:0};
 const frTransferErrors={
  format:['Diese Datei kann FreeRide nicht lesen.','FreeRide cannot read this file.'],
@@ -6459,6 +6848,9 @@ const frTransferErrors={
  size:['Die Datei ist zu groß.','The file is too large.'],
  storage:['Der Browser konnte die Daten nicht vollständig speichern. Prüfe den freien Speicherplatz.',
   'The browser could not save all data. Check the free storage space.'],
+ clipboard:['Kopieren hat nicht geklappt. Nutze „Senden“.','Copying did not work. Use Send.'],
+ paste:['Der Browser hat das Einfügen nicht erlaubt. Tippe noch einmal auf „Einfügen“ und bestätige.','The browser did not allow pasting. Tap Paste again and confirm.'],
+ empty:['In der Zwischenablage liegt kein FreeRide-Stand. Tippe auf dem anderen Gerät zuerst auf „Kopieren“.','The clipboard has no FreeRide data. Tap Copy on the other device first.'],
  busy:['Nach der Fahrt wieder verfügbar.','Available again after the ride.'],
  interrupted:['Unterbrochen, weil eine Fahrt begonnen hat.','Interrupted because a ride started.'],
  recovery:['Sichere zuerst die unterbrochene Fahrt unter „Fahren“.','Save the interrupted ride under Ride first.'],
@@ -6539,7 +6931,10 @@ function frSaveBlob(blob,name){
  setTimeout(()=>URL.revokeObjectURL(url),120000);
 }
 const frTransferName=pack=>'FreeRide '+dayISO(new Date(pack.made))+'.freeride';
+// Chrome und Edge teilen nur Dateien mit bestimmten Endungen und melden das erst beim Teilen, nicht über canShare.
+let frShareRefused=false;
 function frShareFile(pack){
+ if(frShareRefused)return null;
  const file=new File([pack.blob],frTransferName(pack),{type:'application/octet-stream'});
  try{return navigator.canShare?.({files:[file]})?file:null;}catch{return null;}
 }
@@ -6563,6 +6958,7 @@ async function frRefreshTransferFacts(){
  try{
   [v.record,v.undo,v.rides]=await Promise.all([frTransferDb.get('checkpoint',FR_SYNC),frTransferDb.get('checkpoint',FR_UNDO),
    frTransferDb.rideIds().then(ids=>ids.length)]);
+  await frRemindBackup();
  }catch{}
  frPaintTransfer();
 }
@@ -6570,41 +6966,58 @@ async function frSendTransfer(asFile){
  const v=frTransferView,pack=v.pack;
  if(!pack||v.busy)return;
  Object.assign(v,{error:'',result:null,source:null,plan:null,replace:null});
- const file=asFile?null:frShareFile(pack);
+ let file=asFile?null:frShareFile(pack);
  try{
-  if(file)await navigator.share({files:[file]});
-  else frSaveBlob(pack.blob,frTransferName(pack));
+  if(file)try{await navigator.share({files:[file]});}
+  catch(error){
+   if(['AbortError','InvalidStateError'].includes(error.name))return;
+   frShareRefused=true;file=null;
+  }
+  if(!file)frSaveBlob(pack.blob,frTransferName(pack));
   await frMarkSent(pack);
   frAskPersistence();
-  v.result={text:file?frLang('Stand gesendet.','Data sent.'):frLang('Datei gespeichert. Öffne sie auf dem anderen Gerät mit „Empfangen“.',
-   'File saved. Open it on the other device with Receive.')};
- }catch(error){if(error.name!=='AbortError')v.error=frTransferMessage(error);}
+  v.result={text:file?frLang('Stand gesendet.','Data sent.'):frLang('Datei gespeichert. Bringe sie zum Beispiel per AirDrop auf das andere Gerät und öffne sie dort mit „Empfangen“.',
+   'File saved. Move it to the other device, for example with AirDrop, and open it there with Receive.')};
+ }catch(error){v.error=frTransferMessage(error);}
  await frRefreshTransferFacts();
 }
 async function frReceiveTransfer(...files){
  const v=frTransferView;
  if(!files.length||v.busy)return;
  v.busy=frLang('Datei wird geprüft …','Checking file …');
- Object.assign(v,{error:'',result:null,source:null,plan:null,replace:null,bulk:null,picks:Object.create(null),progress:0});
+ Object.assign(v,{error:'',result:null,source:null,plan:null,replace:null,queue:[],progress:0});
  frPaintTransfer();
  try{
   await v.packing?.catch(()=>{});
   if(!frTransferReady())throw frTransferCore.fail('busy');
-  const source=await frOpenFiles(files,n=>{v.busy=frLang('Datei wird geprüft … ','Checking file … ')+n;frPaintTransferLine();}),plan=await frPreviewTransfer(source);
-  if(plan.same&&!plan.merged.conflicts.length){
-   await frNoteSameState(plan);
-   v.result={text:source.imported?frLang('Alles davon ist hier schon vorhanden.','Everything in this selection is already here.'):
-     frLang('Hier ist schon alles auf diesem Stand.','This device is already up to date.'),warn:frImportNotes(plan).join(' · '),back:frMissingThere(plan)};
-   if(Object.keys(source.state.items).length&&(plan.onlyHere.length||!plan.exact))v.replace=source;
-  }else Object.assign(v,{source,plan});
- }catch(error){v.error=frTransferMessage(error);}
+  v.queue=await frOpenFiles(files,n=>{v.busy=frLang('Datei wird geprüft … ','Checking file … ')+n;frPaintTransferLine();});
+  await frNextSource();
+ }catch(error){Object.assign(v,{error:frTransferMessage(error),queue:[]});}
  v.busy='';
  await frRefreshTransferFacts();
  $('transferPanel')?.focus({preventScroll:true});
+ if(!v.pack&&!v.plan)void frPrepareTransfer();
 }
+// Mehrere Geräte auf einmal ausgewählt: nacheinander zeigen, damit jede Entscheidung klar zugeordnet bleibt.
+async function frNextSource(){
+ const v=frTransferView;
+ let same=null;
+ while(v.queue.length){
+  const source=v.queue.shift(),plan=await frPreviewTransfer(source);
+  Object.assign(v,{bulk:null,picks:Object.create(null)});
+  if(plan.same&&!plan.merged.conflicts.length){
+   await frNoteSameState(plan);
+   same={text:source.imported?frLang('Alles davon ist hier schon vorhanden.','Everything in this selection is already here.'):
+     frLang('Hier ist schon alles auf diesem Stand.','This device is already up to date.'),warn:frImportNotes(plan).join(' · '),back:frMissingThere(plan)};
+   v.replace=frCanReplace(plan)?source:null;
+  }else{Object.assign(v,{source,plan,replace:null});return;}
+ }
+ v.result??=same;
+}
+const frCanReplace=({source,onlyHere,exact})=>!source.more&&Object.keys(source.state.items).length>0&&(onlyHere.length>0||!exact);
 function frMissingThere(plan){
- if(plan.source.legacy)return '';
- const missing=plan.onlyHere.filter(id=>!plan.covered.has(id)).length;
+ if(plan.source.legacy||!Object.keys(plan.source.state.items).length)return '';
+ const missing=plan.source.more?0:plan.onlyHere.filter(id=>!plan.covered.has(id)).length;
  return missing?frRides(missing):plan.differs.length&&!plan.merged.taken.length?frLang('Änderungen','changes'):'';
 }
 const frChooser=()=>{const {picks,bulk}=frTransferView;return key=>picks[key]||bulk;};
@@ -6624,8 +7037,9 @@ async function frAcceptTransfer(mode){
     parts.length?frLang('Übernommen: ','Applied: ')+parts.join(frLang(' und ',' and '))+'.':frLang('Abgeglichen.','Synchronised.'),
    warn:done.failed?frRides(done.failed)+frLang(' in der Datei nicht lesbar. Alles andere ist übernommen.',' in the file could not be read. Everything else was applied.'):'',
    back:mode==='merge'?frMissingThere(await frPreviewTransfer(source)):''};
- }catch(error){v.error=frTransferMessage(error);}
- Object.assign(v,{source:null,plan:null,replace:null});
+  Object.assign(v,{source:null,plan:null,replace:null});
+  await frNextSource();
+ }catch(error){Object.assign(v,{error:frTransferMessage(error),source:null,plan:null,replace:null,queue:[]});}
  v.busy='';v.pack=null;
  await frRefreshTransferFacts();
  void frPrepareTransfer();
@@ -6689,17 +7103,21 @@ function frPreviewPanel(){
   ...(source.imported?source.notes:[]),
   ...frSummariseChanges(source.imported?[]:plan.merged.taken.filter(key=>!conflicts.has(key)),plan.local,source.state.values)];
  const title=source.imported?frLang('Import aus Dateien','Import from files'):source.legacy?frLang('Frühere Sicherung','Earlier backup'):frLang('Stand von ','Data from ')+(source.name||frLang('anderem Gerät','another device'))+', '+frWhen(source.made);
- const canReplace=Object.keys(source.state.items).length&&(plan.onlyHere.length||!plan.exact);
+ const next=v.queue.length?frLang('Danach folgt noch: ','Up next: ')+v.queue.map(s=>s.imported?frLang('Import aus Dateien','Import from files'):s.name||frLang('anderes Gerät','another device')).join(', '):'';
  return frEl('div',{id:'transferPanel',tabIndex:-1,className:'transfer-panel',role:'group','aria-labelledby':'transferPreviewTitle'},
+  v.result?frEl('p',{role:'status'},v.result.text):null,
   frEl('h3',{id:'transferPreviewTitle'},title),
   frEl('ul',{},lines.map(text=>frEl('li',{},text))),
   ...frImportNotes(plan).map(text=>frEl('p',{className:'muted'},text)),
   source.state.dropped?frEl('p',{className:'muted'},frCount(source.state.dropped,'Angabe kennt diese Version nicht.','Angaben kennt diese Version nicht.','entry is unknown to this version.','entries are unknown to this version.')):null,
+  source.more>plan.onlyHere.length?frEl('p',{className:'muted'},frLang('Ältere Fahrten fehlen hier noch. Du bekommst sie über „Senden“ auf dem anderen Gerät oder aus den Jahresdateien im selben Ordner.',
+   'Older rides are not included yet. Get them with Send on the other device, or from the yearly files in the same folder.')):null,
   frConflictPanel(plan),
+  next?frEl('p',{className:'muted'},next):null,
   frEl('div',{className:'controls'},
    frEl('button',{type:'button',className:'primary btn',id:'transferAccept',onclick:()=>void frAcceptTransfer('merge')},frLang('Übernehmen','Apply')),
-   frEl('button',{type:'button',className:'btn quiet',onclick:()=>{Object.assign(v,{source:null,plan:null});frPaintTransfer();$('transferReceive').focus();}},frLang('Abbrechen','Cancel'))),
-  canReplace?frReplaceOption(plan.onlyHere.length):null);
+   frEl('button',{type:'button',className:'btn quiet',onclick:()=>{Object.assign(v,{source:null,plan:null,queue:[]});frPaintTransfer();$('transferReceive').focus();if(!v.pack)void frPrepareTransfer();}},frLang('Abbrechen','Cancel'))),
+  frCanReplace(plan)?frReplaceOption(plan.onlyHere.length):null);
 }
 function frReplaceOption(onlyHere){
  return frEl('details',{},frEl('summary',{},frLang('Genau diesen Stand wiederherstellen','Restore exactly this data')),
@@ -6707,21 +7125,40 @@ function frReplaceOption(onlyHere){
    (onlyHere?' '+frLang(frRides(onlyHere)+(onlyHere===1?', die nur hier ist, wird entfernt.':', die nur hier sind, werden entfernt.'),frRides(onlyHere)+' stored only here will be removed.'):'')),
   frEl('button',{type:'button',className:'btn',id:'transferReplace',onclick:()=>void frAcceptTransfer('replace')},frLang('Ersetzen','Replace')));
 }
+const frOnlyHere=(rides,record)=>Math.max(0,rides-frElsewhere(record));
+// Leiser Hinweis in der Statuszeile, sobald mit diesem Browser mehr als ein paar Fahrten verloren gingen.
+// Er ersetzt nur die übliche Meldung, nie eine Warnung.
+let frBackupHint='';
+async function frRemindBackup(){
+ const [record,ids]=await Promise.all([frTransferDb.get('checkpoint',FR_SYNC),frTransferDb.rideIds()]),n=frOnlyHere(ids.length,record);
+ const usual='Kalender und Einstellungen werden lokal gespeichert.',line=$('stateStatus');
+ const hint=n>=5?frRides(n)+frLang(' nur auf diesem Gerät. Sichern unter „Geräte & Sicherung“.',' only on this device. Back up under Devices & backup.'):'';
+ if([usual,localizedText(usual),frBackupHint].includes(line.textContent)&&(hint||frBackupHint))line.textContent=hint||localizedText(usual);
+ frBackupHint=hint;
+}
 function frTransferRows(){
  const {record,undo,rides,busy}=frTransferView,rows=[];
  const row=(title,text,...end)=>rows.push(frEl('li',{className:'list-row'},frEl('div',{},frEl('strong',{},title),frEl('span',{className:'muted'},text)),...end));
  const sent=record?.sent;
  if(rides||sent){
-  const newRides=sent?rides-sent.rides:rides,edited=sent&&(record.clock[record.device]||0)>sent.n;
+  const newRides=frOnlyHere(rides,record),edited=sent&&(record.clock[record.device]||0)>sent.n;
   const open=[newRides>0?frRides(newRides):'',edited?frLang('Planung oder Profil','planning or profile'):''].filter(Boolean).join(frLang(' und ',' and '));
-  row(frLang('Zuletzt gesichert','Last backup'),sent?frWhen(sent.at)+(open?frLang(' · seitdem neu: ',' · new since then: ')+open:''):frLang('Noch nie','Never'));
+  row(frLang('Zuletzt gesichert','Last backup'),sent?frWhen(sent.at)+(open?frLang(' · seitdem neu: ',' · new since then: ')+open:''):
+   newRides?frLang('Noch nie','Never'):frLang('Alle Fahrten liegen auch auf einem anderen Gerät','All rides are also on another device'));
  }
  for(const peer of Object.values(record?.peers||{}).sort((a,b)=>b.at.localeCompare(a.at)).slice(0,4))
   row(peer.name||frLang('Anderes Gerät','Other device'),frLang('Übernommen ','Received ')+frWhen(peer.at));
+ const ready=frTransferReady()&&!busy;
+ row(frLang('Zwischenablage','Clipboard'),frLang('Zwischen Apple-Geräten in der Nähe, ohne Datei','Between nearby Apple devices, without a file'),
+  frEl('div',{className:'transfer-pair'},
+   frEl('button',{type:'button',className:'btn quiet',id:'transferCopy',disabled:!ready,onclick:()=>void frCopyTransfer()},frLang('Kopieren','Copy')),
+   frEl('button',{type:'button',className:'btn quiet',id:'transferInsert',disabled:!ready,onclick:()=>void frPasteTransfer()},frLang('Einfügen','Paste'))));
  const folder=frFolderRow();
  if(folder)row(...folder);
  row(frLang('Aus anderen Apps','From other apps'),'FIT, TCX, GPX, ZIP · ZWO, ERG, MRC',
-  frEl('button',{type:'button',className:'btn quiet',id:'transferImport',disabled:!!busy||!frTransferReady(),onclick:()=>$('transferFile').click()},frLang('Importieren','Import')));
+  frEl('button',{type:'button',className:'btn quiet',id:'transferImport',disabled:!ready,onclick:()=>$('transferFile').click()},frLang('Importieren','Import')));
+ if(rides)row(frLang('Für andere Apps','For other apps'),frLang('Alle Fahrten als FIT, Übersicht als CSV','All rides as FIT, summary as CSV'),
+  frEl('button',{type:'button',className:'btn quiet',id:'transferExport',disabled:!ready,onclick:()=>void frExportAll()},frLang('Exportieren','Export')));
  if(undo)row(undo.phase==='running'?frLang('Übernahme wurde unterbrochen','Transfer was interrupted'):frLang('Letzte Übernahme','Last transfer'),
   undo.phase==='running'?frLang('Öffne die Datei noch einmal, um fortzufahren.','Open the file again to continue.'):frWhen(undo.at),
   frEl('button',{type:'button',className:'btn quiet',id:'transferUndo',disabled:!!busy,onclick:()=>void frRevertTransfer()},frLang('Rückgängig','Undo')));
@@ -6739,11 +7176,12 @@ function frPaintTransfer(){
    frEl('button',{type:'button',id:'transferSend',className:'primary btn',disabled:!ready||!v.pack,onclick:()=>void frSendTransfer(false)},frLang('Senden','Send')),
    frEl('button',{type:'button',id:'transferReceive',className:'btn',disabled:!ready,onclick:()=>$('transferFile').click()},frLang('Empfangen','Receive'))),
   frEl('p',{id:'transferLine',className:'muted',role:'status'},v.plan&&!v.busy?'':frTransferLine()),
+  v.pasting&&!v.plan?frEl('textarea',{id:'transferPaste',rows:2,'aria-label':frLang('Stand hier einfügen','Paste data here'),placeholder:frLang('Hier gedrückt halten und „Einfügen“ wählen','Press and hold here, then choose Paste')}):null,
   // Kein accept: iOS blendet sonst Dateien mit eigener Endung aus.
   frEl('input',{type:'file',id:'transferFile',multiple:true,hidden:true,onchange:e=>{const files=[...e.target.files];e.target.value='';void frReceiveTransfer(...files);}}),
   v.error?frEl('p',{className:'notice transfer-error',role:'alert'},v.error):null,
    ...problems.map(text=>frEl('p',{className:'notice'},text)),
-   v.result?frEl('div',{id:'transferPanel',tabIndex:-1,className:'transfer-panel',role:'status'},frEl('p',{},v.result.text),
+   v.result&&!v.plan?frEl('div',{id:'transferPanel',tabIndex:-1,className:'transfer-panel',role:'status'},frEl('p',{},v.result.text),
      v.result.warn?frEl('p',{},v.result.warn):null,
      v.result.back?frEl('p',{className:'muted'},frLang('Dem anderen Gerät fehlen noch: ','Still missing on the other device: ')+v.result.back+frLang('. Sende deinen Stand zurück.','. Send your data back.')):null,
      v.replace&&!v.busy?frReplaceOption(0):null):null,
@@ -6765,11 +7203,29 @@ new MutationObserver(()=>{
  else if(shown)frPaintTransfer();
  frTransferShown=shown;
 }).observe(document.body,{attributes:true,attributeFilter:['data-workspace','data-ride-controls']});
-new MutationObserver(frPaintTransfer).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
-for(const type of ['dragover','drop'])$('transferSection').addEventListener(type,event=>{
+new MutationObserver(()=>{frPaintTransfer();void frRemindBackup().catch(()=>{});}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+// Dateien kommen auch ohne die Ansicht: auf das Fenster gezogen oder im System mit FreeRide geöffnet (Manifest: file_handlers).
+// Während einer Fahrt und bis der Speicher bereit ist, warten sie.
+const frWaitingFiles=[];
+let frWaitingTimer=0;
+function frAcceptFiles(files){
+ if(!files.length)return;
+ frWaitingFiles.push(...files);
+ if(rideControlsNeeded())say(frLang('Die Datei wird nach der Fahrt geöffnet.','The file will open after the ride.'));
+ frOpenWaiting();
+}
+function frOpenWaiting(){
+ clearTimeout(frWaitingTimer);
+ if(!frWaitingFiles.length)return;
+ if(!frTransferReady()||frTransferView.busy){frWaitingTimer=setTimeout(frOpenWaiting,1000);return;}
+ frOpenTransferView();
+ void frReceiveTransfer(...frWaitingFiles.splice(0));
+}
+for(const type of ['dragover','drop'])document.addEventListener(type,event=>{
  if(!event.dataTransfer?.types?.includes('Files'))return;
+ // Ohne das würde der Browser die Datei anzeigen und FreeRide verlassen, auch mitten in einer Fahrt.
  event.preventDefault();
- if(type==='drop')void frReceiveTransfer(...event.dataTransfer.files);
+ if(type==='drop')frAcceptFiles([...event.dataTransfer.files]);
 });
 // Änderungen zeitnah stempeln, damit bei Konflikten die wirklich neuere Angabe erkannt wird.
 async function frStampChanges(){
@@ -6782,7 +7238,13 @@ async function frStartTransfer(){
  try{
   if((await frTransferDb.get('checkpoint',FR_UNDO))?.phase==='running')
    $('stateStatus').textContent=frLang('Eine Übernahme wurde unterbrochen. Öffne „Geräte & Sicherung“.','A transfer was interrupted. Open Devices & backup.');
+  await frRemindBackup();
  }catch{}
+ // Erst jetzt ist der Speicher bereit; der Browser hält gestartete Dateien bis dahin zurück.
+ window.launchQueue?.setConsumer(async launch=>{
+  try{frAcceptFiles(await Promise.all((launch.files||[]).map(handle=>handle.getFile())));}
+  catch(error){frOpenTransferView();frTransferView.error=frTransferMessage(error);frPaintTransfer();}
+ });
  await frStartFolder();
 }
 // Pure Season prototype, callable only by explicit consumer; no registration or reads.
@@ -8308,7 +8770,7 @@ function frBindLiveModel(){
  const p=frCachedPerformanceProfile();
  if(!p||Date.now()-Date.parse(p.asOf)>45*86400000)return;
  const a=p.aerobic,usable=p.wPrime.value!==null&&p.cp.value!==null&&p.cp.grade!=='low';
- frLiveModel={aerobic:a&&a.recent!==null&&a.slope?{reference:a.reference,recent:a.recent,slope:a.slope}:null,
+ frLiveModel={aerobic:a&&a.recent!==null&&a.slope?{reference:a.reference,recent:a.recent,slope:a.slope,source:a.source}:null,meter:p.sources?.model??null,
   cp:usable?p.cp.value:null,wPrime:usable?p.wPrime.value:null};
  if(usable)frLiveReserve={balance:p.wPrime.value,min:p.wPrime.value,at:0};
 }
@@ -8328,7 +8790,7 @@ function frAdvanceLiveReserve(){
 }
 // Share of W′ left in the running ride (below zero when the model is exceeded); null without a firm model.
 function frLiveReserveState(){
- return frLiveReserve&&active?{share:frLiveReserve.balance/frLiveModel.wPrime,minShare:frLiveReserve.min/frLiveModel.wPrime}:null;
+ return frLiveReserve&&active&&frSamePowerMeter(frLiveModel.meter,sessionSources?.power?.name)?{share:frLiveReserve.balance/frLiveModel.wPrime,minShare:frLiveReserve.min/frLiveModel.wPrime}:null;
 }
 function frBindCoachReference(){
  frCoachHistory=[];
@@ -8338,7 +8800,7 @@ function frBindCoachReference(){
    frCoachHistory=prepared.rides;
  }
 }
-function frCoachTick(){try{if(!active||!workout)return;if(frCoachSession!==sessionId){frCoachSession=sessionId;frCoachBlock=-1;frFuelIndex=Math.floor(elapsed/1200);frCoachChecked=0;frWarnStreak=0;frLastWarning=0;$('frCoachStatus').hidden=true;frFuelHint();frBindCoachReference();frBindLiveModel()}frAdvanceLiveReserve();let block=at(elapsed).i;if(block!==frCoachBlock){frCoachBlock=block;if(!workout.type){let w=target(elapsed);if(w!==null)frSpeak(frLang('Neuer Abschnitt. Ziel ','New interval. Target ')+Math.round(w)+frLang(' Watt.',' watts.'));}}if(frCoachPrefs.fuel&&total()>=3600&&Math.floor(elapsed/1200)>frFuelIndex){frFuelIndex=Math.floor(elapsed/1200);let r=frFuelRange(total(),hardCats.has(workout.category)),c=frCoachPrefs.carbs??Math.round((r[0]+r[1])/2),t=frLang('Verpflegungscheck: ','Fuel check: ')+Math.round(c/3)+' g '+frLang('Kohlenhydrate pro 20 min als Orientierung. ','carbohydrate per 20 min as a guide. ')+(frCoachPrefs.fluid!==null?Math.round(frCoachPrefs.fluid/3)+' ml '+frLang('nach individuellem Plan.','per your personal plan.'):frLang('Trinken nach individuellem Bedarf.','Drink according to your needs.'));frNotice(t,true);}if(demo||workout.type&&workout.type!=='free'||elapsed<900||elapsed-frCoachChecked<60)return;frCoachChecked=elapsed;let m=frMatchedHR(rows,frCoachHistory,{workoutId:workout.id,powerName:sessionSources?.power?.name,hrName:sessionSources?.hr?.name});let strain=m||!frLiveModel?.aerobic||elapsed-frStrainNoticed<1200?null:frHeartStrain(rows,frLiveModel.aerobic,{ftp:sessionFTP});let short=frIntervalShortfall(rows),high=m?m.delta>=8:!!strain?.high;frWarnStreak=short||high?frWarnStreak+1:0;if(frWarnStreak>=2&&elapsed-frLastWarning>=300){frLastWarning=elapsed;if(high&&!m)frStrainNoticed=elapsed;let msg=high&&!m?frLang('Puls bei dieser Leistung etwa ','Heart rate at this power is about ')+strain.delta+frLang(' bpm höher als in deinen letzten Wochen. Hitze, Flüssigkeit, Müdigkeit und Messfehler prüfen.',' bpm higher than in your recent weeks. Check heat, hydration, fatigue and sensor error.'):high?frLang('Puls bei vergleichbarer Leistung etwa ','Heart rate at comparable power is about ')+Math.round(m.delta)+frLang(' bpm höher als in '+m.count+' ähnlichen Aufzeichnungen. Hitze, Flüssigkeit, Stress und Messfehler prüfen.',' bpm higher than in '+m.count+' comparable recordings. Check heat, hydration, stress and sensor error.'):frLang('Sollleistung wiederholt unterschritten.','Target power repeatedly missed.');frNotice(msg+' '+frLang('Belastung subjektiv prüfen; gegebenenfalls Intensität reduzieren oder ausrollen. Keine automatische Änderung.','Check perceived effort; consider lowering intensity or cooling down. No automatic adjustment.'),true)}}catch(e){console.debug('Coach:',e.message)}}
+function frCoachTick(){try{if(!active||!workout)return;if(frCoachSession!==sessionId){frCoachSession=sessionId;frCoachBlock=-1;frFuelIndex=Math.floor(elapsed/1200);frCoachChecked=0;frWarnStreak=0;frLastWarning=0;$('frCoachStatus').hidden=true;frFuelHint();frBindCoachReference();frBindLiveModel()}frAdvanceLiveReserve();let block=at(elapsed).i;if(block!==frCoachBlock){frCoachBlock=block;if(!workout.type){let w=target(elapsed);if(w!==null)frSpeak(frLang('Neuer Abschnitt. Ziel ','New interval. Target ')+Math.round(w)+frLang(' Watt.',' watts.'));}}if(frCoachPrefs.fuel&&total()>=3600&&Math.floor(elapsed/1200)>frFuelIndex){frFuelIndex=Math.floor(elapsed/1200);let r=frFuelRange(total(),hardCats.has(workout.category)),c=frCoachPrefs.carbs??Math.round((r[0]+r[1])/2),t=frLang('Verpflegungscheck: ','Fuel check: ')+Math.round(c/3)+' g '+frLang('Kohlenhydrate pro 20 min als Orientierung. ','carbohydrate per 20 min as a guide. ')+(frCoachPrefs.fluid!==null?Math.round(frCoachPrefs.fluid/3)+' ml '+frLang('nach individuellem Plan.','per your personal plan.'):frLang('Trinken nach individuellem Bedarf.','Drink according to your needs.'));frNotice(t,true);}if(demo||workout.type&&workout.type!=='free'||elapsed<900||elapsed-frCoachChecked<60)return;frCoachChecked=elapsed;let m=frMatchedHR(rows,frCoachHistory,{workoutId:workout.id,powerName:sessionSources?.power?.name,hrName:sessionSources?.hr?.name});let strain=m||!frLiveModel?.aerobic||!frSamePowerMeter(frLiveModel.aerobic.source,sessionSources?.power?.name)||elapsed-frStrainNoticed<1200?null:frHeartStrain(rows,frLiveModel.aerobic,{ftp:sessionFTP});let short=frIntervalShortfall(rows),high=m?m.delta>=8:!!strain?.high;frWarnStreak=short||high?frWarnStreak+1:0;if(frWarnStreak>=2&&elapsed-frLastWarning>=300){frLastWarning=elapsed;if(high&&!m)frStrainNoticed=elapsed;let msg=high&&!m?frLang('Puls bei dieser Leistung etwa ','Heart rate at this power is about ')+strain.delta+frLang(' bpm höher als in deinen letzten Wochen. Hitze, Flüssigkeit, Müdigkeit und Messfehler prüfen.',' bpm higher than in your recent weeks. Check heat, hydration, fatigue and sensor error.'):high?frLang('Puls bei vergleichbarer Leistung etwa ','Heart rate at comparable power is about ')+Math.round(m.delta)+frLang(' bpm höher als in '+m.count+' ähnlichen Aufzeichnungen. Hitze, Flüssigkeit, Stress und Messfehler prüfen.',' bpm higher than in '+m.count+' comparable recordings. Check heat, hydration, stress and sensor error.'):frLang('Sollleistung wiederholt unterschritten.','Target power repeatedly missed.');frNotice(msg+' '+frLang('Belastung subjektiv prüfen; gegebenenfalls Intensität reduzieren oder ausrollen. Keine automatische Änderung.','Check perceived effort; consider lowering intensity or cooling down. No automatic adjustment.'),true)}}catch(e){console.debug('Coach:',e.message)}}
 setInterval(frCoachTick,1000);
 // Measured, not inferred, power-duration curve; recent and earlier 42-day windows, from archive heads.
 function frPowerWindows(heads,now=Date.now()){
@@ -8925,15 +9387,10 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
 const FR_PROFILE_CACHE_KEY = 'freeride-performance-profile-v1';
 const FR_REGISTER_CACHE_KEY = 'freeride-ride-register-v1';
 
-// The head decides on identity and date; a ride without a current digest is
-// left out until the archive has recalculated it in the background.
-function frHeadDigest(head) {
-  const digest = head.stats?.digest;
-  if (digest?.v !== FR_DIGEST_VERSION) return null;
-  return {...digest, id: head.id, created: head.created, date: head.date || digest.date, demo: digest.demo || head.demo === true};
-}
+// A ride without a current digest is left out until the archive has
+// recalculated it in the background.
 async function frLoadRideDigests() {
-  return (await frArchive.heads()).map(frHeadDigest).filter(Boolean);
+  return (await frArchive.heads()).map(frUnpackRideDigest).filter(Boolean);
 }
 
 // Small projections for other modules, kept where they can be read at once.
@@ -8988,7 +9445,7 @@ function frRefreshProfileSoon() {
 async function frIngestFinishedRide(session) {
   const digest = frRideDigest(session);
   const digests = (await frLoadRideDigests()).filter((d) => d.id !== session.id);
-  return {digest, profile: frBuildPerformanceProfile([...digests, digest])};
+  return {digest, profile: frBuildPerformanceProfile([...digests, digest]), history: digests};
 }
 
 // Debrief of any stored ride, seen from its own day: what came later neither
@@ -9000,7 +9457,7 @@ async function frLoadRideDebrief(id) {
   const digests = (await frLoadRideDigests()).filter((d) => Date.parse(d.created) <= until);
   const profile = Number.isFinite(until)
     ? frPerformanceProfile(digests, {now: until, profile: {...riderProfile, ftp: session.ftp ?? riderProfile?.ftp}, trendSteps: 1}) : null;
-  return frRideDebrief(session, {profile, weight: riderProfile?.weight, digest});
+  return frRideDebrief(session, {profile, weight: riderProfile?.weight, digest, history: digests});
 }
 
 // ---- Plain interim views. They use existing classes only; the design
@@ -9047,6 +9504,7 @@ function frProfileViewPaint(profile) {
   if (!profile) { host.replaceChildren(); return; }
   const day = (iso) => new Date(iso).toLocaleDateString(frLang('de-DE', 'en-GB'));
   const duration = (s) => s < 60 ? s + ' s' : s % 3600 === 0 ? s / 3600 + ' h' : s / 60 + ' min';
+  const kj = (joules) => frLang(frDecimal(joules / 1000), frDecimal(joules / 1000, 'en'));
   const {ftp, cp, wPrime} = profile;
   if (ftp.value !== null) {
     const head = document.createElement('p');
@@ -9054,7 +9512,7 @@ function frProfileViewPaint(profile) {
       : frLang('FTP-Schätzung ', 'FTP estimate ') + ftp.value + ' W'),
       (ftp.bound === 'lower' ? '' : ' (' + ftp.low + '–' + ftp.high + ' W)') + ' · ' + frLang('Sicherheit: ', 'Confidence: ') + frLang(...FR_GRADE_LABELS[ftp.grade]) +
       (profile.setFtp ? ' · ' + frLang('eingestellt ', 'set ') + profile.setFtp + ' W' : '') +
-      (profile.perKg?.ftp ? ' · ' + profile.perKg.ftp.toFixed(2) + ' W/kg' : ''));
+      (profile.perKg?.ftp ? ' · ' + frLang(frDecimal(profile.perKg.ftp, 'de', 2), frDecimal(profile.perKg.ftp, 'en', 2)) + ' W/kg' : ''));
     out.append(head);
   }
   out.append(frProfileViewFindings(frPerformanceInsights(profile)));
@@ -9072,8 +9530,8 @@ function frProfileViewPaint(profile) {
       'Best efforts of the last ' + profile.windowDays + ' days from ' + profile.rides + ' rides. ● demonstrably all-out (test or heart rate near maximum).')));
   if (cp.value !== null) {
     section('Critical Power · W′',
-      textEl('p', 'CP ' + cp.value + ' W (' + cp.low + '–' + cp.high + ')' + (wPrime.value !== null ? ' · W′ ' + (wPrime.value / 1000).toFixed(1) + ' kJ (' +
-        (wPrime.low / 1000).toFixed(1) + '–' + (wPrime.high / 1000).toFixed(1) + ')' : '') + ' · ' + frLang('Sicherheit: ', 'Confidence: ') + frLang(...FR_GRADE_LABELS[cp.grade])),
+      textEl('p', 'CP ' + cp.value + ' W (' + cp.low + '–' + cp.high + ')' + (wPrime.value !== null ? ' · W′ ' + kj(wPrime.value) + ' kJ (' +
+        kj(wPrime.low) + '–' + kj(wPrime.high) + ')' : '') + ' · ' + frLang('Sicherheit: ', 'Confidence: ') + frLang(...FR_GRADE_LABELS[cp.grade])),
       textEl('small', frLang('Modell P = CP + W′/t über deinen besten Belastungen. Die Spanne folgt festen Regeln (Messfehler, fehlende Maximalbelastungen) und ist kein statistisches Intervall. Kein Laborwert.',
         'Model P = CP + W′/t laid over your best efforts. The range follows fixed rules (measurement error, missing all-out efforts) and is not a statistical interval. Not a lab value.')));
   }
@@ -9152,7 +9610,13 @@ function frDebriefViewPaint() {
   }
   const out = document.createDocumentFragment();
   out.append(textEl('h3', frProfileViewText(debrief.headline)));
-  const rest = debrief.findings.filter((item) => item.title !== debrief.headline || frProfileViewText(item.text));
+  // The headline is the title of the first finding: only its text follows.
+  const [first, ...rest] = debrief.findings;
+  if (first) {
+    const lead = textEl('p', frProfileViewText(first.text) + ' ');
+    lead.append(textEl('small', frLang(...FR_EVIDENCE_LABELS[first.evidence])));
+    out.append(lead);
+  }
   if (rest.length) out.append(frProfileViewFindings(rest));
   const energy = debrief.energy;
   if (energy) {
@@ -9162,7 +9626,7 @@ function frDebriefViewPaint() {
   if (debrief.refuel) {
     const r = debrief.refuel;
     out.append(textEl('small', frLang('Steht innerhalb von acht Stunden wieder eine harte Einheit an: in den ersten vier Stunden etwa ', 'If another hard session follows within eight hours: in the first four hours about ') +
-      (r.carbsPerHour ? r.carbsPerHour.join('–') + ' g' : '1,0–1,2 g/kg') + frLang(' Kohlenhydrate je Stunde, dazu ', ' carbohydrate per hour, plus ') + r.protein.join('–') +
+      (r.carbsPerHour ? r.carbsPerHour.join('–') + ' g' : frLang('1,0–1,2 g/kg', '1.0–1.2 g/kg')) + frLang(' Kohlenhydrate je Stunde, dazu ', ' carbohydrate per hour, plus ') + r.protein.join('–') +
       frLang(' g Eiweiß. Sonst genügt normales Essen. Orientierung, keine Vorschrift.', ' g protein. Otherwise normal meals are enough. A guide, not a prescription.')));
   }
   host.replaceChildren(out);
@@ -9174,10 +9638,10 @@ frAcceptRideSummary = function (session) {
   frDebriefViewPaint();
   if (!session?.finished || session.demo !== false || !Array.isArray(session.rows) || session.rows.length < 60) return;
   void (async () => {
-    let digest = null, profile = frCachedPerformanceProfile();
-    try { ({digest, profile} = await frIngestFinishedRide(session)); } catch { /* The debrief works without the store. */ }
+    let digest = null, history = [], profile = frCachedPerformanceProfile();
+    try { ({digest, profile, history} = await frIngestFinishedRide(session)); } catch { /* The debrief works without the store. */ }
     if (session.testId) return; // tests have their own result panel
-    frDebriefShown = frRideDebrief(session, {profile, weight: riderProfile?.weight, digest});
+    frDebriefShown = frRideDebrief(session, {profile, weight: riderProfile?.weight, digest, history});
     frDebriefViewPaint();
   })().catch((error) => console.warn('Ride debrief failed', error));
 };

@@ -21,5 +21,34 @@
       "type": "image/png",
       "purpose": "any"
     }
+  ],
+  "launch_handler": {
+    "client_mode": "focus-existing"
+  },
+  "file_handlers": [
+    {
+      "action": "./",
+      "accept": {
+        "application/x-freeride": [
+          ".freeride"
+        ],
+        "application/vnd.ant.fit": [
+          ".fit"
+        ],
+        "application/vnd.garmin.tcx+xml": [
+          ".tcx"
+        ],
+        "application/gpx+xml": [
+          ".gpx"
+        ],
+        "application/x-zwift-workout": [
+          ".zwo"
+        ],
+        "application/x-training-course": [
+          ".erg",
+          ".mrc"
+        ]
+      }
+    }
   ]
 }
