@@ -1,6 +1,6 @@
 // CACHE und Prüfsumme setzt build.py aus dem Inhalt des Pakets.
-const CACHE='freeride-11.0-1a9d879e603a'; const ASSETS=['./','./index.html','./manifest.webmanifest','./icon-180.png','./icon-192.png','./icon-512.png','./icon.svg'];
-const SHELL_SHA256 = 'f958a887fb3f46edbaa5741fe3421e9526f97a538e0875556b957bf20bc5df0f';
+const CACHE='freeride-11.0-84d09ca3b486'; const ASSETS=['./','./index.html','./manifest.webmanifest','./icon-180.png','./icon-192.png','./icon-512.png','./icon.svg'];
+const SHELL_SHA256 = '2ec8b49a3eb07e76bf78e9270b3a155e67d9e6f985919afd165f37e70de59a78';
 async function installRelease(){
  // Verify the complete download before touching CacheStorage. A failed
  // installation never deletes a cache or writes to an existing one.
@@ -47,6 +47,6 @@ self.addEventListener('fetch',event=>{
 self.addEventListener('message',event=>{
  if(event.data!=='freeride:uebernehmen')return;
  event.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(list=>{
-  if(list.filter(client=>client.url.startsWith(self.registration.scope)).length<=1)return self.skipWaiting();
+  if(!list.some(client=>client.id!==event.source?.id&&client.url.startsWith(self.registration.scope)))return self.skipWaiting();
  }));
 });
