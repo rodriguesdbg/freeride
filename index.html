@@ -515,6 +515,7 @@ label.plan-goal svg{display:inline-block;width:.62em;height:.62em;margin-left:.2
 .transfer-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,8.4rem),1fr));gap:var(--s3)}
 .transfer-actions button{min-height:58px;font-size:1.0625rem}
 .transfer-first{grid-template-columns:1fr}
+.transfer-forward{margin-block:var(--s5)}
 #transferLine{margin-top:var(--s3);font-feature-settings:'tnum'}
 #transferLine:empty{display:none}
 .transfer-panel{margin-top:var(--s6);padding-top:var(--s5);border-top:1px solid var(--line)}
@@ -1269,7 +1270,7 @@ input[type=checkbox]:checked::before{background:HighlightText}
 <div id="rideDebrief" class="debrief" hidden></div>
 <div id="feedbackPanel" hidden><h2 data-t="Wie war es?|How did it feel?"></h2><div id="feedbackChoice" class="chips" role="group"></div><p id="feedbackMessage" class="muted" role="status"></p></div></div>
 <div class="result-act"><button id="rideResultDone" class="primary" type="button" data-t="Fertig|Done"></button>
-<div class="result-files"><button id="rideShare" type="button" data-t="Bild|Picture"></button><button id="fit" type="button" data-t="FIT-Datei|FIT file"></button></div>
+<div class="result-files"><button id="rideShare" type="button" data-t="Bild|Picture"></button><button id="fit" type="button" data-t="FIT-Datei|FIT file"></button><button id="rideHand" type="button" hidden></button></div>
 <p id="rideShareNote" class="muted"><small data-t="Für Strava: erst die FIT-Datei hochladen, dann das Bild zur Aktivität hinzufügen.|For Strava: upload the FIT file first, then add the picture to the activity."></small></p>
 <details class="formats"><summary data-t="Weitere Formate|Other formats"></summary><div><div class="links"><button id="tcx" type="button">TCX</button><button id="csv" type="button">CSV</button><button id="jsonExport" type="button">JSON</button></div>
 <p class="muted"><small data-t="Strava, Garmin Connect und Wahoo nehmen am besten die FIT-Datei.|Strava, Garmin Connect and Wahoo work best with the FIT file."></small></p></div></details></div>
@@ -1395,6 +1396,7 @@ input[type=checkbox]:checked::before{background:HighlightText}
 <label class="list-row"><strong data-t="Schwellenpuls|Threshold heart rate"></strong><span class="unit"><input type="number" id="profileLTHR" min="60" max="250" step="1" inputmode="numeric" placeholder="–"></span></label>
 <label class="list-row"><strong data-t="Ruhepuls|Resting heart rate"></strong><span class="unit"><input type="number" id="profileRestHR" min="25" max="120" step="1" inputmode="numeric" placeholder="–"></span></label>
 <label class="list-row"><strong data-t="Gewicht in kg|Weight in kg"></strong><span class="unit"><input id="profileWeight" type="number" min="25" max="250" step="0.1" inputmode="decimal" placeholder="–"></span></label>
+<label class="list-row"><strong data-t="Rad und Ausrüstung in kg|Bicycle and equipment in kg"></strong><span class="unit"><input id="profileKit" type="number" min="5" max="40" step="0.1" inputmode="decimal"></span><small data-t="Rad, Kleidung, Flaschen, Werkzeug. Zählt beim Tempo auf Strecken.|Bicycle, clothes, bottles, tools. Counts for the speed on routes."></small></label>
 </div></div>
 <div>
 <div class="zone-head"><h2 data-t="Leistungszonen|Power zones"></h2><select id="powerModel" data-label="Leistungsmodell|Power model"><option value="coggan6" data-t="6 Zonen, Coggan|6 zones, Coggan"></option><option value="power7" data-t="7 Zonen|7 zones"></option><option value="custom" data-t="Eigene|Custom"></option></select></div>
@@ -8334,6 +8336,69 @@ if(!done&&!cadence&&before&&Math.abs(before[1]-from)+Math.abs(before[2]-from)+Ma
 return done||more?say(praise[0]+t[0]+' locker.',praise[1]+t[1]+' easy.'):say(t[0]+' '+at[0]+'.',t[1]+' '+at[1]+'.');
 }
 if(typeof module!=='undefined'&&module.exports)module.exports={frRideCue};
+const FR_SPOKES = Object.freeze({
+count: 180,
+gap: 5,
+rise: 4,
+fall: 9,
+patch: 4,
+});
+function frRideSpokes({elapsed, power}, {efforts = [], ftp, tone, spokes = FR_SPOKES.count}) {
+const long = Math.max(1, Math.round(elapsed.at(-1) ?? 0)), watts = new Float64Array(long).fill(NaN), step = long / spokes;
+let last = -Infinity;
+for (let i = 0; i < elapsed.length; i++) {
+const at = Math.min(long - 1, Math.max(0, Math.round(elapsed[i]) - 1));
+if (!Number.isFinite(power[i])) continue;
+if (at - last > 1 && at - last <= FR_SPOKES.gap + 1) watts.fill(power[i], last + 1, at);
+watts[at] = power[i];
+last = at;
+}
+const middle = (list) => { const known = list.filter(Number.isFinite).sort((a, b) => a - b); return known.length ? known[known.length >> 1] : null; };
+const from = (start, end) => middle(watts.slice(Math.max(0, Math.floor(start)), Math.max(Math.floor(start) + 1, Math.ceil(end))));
+const list = efforts.map(({start, seconds}, id) => {
+const a = Math.max(0, start - 1), b = Math.min(long, a + seconds), own = from(a + Math.min(FR_SPOKES.rise, seconds / 3), b);
+return {id, a, b, own, tone: own === null ? 0 : tone(own / ftp)};
+}).filter((e) => e.b > e.a && e.own !== null);
+const calm = new Float64Array(watts);
+for (const {a, b} of list) calm.fill(NaN, Math.max(0, a - 2), Math.min(long, b + FR_SPOKES.fall));
+const wheel = [];
+for (let i = 0; i < spokes; i++) {
+const a = i * step, b = a + step;
+const hit = list.find((e) => Math.min(b, e.b) - Math.max(a, e.a) >= Math.min(step, e.b - e.a) * 0.5 && !(e.b - e.a < step * 1.6 && wheel.at(-1)?.effort === e.id));
+if (hit) {
+const within = from(Math.max(hit.a + Math.min(FR_SPOKES.rise, (hit.b - hit.a) / 3), a), Math.min(hit.b, b));
+wheel.push({watts: hit.b - hit.a < step * 1.6 ? hit.own : within ?? hit.own, tone: hit.tone, effort: hit.id});
+continue;
+}
+const own = middle(calm.slice(Math.floor(a), Math.max(Math.floor(a) + 1, Math.ceil(b))));
+wheel.push(own !== null ? {watts: own, tone: 0, effort: null} : from(a, b) === null ? null : {watts: null, tone: 0, effort: null});
+}
+const rest = wheel.map((s, i) => s?.effort === null && s.watts !== null ? i : -1).filter((i) => i >= 0);
+wheel.forEach((s, i) => {
+if (s?.watts !== null || s.effort !== null) return;
+const near = rest.reduce((best, k) => best < 0 || Math.abs(k - i) < Math.abs(best - i) ? k : best, -1);
+s.watts = near < 0 ? 0 : wheel[near].watts;
+});
+const loose = (i) => wheel[i] && wheel[i].effort === null;
+const colours = wheel.map((s, i) => {
+if (!loose(i)) return s?.tone;
+const around = [wheel[i].watts];
+for (const way of [-1, 1]) for (let k = i + way; Math.abs(k - i) <= 2 && loose(k); k += way) around.push(wheel[k].watts);
+return tone(middle(around) / ftp);
+});
+for (let i = 0; i < spokes;) {
+let end = i + 1;
+while (end < spokes && loose(end) === loose(i) && colours[end] === colours[i]) end++;
+if (loose(i) && end - i < FR_SPOKES.patch) {
+const before = loose(i - 1) ? colours[i - 1] : null, after = loose(end) ? colours[end] : null;
+colours.fill(before ?? after ?? colours[i], i, end);
+}
+i = end;
+}
+wheel.forEach((s, i) => { if (s) s.tone = colours[i]; });
+return wheel;
+}
+if (typeof module !== 'undefined' && module.exports) module.exports = {FR_SPOKES, frRideSpokes};
 const FR_DEMAND_DAYS = 90;
 const FR_DEMAND_RIDES = 6;
 const FR_DEMAND_LONG = 0.8;
@@ -8649,8 +8714,8 @@ i = Math.max(i + 1, peak === low ? j : peak);
 }
 return out;
 }
-const FR_ROUTE_BIKE = Object.freeze({mass: 9, wheels: 1.4, area: 0.32, rolling: 0.005, drive: 0.977, top: 70 / 3.6});
-const frRouteMass = (rider) => (rider > 0 ? rider : 75) + FR_ROUTE_BIKE.mass;
+const FR_ROUTE_BIKE = Object.freeze({mass: 11, wheels: 1.4, area: 0.32, rolling: 0.005, drive: 0.977, top: 70 / 3.6});
+const frRouteMass = (rider, kit) => (rider > 0 ? rider : 75) + (kit > 0 ? kit : FR_ROUTE_BIKE.mass);
 function frRouteForce({slope, altitude}, speed, mass) {
 const {area, rolling} = FR_ROUTE_BIKE;
 return mass * 9.80665 / Math.sqrt(1 + slope * slope) * (slope + rolling) + 0.5 * 1.225 * Math.exp(-altitude / 8400) * area * speed * speed;
@@ -9615,10 +9680,12 @@ const H_NAMES=['Sehr locker','Locker','Moderat','Hart','Sehr hart'];
 const F_NAMES=['Regeneration','Grundlage','Tempo','Subschwelle','Schwelle','VO₂max','Sehr hart'];
 function copyData(v){return JSON.parse(JSON.stringify(v))}
 function num(v,min,max){return typeof v==='number'&&Number.isFinite(v)&&v>=min&&v<=max?Math.round(v):null}
+const kilos=(v,min,max)=>Number(v)>=min&&Number(v)<=max?Number(v):null;
 function makeZones(names,starts,codes){return names.map((name,i)=>({name,min:starts[i],code:codes?.[i]||'Z'+(i+1)}))}
 function validZones(z,max){return Array.isArray(z)&&z.length>=2&&z.length<=10&&z.every((v,i)=>v&&typeof v.name==='string'&&v.name.trim().length>0&&v.name.length<=60&&Number.isInteger(v.min)&&v.min>=0&&v.min<=max&&(i===0||v.min>z[i-1].min))&&z[0].min===0}
 function cleanZones(z){return z.map((v,i)=>({name:v.name.trim(),min:v.min,code:'Z'+(i+1)}))}
-function normalizeProfile(raw,fallback=200){let r=raw||{},p={weight:Number(r.weight)>=25&&Number(r.weight)<=250?Number(r.weight):null,height:num(r.height,100,250),sex:['female','male','other'].includes(r.sex)?r.sex:'',ftp:num(r.ftp,30,800)||num(fallback,30,800)||200,maxHR:num(r.maxHR,80,250),lthr:num(r.lthr,60,250),restHR:num(r.restHR,25,120),powerModel:['coggan6','power7','custom'].includes(r.powerModel)?r.powerModel:'coggan6',hrModel:['max5','friel','reserve','custom'].includes(r.hrModel)?r.hrModel:'max5',powerCustom:validZones(r.powerCustom,1000)?cleanZones(r.powerCustom):null,hrCustom:validZones(r.hrCustom,250)?cleanZones(r.hrCustom):null};if(p.maxHR&&p.restHR&&p.restHR>=p.maxHR)p.restHR=null;if(p.maxHR&&p.lthr&&p.lthr>p.maxHR)p.lthr=null;if(p.lthr&&p.restHR&&p.lthr<=p.restHR)p.lthr=null;if(p.powerModel==='custom'&&!p.powerCustom)p.powerModel='coggan6';if(p.hrModel==='custom'&&!p.hrCustom)p.hrModel='max5';return p}
+function normalizeProfile(raw,fallback=200){let r=raw||{},p={weight:kilos(r.weight,25,250),kit:kilos(r.kit,5,40),height:num(r.height,100,250),sex:['female','male','other'].includes(r.sex)?r.sex:'',ftp:num(r.ftp,30,800)||num(fallback,30,800)||200,maxHR:num(r.maxHR,80,250),lthr:num(r.lthr,60,250),restHR:num(r.restHR,25,120),powerModel:['coggan6','power7','custom'].includes(r.powerModel)?r.powerModel:'coggan6',hrModel:['max5','friel','reserve','custom'].includes(r.hrModel)?r.hrModel:'max5',powerCustom:validZones(r.powerCustom,1000)?cleanZones(r.powerCustom):null,hrCustom:validZones(r.hrCustom,250)?cleanZones(r.hrCustom):null};if(p.maxHR&&p.restHR&&p.restHR>=p.maxHR)p.restHR=null;if(p.maxHR&&p.lthr&&p.lthr>p.maxHR)p.lthr=null;if(p.lthr&&p.restHR&&p.lthr<=p.restHR)p.lthr=null;if(p.powerModel==='custom'&&!p.powerCustom)p.powerModel='coggan6';if(p.hrModel==='custom'&&!p.hrCustom)p.hrModel='max5';return p}
+const frSystemMass=()=>frRouteMass(riderProfile?.weight,riderProfile?.kit);
 function powerZones(p){if(!p)return [];if(p.powerModel==='custom')return p.powerCustom||[];let upper=[.55,.75,.90,1.05,1.20];if(p.powerModel==='power7')upper.push(1.50);let starts=[0,...upper.map(x=>Math.floor(x*p.ftp+1e-8)+1)];return makeZones(P_NAMES.slice(0,starts.length),starts)}
 function hrZones(p){if(!p)return [];if(p.hrModel==='custom')return p.hrCustom||[];if(p.hrModel==='friel'){if(!p.lthr)return [];return makeZones(F_NAMES,[0,.81,.90,.94,1,1.03,1.07].map(x=>Math.ceil(x*p.lthr-1e-8)),['Z1','Z2','Z3','Z4','Z5a','Z5b','Z5c'])}if(!p.maxHR||p.hrModel==='reserve'&&(!p.restHR||p.restHR>=p.maxHR))return [];let base=p.hrModel==='reserve'?p.restHR:0,span=p.maxHR-base;return makeZones(H_NAMES,[0,.6,.7,.8,.9].map((x,i)=>i===0?0:Math.ceil(base+span*x-1e-8)))}
 function zoneIndex(z,v){if(!Number.isFinite(v)||v<0)return -1;for(let i=z.length-1;i>=0;i--)if(v>=z[i].min)return i;return -1}
@@ -9881,7 +9948,8 @@ function frShiftSend(tapped=false){
 const s=frShiftNow();
 if(!s.gear)return frSetGrade(s.slope);
 const ride=frRouteNow(),done=ride.end!==null;
-const goal=frGearGrade({gear:s.gear,metres:s.metres,wheel:s.wheel,speed:ride.speed,mass:ride.mass,...(done?frRouteAt(FR_ROUTE_FLAT,0):frRouteAt(ride.land,ride.at))},FR_ROAD);
+s.road??={...FR_ROAD,mass:frRoadMass()};
+const goal=frGearGrade({gear:s.gear,metres:s.metres,wheel:s.wheel,speed:ride.speed,mass:ride.mass,...(done?frRouteAt(FR_ROUTE_FLAT,0):frRouteAt(ride.land,ride.at))},s.road);
 if(tapped||Math.abs(goal-s.wanted)>=FR_SHIFT.calm)s.wanted=goal;
 return frSetGrade(s.wanted);
 }
@@ -9942,7 +10010,7 @@ const frRidePlanned=()=>workout.task?.seconds??total();
 async function frRouteMateCall({id,route,task}){
 const choice=task?null:frRouteMateChoice(),share=Number(choice);
 let trail=null,pace=null;
-if(task)trail=frRoutePace(frRouteLand(route),task.watts,frRouteMass(riderProfile?.weight));
+if(task)trail=frRoutePace(frRouteLand(route),task.watts,frSystemMass());
 else if(share){pace=frRoutePaces(route).times.find(t=>t.share===share);trail=pace?.trail;}
 else if(choice==='best'){
 const [first]=frRouteTimes(await frRouteRides(),id.slice(6));
@@ -9965,7 +10033,7 @@ at+=(row.speed||0)/3.6*Math.max(0,Math.min(5,row.elapsed-last));last=row.elapsed
 if(end===null&&at>=land.length)end=row.elapsed;
 }
 if(!active)frRouteMateCall(workout).then(()=>frPaintRide(),error=>console.warn('Strecke ohne Begleitung',error));
-return {session:sessionId,id:workout.id,land,climbs:frRouteClimbs(land),mass:frRouteMass(riderProfile?.weight),at:Math.min(at,land.length),speed:0,slope:frRouteAt(land,at).slope,end,hold:workout.hold?frRouteHoldFor(workout,land):null,ftp:riderProfile?.ftp??null,gear:null};
+return {session:sessionId,id:workout.id,land,climbs:frRouteClimbs(land),mass:frSystemMass(),at:Math.min(at,land.length),speed:0,slope:frRouteAt(land,at).slope,end,hold:workout.hold?frRouteHoldFor(workout,land):null,ftp:riderProfile?.ftp??null,gear:null};
 }
 function frRouteNow(){
 if(!workout?.route)return null;
@@ -10837,6 +10905,7 @@ frPaintTransfer();
 if(!code)$('transferPaste')?.focus();
 }
 function frTakeText(text){
+if(frLinkFind(text)){frTransferView.pasting=false;return void frTakeLink(text);}
 if(!frHoldsText(text))return frAskPaste(text.trim()?'foreign':'nothing');
 frTransferView.pasting=false;
 frAcceptFiles([new File([text],'Zwischenablage.txt')]);
@@ -10844,7 +10913,7 @@ frAcceptFiles([new File([text],'Zwischenablage.txt')]);
 document.addEventListener('paste',event=>{
 const data=event.clipboardData,field=event.target;
 if(!data)return;
-const text=data.getData('text/plain'),own=frHoldsText(text);
+const text=data.getData('text/plain'),own=frHoldsText(text)||!!frLinkFind(text);
 if(!own&&!(data.files.length&&document.body.dataset.workspace==='transfer')&&field.id!=='transferPaste')return;
 event.preventDefault();
 if(own||!data.files.length)frTakeText(text);else frAcceptFiles([...data.files]);
@@ -11035,9 +11104,9 @@ const block = await packJson(encodeRide(session));
 if (block.length > LIMITS.ride) throw fail('size');
 return {head: rideHead(session, block.length), block};
 }
-async function packFile({made, device, name, state, rides, more = 0}) {
+async function packFile({made, device, name, state, rides, more = 0, keys = [], has = []}) {
 const head = await packJson({format: 'freeride', version: VERSION, made, device, name, state,
-...(more ? {more} : {}), rides: rides.map(r => r.head)});
+...(more ? {more} : {}), ...(keys.length ? {keys} : {}), ...(has.length ? {has} : {}), rides: rides.map(r => r.head)});
 if (head.length > LIMITS.head || rides.length > LIMITS.rides) throw fail('size');
 const prefix = new Uint8Array(PREFIX);
 for (let i = 0; i < 8; i++) prefix[i] = MAGIC.charCodeAt(i);
@@ -11103,6 +11172,7 @@ if (blob.size < offset) throw fail('truncated');
 if (blob.size > offset) throw fail('damaged');
 return {
 made: head.made, device: head.device, name: String(head.name || '').slice(0, 60), more: count(head.more) ? head.more : 0,
+keys: Array.isArray(head.keys) ? head.keys.slice(0, 20) : [], has: Array.isArray(head.has) ? head.has.filter(id => typeof id === 'string').slice(0, 200) : [],
 state: cleanState(head.state, clean), rides,
 block: ride => blob.slice(ride.offset, ride.offset + ride.size),
 async read(ride) {
@@ -11128,7 +11198,7 @@ const order = sources.slice().sort((a, b) => Date.parse(b.made) - Date.parse(a.m
 const main = order.find(s => Object.keys(s.state.items).length) || order[0];
 for (const source of [main, ...order.filter(s => s !== main)])
 for (const ride of source.rides) if (!seen.has(ride.id)) { seen.add(ride.id); rides.push({...ride, source}); }
-return {made: main.made, device: main.device, name: main.name, state: main.state, rides,
+return {made: main.made, device: main.device, name: main.name, keys: main.keys, has: main.has, state: main.state, rides,
 more: Math.max(0, main.more - (rides.length - main.rides.length)),
 block: ride => ride.source.block(ride), read: ride => ride.source.read(ride)};
 }
@@ -11426,6 +11496,7 @@ const named=/\.(freeride|json)$/i.test(file.name)||await file.slice(0,8).text()=
 if(!named&&(files.length>1||/\.(fit|tcx|gpx|zwo|erg|mrc|zip|gz)$/i.test(file.name))){foreign.push(file);continue;}
 try{
 const source=await frOpenTransfer(file),key=source.legacy?file:source.device;
+source.linked=frLinked.has(chosen);
 devices.set(key,[...devices.get(key)||[],source]);
 }catch(error){if(named||error.code!=='format')throw error;foreign.push(file);}
 }
@@ -11454,6 +11525,139 @@ return {kept,doubles,covered};
 function frSaveWorkout(workout,format){
 const name=workout.name,text=format==='zwo'?frWorkoutFiles.writeZwo(workout,name):frWorkoutFiles.writeCourse(workout,name,format,riderProfile.ftp);
 frSaveBlob(new Blob([text],{type:'application/octet-stream'}),frExportName(name)+'.'+format);
+}
+const FR_LINK='#s=',FR_LINK_BYTES=200000,FR_LINK_VERSION=1,FR_LINK_KEYS=12,FR_LINK_SEEN=60;
+const frLinkPossible=()=>!!crypto.subtle&&typeof CompressionStream==='function';
+const frLinkFind=text=>/#s=([\w-]{40,})/.exec(String(text))?.[1]||'';
+const frToUrl64=async bytes=>(await frBase64(new Blob([bytes]))).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'');
+const frFromUrl64=text=>Uint8Array.from(atob(text.replaceAll('-','+').replaceAll('_','/')),c=>c.charCodeAt(0));
+const frNewLinkKey=()=>btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(32)))).replaceAll('+','-').replaceAll('/','_').replace('=','');
+const frLinkKeysOf=list=>[...new Set((Array.isArray(list)?list:[]).filter(key=>/^[\w-]{43}$/.test(key)))].slice(0,FR_LINK_KEYS);
+const frAes=(bytes,use)=>crypto.subtle.importKey('raw',bytes,'AES-GCM',false,[use]);
+async function frSeal(key,bytes){
+const iv=crypto.getRandomValues(new Uint8Array(12)),out=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},await frAes(key,'encrypt'),bytes));
+return [iv,out];
+}
+const frUnseal=async(key,bytes)=>new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.subarray(0,12)},await frAes(key,'decrypt'),bytes.subarray(12)));
+async function frLinkWrite(blob,keys){
+const inner=crypto.getRandomValues(new Uint8Array(32)),parts=[Uint8Array.of(FR_LINK_VERSION,keys.length)];
+for(const key of keys)parts.push(...await frSeal(frFromUrl64(key),inner));
+parts.push(...await frSeal(inner,await blob.arrayBuffer()));
+return frToUrl64(new Uint8Array(await new Blob(parts).arrayBuffer()));
+}
+async function frLinkRead(text,keys){
+let bytes;
+try{bytes=frFromUrl64(text);}catch{throw frTransferCore.fail('cut');}
+if(bytes[0]>FR_LINK_VERSION)throw frTransferCore.fail('newer');
+const slots=bytes[1],body=2+slots*60;
+if(!slots||slots>FR_LINK_KEYS||bytes.length<body+28)throw frTransferCore.fail('stranger');
+for(let i=0;i<slots;i++)for(const key of keys){
+let inner;
+try{inner=await frUnseal(frFromUrl64(key),bytes.subarray(2+i*60,62+i*60));}catch{continue;}
+try{return new Blob([await frUnseal(inner,bytes.subarray(body))]);}catch{throw frTransferCore.fail('cut');}
+}
+throw frTransferCore.fail('stranger');
+}
+const frLinkBase=()=>location.protocol==='https:'?location.origin+location.pathname:'https://rodriguesdbg.github.io/freeride/';
+async function frBuildLink(){
+const {there,handed}=await frRidesElsewhere(),heads=(await frArchive.heads()).filter(head=>head.finished&&!head.demo)
+.sort((a,b)=>b.created.localeCompare(a.created)),open=heads.filter(head=>!there.has(head.id));
+const only=[...open.filter(head=>!handed.has(head.id)),...open.filter(head=>handed.has(head.id))].map(head=>head.id).slice(0,FR_LINK_SEEN);
+const pack=await frBuildTransfer({only,most:FR_LINK_BYTES,has:heads.slice(0,FR_LINK_SEEN).map(head=>head.id)});
+return {ids:pack.ids,fresh:pack.ids.filter(id=>!handed.has(id)).length,left:open.length-pack.ids.length,
+url:frLinkBase()+FR_LINK+await frLinkWrite(pack.blob,pack.keys)};
+}
+async function frShareLink(link){
+let how='copied';
+if(navigator.share)try{await navigator.share({url:link.url});how='shared';}
+catch(error){if(['AbortError','InvalidStateError'].includes(error.name))return '';}
+if(how==='copied')await frWriteClipboard(Promise.resolve({text:link.url}));
+await frNoteElsewhere(link.ids,true);
+return how;
+}
+function frLinkTarget(record){
+const short=name=>/^Android/.test(name)?'Android':name==='Windows-PC'?'PC':name,own=short(frDeviceName());
+const names=new Set(Object.values(record?.peers||{}).map(peer=>short(peer.name||'')));
+if(names.size>1)names.delete(own);
+const [name]=names;
+return names.size===1&&name&&name!==own&&name!=='Computer'?frLang('An ','To ')+name:'';
+}
+const frLinkReady=record=>frLinkPossible()&&Object.keys(record?.peers||{}).some(id=>/^[0-9a-f]{24}$/.test(id))&&(record.keys||[]).length>1;
+const frHand={link:null,round:0,timer:0};
+async function frPrepareHand(){
+const button=$('rideHand'),round=++frHand.round;
+const open=()=>round===frHand.round&&!$('rideResult').hidden&&!!sessionId&&frTransferReady()&&!frImportBusy;
+frHand.link=null;
+if(!open()){button.hidden=true;return;}
+try{
+const record=await frTransferDb.get('checkpoint',FR_SYNC);
+if(!frLinkReady(record)||!open()){button.hidden=true;return;}
+const link=await frBuildLink();
+if(!open())return;
+button.hidden=!link.ids.includes(sessionId);
+if(button.hidden)return;
+frHand.link=link;
+frUiText(button,frLinkTarget(record)||frLang('Senden','Send'));
+}catch{button.hidden=true;}
+}
+function frScheduleHand(){clearTimeout(frHand.timer);frHand.timer=setTimeout(()=>void frPrepareHand(),250);}
+new MutationObserver(frScheduleHand).observe($('rideResult'),{attributes:true,attributeFilter:['hidden']});
+$('rideResult').addEventListener('click',event=>{if(!event.target.closest('.result-act'))frScheduleHand();});
+$('rideHand').onclick=async()=>{
+const {link}=frHand;
+if(!link)return;
+try{
+const how=await frShareLink(link);
+if(how)frUiText($('rideHand'),how==='shared'?frLang('Gesendet','Sent'):frLang('Link kopiert','Link copied'));
+}catch{frUiSay(frLang('Senden hat nicht geklappt. Nutze „Geräte & Sicherung“ in den Einstellungen.','Sending did not work. Use Devices & backup in the settings.'));}
+};
+const frLinked=new WeakSet();
+let frLinkWaiting=frLinkFind(location.hash),frLinkTaken='';
+const frLinkOpened=()=>!!(frLinkWaiting||frLinkTaken);
+const frLinkHide=()=>{try{history.replaceState(null,'',location.pathname+location.search);}catch{}};
+if(frLinkWaiting)frLinkHide();
+async function frTakeLink(text){
+const v=frTransferView,code=frLinkFind(text);
+if(!code)return;
+if(code===frLinkTaken&&(v.busy||v.plan||v.result))return frOpenTransferView();
+frLinkTaken=code;
+try{
+if(!frLinkPossible())throw frTransferCore.fail('stranger');
+const {record}=await frTransferLocal(),file=new File([await frLinkRead(code,record.keys||[])],'Link.freeride');
+frLinked.add(file);
+frAcceptFiles([file]);
+}catch(error){
+if(rideControlsNeeded())return say(frLang('Öffne den Link nach der Fahrt noch einmal.','Open the link again after the ride.'));
+await frShowTransferError(error,error.code==='stranger'?frLinkBase()+FR_LINK+code:'');
+}
+}
+function frLinkStart(){
+const code=frLinkWaiting;
+frLinkWaiting='';
+if(code)void frTakeLink(FR_LINK+code);
+}
+addEventListener('hashchange',()=>{
+const code=frLinkFind(location.hash);
+if(!code)return;
+frRememberRoute(document.body.dataset.workspace,true);
+if(frStorageReady)void frTakeLink(FR_LINK+code);else frLinkWaiting=code;
+});
+document.addEventListener('visibilitychange',()=>{
+if(!document.hidden&&frCalendarExternalWrite&&frDbCanYield()&&!document.querySelector('dialog[open]')
+&&['today','calendar','catalog','history','settings','transfer'].includes(document.body.dataset.workspace)&&!frTransferView.busy)location.reload();
+});
+function frForwardPanel(url){
+const ios=DeviceManager.appleMobile()&&!navigator.bluetooth;
+const copy=frEl('button',{type:'button',className:ios?'btn':'btn primary',id:'linkCopy',onclick:async()=>{
+try{await frWriteClipboard(Promise.resolve({text:url}));copy.textContent=frLang('Link kopiert','Link copied');}
+catch{prompt(frLang('Link zum Kopieren','Link to copy'),url);}
+}},frLang('Link kopieren','Copy link'));
+return [frEl('h1',{id:'transferTitle',tabIndex:-1},ios?frLang('In Bluefy öffnen','Open in Bluefy'):frLang('Woanders öffnen','Open elsewhere')),
+frEl('p',{role:'alert'},ios?frLang('Dieser Browser kennt dein anderes Gerät noch nicht. Fährst du in Bluefy, gehört der Link dorthin.','This browser does not know your other device yet. If you ride in Bluefy, the link belongs there.'):
+frLang('Dieser Browser kennt dein anderes Gerät noch nicht. Kopiere den Link und öffne ihn in dem Browser, in dem du FreeRide benutzt.','This browser does not know your other device yet. Copy the link and open it in the browser where you use FreeRide.')),
+frEl('div',{className:'transfer-actions transfer-first transfer-forward'},ios?frEl('a',{className:'btn primary',id:'linkForward',href:'bluefy://open?url='+encodeURIComponent(url)},frLang('In Bluefy öffnen','Open in Bluefy')):null,copy),
+frEl('p',{className:'muted'},(ios?frLang('Öffnet sich Bluefy nicht, kopiere den Link und tippe dort unter „Geräte & Sicherung“ auf „Einfügen“. ','If Bluefy does not open, copy the link and tap Paste there under Devices & backup. '):'')+
+frLang('Soll auch dieser Browser mitmachen, tippe auf dem anderen Gerät einmal auf „Alles senden“.','To include this browser as well, tap Send all once on the other device.'))];
 }
 function frStateParts(){return frStateParts.list??=[];}
 function frRegisterStatePart(part){
@@ -11539,13 +11743,13 @@ function frProfileItems(raw,ftp){
 if(!raw&&!ftp)return {};
 const p=normalizeProfile(raw,Number(ftp)||200),out={};
 if(p.ftp!==200)out.ftp=p.ftp;
-for(const key of ['weight','height','sex'])if(p[key])out[key]=p[key];
+for(const key of ['weight','kit','height','sex'])if(p[key])out[key]=p[key];
 if(p.maxHR||p.lthr||p.restHR)out.heart={maxHR:p.maxHR,lthr:p.lthr,restHR:p.restHR};
 if(p.powerModel!=='coggan6'||p.powerCustom)out.powerZones={model:p.powerModel,custom:p.powerCustom};
 if(p.hrModel!=='max5'||p.hrCustom)out.hrZones={model:p.hrModel,custom:p.hrCustom};
 return out;
 }
-const frProfileRaw=v=>({ftp:v.ftp??200,weight:v.weight,height:v.height,sex:v.sex,...v.heart,
+const frProfileRaw=v=>({ftp:v.ftp??200,weight:v.weight,kit:v.kit,height:v.height,sex:v.sex,...v.heart,
 powerModel:v.powerZones?.model,powerCustom:v.powerZones?.custom,hrModel:v.hrZones?.model,hrCustom:v.hrZones?.custom});
 frRegisterStatePart({
 id:'profile',
@@ -11590,7 +11794,7 @@ if(clean!==undefined)out[id+'/'+key]=clean;
 }
 return out;
 }
-const FR_SYNC='fr:sync:ledger',FR_SYNC_RIDE='fr:sync:ride:',FR_UNDO='fr:undo:state',FR_UNDO_RIDE='fr:undo:ride:';
+const FR_SYNC='fr:sync:ledger',FR_ELSEWHERE='fr:sync:elsewhere',FR_SYNC_RIDE='fr:sync:ride:',FR_UNDO='fr:undo:state',FR_UNDO_RIDE='fr:undo:ride:';
 const frKeyRange=prefix=>IDBKeyRange.bound(prefix,prefix+'\uffff');
 const frTransferDb={
 async tx(stores,mode,run){
@@ -11621,17 +11825,19 @@ return /Macintosh/.test(ua)?'Mac':/Windows/.test(ua)?'Windows-PC':/CrOS/.test(ua
 }
 const frNewDeviceId=()=>Array.from(crypto.getRandomValues(new Uint8Array(12)),n=>n.toString(16).padStart(2,'0')).join('');
 async function frTransferLocal(){
-const {values,skipped,missing}=frReadState();
-let record;
-await frTransferDb.tx(['checkpoint'],'readwrite',s=>{
+let record,values,skipped;
+await frTransferDb.tx(['checkpoint'],'readwrite',(s,stop)=>{
 const store=s('checkpoint'),req=store.get(FR_SYNC);
 req.onsuccess=()=>{
-const old=req.result,ledger=old?frLedgerOf(old):frTransferCore.newLedger(frNewDeviceId());
+let missing;
+try{({values,skipped,missing}=frReadState());}catch(error){return stop(error);}
+const old=req.result;
+const ledger=old?frLedgerOf(old):frTransferCore.newLedger(frNewDeviceId());
 const lost=Object.keys(ledger.items).filter(key=>missing.some(prefix=>key.startsWith(prefix))&&!(ledger.items[key][3]===''&&frTransferCore.foreignOf(ledger,key)));
 for(const key of lost)delete ledger.items[key];
 const next=frTransferCore.stamp(ledger,values,old?Date.now():0);
-record={peers:{},...old,...next.ledger};
-if(!old||next.changed.length||lost.length)store.put(record,FR_SYNC);
+record={peers:{},keys:[frNewLinkKey()],...old,...next.ledger};
+if(!old?.keys||next.changed.length||lost.length)store.put(record,FR_SYNC);
 };
 });
 return {record,values,skipped};
@@ -11686,13 +11892,13 @@ if(archived.has(id))return null;
 return {...x,id,name:x.name||frLang('Wiederhergestellte Einheit','Recovered ride'),created:x.rows[0].time,
 finished:x.checkpoint?.finalized===true};
 }
-async function frBuildTransfer({progress=()=>{},allowed=frTransferReady,only=null,state=true}={}){
+async function frBuildTransfer({progress=()=>{},allowed=frTransferReady,only=null,state=true,most=Infinity,has=[]}={}){
 const guard=()=>{if(!allowed())throw frTransferCore.fail('interrupted');};
 guard();
 await frCheckpointFlush();
 const {record,values,skipped}=await frTransferLocal();
 const all=await frTransferDb.rideIds(),ids=only||all,rides=[],failed=[];
-let shown=performance.now(),loose=[],bytes=0;
+let shown=performance.now(),loose=[],bytes=0,total=0,left=0;
 const settle=()=>{if(loose.length>1){loose[0].block=new Blob(loose.map(r=>r.block));for(const r of loose.slice(1))r.block=null;}loose=[];bytes=0;};
 for(const [index,id] of ids.entries()){
 guard();
@@ -11704,26 +11910,48 @@ try{packed=await frTransferCore.packRide(frCleanSession(session));}
 catch(error){failed.push(session.name||id);continue;}
 if(session.finished)await frTransferDb.put(FR_SYNC_RIDE+id,packed).catch(()=>{});
 }
+if(total+packed.block.length>most){left++;continue;}
+total+=packed.block.length;
 const entry={head:packed.head,block:packed.block};
 rides.push(entry);loose.push(entry);bytes+=entry.block.length;
 if(bytes>4*1048576)settle();
 if(performance.now()-shown>60){progress(index+1,ids.length);await frBreathe();shown=performance.now();}
 }
 const current=state?frCheckpointRide(new Set(all)):null;
-if(current)try{rides.push(await frTransferCore.packRide(frCleanSession(current)));}catch{failed.push(current.name);}
+if(current)try{const packed=await frTransferCore.packRide(frCleanSession(current));if(total+packed.block.length<=most)rides.push(packed);}catch{failed.push(current.name);}
 guard();
 const made=new Date().toISOString();
 const blob=await frTransferCore.packFile({made,device:record.device,name:frDeviceName(),
-state:state?frTransferCore.wire(record,values):{clock:{},items:{},values:{}},rides,more:all.length-ids.length});
-return {blob,made,rides:rides.length,archive:all.length,failed,skipped,clock:{...record.clock}};
+state:state?frTransferCore.wire(record,values):{clock:{},items:{},values:{}},rides,more:all.length-ids.length+left,keys:record.keys,has});
+return {blob,made,rides:rides.length,ids:rides.map(ride=>ride.head[0]),all,keys:record.keys,archive:all.length,failed,skipped,clock:{...record.clock}};
 }
-const frElsewhere=record=>record?.elsewhere??record?.sent?.rides??0;
-function frCountElsewhere(r,plan,added){
-r.elsewhere=Math.max(frElsewhere(r)+added,plan.have+added-plan.onlyHere.length);
+async function frRidesElsewhere(){
+const saved=await frTransferDb.get('checkpoint',FR_ELSEWHERE);
+if(saved)return {there:new Set(saved.there),handed:new Set(saved.handed)};
+const record=await frTransferDb.get('checkpoint',FR_SYNC),known=record?.elsewhere??record?.sent?.rides??0;
+const old=known?(await frRideTimes()).sort((a,b)=>a.created.localeCompare(b.created)).slice(0,known):[];
+return {there:new Set(old.map(ride=>ride.id)),handed:new Set()};
 }
-function frMarkSent(pack){
-return frUpdateSync(r=>{r.sent={at:pack.made,rides:pack.archive,n:pack.clock[r.device]||0};r.elsewhere=pack.archive;});
+async function frNoteElsewhere(ids,handed=false){
+const before=await frRidesElsewhere();
+await frTransferDb.tx(['checkpoint'],'readwrite',s=>{
+const store=s('checkpoint'),req=store.get(FR_ELSEWHERE);
+req.onsuccess=()=>{
+const there=new Set(req.result?.there||before.there),open=new Set(req.result?.handed||before.handed);
+for(const id of ids)if(!handed){there.add(id);open.delete(id);}else if(!there.has(id))open.add(id);
+store.put({there:[...there],handed:[...open]},FR_ELSEWHERE);
+};
+});
 }
+async function frMarkSent(pack){
+await frUpdateSync(r=>{r.sent={at:pack.made,rides:pack.archive,n:pack.clock[r.device]||0};});
+await frTransferDb.put(FR_ELSEWHERE,{there:pack.all,handed:[]});
+}
+const frMeetPeer=(r,source,at)=>{
+r.peers={...r.peers,[source.device]:{name:source.name,at}};
+r.keys=frLinkKeysOf([...r.keys||[],...source.keys||[]]);
+};
+const frNotePeerRides=({source,covered})=>frNoteElsewhere([...source.rides.map(ride=>ride.id),...source.has||[],...covered]);
 async function frOpenTransfer(file){
 let source;
 try{source=await frTransferCore.openFile(file,frCleanStateItem);}
@@ -11832,15 +12060,13 @@ try{return await run();}
 finally{frImportBusy=false;}
 });
 }
-function frNoteSameState(plan){
-const {source,merged}=plan;
-return frUpdateSync(r=>{
+async function frNoteSameState(plan){
+const {source,merged,record}=plan,peer=!source.legacy&&!source.imported&&source.device!==record.device;
+await frUpdateSync(r=>{
 Object.assign(r,{clock:merged.ledger.clock,items:merged.ledger.items,foreign:frKeepForeign(merged.ledger)});
-if(!source.legacy&&source.device!==r.device){
-r.peers={...r.peers,[source.device]:{name:source.name,at:new Date().toISOString()}};
-frCountElsewhere(r,plan,0);
-}
+if(peer)frMeetPeer(r,source,new Date().toISOString());
 });
+if(peer)await frNotePeerRides(plan);
 }
 function frAfterTransfer(){
 renderCalendar();frPaintLabels();frPaintView();render();
@@ -11850,7 +12076,7 @@ function frCommitTransfer(source,{mode='merge',choose,progress=()=>{}}={}){
 return frTransferLock(async()=>{
 const plan=await frPreviewTransfer(source,choose),{record,local}=plan;
 const undo={at:new Date().toISOString(),phase:'running',mode,from:source.name,added:[],replaced:[],removed:[],
-elsewhere:record.elsewhere,values:{...local},ledger:frLedgerOf(record),after:null};
+values:{...local},ledger:frLedgerOf(record),after:null};
 if(mode==='replace'&&(source.more||!Object.keys(source.state.items).length))throw frTransferCore.fail('format');
 await frClearUndo();
 await frTransferDb.put(FR_UNDO,undo);
@@ -11882,12 +12108,9 @@ if(saved){values[custom]=saved;ledger=frTransferCore.stamp(ledger,values,Date.no
 }
 undo.after=Object.fromEntries(Object.entries(values).map(([k,v])=>[k,frTransferCore.digest(v)]));
 await frTransferDb.put(FR_UNDO,undo);
-undo.after=await frAdoptState(values,ledger,local,r=>{
-if(!source.legacy&&source.device!==r.device){
-r.peers={...r.peers,[source.device]:{name:source.name,at:undo.at}};
-frCountElsewhere(r,plan,plan.added.length-failed.length);
-}
-});
+const peer=!source.legacy&&!source.imported&&source.device!==record.device;
+undo.after=await frAdoptState(values,ledger,local,r=>{if(peer)frMeetPeer(r,source,undo.at);});
+if(peer)await frNotePeerRides(plan);
 undo.phase='done';
 await frTransferDb.put(FR_UNDO,undo);
 await frAfterTransfer();
@@ -11910,7 +12133,6 @@ if(before[key])foreign[key]=before[key];else delete foreign[key];
 }
 const clock={...undo.ledger.clock,[record.device]:record.clock[record.device]||0};
 if(undo.after)await frAdoptState(next,{device:record.device,clock,items,foreign},values,r=>{
-r.elsewhere=undo.elsewhere;
 r.peers=Object.fromEntries(Object.entries(r.peers||{}).map(([id,peer])=>[id,peer.at===undo.at?{...peer,ask:true}:peer]));
 });
 for(const id of [...undo.replaced,...undo.removed]){
@@ -11929,7 +12151,7 @@ await frAfterTransfer();
 return true;
 });
 }
-const frTransferView={pack:null,packing:null,round:0,progress:0,source:null,plan:null,onlyHere:0,queue:[],bulk:null,picks:Object.create(null),pasting:false,
+const frTransferView={pack:null,link:null,forward:'',alone:0,packing:null,round:0,progress:0,source:null,plan:null,onlyHere:0,queue:[],bulk:null,picks:Object.create(null),pasting:false,
 result:null,error:'',busy:'',undo:null,record:null,rides:null};
 const frTransferErrors={
 format:['Diese Datei kann FreeRide nicht lesen.','FreeRide cannot read this file.'],
@@ -11952,6 +12174,7 @@ nothing:['Hier ist nichts angekommen. Warte einen Moment und tippe noch einmal a
 'Nothing has arrived here. Wait a moment and tap Paste again, or press and hold the field. Otherwise use Send on the other device.'],
 foreign:['In der Zwischenablage liegt etwas anderes, kein FreeRide-Stand. Tippe auf dem anderen Gerät noch einmal auf „Kopieren“ und dann hier auf „Einfügen“. Sonst nutze dort „Senden“.',
 'The clipboard holds something else, not FreeRide data. Tap Copy on the other device again, then Paste here. Otherwise use Send there.'],
+cut:['Der Link ist unterwegs gekürzt worden. Sende ihn noch einmal, am besten per AirDrop.','The link was cut short on its way. Send it again, ideally with AirDrop.'],
 busy:['Nach der Fahrt wieder verfügbar.','Available again after the ride.'],
 interrupted:['Unterbrochen, weil eine Fahrt begonnen hat.','Interrupted because a ride started.'],
 recovery:['Sichere zuerst die unterbrochene Fahrt unter „Fahren“.','Save the interrupted ride under Ride first.'],
@@ -11979,7 +12202,7 @@ const frStateGroups=[
 ['plan/calendar/','Kalender','Calendar'],['plan/day/','Verfügbarkeit','Availability'],['plan/week/','Wochenart','Week type'],
 ['plan/feedback/','Rückmeldungen','Feedback'],['plan/series/','Serienfortschritt','Series progress'],
 ['plan/custom/','Eigene Workouts','Custom workouts'],['plan/set/','Planungsvorgaben','Planning preferences'],
-['profile/ftp','FTP','FTP'],['profile/heart','Pulswerte','Heart-rate values'],['profile/weight','Gewicht','Weight'],
+['profile/ftp','FTP','FTP'],['profile/heart','Pulswerte','Heart-rate values'],['profile/weight','Gewicht','Weight'],['profile/kit','Rad und Ausrüstung','Bicycle and equipment'],
 ['profile/height','Größe','Height'],['profile/','Profil','Profile'],['settings/maxPower','Leistungsgrenze','Power limit'],
 ['settings/','Fahrteinstellungen','Ride settings'],['app/','Sprache','Language'],
 ];
@@ -11990,7 +12213,7 @@ return [...frStateGroups,...own].find(g=>key.startsWith(g[0]))||['','Weitere Ang
 function frStateValue(key,value){
 if(value===undefined)return key==='profile/ftp'?'200 W':key==='app/language'?'Deutsch':frLang('kein Eintrag','no entry');
 if(key==='profile/ftp'||key==='settings/maxPower')return value+' W';
-if(key==='profile/weight')return value+' kg';
+if(key==='profile/weight'||key==='profile/kit')return value+' kg';
 if(key==='profile/height')return value+' cm';
 if(key==='app/language')return 'English';
 if(key==='profile/heart')return [value.restHR,value.lthr,value.maxHR].map(v=>v??'–').join(' / ')+' bpm';
@@ -12008,7 +12231,7 @@ return frDate(id)?label+', '+frDayText(id):label;
 function frSummariseChanges(keys,before,after){
 const lines=[],groups=new Map();
 for(const key of keys){
-if(['profile/ftp','profile/weight','settings/maxPower'].includes(key))
+if(['profile/ftp','profile/weight','profile/kit','settings/maxPower'].includes(key))
 lines.push(frStateLabel(key)+': '+frStateValue(key,before[key])+' → '+frStateValue(key,after[key]));
 else{const label=frLang(...frStateGroup(key).slice(1));groups.set(label,(groups.get(label)||0)+1);}
 }
@@ -12045,8 +12268,14 @@ if(v.packing&&v.packing.round===round)return;
 while(v.packing)await v.packing.catch(()=>{});
 if(round!==v.round||v.busy||!frTransferReady())return;
 const open=()=>round===v.round&&frTransferReady()&&document.body.dataset.workspace==='transfer'&&!v.busy;
-v.pack=null;v.progress=0;
-v.packing=frBuildTransfer({allowed:open,progress(done,all){v.progress=done/all;frPaintTransferLine();}});
+v.pack=null;v.link=null;v.progress=0;
+v.packing=(async()=>{
+if(frLinkReady(await frTransferDb.get('checkpoint',FR_SYNC)))try{
+const link=await frBuildLink();
+if(open()){v.link=link;frPaintTransfer();}
+}catch{}
+return frBuildTransfer({allowed:open,progress(done,all){v.progress=done/all;frPaintTransferLine();}});
+})();
 v.packing.round=round;
 frPaintTransfer();
 try{
@@ -12058,10 +12287,10 @@ catch(error){if(error.code!=='interrupted')v.error=frTransferMessage(error);}
 finally{v.packing=null;}
 await frRefreshTransferFacts();
 }
-const frDropPack=()=>{frTransferView.round++;frTransferView.pack=null;};
+const frDropPack=()=>{frTransferView.round++;frTransferView.pack=frTransferView.link=null;};
 function frTransferOutdated(){
 const v=frTransferView;
-frDropPack();
+frDropPack();frScheduleHand();
 if(document.body.dataset.workspace!=='transfer'||v.busy)return;
 frPaintTransfer();
 if(!v.plan)void frPrepareTransfer();
@@ -12095,11 +12324,25 @@ v.result={text:file?frLang('Stand gesendet. Öffne FreeRide auf dem anderen Ger�
 }catch(error){v.error=frTransferMessage(error);}
 await frRefreshTransferFacts();
 }
+async function frSendNew(){
+const v=frTransferView,{link}=v;
+if(!link||v.busy)return;
+Object.assign(v,{error:'',forward:'',result:null,source:null,plan:null,replace:null});
+try{
+const how=await frShareLink(link);
+if(!how)return;
+link.fresh=0;
+v.result={text:how==='shared'?frLang('Gesendet. Auf dem anderen Gerät öffnet der Link FreeRide und übernimmt alles.','Sent. On the other device, the link opens FreeRide and applies everything.'):
+frLang('Link kopiert. Öffne ihn auf dem anderen Gerät im Browser oder tippe dort in FreeRide auf „Einfügen“.','Link copied. Open it in the browser on the other device, or tap Paste in FreeRide there.'),
+warn:link.left>0?frRides(link.left)+frLang(' passen nicht in den Link. Dafür gibt es „Alles senden“.',' do not fit into the link. Use Send all for them.'):''};
+}catch(error){v.error=frTransferMessage(error?.transfer?error:frTransferCore.fail('clipboard'));}
+await frRefreshTransferFacts();
+}
 async function frReceiveTransfer(...files){
 const v=frTransferView;
 if(!files.length||v.busy)return;
 v.busy=frLang('Datei wird geprüft …','Checking file …');
-Object.assign(v,{error:'',result:null,source:null,plan:null,replace:null,queue:[],progress:0});
+Object.assign(v,{error:'',forward:'',result:null,source:null,plan:null,replace:null,queue:[],progress:0});
 frPaintTransfer();
 try{
 await v.packing?.catch(()=>{});
@@ -12115,7 +12358,8 @@ if(!v.pack&&!v.plan)void frPrepareTransfer();
 }
 function frNeedsNoAsking(){
 const {source,plan,queue}=frTransferView,peers=plan?.record.peers||{};
-return !!plan&&!queue.length&&!source.imported&&!source.legacy&&Object.hasOwn(peers,source.device)&&!peers[source.device].ask&&!plan.merged.conflicts.length
+const known=!!plan&&(source.linked||Object.hasOwn(peers,source.device))&&!peers[source.device]?.ask;
+return known&&!queue.length&&!source.imported&&!source.legacy&&!plan.merged.conflicts.length
 &&!plan.merged.taken.some(key=>key.startsWith('profile/')||key==='settings/maxPower');
 }
 async function frNextSource(){
@@ -12143,7 +12387,7 @@ const frChooser=()=>{const {picks,bulk}=frTransferView;return key=>picks[key]||b
 async function frAcceptTransfer(mode,known=false){
 const v=frTransferView,source=v.source||v.replace;
 if(!source||v.busy)return;
-const what=known?[frSourceTitle(source),...frPlanChanges(v.plan)].join(' · '):'',unread=known?frUnreadNote(v.plan):'';
+const what=known?[frSourceTitle(source),...frPlanChanges(v.plan)].join(' · '):'',unread=known?[frUnreadNote(v.plan),frOlderNote(v.plan)].filter(Boolean).join(' '):'';
 if(mode==='replace'&&!confirm(frLang('Planung, Profil und Fahrten auf diesem Gerät genau durch den Stand der Datei ersetzen? Du kannst das bis zur nächsten Übernahme rückgängig machen.',
 'Replace planning, profile and rides on this device with exactly the data in this file? You can undo this until the next transfer.')))return;
 v.busy=frLang('Wird übernommen …','Applying …');v.progress=0;v.error='';
@@ -12156,7 +12400,7 @@ mode==='merge'&&done.taken?frCount(done.taken,'Änderung','Änderungen','change'
 v.result={text:mode==='replace'?frLang('Stand aus der Datei hergestellt.','Data restored from the file.'):
 parts.length?frLang('Übernommen: ','Applied: ')+parts.join(frLang(' und ',' and '))+'.':frLang('Abgeglichen.','Synchronised.'),
 warn:[done.failed?frRides(done.failed)+frLang(' in der Datei nicht lesbar. Alles andere ist übernommen.',' in the file could not be read. Everything else was applied.'):'',unread].filter(Boolean).join(' '),
-what,back:''};
+what,back:'',ride:done.added===1?done.plan.added[0].id:''};
 const after=mode==='merge'?await frPreviewTransfer(source):null;
 if(after)v.result.back=frMissingThere(after);
 if(frProfileUnset()){
@@ -12166,7 +12410,10 @@ if(v.result.next&&done.added)frWelcomeRides();
 }
 Object.assign(v,{source:null,plan:null,replace:known&&frCanReplace(after)?source:null,onlyHere:after?.onlyHere.length});
 await frNextSource();
-}catch(error){Object.assign(v,{error:frTransferMessage(error),source:null,plan:null,replace:null,queue:[]});}
+}catch(error){
+v.error=frTransferMessage(error);
+if(!known)Object.assign(v,{source:null,plan:null,replace:null,queue:[]});
+}
 v.busy='';frDropPack();
 await frRefreshTransferFacts();
 void frPrepareTransfer();
@@ -12187,6 +12434,7 @@ function frTransferLine(){
 const v=frTransferView,percent=v.progress?' '+Math.round(v.progress*100)+' %':'';
 if(v.busy)return v.busy+percent;
 if(v.plan||frTransferNext()||frNothingHere()&&frTransferReady())return '';
+if(v.link)return (v.link.fresh?frCount(v.link.fresh,'neue Fahrt','neue Fahrten','new ride','new rides')+frLang(', Planung und Profil',', planning and profile'):frLang('Planung und Profil','Planning and profile'))+frLang(' als Link',' as a link');
 if(v.packing)return frLang('Wird vorbereitet …','Preparing …')+percent;
 if(!frTransferReady())return frLang(...frTransferErrors.busy);
 if(v.pack)return frRides(v.pack.rides)+frLang(', Planung und Profil · ',', planning and profile · ')+frFileSize(v.pack.blob.size);
@@ -12232,6 +12480,8 @@ return [kept?frCount(kept,'Angabe kennt erst eine neuere Version von FreeRide. S
 'entry needs a newer version of FreeRide. It is kept and appears after the update.','entries need a newer version of FreeRide. They are kept and appear after the update.'):'',
 dropped?frCount(dropped,'Angabe konnte nicht gelesen werden.','Angaben konnten nicht gelesen werden.','entry could not be read.','entries could not be read.'):''].filter(Boolean).join(' ');
 }
+const frOlderNote=({source,onlyHere})=>source.more>onlyHere.length?frLang('Ältere Fahrten fehlen hier noch. Sende auf dem anderen Gerät einmal alles oder öffne die Jahresdateien aus demselben Ordner.',
+'Older rides are not included yet. Send everything once on the other device, or open the yearly files from the same folder.'):'';
 function frPlanChanges({source,merged,local}){
 const conflicts=new Set(merged.conflicts.map(c=>c.key));
 return frSummariseChanges(source.imported?[]:merged.taken.filter(key=>!conflicts.has(key)),local,source.state.values);
@@ -12255,8 +12505,7 @@ frEl('h3',{id:'transferPreviewTitle'},frSourceTitle(source)),
 frEl('ul',{},frPlanLines(plan).map(text=>frEl('li',{},text))),
 ...frImportNotes(plan).map(text=>frEl('p',{className:'muted'},text)),
 frUnreadNote(plan)?frEl('p',{className:'muted'},frUnreadNote(plan)):null,
-source.more>plan.onlyHere.length?frEl('p',{className:'muted'},frLang('Ältere Fahrten fehlen hier noch. Du bekommst sie über „Senden“ auf dem anderen Gerät oder aus den Jahresdateien im selben Ordner.',
-'Older rides are not included yet. Get them with Send on the other device, or from the yearly files in the same folder.')):null,
+frOlderNote(plan)?frEl('p',{className:'muted'},frOlderNote(plan)):null,
 frConflictPanel(plan),
 next?frEl('p',{className:'muted'},next):null,
 frEl('div',{className:'controls'},
@@ -12270,9 +12519,9 @@ frEl('p',{className:'muted'},frLang('Statt zusammenzuführen wird alles durch di
 (onlyHere?' '+frLang(frRides(onlyHere)+(onlyHere===1?', die nur hier ist, wird entfernt.':', die nur hier sind, werden entfernt.'),frRides(onlyHere)+' stored only here will be removed.'):'')),
 frEl('button',{type:'button',className:'btn',id:'transferReplace',onclick:()=>void frAcceptTransfer('replace')},frLang('Ersetzen','Replace')));
 }
-const frOnlyHere=(rides,record)=>Math.max(0,rides-frElsewhere(record));
 async function frRemindBackup(){
-const [record,ids]=await Promise.all([frTransferDb.get('checkpoint',FR_SYNC),frTransferDb.rideIds()]),n=frOnlyHere(ids.length,record);
+const [{there,handed},ids]=await Promise.all([frRidesElsewhere(),frTransferDb.rideIds()]);
+const n=frTransferView.alone=ids.filter(id=>!there.has(id)&&!handed.has(id)).length;
 const hint=n>=5?frRides(n)+frLang(' nur hier',' only here'):'';
 for(const id of ['transferOpen','backup'])$(id).querySelector('.value').textContent=hint;
 }
@@ -12282,13 +12531,13 @@ return !(rides??frCachedHistoryStart()?.rides)&&!record?.sent&&!Object.keys(reco
 }
 const frTransferNext=()=>!!frTransferView.result?.next&&!frTransferView.plan&&frProfileUnset();
 function frTransferRows(step){
-const {record,undo,rides,busy}=frTransferView,rows=[],nothing=frNothingHere();
+const {record,undo,rides,alone,busy}=frTransferView,rows=[],nothing=frNothingHere();
 const row=(title,text,...end)=>rows.push(frEl('li',{className:'list-row'},frEl('div',{},frEl('strong',{},title),frEl('span',{className:'muted'},text)),...end));
 const ready=frTransferReady()&&!busy;
 if(!step){
 const sent=record?.sent;
 if(rides||sent){
-const newRides=frOnlyHere(rides,record),edited=sent&&(record.clock[record.device]||0)>sent.n;
+const newRides=alone,edited=sent&&(record.clock[record.device]||0)>sent.n;
 const open=[newRides>0?frRides(newRides):'',edited?frLang('Planung oder Profil','planning or profile'):''].filter(Boolean).join(frLang(' und ',' and '));
 row(frLang('Zuletzt gesichert','Last backup'),sent?frWhen(sent.at)+(open?frLang(' · seitdem neu: ',' · new since then: ')+open:''):
 newRides?frLang('Noch nie','Never'):frLang('Alle Fahrten liegen auch auf einem anderen Gerät','All rides are also on another device'));
@@ -12320,14 +12569,15 @@ function frPaintTransfer(){
 const host=$('transferSection'),v=frTransferView;
 if(document.body.dataset.workspace!=='transfer')return;
 const focus=host.contains(document.activeElement)?document.activeElement.id:'',ready=frTransferReady()&&!v.busy;
-const next=frTransferNext(),nothing=!next&&frNothingHere();
+const next=frTransferNext(),nothing=!next&&frNothingHere(),linked=frLinkReady(v.record);
 const share=v.pack&&frShareFile(v.pack),problems=v.pack?[...v.pack.failed.map(name=>frLang('Fahrt nicht enthalten: ','Ride not included: ')+name),
 ...(v.pack.skipped.length?[frCount(v.pack.skipped.length,'Angabe konnte nicht gelesen werden.','Angaben konnten nicht gelesen werden.','entry could not be read.','entries could not be read.')]:[])]:[];
-host.replaceChildren(...[
+host.replaceChildren(...v.forward?frForwardPanel(v.forward):[
 frEl('h1',{id:'transferTitle',tabIndex:-1},nothing||next?frLang('Fahrten mitbringen','Bring your rides'):frLang('Geräte & Sicherung','Devices & backup')),
 v.plan||next?null:nothing?frEl('div',{className:'transfer-actions transfer-first'},
 frEl('button',{type:'button',id:'transferReceive',className:'primary btn',disabled:!ready,onclick:()=>$('transferFile').click()},frLang('Datei wählen','Choose file')))
 :frEl('div',{className:'transfer-actions'},
+linked?frEl('button',{type:'button',id:'transferNew',className:'primary btn',disabled:!ready||!v.link,onclick:()=>void frSendNew()},frLang('Neues senden','Send new')):
 frEl('button',{type:'button',id:'transferSend',className:'primary btn',disabled:!ready||!v.pack,onclick:()=>void frSendTransfer(false)},frLang('Senden','Send')),
 frEl('button',{type:'button',id:'transferReceive',className:'btn',disabled:!ready,onclick:()=>$('transferFile').click()},frLang('Empfangen','Receive'))),
 frEl('p',{id:'transferLine',className:'muted',role:'status'},frTransferLine()),
@@ -12340,10 +12590,13 @@ v.result.what?frEl('p',{className:'muted'},v.result.what):null,
 next?frEl('p',{className:'muted'},frLang('Aus deinen Fahrten kann FreeRide dir jetzt Startwerte und einen passenden Plan vorschlagen.','From your rides, FreeRide can now suggest starting values and a plan that fits.')):null,
 next?frEl('div',{className:'controls'},frEl('button',{type:'button',className:'primary btn',id:'transferNext',disabled:!!v.busy,onclick:()=>{goWorkspace('today');frSetupOpen();}},frLang('Weiter','Continue'))):null,
 v.result.warn?frEl('p',{},v.result.warn):null,
+v.result.ride?frEl('div',{className:'controls'},frEl('button',{type:'button',className:'btn quiet',id:'transferRide',onclick:()=>void frOpenRideById(v.result.ride)},frLang('Fahrt ansehen','View ride'))):null,
 v.result.back?frEl('p',{className:'muted'},frLang('Dem anderen Gerät fehlen noch: ','Still missing on the other device: ')+v.result.back+frLang('. Sende deinen Stand zurück.','. Send your data back.')):null,
 v.replace&&!v.busy?frReplaceOption(v.onlyHere):null):null,
 v.busy?null:frPreviewPanel(),
 v.plan?null:frTransferRows(next),
+linked&&!v.plan&&!nothing&&!next?frEl('button',{type:'button',id:'transferSend',className:'btn quiet',disabled:!ready||!v.pack,onclick:()=>void frSendTransfer(false)},
+frLang('Alles senden','Send all')+(v.pack?' · '+frFileSize(v.pack.blob.size):'')):null,
 share&&!v.plan&&!nothing&&!next?frEl('button',{type:'button',id:'transferSave',className:'btn quiet',disabled:!ready,onclick:()=>void frSendTransfer(true)},frLang('Als Datei sichern','Save as file')):null,
 ].filter(Boolean));
 if(focus)$(focus)?.focus({preventScroll:true});
@@ -12352,12 +12605,18 @@ function frOpenTransferView(){
 setWorkspace('transfer');
 }
 for(const id of ['transferOpen','backup'])$(id).onclick=frOpenTransferView;
+async function frShowTransferError(error,forward=''){
+frOpenTransferView();
+await frBreathe();
+Object.assign(frTransferView,{error:forward?'':frTransferMessage(error),forward,result:null,source:null,plan:null,replace:null});
+frPaintTransfer();
+}
 let frTransferShown=false;
 new MutationObserver(()=>{
 const shown=document.body.dataset.workspace==='transfer';
 if(shown&&!frTransferShown){
 const v=frTransferView;
-Object.assign(v,{error:'',result:null,replace:null});frDropPack();
+Object.assign(v,{error:'',forward:'',result:null,replace:null});frDropPack();
 frPaintTransfer();
 void frRefreshTransferFacts().then(frPrepareTransfer).then(frSyncFolder);
 }
@@ -12399,9 +12658,11 @@ else await frReadForeign().catch(()=>{});
 await frRemindBackup();
 }catch{}
 window.launchQueue?.setConsumer(async launch=>{
+if(frLinkFind(launch.targetURL))return void frTakeLink(launch.targetURL);
 try{frAcceptFiles(await Promise.all((launch.files||[]).map(handle=>handle.getFile())));}
-catch(error){frOpenTransferView();frTransferView.error=frTransferMessage(error);frPaintTransfer();}
+catch(error){await frShowTransferError(error);}
 });
+frLinkStart();
 await frStartFolder();
 }
 function frShorterWorkoutPeak(workout) {
@@ -15184,7 +15445,7 @@ const alone = async () => {
 const {held} = await navigator.locks?.query() ?? {held: []};
 return held.filter(lock => lock.name === 'freeride-offen').length <= 1;
 };
-const mayChange = () => !touched && frDbCanYield();
+const mayChange = () => !touched && !frLinkOpened() && frDbCanYield();
 const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
 const offer = async worker => {
 if (!navigator.serviceWorker.controller) return;
@@ -17494,7 +17755,7 @@ const {line,length,height}=frDraw,route=frDraw.route=frRouteDrawn(line,{length,h
 frDrawPaint(frRouteGentle(line,frDraw));
 frUiText($('drawStatus'),frDraw.undo.length?frRouteFacts(route):frLang('Zeichne deine Straße.','Draw your road.'));
 frUiText($('drawSteep'),frLang('am steilsten ','steepest ')+frRouteSlope(frRouteSteepest(land)));
-const pace=frRoutePace(land,frRoutePaceWatts(.75),frRouteMass(riderProfile?.weight));
+const pace=frRoutePace(land,frRoutePaceWatts(.75),frSystemMass());
 frUiText($('drawTime'),pace?frLang('etwa ','about ')+frUiDuration((pace.at.length-1)*pace.every):'');
 for(const [id,text] of [['drawLength',frUiNumber(length/1000)+' km'],['drawHeight',frUiNumber(height)+' m']]){if(!frDraw.typing)$(id).value=text;$(id).removeAttribute('aria-invalid');}
 $('drawUndo').hidden=!frDraw.undo.length;$('drawSave').disabled=false;
@@ -17575,17 +17836,17 @@ const FR_PLAN_NAMES=[[.9,'Volle Kraft','All-out'],[.75,'Zügig','Brisk'],[.6,'Lo
 const frPlanWatts=watts=>Math.round(watts/5)*5;
 const frRoutePlans=new WeakMap();
 function frRoutePlanNow(route){
-const profile=frCachedPerformanceProfile(),ftp=frStatedProfile()?.ftp??null,key=[profile?.asOf,ftp,riderProfile?.weight].join(),kept=frRoutePlans.get(route);
+const profile=frCachedPerformanceProfile(),ftp=frStatedProfile()?.ftp??null,key=[profile?.asOf,ftp,frSystemMass()].join(),kept=frRoutePlans.get(route);
 if(kept?.key===key)return kept.plan;
 let plan=null;
-try{plan=frRoutePlan(frRouteLand(route),{profile,ftp,mass:frRouteMass(riderProfile?.weight)});}catch(error){console.warn('Strecke ohne Einteilung',error);}
+try{plan=frRoutePlan(frRouteLand(route),{profile,ftp,mass:frSystemMass()});}catch(error){console.warn('Strecke ohne Einteilung',error);}
 frRoutePlans.set(route,{key,plan});
 return plan;
 }
 function frRoutePaces(route){
 const plan=frRoutePlanNow(route),name=(names,watts)=>frLang(...names)+' · '+watts+' W';
 if(!plan){
-const land=frRouteLand(route),mass=frRouteMass(riderProfile?.weight),known={profile:frCachedPerformanceProfile(),ftp:frStatedProfile()?.ftp??null};
+const land=frRouteLand(route),mass=frSystemMass(),known={profile:frCachedPerformanceProfile(),ftp:frStatedProfile()?.ftp??null};
 return {about:'',times:FR_ROUTE_PACES.map(([share,...names])=>{
 const watts=frRoutePaceWatts(share),trail=frRoutePace(land,watts,mass),seconds=trail&&(trail.at.length-1)*trail.every;
 return trail&&watts<=(frPlanPower(seconds,known)?.power??Infinity)&&{share,name:name(names,watts),seconds,trail};
@@ -17605,7 +17866,7 @@ const a=frUiDuration(low),b=frUiDuration(high);
 return a===b?'':(a.endsWith(' min')&&b.endsWith(' min')?a.slice(0,-4):a)+frLang(' bis ',' to ')+b;
 }
 function frRouteDemandsNow(route){
-const known={profile:frCachedPerformanceProfile(),ftp:frStatedProfile()?.ftp??null,mass:frRouteMass(riderProfile?.weight)};
+const known={profile:frCachedPerformanceProfile(),ftp:frStatedProfile()?.ftp??null,mass:frSystemMass()};
 try{return frRouteDemands(frRouteLand(route),{...known,plan:frRoutePlanNow(route),rides:frCachedRideDigests(),today:frUiToday()});}
 catch(error){console.warn('Strecke ohne Anforderungen',error);return null;}
 }
@@ -17722,7 +17983,7 @@ const {times,about}=frRoutePaces(route);
 const best=frUiEl('div',{id:'routeBest'});
 nodes.push(best);
 if(times.length&&!task)nodes.push(frUiEl('div',{},frUiEl('h3',{text:frLang('So lange dauert es etwa','About how long it takes')}),frUiEl('div',{class:'list'},...times.map(t=>row(t.name,frUiDuration(t.seconds),t.note))),
-frUiEl('p',{class:'muted'},frUiEl('small',{text:about+frLang('Modell für ein Rennrad','Model for a road bicycle')+(riderProfile?.weight?', '+frUiNumber(riderProfile.weight)+' kg':frLang(', 75 kg angenommen',', 75 kg assumed'))+'.'}))));
+frUiEl('p',{class:'muted'},frUiEl('small',{text:about+frLang('Modell für ein Rennrad, mit Rad und Ausrüstung ','Model for a road bicycle, including bicycle and equipment ')+frUiNumber(frSystemMass(),1)+'\u00a0kg'+(riderProfile?.weight?'':frLang(' angenommen',' assumed'))+'.'}))));
 const alone=climbs.length===1&&climbs[0].metres>land.length-3*land.step,climbNotes=new Map();
 if(climbs.length&&!alone){
 const list=frUiEl('div',{class:'list'}),least=climbs.length>7?climbs.map(c=>c.gain).sort((a,b)=>b-a)[5]:0;
@@ -17765,7 +18026,7 @@ feel.hidden=hold||tap;pacer.hidden=hold&&!!task;
 pick.addEventListener('change',settle);settle();
 nodes.push(frUiEl('div',{},frUiEl('h3',{text:frLang('Für die Fahrt','For the ride')}),frUiEl('div',{class:'list'},gears,power,feel,pacer)));
 nodes.push(frUiEl('details',{},frUiEl('summary',{text:frLang('Wie das Tempo entsteht','Where the speed comes from')}),frUiEl('div',{},
-frUiEl('p',{text:frLang('Aus deiner Leistung, deinem Gewicht und der Steigung, dazu Rollwiderstand, Luft und Antrieb. Für Rad, Reifen und Haltung gelten feste Annahmen: 9 kg, Hände an den Bremsgriffen, kein Wind. Bergab bremst FreeRide bei 70 km/h.','From your power, your weight and the gradient, plus rolling resistance, air and drive losses. Bicycle, tyres and position are fixed assumptions: 9 kg, hands on the hoods, no wind. Downhill FreeRide brakes at 70 km/h.')}),
+frUiEl('p',{text:frLang('Aus deiner Leistung, der Steigung und dem Gewicht von dir, Rad und Ausrüstung, dazu Rollwiderstand, Luft und Antrieb. Die Gewichte stehen in deinem Profil. Für Reifen und Haltung gelten feste Annahmen: Rennrad, Hände an den Bremsgriffen, kein Wind. Bergab bremst FreeRide bei 70 km/h.','From your power, the gradient and the weight of you, your bicycle and equipment, plus rolling resistance, air and drive losses. The weights are in your profile. Tyres and position are fixed assumptions: road bicycle, hands on the hoods, no wind. Downhill FreeRide brakes at 70 km/h.')}),
 frUiEl('ul',{},frUiEl('li',{},frUiEl('a',{href:'https://doi.org/10.1123/jab.14.3.276',target:'_blank',rel:'noopener noreferrer',text:'Martin et al., J Appl Biomech 1998'}))))));
 $('routeSheetScroll').replaceChildren(...nodes);
 const go=(name,note,target)=>frUiEl('button',{type:'button',class:'primary',id:'routeGo',disabled:locked(),onclick:()=>frMove(()=>{$('routeDialog').close();frRouteRideStart(target,frRouteById(target)||route,task);},frRouteSheet.picture,[$('rideView'),$('rideHill')])},
@@ -17808,7 +18069,7 @@ const task=frRouteTask,rides=await frRouteRides(),{whole}=frRoutePart(rides[0]?.
 if(journey&&!journey.done&&frRouteTask===task&&!$('routeDialog').open)frRouteOpen(whole,route);
 }
 function frRouteReach({seconds,watts},land,from){
-const pace=frRoutePace(land,watts,frRouteMass(riderProfile?.weight));
+const pace=frRoutePace(land,watts,frSystemMass());
 if(!pace)return '';
 const begin=frRouteTrailTime(pace,from),left=frRouteTrailTime(pace,land.length)-begin;
 return left>=seconds?frLang('Mit '+watts+' W kommst du in '+frUiDuration(seconds)+' etwa bis '+frRouteKm(frRouteTrailAt(pace,begin+seconds),0)+'.','At '+watts+' W you get to about '+frRouteKm(frRouteTrailAt(pace,begin+seconds),0)+' in '+frUiDuration(seconds)+'.'):
@@ -19226,6 +19487,11 @@ function frRidePattern(s){
 const w=frRideWorkout(s);
 return w?frUiShape(w):/\d\s*[x×*]\s*\d/i.test(frRideName(s))?'':frFoundShape(s.stats?.pattern);
 }
+function frRideShare(s){
+const w=frRideWorkout(s),road=frRouteRidden(s.route);
+void frShareRide({created:s.created,name:frRideName(s),shape:road?frRouteKm(road.ridden):frShareShape(w,s.stats.duration,frRidePattern(s)),metrics:s.stats,ftp:frRideFtp(s),workout:w,
+found:$('rideSheetBody').querySelector('.ride-detail')?.frFound});
+}
 function frRideRow(s){
 const a=s.stats,shape=frRidePattern(s),day=dayISO(new Date(s.created));
 const facts=[frUiDate(day,{weekday:'short',day:'numeric',month:'short'}),a.power===null?null:Math.round(a.power)+' W',s.demo?'Demo':null].filter(Boolean);
@@ -19349,8 +19615,7 @@ const labels={power:frLang('Leistung','Power'),cadence:frLang('Kadenz','Cadence'
 const sources=Object.entries(s.sources||{}).filter(([k,v])=>v?.name&&labels[k]);
 if(sources.length)nodes.push(frUiEl('p',{class:'muted',text:frLang('Gemessen mit ','Measured with ')+[...new Set(sources.flatMap(([,v])=>[v.name,...(v.also??[]).map(other=>other.name)]))].join(', ')+'.'}));
 $('rideSheetBody').replaceChildren(...nodes);
-const links=[!s.demo&&frUiEl('button',{type:'button',text:frLang('Als Bild teilen','Share as a picture'),onclick:()=>void frShareRide({created:s.created,name:frRideName(s),shape:frRidePattern(s),metrics:s.stats,peak:$('rideSheetBody').querySelector('.ride-detail')?.frPeak,effort:$('rideSheetBody').querySelector('.ride-detail')?.frEffort,
-...(frRidePulse(s)?{tone:1,land:frRideLandscape([.5],1,1)}:{tone:frRideToneOf(s,s.stats),...frRideScene(frRideWorkout(s),s.stats.duration,()=>frRideShape(s))})})}),
+const links=[!s.demo&&frUiEl('button',{type:'button',text:frLang('Als Bild teilen','Share as a picture'),onclick:()=>frRideShare(s)}),
 frUiEl('button',{type:'button',text:'FIT',onclick:async()=>{const ride=await frArchive.ride(s.id);if(ride)dl('freeride-'+s.id+'.fit',makeFIT(ride.rows),'application/octet-stream');}})];
 if(cloud.connected&&!s.demo){
 const state=s.upload?.state;
@@ -19474,7 +19739,7 @@ frReviewSpan=span;
 if(all)frReviewAll(frPerformanceYears(digests,{now:Date.now(),today:frUiToday(),profile:frStatedProfile()}),frEnduranceHistory(digests,{now:Date.now()}),frCadenceHistory(digests,{now:Date.now(),turned:frCadenceTurned}));else frReviewPeriod(span,digests);
 frUiText($('reviewTitle'),frReviewName(span));
 const links=frReviewLinks(span,digests);
-if(shown.picture)links.push(frUiEl('button',{type:'button',text:frLang('Als Bild teilen','Share as a picture'),onclick:()=>void frShareReview({title:frReviewName(span),date:$('reviewDate').textContent,...shown.picture})}));
+if(shown.picture)links.push(frUiEl('button',{type:'button',text:frLang('Als Bild teilen','Share as a picture'),onclick:()=>void frShareReview({title:frReviewName(span),...shown.picture})}));
 $('reviewLinks').replaceChildren(...links);$('reviewLinks').parentElement.hidden=!links.length;
 if(!$('reviewDialog').open)$('reviewDialog').showModal();
 $('reviewBody').scrollTop=0;
@@ -19487,7 +19752,7 @@ const profileOn=day=>frPerformanceProfile(digests,{now:Math.min(Date.now(),Date.
 const review=frTrainingReview(digests,{from,to,today:frUiToday(),before:year?profileOn(plusDays(from,-1)):null,after:profileOn(to)});
 frUiText($('reviewDate'),frLang('Rückblick','Review')+(review?.ongoing?frLang(' bis heute',' until today'):''));
 const bars=frPaintReviewBars(review);
-if(review)frReviewShown.picture={bars,facts:frReviewMain(review.facts,frUiDuration(review.facts.seconds))};
+if(review)frReviewShown.picture={bars,rides:review.facts.rides};
 $('reviewBody').replaceChildren(...frReviewNodes(review));
 }
 function frPaintReviewBars(review){
@@ -19514,7 +19779,7 @@ const [span,name]=open(b);
 return frUiEl('button',{type:'button',disabled:!b.seconds,'aria-label':frReviewName(span)+', '+frUiDuration(b.seconds),onclick:()=>void frReviewOpen(span)},
 frUiEl('span',{class:'review-col'},block),frUiEl('span',{class:'review-name',text:name}));
 }));
-return bars.map(b=>({seconds:b.seconds,tone:frUiTone(b.intensity)||1,name:open?.(b)[1]}));
+return bars.map(b=>({seconds:b.seconds,tone:frUiTone(b.intensity)||1}));
 }
 function frReviewNodes(review){
 if(!review)return [frUiEl('p',{class:'muted',text:frLang('In diesem Zeitraum gibt es keine Fahrt.','There is no ride in this period.')})];
@@ -19534,7 +19799,7 @@ const short=(review?.years.length??0)>7;
 const bars=frReviewBlocks(review?.years??[],y=>[frReviewYear(y.year),short?'’'+String(y.year).slice(2):String(y.year)]);
 if(!review){$('reviewBody').replaceChildren(...frReviewNodes(null));return;}
 const facts=frReviewMain(review.facts,frUiNumber(review.facts.seconds/3600)+' h');
-frReviewShown.picture={bars,facts};
+frReviewShown.picture={bars,rides:review.facts.rides};
 const host=frUiEl('div'),title=frUiEl('h3'),tabs=frUiEl('div',{class:'kinds',role:'group','aria-label':frLang('Verlauf','Over time')}),chart=new FrChart(host,'');
 const show=(text,spec)=>()=>{frUiText(title,text);chart.spec=null;chart.show(spec());};
 const kinds=[review.history.filter(x=>x.level!==null).length>2&&{kind:'ftp',name:'FTP',show:show(frLang('FTP über die Jahre','FTP over the years'),()=>frLevelChartSpec(review.history))},
@@ -19608,10 +19873,11 @@ return zones.map((z,i)=>({...z,tone:frUiTone((i+1<zones.length?(z.min+zones[i+1]
 function frShowRideDetail(host,{series,digest,threshold}){
 series={...series,hr:series.hr.map(v=>v>=25?v:NaN)};
 const course=frRideCourse(series),powered=course.kinds.includes('power'),sprints=powered&&threshold?frRideSprints(series,threshold.watts):null;
-host.frPeak=sprints?.planned?Math.max(...sprints.list.map(x=>x.peak)):null;
 let intervals=powered?frRideIntervals(digest,series):null;
-if(sprints&&intervals?.list.every(x=>sprints.list.some(s=>x.start<s.start+s.seconds+2&&s.start<x.start+x.seconds+2)))intervals=null;
-host.frEffort=intervals?.pattern?.count>1?{power:intervals.pattern.power,list:intervals.list}:null;
+const beside=(x,list)=>!list?.some(s=>x.start<s.start+s.seconds+2&&s.start<x.start+x.seconds+2);
+host.frFound={series,efforts:[...(sprints?.list??[]),...(intervals?.list??[]).filter(x=>beside(x,sprints?.list))].sort((a,b)=>a.start-b.start),peak:sprints?.planned?Math.max(...sprints.list.map(x=>x.peak)):null};
+if(sprints&&intervals?.list.every(x=>!beside(x,sprints.list)))intervals=null;
+host.frFound.effort=intervals?.pattern?.count>1?intervals.pattern.power:null;
 host.hidden=!course.kinds.length||course.seconds<60;
 if(host.hidden)return host.replaceChildren();
 const chartHost=frUiEl('div'),zones=frUiEl('section',{class:'zones'}),chart=new FrChart(chartHost,'');
@@ -19896,72 +20162,89 @@ links:[['Datenschutz bei GitHub','Privacy at GitHub','https://docs.github.com/si
 {id:'font',title:['Schrift Instrument Sans','Instrument Sans typeface'],text:[
 ['Die Schrift stammt vom Instrument Sans Project und steht unter der SIL Open Font License 1.1. Nur für sie gilt diese Lizenz.','The typeface comes from the Instrument Sans Project and is licensed under the SIL Open Font License 1.1. This licence applies to the typeface only.']],
 licence:FR_FONT_LICENCE}];
-const FR_PICTURE={width:1080,height:1350,edge:84};
-function frPicture({tone,date,title,shape,facts},middle){
-const {width,height,edge}=FR_PICTURE,canvas=frUiEl('canvas',{width,height}),c=canvas.getContext('2d');
-const probe=frUiEl('span',{data:{tone},hidden:true});
-document.body.append(probe);
-const css=getComputedStyle(probe),color=name=>css.getPropertyValue(name).trim(),field=color('--t'),ink=color('--i');
-const font=(size,weight)=>{c.font=weight+' '+size+"px 'FreeRide Sans',-apple-system,'Segoe UI',Roboto,Arial,sans-serif";c.letterSpacing=(size>60?-.045:-.012)*size+'px';};
-const write=(text,x,y,size,weight,alpha=1)=>{font(size,weight);c.globalAlpha=alpha;c.fillText(text,x,y);c.globalAlpha=1;};
-const fitted=(text,size,weight)=>{font(size,weight);return Math.min(size,Math.floor(size*(width-2*edge)/Math.max(1,c.measureText(text).width)));};
-c.fillStyle=field;c.fillRect(0,0,width,height);
-middle({c,color,write,ink});
-probe.remove();
-c.fillStyle=ink;
-write(date,edge,150,38,500,.8);
-const big=fitted(title,132,600);
-write(title,edge-6,150+big*1.12,big,600);
-if(shape){const size=fitted(shape,Math.min(big,112),420);write(shape,edge-4,150+big*1.12+size*1.08,size,420,.66);}
-facts.forEach(([label,value],i)=>{
-const x=edge+i*(width-2*edge)/3;
-write(label,x,height-196,32,500,.8);write(value,x,height-124,64,540);
+const FR_PICTURE={width:1080,height:1350,scale:2,left:194,
+wheel:{y:566,inner:212,outer:344,wide:6.2,open:.16,stub:8},
+paper:[[251,248,242],[244,239,229],[233,226,212]],rise:[120,100,70],ink:'#1B1A17',soft:'#6F695E',tones:['#B8B1A3','#B8B1A3','#5F947E','#C79A2E','#D18428','#D2622A','#B93A2C','#7A2F52']};
+function frPicturePaper(c){
+const {width,height,scale,wheel:{y:middle},paper,rise}=FR_PICTURE,wide=width*scale,high=height*scale,rows=90;
+const grain=Float32Array.from({length:8192},()=>Math.random()*4-2),strip=c.createImageData(wide,rows),px=strip.data.fill(255);
+const light=rise.map((_,k)=>Float32Array.from({length:257},(_,i)=>{const far=i/256;return far<.45?paper[0][k]+(paper[1][k]-paper[0][k])*far/.45:paper[1][k]+(paper[2][k]-paper[1][k])*(far-.45)/.55;}));
+for(let top=0;top<high;top+=rows){
+for(let row=0,i=0;row<rows;row++){
+const y=(top+row)/scale,down=(y-middle+20)**2,deep=.1*Math.min(1,Math.max(0,1-(y-700)/(height-700))),skip=Math.random()*8192|0;
+for(let col=0;col<wide;col++,i+=4){
+const x=col/scale-width/2,far=Math.min(255.99,Math.sqrt(x*x+down)*.27),at=far|0,edge=(y-1010+310*col/wide)*scale+.5,ground=edge<=0?0:edge>=1?deep:deep*edge;
+for(let k=0;k<3;k++){const of=light[k],value=of[at]+(of[at+1]-of[at])*(far-at);px[i+k]=value+(rise[k]-value)*ground+grain[col*3+k*2731+skip&8191];}
+}
+}
+c.putImageData(strip,0,top);
+}
+}
+function frPicture({value,unit,title,note,spokes}){
+const {width,height,scale,left,ink,soft,tones,wheel:{y,inner,outer,wide,open,stub}}=FR_PICTURE,x=width/2;
+const canvas=frUiEl('canvas',{width:width*scale,height:height*scale}),c=canvas.getContext('2d');
+c.scale(scale,scale);
+c.textRendering='geometricPrecision';
+frPicturePaper(c);
+const pieces=text=>text.split(/(₂)/).filter(Boolean).map(t=>t==='₂'?['2',.56,.13]:[t,1,0]);
+const font=(size,weight,track)=>{c.font=weight+' '+size+"px 'FreeRide Sans',-apple-system,'Segoe UI',Roboto,Arial,sans-serif";c.letterSpacing=track*size+'px';};
+const long=(text,size,weight,track)=>pieces(text).reduce((sum,[t,part])=>{font(size*part,weight,track);return sum+c.measureText(t).width;},0);
+const write=(text,base,size,weight,{track=0,color=ink,from=null}={})=>{
+let at=from??x-(long(text,size,weight,track)-track*size)/2;
+c.fillStyle=color;
+for(const [t,part,down] of pieces(text)){font(size*part,weight,track);c.fillText(t,at,base+down*size);at+=c.measureText(t).width;}
+};
+const fitted=(text,size,weight,track,room=width-2*left)=>Math.min(size,size*room/Math.max(1,long(text,size,weight,track)));
+c.lineCap='round';c.lineWidth=wide*FR_SPOKES.count/spokes.length;
+spokes.forEach((spoke,i)=>{
+if(!spoke)return;
+const at=open/2+(i+.5)/spokes.length*(2*Math.PI-open),end=inner+stub+(outer-inner-stub)*spoke.length;
+c.strokeStyle=tones[spoke.tone];c.beginPath();c.moveTo(x+Math.sin(at)*inner,y-Math.cos(at)*inner);c.lineTo(x+Math.sin(at)*end,y-Math.cos(at)*end);c.stroke();
 });
-c.save();c.translate(width-edge-62,96);c.scale(2,2);
-c.fill(new Path2D('M1 27.5 31 17v10.5Z'));c.beginPath();c.arc(14.2,13.1,8.6,0,7);c.fill();c.restore();
+c.fillStyle=ink;c.beginPath();c.arc(x,y-inner-10,17,0,7);c.fill();
+write(value,y+37,fitted(value,178,600,.01,322),600,{track:.01});
+write(unit,y+96,34,500,{color:soft});
+const size=fitted(title,132,600,-.015);
+write(title,1112,size,600,{track:-.015});
+if(note)write(note,1112-size*.94,fitted(note,42,500,0),500,{color:soft});
+const sign=44/21,name=long('FreeRide',44,620,-.01),start=x-(name+39*sign)/2;
+c.fillStyle=ink;c.save();c.translate(start,1262-27.5*sign);c.scale(sign,sign);c.fill(new Path2D('M1 27.5 31 17v10.5Z'));c.beginPath();c.arc(14.2,13.1,8.6,0,7);c.fill();c.restore();
+write('FreeRide',1262,44,620,{track:-.01,from:start+39*sign});
 return canvas;
 }
-function frRideScene(w,seconds,ridden){
-if(!w||w.type==='free'||w.blocks.some(b=>b[1]===null))return {land:ridden(),at:1};
-const at=seconds/w.blocks.reduce((sum,b)=>sum+b[0],0);
-return {land:w,at:at>.95?1:at};
+function frRideWheel(series,efforts,ftp){
+const spokes=frRideSpokes(series,{efforts,ftp,tone:frUiTone}),most=Math.max(ftp*.9,...spokes.map(s=>s?.watts??0));
+return spokes.map(s=>s&&{length:(s.watts/most)**1.25,tone:s.tone});
 }
-const frRidePicture=({land,at=1,...of})=>frPicture(of,({c,color,ink})=>{
-const {width,height}=FR_PICTURE,top=frUiTop(land),rise=430,ground=300,radius=44,x=Math.max(radius,Math.min(width-radius,at*width));
-c.save();c.translate(0,height-ground-rise);c.scale(width/1000,rise/100);
-c.fillStyle=color('--h');c.fill(new Path2D(frUiHillPath(land,top)));c.restore();
-c.fillStyle=color('--h');c.fillRect(0,height-ground-1,width,ground+1);
-c.fillStyle=ink;
-c.beginPath();c.arc(x,height-ground-frHillRest(frUiOutline(land,top),radius,x,width,rise),radius,0,7);c.fill();
-});
-const frReviewPicture=({bars,...of})=>frPicture(of,({c,color,write,ink})=>{
-const {width,height,edge}=FR_PICTURE,named=bars.some(b=>b.name),floor=height-(named?350:300),rise=500,gap=bars.length>20?5:12,wide=(width-2*edge+gap)/bars.length-gap,most=Math.max(1,...bars.map(b=>b.seconds)),radius=26;
-let last=null;
-bars.forEach((b,i)=>{
-const x=edge+i*(wide+gap),tall=Math.max(3,b.seconds/most*rise);
-c.fillStyle=color('--m'+(b.seconds?b.tone:0));c.fillRect(x,floor-tall,wide,tall);
-if(b.name){c.fillStyle=ink;c.textAlign='center';write(b.name,x+wide/2,floor+44,28,500,.7);c.textAlign='start';}
-if(b.seconds)last=[x+wide/2,floor-tall-radius];
-});
-c.fillStyle=ink;
-if(last){c.beginPath();c.arc(...last,radius,0,7);c.fill();}
-});
+function frReviewWheel(bars){
+const each=Math.max(2,Math.round(FR_SPOKES.count/bars.length)),most=Math.max(1,...bars.map(b=>b.seconds));
+return bars.flatMap(b=>Array.from({length:each},(_,i)=>i<each-1?{length:b.seconds/most,tone:b.seconds?b.tone:0}:null));
+}
 const frPictureFont=async()=>{try{await document.fonts?.load("600 100px 'FreeRide Sans'");}catch{}};
-async function frShareRide({created,name,metrics,shape,tone,land,at,peak=null}){
+const frPictureTime=seconds=>{const m=Math.round(seconds/60);return m<60?[String(m),m===1?frLang('Minute','minute'):frLang('Minuten','minutes')]:[Math.floor(m/60)+':'+String(m%60).padStart(2,'0'),frLang('Stunden','hours')];};
+async function frShareRide({created,name,metrics,shape,ftp,found,workout=null}){
 await frPictureFont();
-const day=dayISO(new Date(created)),number=(v,unit)=>v===null||!Number.isFinite(v)?'–':(frUiNumber(v,0)+' '+unit).trim();
-const canvas=frRidePicture({tone,land,at,title:name,shape,date:frUiDate(day,{day:'numeric',month:'long',year:'numeric'}),
-facts:[[frLang('Zeit','Time'),frUiDuration(metrics.duration)],peak===null?[frLang('Leistung','Power'),number(metrics.power,'W')]:[frLang('Spitze','Peak'),number(peak,'W')],[frLang('Belastung','Load'),number(metrics.tss,'')]]});
-await frSharePicture(canvas,day);
+const {series,efforts:seen=[],peak=null,effort=null}=found??{},powered=Number.isFinite(metrics.power);
+const efforts=seen.length||!workout?seen:frUiEfforts(workout).map(e=>({start:e.start+1,seconds:e.seconds}));
+const [value,unit]=!powered?frPictureTime(metrics.duration):peak!==null?[frUiNumber(peak,0),frLang('Watt in der Spitze','watts at peak')]:
+effort!==null?[frUiNumber(effort,0),frLang('Watt je Intervall','watts per interval')]:[frUiNumber(metrics.power,0),frLang('Watt im Schnitt','watts on average')];
+const spokes=powered&&series?frRideWheel(series,efforts,ftp):Array.from({length:FR_SPOKES.count},()=>({length:.3,tone:0}));
+await frSharePicture(frPicture({spokes,value,unit,...(shape?{title:shape,note:name}:powered?{title:frUiDuration(metrics.duration),note:name}:{title:name})}),dayISO(new Date(created)));
 }
-async function frShareReview({title,date,bars,facts}){
+async function frShareReview({title,bars,rides}){
 await frPictureFont();
-await frSharePicture(frReviewPicture({tone:0,title,date,bars,facts}),title);
+const seconds=bars.reduce((sum,b)=>sum+b.seconds,0),short=seconds<36000;
+const [value,unit]=short?frPictureTime(seconds):[frUiNumber(seconds/3600),frLang('Stunden','hours')];
+await frSharePicture(frPicture({spokes:frReviewWheel(bars),title,value,unit,note:frUiNumber(rides)+(rides===1?frLang(' Fahrt',' ride'):frLang(' Fahrten',' rides'))}),title);
+}
+function frShareShape(w,seconds,shape){
+const last=w&&frUiEfforts(w).at(-1);
+return shape.endsWith('% FTP')||last&&seconds<last.start+last.seconds*.95?'':shape;
 }
 async function frSharePicture(canvas,name){
-const blob=await new Promise(done=>canvas.toBlob(done,'image/png'));
+const blob=await new Promise(done=>canvas.toBlob(done,'image/jpeg',.94));
 if(!blob)return;
-await frSendFile(blob,'FreeRide '+name+'.png',matchMedia('(pointer:coarse)').matches);
+await frSendFile(blob,'FreeRide '+name+'.jpg',matchMedia('(pointer:coarse)').matches);
 }
 async function frSendFile(blob,name,share=DeviceManager.appleMobile()){
 if(share)try{
@@ -19973,10 +20256,9 @@ const {appleMobile,safari,api}=frBrowserFacts(navigator,window);
 if(appleMobile&&(api||!safari))frUiSay(frLang('Keine Datei bekommen? Dann kann dieser Browser keine speichern. Die Fahrt bleibt hier in FreeRide.','No file? Then this browser cannot save any. The ride stays here in FreeRide.'));
 }
 $('rideShare').onclick=()=>{
-const metrics=frAnalyzeSession({rows,ftp:sessionFTP});
-void frShareRide({created:rows[0]?.time||startedAt,name:frUiTitle(workout),shape:frResultShape,metrics,peak:$('rideResultDetail').frPeak,
-tone:Number($('rideResultField').dataset.tone),...(workout.route?{land:frRoutePicture(workout.route),at:frRouteNow().at/frRouteNow().land.length}:
-frRideScene(workout,metrics.duration,()=>frRideLandscape(frRideOutline(rows,220),Math.max(1,metrics.duration),frRideFtp({ftp:sessionFTP}))))});
+const metrics=frAnalyzeSession({rows,ftp:sessionFTP}),free=workout.type==='free';
+void frShareRide({created:rows[0]?.time||startedAt,name:frUiTitle(workout),shape:frRouteNow()?frResultShape:frShareShape(free?null:workout,metrics.duration,frResultShape),metrics,ftp:sessionFTP,workout:free||frRouteNow()?null:workout,
+found:$('rideResultDetail').frFound??{series:{elapsed:rows.map(r=>r.elapsed),power:rows.map(r=>r.power??NaN)}}});
 };
 function frPaintFuel(){
 for(const [kind,id] of [['drink','frDrink'],['eat','frEat']]){
@@ -20005,7 +20287,7 @@ rest:()=>{$(id+end).value=now()+' min';$(id+end).removeAttribute('aria-invalid')
 }
 }
 let profileDraft=null,profileProposal=null;
-const FR_PROFILE_FIELDS=[['ftp','profileFTP'],['maxHR','profileMaxHR'],['lthr','profileLTHR'],['restHR','profileRestHR'],['weight','profileWeight']];
+const FR_PROFILE_FIELDS=[['ftp','profileFTP'],['maxHR','profileMaxHR'],['lthr','profileLTHR'],['restHR','profileRestHR'],['weight','profileWeight'],['kit','profileKit']];
 function loadProfileDraft(){
 if(!riderProfile)return;
 profileDraft=copyData(riderProfile);
@@ -20092,14 +20374,16 @@ frUiSay(frLang('Profil gespeichert.','Profile saved.'));
 }
 function frProfileProblem(p){
 if(!num(p.ftp,30,800))return frLang('Die FTP muss zwischen 30 und 800 W liegen.','FTP must be between 30 and 800 W.');
-for(const [key,min,max,de,en] of [['maxHR',80,250,'Der Maximalpuls','Maximum heart rate'],['lthr',60,250,'Der Schwellenpuls','Threshold heart rate'],['restHR',25,120,'Der Ruhepuls','Resting heart rate']])
-if(p[key]!==null&&!num(p[key],min,max))return frLang(de+' muss zwischen '+min+' und '+max+' liegen.',en+' must be between '+min+' and '+max+'.');
+for(const [key,min,max,de,en,unit=''] of [['maxHR',80,250,'Der Maximalpuls','Maximum heart rate'],['lthr',60,250,'Der Schwellenpuls','Threshold heart rate'],['restHR',25,120,'Der Ruhepuls','Resting heart rate'],
+['weight',25,250,'Das Gewicht','Weight',' kg'],['kit',5,40,'Das Gewicht von Rad und Ausrüstung','The weight of bicycle and equipment',' kg']])
+if(p[key]!==null&&!num(p[key],min,max))return frLang(de+' muss zwischen '+min+' und '+max+unit+' liegen.',en+' must be between '+min+' and '+max+unit+'.');
 if((p.maxHR&&p.restHR&&p.maxHR<=p.restHR)||(p.lthr&&p.maxHR&&p.lthr>p.maxHR)||(p.lthr&&p.restHR&&p.lthr<=p.restHR))
 return frLang('Der Ruhepuls muss unter dem Schwellenpuls liegen, dieser höchstens beim Maximalpuls.','Resting heart rate must be below threshold, and threshold no higher than maximum.');
 if((p.powerModel==='custom'&&!validZones(p.powerCustom,1000))||(p.hrModel==='custom'&&!validZones(p.hrCustom,250)))
 return frLang('Eigene Zonen beginnen bei 0, steigen in ganzen Zahlen und brauchen alle einen Namen.','Custom zones start at 0, rise in whole numbers and all need a name.');
 return '';
 }
+$('profileKit').placeholder=FR_ROUTE_BIKE.mass;
 $('openProfile').onclick=openProfile;
 $('cancelProfile').onclick=()=>{closeProposal();loadProfileDraft();frUiText($('profileStatus'),'');};
 $('saveProfile').onclick=saveProfileDraft;
@@ -20209,8 +20493,7 @@ $('setupFTP').value=guess;frUiText($('setupStatus'),'');frPaintSetup();
 function frSetupSave(){
 const value=id=>$(id).value===''?null:Number($(id).value);
 const draft={...copyData(riderProfile),ftp:value('setupFTP'),weight:value('setupWeight'),maxHR:value('setupMaxHR')};
-const problem=draft.ftp===null?frLang('Trag deine FTP ein oder wähle unten, was zu dir passt.','Enter your FTP or pick below what fits you.'):
-draft.weight!==null&&!num(draft.weight,25,250)?frLang('Das Gewicht muss zwischen 25 und 250 kg liegen.','Weight must be between 25 and 250 kg.'):frProfileProblem(draft);
+const problem=draft.ftp===null?frLang('Trag deine FTP ein oder wähle unten, was zu dir passt.','Enter your FTP or pick below what fits you.'):frProfileProblem(draft);
 if(problem){frUiText($('setupStatus'),problem);return false;}
 profileDraft=draft;saveProfileDraft();
 $('setupDialog').close();
