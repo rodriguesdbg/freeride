@@ -563,7 +563,7 @@ label.plan-goal svg{display:inline-block;width:.62em;height:.62em;margin-left:.2
 .kind h2{margin-bottom:var(--s4)}
 .kind .tiles+h2{margin-top:clamp(32px,4vw,56px)}
 .tiles.index{grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(8px,1vw,14px)}
-.index .tile{aspect-ratio:1.35}
+.index .tile{aspect-ratio:1.35;content-visibility:visible}
 .index .hill-mark{height:48%}
 .tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(10px,1.5vw,20px)}
 .lengths{margin-bottom:clamp(28px,3vw,44px)}
@@ -950,9 +950,28 @@ dialog:not(.sheet)>.ride-mini{margin:var(--s5) calc(-1*var(--s5)) calc(-1*(var(-
 @media(max-width:359px){.ride-mini .primary{min-width:92px;padding-inline:14px}.ride-mini dl{column-gap:16px}.mini-row{gap:var(--s2)}}
 @media(min-width:761px){body>.ride-mini{--pad:var(--safe-b);padding-bottom:var(--pad)}}
 body[data-ride-mini] :is(#todayView .field-act,#todayLinks,.plan-day>:is(.primary,.links),.plan-day .list:has(select),.plan-links,#workoutGallery>.links,#workoutKinds :is([data-kind=free],[data-kind=new]),#testsOpen,#backup,#devicesOpen,#transferOpen,#workoutSheetFoot,#routeSheetFoot,#rideSheetFoot){display:none!important}
-.form-top{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,3fr) minmax(0,5fr);gap:var(--s5) clamp(28px,4vw,72px);align-items:start;margin-bottom:clamp(32px,4vw,56px)}
-.form-top .muted{max-width:22em}
-.insights{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:0 clamp(28px,4vw,72px);margin-bottom:clamp(36px,5vw,72px)}
+.form-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--s5) clamp(40px,6vw,96px);align-items:start}
+.form-top .muted{max-width:28em}
+.form-part{margin-top:clamp(48px,6.5vw,96px)}
+.form-part>h2{margin-bottom:var(--s4)}
+.form-power{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--s5) clamp(40px,6vw,96px)}
+.form-ftp .muted{max-width:28em}
+#formFtp:not([hidden]){display:flex;flex-direction:column}
+.curve-open{display:block;flex:1 0 clamp(96px,11vw,132px);width:100%;min-height:0;margin-top:var(--s4);padding:0 8px 0 0;background:none;border-radius:var(--r-s);text-align:left}
+.curve-open:hover:not(:disabled){background:none}
+.curve-mark{position:relative;display:block;height:100%}
+.curve-mark svg{display:block;width:100%;height:100%;overflow:visible}
+.curve-mark .line{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.curve-mark .ground{fill:var(--t0)}
+.curve-mark .band{fill:var(--ink);opacity:.1}
+.curve-mark i{position:absolute;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:var(--ink)}
+.curve-open .curve-mark i{width:14px;height:14px;margin:-7px 0 0 -7px}
+.curve-mark.on-ground i{margin-top:-9px}
+.ride-row .curve-mark{height:32px;margin-right:6px}
+.ride-row>.ic{width:20px;height:20px;color:var(--ink-2)}
+.curve-sheet{width:min(1080px,calc(100vw - 48px))}
+.curve-sheet .chart svg{height:clamp(220px,46dvh,460px)}
+.insights{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:0 clamp(40px,6vw,96px);margin-top:clamp(28px,3.5vw,48px)}
 .insight{border-top:1px solid var(--line);padding-block:var(--s4) var(--s3)}
 .insight h3{margin-bottom:6px}
 .insight .evidence{color:var(--ink-3);white-space:nowrap}
@@ -960,7 +979,8 @@ body[data-ride-mini] :is(#todayView .field-act,#todayLinks,.plan-day>:is(.primar
 .debrief{margin-top:var(--s6)}
 .form-big{font-size:clamp(2.75rem,1.4rem + 4.4vw,5.25rem);font-weight:540;letter-spacing:-.06em;line-height:1;margin-block:2px 6px}
 .form-big.range{font-size:clamp(1.95rem,1.1rem + 2.7vw,3.5rem);line-height:clamp(2.75rem,1.4rem + 4.4vw,5.25rem);white-space:nowrap}
-.form-big.word{font-size:clamp(2.1rem,1.2rem + 2.5vw,3.5rem);line-height:clamp(2.75rem,1.4rem + 4.4vw,5.25rem);letter-spacing:-.05em;white-space:nowrap}
+.form-now .form-big{font-size:clamp(2.1rem,1.2rem + 2.5vw,3.5rem);line-height:1.05}
+.form-big.word{font-size:clamp(2.6rem,1.4rem + 3.6vw,4.75rem);line-height:1.05;letter-spacing:-.05em;white-space:nowrap}
 .form-course{grid-column:1/-1;min-width:0}
 .course-land{position:relative;height:clamp(132px,21vh,240px);touch-action:pan-y;cursor:crosshair}
 .course-land:focus{outline:none}.course-land:focus-visible{outline:2px solid var(--ink);outline-offset:8px;border-radius:var(--r-s)}
@@ -976,9 +996,6 @@ body[data-ride-mini] :is(#todayView .field-act,#todayLinks,.plan-day>:is(.primar
 .course-months{display:flex;gap:clamp(3px,.7vw,10px);margin-top:var(--s2);font-size:.75rem;color:var(--ink-2)}
 .course-months span{flex:1;min-width:0;white-space:nowrap}
 .form-course .chart-legend{max-width:none;margin-top:var(--s3)}
-.form-charts{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:var(--s7) clamp(40px,6vw,96px);margin-bottom:clamp(40px,6vw,88px)}
-.form-charts>[hidden]+*,.form-charts>:has(+[hidden]){grid-column:1/-1}
-.form-charts h2{margin-bottom:var(--s3)}
 .chart-read{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:var(--s4);align-items:baseline}
 .chart-title{grid-column:1/-1}
 .chart-value{font-size:clamp(2rem,1.6rem + 1.2vw,2.75rem);font-weight:540;letter-spacing:-.05em;line-height:1.05}
@@ -1010,17 +1027,15 @@ body[data-ride-mini] :is(#todayView .field-act,#todayLinks,.plan-day>:is(.primar
 :is(.chart,.zones) :is(th,td){text-align:right;font-weight:440;padding:9px 0;border-top:1px solid var(--line)}
 :is(.chart,.zones) :is(th,td):first-child{text-align:left}
 :is(.chart,.zones) thead th{color:var(--ink-2);border-top:0;font-size:.875rem}
-.rides-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 var(--s5);margin-bottom:var(--s3)}
-.rides-head .value{font-weight:440;margin-left:var(--s2)}
-.rides-head .value:empty{display:none}
+#backup .value{font-weight:440;margin-left:var(--s2)}
+#backup .value:empty{display:none}
+#ridesRecent .links,#ridesRecent+.links{margin-top:var(--s3)}
 .rides{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(40px,6vw,96px)}
 .rides>:not(.ride-row){grid-column:1/-1}
 .rides h3{font-size:.9375rem;font-weight:500;letter-spacing:-.01em;color:var(--ink-2);padding:var(--s5) 0 var(--s2)}
 .rides>h3:first-child{padding-top:0}
-:is(.rides h3,.form-charts h2) button{background:none;padding:0;min-height:44px;font:inherit;color:inherit;letter-spacing:inherit;border-radius:0;gap:2px}
+.rides h3 button{background:none;padding:0;min-height:44px;font:inherit;color:inherit;letter-spacing:inherit;border-radius:0;gap:2px}
 .rides h3 .ic{width:18px;height:18px}
-.form-charts h2 button{min-height:0}
-.form-charts h2 .ic{width:22px;height:22px}
 .ride-row{display:grid;grid-template-columns:clamp(84px,18vw,168px) minmax(0,1fr) auto;gap:var(--s4);align-items:center;width:100%;min-height:72px;padding:12px 0;background:none;border-radius:0;border-top:1px solid var(--line);text-align:left;justify-content:initial}
 .ride-row:hover:not(:disabled){background:none}
 .ride-row:active:not(:disabled){transform:none;opacity:.6}
@@ -1042,10 +1057,10 @@ body[data-ride-mini] :is(#todayView .field-act,#todayLinks,.plan-day>:is(.primar
 #rideDialog .sheet-foot .links button{min-width:44px}
 #rideDialog .sheet-foot .links .muted{align-self:center}
 #rideDialog .sheet-foot .links button:last-child:not(:nth-child(2)){margin-left:auto}
-@media(max-width:900px){.rides,.form-charts{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:900px){.rides,.form-power{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:760px){
-.form-top{grid-template-columns:repeat(auto-fit,minmax(8rem,1fr));gap:var(--s5) var(--s4)}
-.form-today{grid-column:1/-1}
+.form-top{grid-template-columns:minmax(0,1fr)}
+.curve-sheet{width:100vw}
 .ride-row{gap:var(--s3)}
 }
 @media(max-width:640px){#rideDialog .sheet-field{height:clamp(200px,26dvh,240px)}#rideDialog .sheet-hill{height:42%}}
@@ -1073,8 +1088,8 @@ body[data-ride-mini] :is(#todayView .field-act,#todayLinks,.plan-day>:is(.primar
 .interval{display:flex;align-items:baseline;gap:var(--s3)}
 .interval strong{min-width:1.4em}
 .ride-detail .chart .line{stroke-width:1.5}
-:is(.ride-detail,.form-charts,#reviewBody) .kinds{margin-bottom:var(--s4)}
-:is(.ride-detail,.form-charts,#reviewBody) .kinds button{min-height:44px}
+:is(.ride-detail,#reviewBody) .kinds{margin-bottom:var(--s4)}
+:is(.ride-detail,.curve-sheet,#reviewBody) .kinds button{min-height:44px}
 .zone-bar{display:flex;gap:2px;height:8px;margin-block:var(--s4) var(--s3)}
 .zone-bar span{background:var(--m);min-width:2px}
 .zone-names{display:flex;flex-wrap:wrap;gap:var(--s1) var(--s4);font-feature-settings:'tnum'}
@@ -1322,14 +1337,18 @@ input[type=checkbox]:checked::before{background:HighlightText}
 <section id="formView" class="page view" data-view="history" aria-labelledby="formTitle">
 <div class="view-head" data-fr-localized><h1 id="formTitle" tabindex="-1">Form</h1></div>
 <div id="formOverview" class="form-top" data-fr-localized></div>
-<div id="formInsights" class="insights" data-fr-localized hidden></div>
-<div id="formCharts" class="form-charts" data-fr-localized hidden>
-<section id="formCurve" aria-labelledby="formCurveTitle"><h2 id="formCurveTitle" data-t="Leistungskurve|Power curve"></h2><div id="formCurveChart"></div></section>
-<section id="formTrend" aria-labelledby="formTrendTitle"><h2 id="formTrendTitle"></h2><div id="formTrendKinds" class="kinds" role="group" data-label="Verlauf|Over time" hidden></div><div id="formTrendChart"></div></section>
-</div>
-<div class="rides-head" data-fr-localized><h2 data-t="Fahrten|Rides"></h2>
-<div class="links"><button id="testsOpen" type="button" data-t="Leistungstests|Power tests"></button><button id="backup" type="button"><span data-t="Sichern|Back up"></span><span class="value"></span></button></div></div>
-<p id="historyDeferred" class="muted" role="status" hidden data-fr-localized data-t="Deine Fahrten erscheinen hier nach dem Training.|Your rides appear here after the workout."></p>
+<section id="formPower" class="form-part" aria-labelledby="formPowerTitle" data-fr-localized><h2 id="formPowerTitle" data-t="Leistung|Power"></h2>
+<div class="form-power"><div id="formFtp" hidden></div><div><div id="formRows"></div><button id="testsOpen" type="button" class="ride-row" data-tone="0"><span class="ride-copy"><strong data-t="Leistungstests|Performance tests"></strong><small data-t="Wissen, wo du stehst|Know where you stand"></small></span></button></div></div>
+<div id="formInsights" class="insights" hidden></div></section>
+<section class="form-part" aria-labelledby="formRidesTitle" data-fr-localized><h2 id="formRidesTitle"></h2>
+<p id="historyDeferred" class="muted" role="status" hidden data-t="Deine Fahrten erscheinen hier nach dem Training.|Your rides appear here after the workout."></p>
+<div id="ridesRecent" class="rides"></div>
+<div class="links"><button id="ridesOpen" type="button" hidden></button></div></section>
+</section>
+<section id="ridesView" class="page view" data-view="rides" aria-labelledby="ridesTitle">
+<div class="view-head" data-fr-localized><h1 id="ridesTitle" tabindex="-1" data-t="Fahrten|Rides"></h1>
+<div class="links"><button id="backup" type="button"><span data-t="Sichern|Back up"></span><span class="value"></span></button></div></div>
+<p id="ridesDeferred" class="muted" role="status" hidden data-fr-localized data-t="Deine Fahrten erscheinen hier nach dem Training.|Your rides appear here after the workout."></p>
 <p id="historyStatus" class="sr" role="status"></p>
 <div id="historyList" class="rides" data-fr-localized></div><div id="historyMore"></div>
 <input id="restoreBackup" type="file" accept=".json,application/json" hidden>
@@ -1363,6 +1382,9 @@ input[type=checkbox]:checked::before{background:HighlightText}
 <div id="rideSheetField" class="field sheet-field" data-tone="0"><button id="rideSheetClose" type="button" class="icon sheet-close" data-label="Schließen|Close"></button><p id="rideSheetDate" class="field-date"></p><h2 autofocus tabindex="-1" id="rideSheetTitle"></h2><div id="rideSheetHill" class="sheet-hill" aria-hidden="true"></div></div>
 <div id="rideSheetBody" class="sheet-scroll"></div>
 <div id="rideSheetFoot" class="sheet-foot"></div></dialog>
+<dialog id="curveDialog" class="sheet curve-sheet" aria-labelledby="curveTitle" data-fr-localized>
+<div class="dialogHead"><h2 autofocus tabindex="-1" id="curveTitle"></h2><button type="button" data-close="curveDialog" data-label="Schließen|Close">×</button></div>
+<div class="sheet-scroll"><div id="curveKinds" class="kinds" role="group" data-label="Verlauf|Over time"></div><div id="curveChart"></div></div></dialog>
 <dialog id="reviewDialog" class="sheet wide" aria-labelledby="reviewTitle" data-fr-localized>
 <div class="field sheet-field" data-tone="0"><button type="button" class="icon sheet-close" data-close="reviewDialog" data-label="Schließen|Close">×</button><p id="reviewDate" class="field-date"></p><h2 autofocus tabindex="-1" id="reviewTitle"></h2><div id="reviewBars" class="review-bars"></div></div>
 <div id="reviewBody" class="sheet-scroll"></div>
@@ -2740,8 +2762,9 @@ if(!saved||saved.workoutId!==selected||workout?.id!==selected||
 !DATA.days.some(entry=>entry.date===saved.date&&entry.key===saved.key))return null;
 return {date:saved.date,key:saved.key,alternative:true};
 }
-const FR_VIEW_HOME={calendar:'navPlan',catalog:'catalogTile',history:'navHistory',tests:'navHistory',today:'navToday'};
-const FR_VIEW_PARENT={profile:'settings',transfer:'settings',tests:'history'};
+const FR_VIEW_HOME={calendar:'navPlan',catalog:'catalogTile',history:'navHistory',rides:'navHistory',tests:'navHistory',today:'navToday'};
+const FR_VIEW_PARENT={profile:'settings',transfer:'settings',tests:'history',rides:'history'};
+const frArchiveShown=()=>['history','rides'].includes(document.body.dataset.workspace);
 function frPaintRoute(view){
 for(const section of $('views').children)
 if(section.dataset.view)section.classList.toggle('on',section.dataset.view.split(' ').includes(view));
@@ -2776,7 +2799,7 @@ $('rideControls').hidden=!showRideControls;
 document.body.toggleAttribute('data-ride-controls',showRideControls);
 document.body.toggleAttribute('data-demo-ride',demo&&(active||paused));
 }
-var riderProfile=null;const DATA={"days":[],"workouts":{}}, $=id=>document.getElementById(id);const UUID=n=>`0000${n}-0000-1000-8000-00805f9b34fb`;const FT=UUID('1826'),CP=UUID('2ad9'),IB=UUID('2ad2'),FEATURE=UUID('2acc'),RANGE=UUID('2ad8');let packetAt=0,paintAt=0,saveAt=0;var csc=null,cscReady=false,cscCadence=false,cscSpeed=false,cscCrank=null,cscWheel=null;let trainer=null,heart=null,pedals=null,pedalPower=false,pedalCadence=false,crankPrev=null,cp=null,ready=false,demo=false,active=false,paused=false,finished=false,busy=false,pending=null,wake=null,elapsed=0,lastTick=0,lastSent=null,lastSendAt=0,rows=[],startedAt=null,lastSample=-1,metrics={power:null,cadence:null,hr:null,speed:null},seen={power:0,cadence:0,hr:0,speed:0},hrExternal=false,workout=null,limit={min:0,max:2200,step:1};const say=(s,kind='')=>{const el=$('status');el.dataset.kind=kind;el.textContent=s;};const fmt=s=>{const t=Math.floor(Math.max(0,s)),h=Math.floor(t/3600),two=n=>String(n).padStart(2,'0');return (h?h+':':'')+two(Math.floor(t/60)%60)+':'+two(t%60);};var sourceReadings={}, sourceChoices={}, sessionSources=null;function fresh(k){if(demo)return Date.now()-seen[k]<5000?metrics[k]:null;return sourceValue(k,sourceRole(k));}function setMetric(k,v){metrics[k]=v;seen[k]=Date.now()}
+var riderProfile=null;const DATA={"days":[],"workouts":{}}, $=id=>document.getElementById(id);const UUID=n=>`0000${n}-0000-1000-8000-00805f9b34fb`;const FT=UUID('1826'),CP=UUID('2ad9'),IB=UUID('2ad2'),FEATURE=UUID('2acc'),RANGE=UUID('2ad8');let packetAt=0,paintAt=0,saveAt=0;var csc=null,cscReady=false,cscCadence=false,cscSpeed=false,cscCrank=null,cscWheel=null;let trainer=null,heart=null,pedals=null,pedalPower=false,pedalCadence=false,cp=null,ready=false,demo=false,active=false,paused=false,finished=false,busy=false,pending=null,wake=null,elapsed=0,lastTick=0,lastSent=null,lastSendAt=0,rows=[],startedAt=null,lastSample=-1,metrics={power:null,cadence:null,hr:null,speed:null},seen={power:0,cadence:0,hr:0,speed:0},hrExternal=false,workout=null,limit={min:0,max:2200,step:1};const say=(s,kind='')=>{const el=$('status');el.dataset.kind=kind;el.textContent=s;};const fmt=s=>{const t=Math.floor(Math.max(0,s)),h=Math.floor(t/3600),two=n=>String(n).padStart(2,'0');return (h?h+':':'')+two(Math.floor(t/60)%60)+':'+two(t%60);};var sourceReadings={}, sourceChoices={}, sessionSources=null;function fresh(k){if(demo)return Date.now()-seen[k]<5000?metrics[k]:null;return sourceValue(k,sourceRole(k));}function setMetric(k,v){metrics[k]=v;seen[k]=Date.now()}
 function frAsView(value){
 if(value instanceof DataView)return value;
 if(ArrayBuffer.isView(value))return new DataView(value.buffer,value.byteOffset,value.byteLength);
@@ -7251,7 +7274,6 @@ const putSession=async s=>{const written=await frWriteSessionRecord(await dbProm
 let archival=false;let frStoredRide=null;
 const info=(t,quiet=false)=>{$('historyStatus').textContent=t;if(!quiet&&frUiReady)frUiSay(localizedText(t));};
 function textEl(tag,t){let e=document.createElement(tag);e.textContent=t;return e}
-function pref(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch{}return null}
 function analyze(session){return frAnalyzeSession(session)}
 const FR_ARCHIVE_PATIENCE=1500;
 function frRideToStore(final){
@@ -7300,7 +7322,7 @@ $('recover').onclick=()=>{if(active||paused||busy){info('Training zuerst beenden
 async function showHistory(evidenceCurrent=()=>true){
 try{
 const list=await frArchive.heads();
-if(!frArchiveViewAvailable()||document.body.dataset.workspace!=='history')return false;
+if(!frArchiveViewAvailable()||!frArchiveShown())return false;
 marks=frCalendarMarksOf(list,frRideNeeded);
 if(evidenceCurrent())frCalendarEvidenceMap=marks;
 frPaintRides(list);
@@ -9383,60 +9405,6 @@ done = true;
 return ride.id;
 } finally { if (done) frArchive.changed(); }
 }
-async function frReadProjectedSessions(db, project, allowed, signal, batchSize=16) {
-const cancelError=()=>new DOMException('Archivansicht nicht mehr bereit','AbortError');
-if (!Number.isSafeInteger(batchSize)||batchSize<1||batchSize>24) throw new RangeError('Ungültige Archiv-Chargengröße');
-if (typeof frArchive!=='undefined') await frArchive.ready;
-const records=[];
-for (const source of ['rides','sessions']) {
-let after;
-do {
-if (signal.aborted||!allowed()) throw cancelError();
-after=await new Promise((resolve,reject)=>{
-const tx=db.transaction(['rides','samples','sessions'],'readonly');
-const onCancel=()=>{try{tx.abort();}catch{}};
-const cleanup=()=>signal.removeEventListener('abort',onCancel);
-let last,seen=0,failure;
-const started=performance.now();
-function fail(error){failure=error;onCancel();}
-signal.addEventListener('abort',onCancel,{once:true});
-tx.onabort=()=>{cleanup();reject(failure??(signal.aborted?cancelError():tx.error??Error('Archiv konnte nicht gelesen werden.')));};
-tx.oncomplete=()=>{
-cleanup();
-if (signal.aborted||!allowed()) return reject(cancelError());
-resolve(last);
-};
-try {
-const req=tx.objectStore(source).openCursor(after===undefined?undefined:IDBKeyRange.lowerBound(after,true));
-req.onsuccess=()=>{
-if(signal.aborted||!allowed())return fail(cancelError());
-const cursor=req.result;
-if(!cursor)return;
-const accept=ride=>{
-if(signal.aborted||!allowed())return fail(cancelError());
-try {
-const item=project(ride);
-if(signal.aborted)return;
-if(item!==null)records.push(item);
-if(++seen===batchSize||performance.now()-started>=25){last=cursor.primaryKey;return;}
-cursor.continue();
-} catch(error){fail(error);}
-};
-if(source==='sessions'){accept(cursor.value);return;}
-const packed=tx.objectStore('samples').get(cursor.primaryKey);
-packed.onsuccess=()=>{
-let ride;
-try{ride=frJoinRide(cursor.value,packed.result);}catch(error){fail(error);return;}
-if(ride)accept(ride);else cursor.continue();
-};
-};
-} catch(error){fail(error);}
-});
-if(after!==undefined)await new Promise(resolve=>setTimeout(resolve,0));
-}while(after!==undefined);
-}
-return records;
-}
 async function frReadProjectedSessionKeys(db, keys, project, allowed, signal) {
 if(!Array.isArray(keys)||keys.length<1||keys.length>3)throw new RangeError('Höchstens drei Testfahrten auswählen.');
 const check=()=>{if(signal.aborted||!allowed())throw new DOMException('Archivansicht nicht mehr bereit','AbortError');};
@@ -9999,10 +9967,7 @@ const frSystemMass=()=>frRouteMass(riderProfile?.weight,riderProfile?.kit);
 function powerZones(p){if(!p)return [];if(p.powerModel==='custom')return p.powerCustom||[];let upper=[.55,.75,.90,1.05,1.20];if(p.powerModel==='power7')upper.push(1.50);let starts=[0,...upper.map(x=>Math.floor(x*p.ftp+1e-8)+1)];return makeZones(P_NAMES.slice(0,starts.length),starts)}
 function hrZones(p){if(!p)return [];if(p.hrModel==='custom')return p.hrCustom||[];if(p.hrModel==='friel'){if(!p.lthr)return [];return makeZones(F_NAMES,[0,.81,.90,.94,1,1.03,1.07].map(x=>Math.ceil(x*p.lthr-1e-8)),['Z1','Z2','Z3','Z4','Z5a','Z5b','Z5c'])}if(!p.maxHR||p.hrModel==='reserve'&&(!p.restHR||p.restHR>=p.maxHR))return [];let base=p.hrModel==='reserve'?p.restHR:0,span=p.maxHR-base;return makeZones(H_NAMES,[0,.6,.7,.8,.9].map((x,i)=>i===0?0:Math.ceil(base+span*x-1e-8)))}
 function zoneIndex(z,v){if(!Number.isFinite(v)||v<0)return -1;for(let i=z.length-1;i>=0;i--)if(v>=z[i].min)return i;return -1}
-function zoneLabel(z,i){return i>=0&&z[i]?z[i].code+' · '+z[i].name:'–'}
-function rangeLabel(z,i,unit){return i===0&&z[0].min===0?'Unter '+z[1].min+' '+unit:i===z.length-1?'Ab '+z[i].min+' '+unit:z[i].min+'–'+(z[i+1].min-1)+' '+unit}
 function persistProfile(){try{localStorage.setItem('freeride-profile-v1',JSON.stringify(riderProfile));localStorage.setItem('freeride-ftp',String(riderProfile.ftp));localStorage.setItem('freeride-settings-v1',JSON.stringify(stateSettings()))}catch(e){say(frLang('Profil konnte nicht gespeichert werden: ','Profile could not be saved: ')+e.message)}}
-function heartGuidance(p,w,block){if(!p||w===null||!block||block[0]<180||block[1]!==block[2]||w/p.ftp>1.05)return null;let ratio=w/p.ftp,i=ratio<=.55?0:ratio<=.75?1:ratio<=.90?2:3;let lo,hi;if(p.lthr){let ranges=[[0,.81],[.81,.89],[.90,.93],[.94,1.02]];[lo,hi]=ranges[i].map(x=>Math.round(x*p.lthr));if(i===0){lo=0;hi=Math.ceil(.81*p.lthr-1e-8)-1}}else if(p.maxHR){let ranges=[[0,.60],[.60,.75],[.70,.85],[.80,.95]];[lo,hi]=ranges[i].map(x=>Math.round(x*p.maxHR));}else return null;if(p.maxHR)hi=Math.min(hi,p.maxHR);if(hi<lo)return null;return [lo,hi]}
 try{riderProfile=normalizeProfile(JSON.parse(localStorage.getItem('freeride-profile-v1')||'null'),+$('ftp').value)}catch{riderProfile=normalizeProfile(null,+$('ftp').value)}$('ftp').value=riderProfile.ftp;
 const SERIES=[{"name": "Endurance Builder", "category": "Zone 2", "ids": ["FR-0001", "FR-0002", "FR-0003", "FR-0004", "FR-0005", "FR-0006", "FR-0007", "FR-0008", "FR-0009", "FR-0010", "FR-0011", "FR-0012"]}, {"name": "Dynamic Endurance", "category": "Zone 2", "ids": ["FR-0013", "FR-0014", "FR-0015", "FR-0016", "FR-0017", "FR-0018", "FR-0019", "FR-0020", "FR-0021", "FR-0022"]}, {"name": "Cadence Endurance", "category": "Zone 2", "ids": ["FR-0023", "FR-0024", "FR-0025", "FR-0026", "FR-0027", "FR-0028", "FR-0029", "FR-0030"]}, {"name": "Climbing Endurance", "category": "Zone 2", "ids": ["FR-0031", "FR-0032", "FR-0033", "FR-0034", "FR-0035", "FR-0036", "FR-0037", "FR-0038"]}, {"name": "Tempo Builder", "category": "Tempo", "ids": ["FR-0039", "FR-0040", "FR-0041", "FR-0042", "FR-0043", "FR-0044", "FR-0045", "FR-0046", "FR-0047", "FR-0048"]}, {"name": "Sweet Spot Progression", "category": "Sweet Spot", "ids": ["FR-0049", "FR-0050", "FR-0051", "FR-0052", "FR-0053", "FR-0054", "FR-0055", "FR-0056", "FR-0057", "FR-0058"]}, {"name": "Threshold Builder", "category": "Schwelle", "ids": ["FR-0059", "FR-0060", "FR-0061", "FR-0062", "FR-0063", "FR-0064", "FR-0065", "FR-0066", "FR-0067", "FR-0068"]}, {"name": "VO₂max Long Intervals", "category": "VO₂max", "ids": ["FR-0069", "FR-0070", "FR-0071", "FR-0072", "FR-0073", "FR-0074", "FR-0075", "FR-0076"]}, {"name": "Anaerobic Capacity", "category": "Anaerob", "ids": ["FR-0077", "FR-0078", "FR-0079", "FR-0080", "FR-0081", "FR-0082", "FR-0083", "FR-0084"]}, {"name": "VO₂max Microbursts", "category": "VO₂max", "ids": ["FR-1153", "FR-1154", "FR-1157", "FR-1155", "FR-1156", "FR-1158", "FR-1159", "FR-1161"]}, {"name": "Over-Under Progression", "category": "Over-Unders", "ids": ["FR-0093", "FR-0094", "FR-0095", "FR-0096", "FR-0097", "FR-0098", "FR-0099", "FR-0100"]}, {"name": "Durability Builder", "category": "Durability", "ids": ["FR-0101", "FR-0102", "FR-0103", "FR-0104", "FR-0105", "FR-0106", "FR-0107", "FR-0108"]}, {"name": "Sprint Development", "category": "Anaerob", "ids": ["FR-0109", "FR-0110", "FR-0111", "FR-0112", "FR-0113", "FR-0114"]}, {"name": "Fast Cadence Builder", "category": "Zone 2", "ids": ["FR-1084", "FR-1085", "FR-1087", "FR-1089", "FR-1092", "FR-1093", "FR-1057", "FR-1058", "FR-1059"]}, {"name": "Low Cadence Builder", "category": "Sweet Spot", "ids": ["FR-1047", "FR-1048", "FR-1049", "FR-1051", "FR-1052", "FR-1071", "FR-1072", "FR-1073"]}, {"name": "Long Climb Builder", "category": "Schwelle", "ids": ["FR-1053", "FR-1112", "FR-1056", "FR-1113", "FR-1114", "FR-1111", "FR-1110", "FR-1115"]}, {"name": "Fast Sprint Builder", "category": "Sprint", "ids": ["FR-1121", "FR-1122", "FR-1123", "FR-1124"]}];
 function dayISO(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
@@ -10028,9 +9993,6 @@ if(!detail)return name+' '+activity.minutes+'m';
 const effort=activity.effort==='easy'?frLang('Locker','Easy'):
 activity.effort==='moderate'?frLang('Moderat','Moderate'):activity.effort==='hard'?frLang('Hart','Hard'):'';
 return name+' · '+activity.minutes+' min'+(effort?' · '+effort:'');
-}
-function frCalendarDisplayDate(date){
-return new Date(date+'T12:00:00').toLocaleDateString(frLang('de-DE','en-GB'),{day:'numeric',month:'short',year:'numeric'});
 }
 function renderCalendar(){if(frUiReady){frPaintPlan();frPaintToday();}}
 function frEditPlanDetails(status){if(frCalendarCanWrite())return true;if(status)$(status).textContent=frCalendarReloadMessage();return false;}
@@ -12287,7 +12249,7 @@ if(frStorageReady)void frTakeLink(FR_LINK+code);else frLinkWaiting=code;
 });
 document.addEventListener('visibilitychange',()=>{
 if(!document.hidden&&frCalendarExternalWrite&&frDbCanYield()&&!document.querySelector('dialog[open]')
-&&['today','calendar','catalog','history','settings','transfer'].includes(document.body.dataset.workspace)&&!frTransferView.busy)location.reload();
+&&['today','calendar','catalog','history','rides','settings','transfer'].includes(document.body.dataset.workspace)&&!frTransferView.busy)location.reload();
 });
 function frForwardPanel(url){
 const ios=DeviceManager.appleMobile()&&!navigator.bluetooth;
@@ -15722,23 +15684,23 @@ let frArchiveRevision=0,frArchiveRendered=-1,frArchivePending=null;
 let frArchiveRetryRequested=false;
 function frRenderHistoryWhenNeeded(){
 const needed=frArchiveRendered!==frArchiveRevision;
-$('historyDeferred').hidden=!needed||frArchiveViewAvailable();
+$('historyDeferred').hidden=$('ridesDeferred').hidden=!needed||frArchiveViewAvailable();
 if(!needed||!frArchiveViewAvailable())return;
 if(frArchivePending){frArchiveRetryRequested=true;return frArchivePending;}
 {
 frArchivePending=(async ()=>{
-while(frArchiveRendered!==frArchiveRevision&&document.body.dataset.workspace==='history'&&frArchiveViewAvailable()){
+while(frArchiveRendered!==frArchiveRevision&&frArchiveShown()&&frArchiveViewAvailable()){
 const revision=frArchiveRevision;
 ++frCalendarMarkRead;
 const rendered=await frShowHistoryBase(()=>revision===frArchiveRevision);
-if(!rendered||document.body.dataset.workspace!=='history')break;
+if(!rendered||!frArchiveShown())break;
 frArchiveRendered=revision;
 }
 })().finally(()=>{
 frArchivePending=null;
 const retry=frArchiveRetryRequested;
 frArchiveRetryRequested=false;
-if(retry&&document.body.dataset.workspace==='history'&&frArchiveViewAvailable())void frRenderHistoryWhenNeeded();
+if(retry&&frArchiveShown()&&frArchiveViewAvailable())void frRenderHistoryWhenNeeded();
 });
 }
 return frArchivePending;
@@ -15746,16 +15708,16 @@ return frArchivePending;
 showHistory=async function(){
 ++frArchiveRevision;
 frInvalidateCalendarEvidence();
-if(document.body.dataset.workspace!=='history')return frRefreshCalendarMarks();
+if(!frArchiveShown())return frRefreshCalendarMarks();
 return frRenderHistoryWhenNeeded();
 };
 frArchive.listeners.add(()=>void showHistory());
-let frArchiveWorkspace=document.body.dataset.workspace;
+let frArchiveWasShown=frArchiveShown();
 function frSyncArchiveWorkspace(){
-const next=document.body.dataset.workspace;
-if((frArchiveWorkspace==='history'&&next!=='history')||!frArchiveViewAvailable())frAbortArchiveViewReads();
-frArchiveWorkspace=next;
-if(next==='history')void frRenderHistoryWhenNeeded();
+const next=frArchiveShown();
+if(frArchiveWasShown&&!next||!frArchiveViewAvailable())frAbortArchiveViewReads();
+frArchiveWasShown=next;
+if(next)void frRenderHistoryWhenNeeded();
 }
 new MutationObserver(frSyncArchiveWorkspace).observe(document.body,{
 attributes:true,attributeFilter:['data-workspace','data-ride-controls']
@@ -18433,7 +18395,7 @@ this.drag=null;this.end();
 }
 }
 const FR_EDITOR_START=[[600,.45,.65],[480,.95,.95],[240,.5,.5],[480,.95,.95],[600,.55,.4]];
-let frEditor=null,frShaper=null,frEditorShown='';
+let frEditor=null,frShaper=null;
 const frEditorSeconds=text=>{const m=String(text).trim().match(/^(\d{1,3})(?::(\d{1,2}))?$/);return m?Number(m[1])*60+Number(m[2]||0):NaN;};
 let frEditorInWatts=false;
 const frEditorFtp=()=>Number($('ftp').value)||200;
@@ -20153,7 +20115,6 @@ frLang('Lass FreeRide beim Fahren sichtbar. Nach 30 Sekunden im Hintergrund wird
 frLang('Die Fahrt läuft auch in einem verdeckten Tab weiter, solange der Computer wach bleibt. Dafür sorgt das kleine Fenster, das du während der Fahrt öffnen kannst. Bei Datenlücken wird der Trainer entlastet und die Fahrt pausiert.','The ride keeps running in a hidden tab as long as the computer stays awake. The small window you can open during the ride takes care of that. Data gaps release the trainer and pause the ride.'));
 $('reuseDevices').disabled=!guide.canConnect||typeof navigator.bluetooth?.getDevices!=='function';
 }
-let frPowerChart=null,frTrendChart=null;
 const frChartFinite=v=>Number.isFinite(v)?v:null;
 function frChartDuration(seconds){
 if(seconds<60)return seconds+' s';
@@ -20260,25 +20221,74 @@ async function frOpenRideById(id){
 const head=(await frArchive.heads()).find(s=>s.id===id);
 if(head)frRideOpen(head);
 }
-let frTrendKind='ftp';
-function frPaintFormCharts(profile){
-const endurance=profile?.endurance,cadence=profile?.cadence,curve=profile?.curve?.length>2,ftp=(profile?.trend||[]).filter(frTrendKnown).length>1,trend=ftp||!!endurance||!!cadence;
-$('formCharts').hidden=!curve&&!trend;
-$('formCurve').hidden=!curve;$('formTrend').hidden=!trend;
-if(curve)(frPowerChart??=new FrChart($('formCurveChart'),'')).show(frPowerChartSpec(profile));
-const long=(profile?.trend||[]).length>12;
-const show=(kind,title,spec)=>()=>{
-$('formTrendTitle').replaceChildren(long?frUiEl('button',{type:'button',onclick:()=>void frReviewOpen(FR_REVIEW_ALL)},title,frUiIcon('chevron')):title);
-frTrendChart??=new FrChart($('formTrendChart'),'');
-if(frTrendKind!==kind)frTrendChart.spec=null;
-frTrendKind=kind;
-frTrendChart.show(spec());
+function frFormCurves(profile){
+const {endurance,cadence}=profile||{},curve=profile?.curve?.length>2?profile.curve:null,list=[];
+const day=iso=>frUiDate(iso,{day:'numeric',month:'long',year:iso.slice(0,4)===frUiToday().slice(0,4)?undefined:'numeric'});
+const since=(points,value,unit)=>{
+const last=points.at(-1),first=points.find(p=>p.at>=last.at-366*864e5);
+return first===last?'':frUiDate(first.date,{month:'long',year:first.date.slice(0,4)===frUiToday().slice(0,4)?undefined:'numeric'})+': '+value(first)+unit;
 };
-if(trend)frTrendKinds($('formTrendKinds'),[
-ftp&&{kind:'ftp',name:'FTP',show:show('ftp',frLang('FTP im Verlauf','FTP over time'),()=>frTrendChartSpec(profile))},
-endurance&&{kind:'endurance',name:frLang('Bei Puls ','At heart rate ')+endurance.reference,show:show('endurance',frEnduranceName(endurance),()=>frEnduranceChartSpec(endurance))},
-cadence&&{kind:'cadence',name:frLang('Kadenz','Cadence'),show:show('cadence',frLang('Kadenz im Verlauf','Cadence over time'),()=>frCadenceChartSpec(cadence))}].filter(Boolean),frTrendKind);
+const known=(profile?.trend||[]).filter(frTrendKnown);
+if(known.length>1)list.push({kind:'ftp',name:'FTP',title:frLang('FTP im Verlauf','FTP over time'),spec:()=>frTrendChartSpec(profile),value:frUiNumber(known.at(-1).ftp)+' W',note:''});
+if(curve){
+const p=curve[frCurveStandout(curve)];
+list.push({kind:'curve',name:frLang('Leistungskurve','Power curve'),title:frLang('Leistungskurve','Power curve'),spec:()=>frPowerChartSpec(profile),
+value:frUiNumber(p.power)+' W',note:frLang('Beste ','Best ')+frChartDuration(p.seconds)+', '+day(dayISO(new Date(p.date)))});
 }
+if(endurance){
+const known=endurance.points.filter(p=>p.power!==null);
+list.push({kind:'endurance',name:frLang('Bei Puls ','At heart rate ')+endurance.reference,title:frEnduranceName(endurance),spec:()=>frEnduranceChartSpec(endurance),
+value:frUiNumber(known.at(-1).power)+' W',note:since(known,p=>frUiNumber(p.power),' W')});
+}
+if(cadence){
+const known=cadence.points.filter(p=>p.usual!==null),unit=' '+frLang('U/min','rpm');
+list.push({kind:'cadence',name:frLang('Kadenz','Cadence'),title:frLang('Kadenz im Verlauf','Cadence over time'),spec:()=>frCadenceChartSpec(cadence),value:known.at(-1).usual+unit,note:since(known,p=>p.usual,unit)});
+}
+return list;
+}
+function frCurveMark({x,line,ground,band,stops,rest},wide=false){
+const f=x.log?Math.log:v=>v,limits=wide&&band?.length>1?band:null,values=[...line.map(p=>p[1]),...(limits||[]).flatMap(b=>b.slice(1))].filter(v=>v!==null);
+const most=Math.max(...values),least=ground?0:Math.min(...values),spare=Math.max(0,most*.1-(most-least))/2,low=least-spare,high=most+spare;
+const at=([a,b])=>[+((f(a)-f(x.min))/(f(x.max)-f(x.min)||1)*100).toFixed(2),+(100-(b-low)/(high-low)*100).toFixed(2)],end=at([stops[rest].x,stops[rest].y]);
+let open=true;
+const d=line.map(p=>{if(p[1]===null){open=true;return '';}const part=(open?'M':'L')+at(p).join(' ');open=false;return part;}).join('');
+const svg=frUiSvg('svg',{viewBox:'0 0 100 100',preserveAspectRatio:'none'});
+if(limits)svg.append(frUiSvg('path',{class:'band',d:'M'+[...limits.map(([a,,b])=>at([a,b])),...limits.map(([a,b])=>at([a,b])).reverse()].map(p=>p.join(' ')).join('L')+'Z'}));
+if(ground)svg.append(frUiSvg('path',{class:'ground',d:'M0 100L'+line.map(p=>at(p).join(' ')).join('L')+'V100Z'}));
+svg.append(frUiSvg('path',{class:'line',d}));
+return frUiEl('span',{class:'curve-mark'+(ground?' on-ground':''),'aria-hidden':'true'},svg,frUiEl('i',{style:`left:${end[0]}%;top:${end[1]}%`}));
+}
+function frPaintFormPower(profile,recent){
+const held=$('formPower').contains(document.activeElement)?frFocusSpot(document.activeElement):null;
+const curves=frFormCurves(profile),host=$('formFtp'),ftp=curves.find(c=>c.kind==='ftp');
+host.hidden=!recent;
+host.replaceChildren(...recent?[frFtpStatement(),...ftp?[frUiEl('button',{type:'button',class:'curve-open',data:{curve:'ftp'},'aria-label':ftp.title,onclick:()=>frCurveOpen('ftp')},frCurveMark(ftp.spec(),true))]:[]]:[]);
+$('formRows').replaceChildren(...curves.filter(c=>c!==ftp||!recent).map(c=>frUiEl('button',{type:'button',class:'ride-row',data:{curve:c.kind},onclick:()=>frCurveOpen(c.kind)},
+frCurveMark(c.spec()),frUiEl('span',{class:'ride-copy'},frUiEl('strong',{text:c.name}),c.note&&frUiEl('small',{text:c.note})),frUiEl('span',{class:'ride-time num',text:c.value}))));
+if(held)frFocusRescue(held);
+if($('curveDialog').open)curves.length?frPaintCurves(curves):$('curveDialog').close();
+}
+let frCurveChart=null,frCurveKind='ftp';
+const frCurveYears=frUiEl('button',{type:'button',onclick:()=>void frReviewOpen(FR_REVIEW_ALL)});
+function frPaintCurves(curves){
+frTrendKinds($('curveKinds'),curves.map(({kind,name,title,spec})=>({kind,name,show:()=>{
+frUiText($('curveTitle'),title);
+if(!frCurveChart){frCurveChart=new FrChart($('curveChart'),'');frCurveChart.more.after(frCurveYears);}
+if(frCurveKind!==kind)frCurveChart.spec=null;
+frCurveKind=kind;
+frCurveChart.show(spec());
+}})),frCurveKind);
+frUiText(frCurveYears,frLang('Alle Jahre','All years'));
+frCurveYears.hidden=!((frInsightProfile?.trend||[]).length>12);
+}
+function frCurveOpen(kind){
+if(frCurveChart)frCurveChart.spec=null;
+frCurveKind=kind;
+$('curveDialog').showModal();$('curveDialog').querySelector('.sheet-scroll').scrollTop=0;
+frPaintCurves(frFormCurves(frInsightProfile));
+}
+$('testsOpen').prepend(frUiHillMark(TESTS.find(t=>t.id==='TEST-RAMP')));$('testsOpen').append(frUiIcon('chevron'));
+$('testsOpen').onclick=()=>goWorkspace('tests');
 let frFormRides=[];
 function frFormPlanned(today){
 const hard=seconds=>FR_ENGINE_LOAD.estimatedLoad(seconds/60,'hard'),taken=new Set(),list=[];
@@ -20365,7 +20375,8 @@ this.disc.style.transform='translate('+(left-r).toFixed(1)+'px,'+(height-near[1]
 }
 }
 let frFormCourseView=null;
-let frRidesRest=[],frRidesMonth='';
+let frRidesAll=null,frRidesRest=[],frRidesMonth='';
+const FR_FORM_RIDES=6;
 const frRideFtp=s=>num(s.ftp,30,800)||riderProfile?.ftp||200;
 const frRideWorkout=s=>{const w=byId.get(s.workoutId);return w&&w.type!=='free'?w:null;};
 const frRideRouteId=s=>s.workoutId?.startsWith('ROUTE-')?s.workoutId.slice(6):null;
@@ -20428,16 +20439,31 @@ if(key!==frRidesMonth){frRidesMonth=key;host.append(frUiEl('h3',{},frUiEl('butto
 host.append(frRideRow(s));
 }
 }
-function frPaintRides(list){
-const host=$('historyList'),focused=host.contains(document.activeElement)?document.activeElement.dataset.historyRide:null;
-frRidesRest=list.slice();frRidesMonth='';
-host.replaceChildren();
-if(!list.length)host.append(frUiEl('p',{class:'empty-note',text:frLang('Noch keine Fahrt. Nach deinem ersten Training steht sie hier.','No rides yet. Your first one will appear here.')}),
-frUiEl('div',{class:'links'},frUiEl('button',{type:'button',text:frLang('Fahrten mitbringen','Bring your rides'),onclick:()=>goWorkspace('transfer')}),frUiEl('button',{type:'button',text:frLang('Workout wählen','Choose a workout'),onclick:()=>goWorkspace('catalog')})));
-frRidesMore(20);
+function frRidesFill(host,fill){
+const focused=host.contains(document.activeElement)?document.activeElement.dataset.historyRide:null;
+host.replaceChildren();fill();
 if(focused)[...host.children].find(n=>n.dataset.historyRide===focused)?.focus({preventScroll:true});
-frPaintFormTop(list);
 }
+function frPaintRides(list){
+const host=$('ridesRecent');
+frRidesAll=list;
+frRidesFill(host,()=>host.append(...list.slice(0,FR_FORM_RIDES).map(frRideRow)));
+host.parentElement[list.length?'before':'after']($('formPower'));
+frUiText($('formRidesTitle'),list.length?frLang('Letzte Fahrten','Latest rides'):frLang('Noch keine Fahrt','No rides yet'));
+$('ridesOpen').hidden=!list.length;frUiText($('ridesOpen'),frLang('Alle Fahrten','All rides')+' · '+frUiNumber(list.length));
+if(!list.length)host.append(frUiEl('p',{class:'muted',text:frLang('Nach deinem ersten Training steht sie hier.','Your first one will appear here.')}),
+frUiEl('div',{class:'links'},frUiEl('button',{type:'button',text:frLang('Fahrten mitbringen','Bring your rides'),onclick:()=>goWorkspace('transfer')}),frUiEl('button',{type:'button',text:frLang('Workout wählen','Choose a workout'),onclick:()=>goWorkspace('catalog')})));
+frPaintFormTop(list);
+frPaintRideList(true);
+}
+function frPaintRideList(anew=false){
+const host=$('historyList'),shown=host.querySelectorAll('.ride-row').length;
+if(document.body.dataset.workspace!=='rides')return anew&&host.replaceChildren();
+if(!frRidesAll||!anew&&host.childElementCount)return;
+frRidesRest=frRidesAll.slice();frRidesMonth='';
+frRidesFill(host,()=>frRidesAll.length?frRidesMore(Math.max(20,shown)):host.append(frUiEl('p',{class:'empty-note',text:frLang('Noch keine Fahrt.','No rides yet.')})));
+}
+$('ridesOpen').onclick=()=>goWorkspace('rides');
 new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)&&frRidesRest.length)frRidesMore(20);},{rootMargin:'900px'}).observe($('historyMore'));
 document.addEventListener('freeride:rides',()=>{if(document.body.dataset.workspace==='history')frPaintFormWeeks();});
 function frFormWeek(list){
@@ -20457,9 +20483,9 @@ function frPaintFormTop(list){
 const host=$('formOverview');
 frFormRides=list;
 host.hidden=!list.some(s=>!s.demo&&dayISO(new Date(s.created))>=plusDays(frUiToday(),-83));
-if(host.hidden){frFormCourseView=null;host.replaceChildren();return frPaintFormCharts(null);}
+if(host.hidden){frFormCourseView=null;host.replaceChildren();return frPaintInsights(frInsightProfile);}
 const land=frUiEl('div',{class:'form-course'});
-host.replaceChildren(frFtpStatement(),frUiEl('div',{class:'form-now'}),frUiEl('div',{class:'form-today'}),land);
+host.replaceChildren(frUiEl('div',{class:'form-today'}),frUiEl('div',{class:'form-now'}),land);
 frFormCourseView=new FrFormCourse(land,{read:frFormRead});
 frPaintInsights(frInsightCurrent());
 if(['ftp','maxHR','lthr'].some(key=>(frInsightProfile?.inputs?.[key]??null)!==(frStatedProfile()?.[key]??null)))frRefreshProfileSoon();
@@ -20549,7 +20575,6 @@ $('testsList').replaceChildren(...tiles(main.map(id=>TESTS.find(w=>w.id===id))))
 $('testsMore').replaceChildren(...tiles(rest.filter(w=>w.type!=='cp')));
 $('cpTests').replaceChildren(...tiles(rest.filter(w=>w.type==='cp')));
 }
-$('testsOpen').onclick=()=>goWorkspace('tests');
 let frInsightProfile=null;
 const frInsightWords=pair=>pair[frLanguage==='en'?'en':'de'];
 const FR_EVIDENCE={measured:['Gemessen','Measured'],estimate:['Schätzung','Estimate'],model:['Modell','Model']};
@@ -20561,8 +20586,9 @@ else if(action.enter){openProfile();document.getElementById(FR_PROFILE_FIELDS.fi
 else if(action.ftp||action.maxHR)openProfileProposal({ftp:action.ftp,maxHR:action.maxHR,text:frInsightWords(text)});
 else frWorkoutOpen(TESTS.find(t=>t.id===action.workoutId)||byId.get(action.workoutId));
 }
+const frUnitsKept=text=>text.replace(/(\d) (?=(?:W|kJ|kcal|g|min|h)(?![\wäöüß]))/g,'$1\u00a0');
 function frInsightItem({title,text,evidence,action}){
-const words=frInsightWords(text);
+const words=frUnitsKept(frInsightWords(text));
 return frUiEl('div',{class:'insight'},frUiEl('h3',{text:frInsightWords(title)}),
 frUiEl('p',{class:'muted'},words&&words+' ',evidence&&frUiEl('small',{class:'evidence',text:frLang(...FR_EVIDENCE[evidence])})),
 action&&frUiEl('div',{class:'links'},frUiEl('button',{type:'button',text:frInsightWords(action.label),onclick:()=>frInsightAct(action,text)})));
@@ -20579,19 +20605,17 @@ if(!known&&!heart)parts.push(frLang('Für eine Einschätzung fehlen passende Fah
 return frUiEl('div',{class:'form-ftp'},
 frUiEl('p',{class:'eyebrow',text:heart?frLang('FTP, nach Puls','FTP, by heart rate'):own?frLang('FTP, eingestellt','FTP, as set'):open?'FTP':lower?frLang('FTP, mindestens','FTP, at least'):frLang('FTP, geschätzt','FTP, estimated')}),
 frUiEl('p',{class:'form-big num'+(heart?' range':''),text:open?frLang('offen','open'):(heart?heart.low+'–'+heart.high:own?set:lower?ftp.low:ftp.value)+' W'}),
-parts.length?frUiEl('p',{class:'muted',text:parts.join('. ')+'.'}):null);
+parts.length?frUiEl('p',{class:'muted',text:frUnitsKept(parts.join('. ')+'.')}):null);
 }
 function frPaintInsights(profile=frInsightProfile){
 frInsightProfile=profile;
 if(document.body.dataset.workspace!=='history')return;
-const host=$('formInsights'),old=$('formOverview').querySelector('.form-ftp');
-old?.replaceWith(frFtpStatement());
-const findings=profile&&old&&profile.rides?frPerformanceInsights(profile):[];
-if(old&&!frCoachIndex)void frCoachWarm().then(()=>frPaintInsights());
-if(old)frPaintFormWeeks();
+const host=$('formInsights'),recent=!!frFormCourseView,findings=profile&&recent&&profile.rides?frPerformanceInsights(profile):[];
+if(recent&&!frCoachIndex)void frCoachWarm().then(()=>frPaintInsights());
+if(recent)frPaintFormWeeks();
 host.hidden=!findings.length;
 host.replaceChildren(...findings.map(frInsightItem));
-frPaintFormCharts(profile);
+frPaintFormPower(profile,recent);
 }
 function frTestResultNodes(outcome,text){
 if(!outcome)return [frUiEl('p',{text:localizedText(text)})];
@@ -21464,6 +21488,7 @@ else if(view==='calendar')frPaintPlan();
 else if(view==='catalog')frPaintWorkouts();
 else if(view==='live')frPaintRide();
 else if(view==='tests')frPaintTests();
+else if(view==='rides')frPaintRideList();
 else if(view==='settings')frPaintSettings();
 else if(view==='profile')frPaintProfile();
 if(view!=='live')frPaintRide();
@@ -21473,7 +21498,7 @@ const parent=FR_VIEW_PARENT[view];
 if(parent)$('viewBack').replaceChildren(frUiIcon('back'),parent==='settings'?frLang('Einstellungen','Settings'):'Form');
 }
 for(const button of document.querySelectorAll('[data-close]')){button.replaceChildren(frUiIcon('close'));button.onclick=()=>$(button.dataset.close).close();}
-for(const id of ['seriesDialog','devicesDialog','helpDialog','reviewDialog'])frPullToClose($(id),$(id).querySelector('.dialogHead,.sheet-field'));
+for(const id of ['seriesDialog','devicesDialog','helpDialog','reviewDialog','curveDialog'])frPullToClose($(id),$(id).querySelector('.dialogHead,.sheet-field'));
 $('navToday').onclick=()=>goWorkspace('today');
 $('navPlan').onclick=()=>frPlanOpen(document.body.dataset.workspace==='calendar'?frUiToday():chosenDate);
 $('catalogTile').onclick=()=>{if(document.body.dataset.workspace==='catalog'){frPlanTarget=null;frGalleryPick(null);}else goWorkspace('catalog');};
@@ -21485,7 +21510,7 @@ $('transferOpen').onclick=()=>goWorkspace('transfer');
 $('devicesOpen').onclick=()=>frDevicesOpen();
 $('viewBack').onclick=()=>document.body.dataset.workspace==='catalog'?frGalleryBack():goWorkspace(FR_VIEW_PARENT[document.body.dataset.workspace]||'today');
 $('homeLink').onclick=event=>{event.preventDefault();goWorkspace('today');};
-const FR_ROUTES={today:'heute',calendar:'plan',catalog:'workouts',history:'form',tests:'tests',settings:'einstellungen',live:'fahrt',profile:'profil',transfer:'sicherung'};
+const FR_ROUTES={today:'heute',calendar:'plan',catalog:'workouts',history:'form',rides:'fahrten',tests:'tests',settings:'einstellungen',live:'fahrt',profile:'profil',transfer:'sicherung'};
 let frRouteFromHistory=false;
 function frRememberRoute(view,replace=false){
 if(frRouteFromHistory||(location.hash.startsWith('#fr')))return;
@@ -21543,7 +21568,7 @@ new MutationObserver(()=>frToast($(id))).observe($(id),{childList:true,character
 function frPaintLanguage(){
 frArchiveRendered=-1;
 frPaintLabels();frPaintView();
-if(document.body.dataset.workspace==='history')void frRenderHistoryWhenNeeded();
+if(frArchiveShown())void frRenderHistoryWhenNeeded();
 if($('helpDialog').open)frPaintHelp();
 }
 for(const name of ['freeride:plan','freeride:coach'])document.addEventListener(name,()=>{if(document.body.dataset.workspace==='today')frPaintToday();});
