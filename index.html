@@ -545,7 +545,7 @@ label.plan-goal svg{display:inline-block;width:.62em;height:.62em;margin-left:.2
 .gallery-about[hidden]+.gallery{padding-top:clamp(4px,1.2vw,20px)}
 .kinds{display:flex;gap:clamp(13px,1.2vw,20px);overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}
 .kinds::-webkit-scrollbar{display:none}
-.kinds button{flex:none;background:none;border-radius:0;padding:0;min-height:52px;color:var(--ink-2);font-weight:500;gap:9px;box-shadow:inset 0 -2px 0 transparent}
+.kinds button{flex:none;min-width:24px;justify-content:flex-start;background:none;border-radius:0;padding:0;min-height:52px;color:var(--ink-2);font-weight:500;gap:9px;box-shadow:inset 0 -2px 0 transparent}
 .kinds button:hover:not(:disabled){background:none;color:var(--ink)}
 .kinds button[aria-pressed=true]{color:var(--ink);box-shadow:inset 0 -2px 0 var(--ink)}
 .kinds button:active:not(:disabled){transform:none}
@@ -1036,6 +1036,42 @@ body[data-ride-mini] :is(#todayView .field-act,#todayLinks,.plan-day>:is(.primar
 .rides>h3:first-child{padding-top:0}
 .rides h3 button{background:none;padding:0;min-height:44px;font:inherit;color:inherit;letter-spacing:inherit;border-radius:0;gap:2px}
 .rides h3 .ic{width:18px;height:18px}
+#historyList h3{display:flex;align-items:baseline;justify-content:space-between;gap:var(--s4)}
+.archive{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s5) clamp(48px,6vw,96px)}
+#rideKinds{margin:0 calc(-1*var(--gutter)) var(--s4);padding-inline:var(--gutter)}
+#rideKinds button{min-height:44px}
+.archive .rides{grid-template-columns:minmax(0,1fr)}
+.ride-years{display:grid;gap:var(--s3)}
+.ride-year{display:grid;grid-template-columns:auto 1fr;align-items:baseline}
+.ride-year-name{justify-self:start;min-height:44px;padding:0;background:none;border-radius:0;font-weight:560;align-items:end}
+.ride-year-name:disabled{opacity:.5}
+.ride-year-time{justify-self:end;color:var(--ink-2)}
+.ride-months{grid-column:1/-1;grid-row:2;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));margin-inline:-2px;background:linear-gradient(var(--line),var(--line)) 2px 100%/calc(100% - 4px) 1px no-repeat}
+.ride-letters .ride-months{background:none}
+.ride-months button{display:flex;align-items:flex-end;height:60px;min-height:0;padding:12px 2px 0;background:none;border-radius:0}
+.ride-months button:hover:not(:disabled){background:none}
+.ride-months button:active:not(:disabled){transform:none;opacity:.6}
+.ride-months button:disabled{opacity:1}
+.ride-month{position:relative;display:flex;flex-direction:column;width:100%}
+.ride-month i{flex:0 0 0;min-height:0;background:var(--m)}
+[aria-current]>.ride-month::before{content:'';position:absolute;left:50%;top:-9px;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:var(--ink)}
+@media(hover:hover){.ride-months button:hover:not(:disabled) .ride-month{opacity:.75}}
+.ride-letters .ride-months{grid-row:1;font-size:.75rem;color:var(--ink-2);text-align:center}
+#ridesNewer{background:none;padding:0;border-radius:0;color:var(--ink-2)}
+.archive-list{scroll-margin-top:var(--s4)}
+@media(max-width:359px){.ride-months{margin-inline:-4px}}
+@media(max-width:999px){.ride-years:not(.all)>.ride-year:nth-child(n+4):not(.ride-letters){display:none}}
+@media(min-width:1000px){
+.archive{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
+.archive-map{position:sticky;top:var(--s5);align-self:start;max-height:calc(100dvh - 2*var(--s5));overflow:auto;scrollbar-width:none}
+.ride-years{gap:0}
+.ride-year{grid-template-columns:4.2em minmax(0,1fr) 4.6em;align-items:end}
+.ride-months{grid-column:2;grid-row:1}
+.ride-months button{height:52px}
+.ride-year :is(.ride-year-name,.ride-year-time){line-height:1;padding-bottom:0}
+.ride-letters{margin-top:6px}
+#rideYearsAll{display:none}
+}
 .ride-row{display:grid;grid-template-columns:clamp(84px,18vw,168px) minmax(0,1fr) auto;gap:var(--s4);align-items:center;width:100%;min-height:72px;padding:12px 0;background:none;border-radius:0;border-top:1px solid var(--line);text-align:left;justify-content:initial}
 .ride-row:hover:not(:disabled){background:none}
 .ride-row:active:not(:disabled){transform:none;opacity:.6}
@@ -1068,6 +1104,7 @@ body[data-ride-mini] :is(#todayView .field-act,#todayLinks,.plan-day>:is(.primar
 :is([data-tone='6'],[data-tone='7']) .shape{opacity:.96}
 .ride-detail,.sheet-main{display:grid;gap:var(--s6);align-content:start}
 .ride-detail:empty{min-height:420px}
+.ride-findings:empty{display:none}
 :is(.ride-detail,.sheet-main)>*{min-width:0}
 .ride-detail h3{font-size:1.0625rem;font-weight:560;letter-spacing:-.02em}
 .ride-detail .rows{margin-top:var(--s2)}
@@ -1347,10 +1384,13 @@ input[type=checkbox]:checked::before{background:HighlightText}
 </section>
 <section id="ridesView" class="page view" data-view="rides" aria-labelledby="ridesTitle">
 <div class="view-head" data-fr-localized><h1 id="ridesTitle" tabindex="-1" data-t="Fahrten|Rides"></h1>
-<div class="links"><button id="backup" type="button"><span data-t="Sichern|Back up"></span><span class="value"></span></button></div></div>
+<label class="search" hidden><span class="sr" data-t="Fahrten durchsuchen|Search rides"></span><input id="rideSearch" type="search" autocomplete="off" spellcheck="false" enterkeyhint="search"></label></div>
 <p id="ridesDeferred" class="muted" role="status" hidden data-fr-localized data-t="Deine Fahrten erscheinen hier nach dem Training.|Your rides appear here after the workout."></p>
 <p id="historyStatus" class="sr" role="status"></p>
-<div id="historyList" class="rides" data-fr-localized></div><div id="historyMore"></div>
+<div id="rideKinds" class="kinds" role="group" data-fr-localized data-label="Art der Belastung|Kind of load" hidden></div>
+<div class="archive" data-fr-localized><div class="archive-map"><div id="rideYears" class="ride-years"></div>
+<div class="links"><button id="rideYearsAll" type="button" hidden></button><button id="backup" type="button"><span data-t="Sichern|Back up"></span><span class="value"></span></button></div></div>
+<div class="archive-list"><button id="ridesNewer" type="button" hidden data-t="Neuere Fahrten|Newer rides"></button><div id="historyList" class="rides"></div><div id="historyMore"></div></div></div>
 <input id="restoreBackup" type="file" accept=".json,application/json" hidden>
 </section>
 <section id="testsPane" class="page view" data-view="tests" aria-labelledby="testsTitle">
@@ -8731,6 +8771,20 @@ wheel.forEach((s, i) => { if (s) s.tone = colours[i]; });
 return wheel;
 }
 if (typeof module !== 'undefined' && module.exports) module.exports = {FR_SPOKES, frRideSpokes};
+function frRideYears(rides) {
+const known = rides.filter((r) => /^\d{4}-\d\d-\d\d$/.test(r.date) && r.seconds > 0), all = known.map((r) => +r.date.slice(0, 4));
+if (!all.length) return [];
+const last = all.reduce((a, b) => Math.max(a, b)), first = all.reduce((a, b) => Math.min(a, b));
+const years = Array.from({length: last - first + 1}, (_, i) => ({year: last - i, seconds: 0, rides: 0,
+months: Array.from({length: 12}, () => ({seconds: 0, rides: 0, tones: {}}))}));
+for (const {date, seconds, tone} of known) {
+const year = years[last - date.slice(0, 4)], month = year.months[date.slice(5, 7) - 1];
+for (const part of [year, month]) { part.seconds += seconds; part.rides++; }
+month.tones[tone] = (month.tones[tone] || 0) + seconds;
+}
+return years;
+}
+if (typeof module !== 'undefined' && module.exports) module.exports = {frRideYears};
 const FR_DEMAND_DAYS = 90;
 const FR_DEMAND_RIDES = 6;
 const FR_DEMAND_LONG = 0.8;
@@ -20375,7 +20429,6 @@ this.disc.style.transform='translate('+(left-r).toFixed(1)+'px,'+(height-near[1]
 }
 }
 let frFormCourseView=null;
-let frRidesAll=null,frRidesRest=[],frRidesMonth='';
 const FR_FORM_RIDES=6;
 const frRideFtp=s=>num(s.ftp,30,800)||riderProfile?.ftp||200;
 const frRideWorkout=s=>{const w=byId.get(s.workoutId);return w&&w.type!=='free'?w:null;};
@@ -20431,14 +20484,6 @@ frUiHillMark(frRideShape(s)),
 frUiEl('span',{class:'ride-copy'},frUiEl('strong',{},frRideName(s),shape&&' ',shape&&frUiEl('span',{class:'shape',text:shape})),frUiEl('small',{text:facts.join(' · ')})),
 frUiEl('span',{class:'ride-time num',text:frUiDuration(a.duration)}));
 }
-function frRidesMore(count){
-const host=$('historyList');
-for(const s of frRidesRest.splice(0,count)){
-const day=dayISO(new Date(s.created)),key=day.slice(0,7);
-if(key!==frRidesMonth){frRidesMonth=key;host.append(frUiEl('h3',{},frUiEl('button',{type:'button',onclick:()=>void frReviewOpen(frReviewMonth(day))},frUiDate(day,{month:'long',year:'numeric'}),frUiIcon('chevron'))));}
-host.append(frRideRow(s));
-}
-}
 function frRidesFill(host,fill){
 const focused=host.contains(document.activeElement)?document.activeElement.dataset.historyRide:null;
 host.replaceChildren();fill();
@@ -20446,7 +20491,6 @@ if(focused)[...host.children].find(n=>n.dataset.historyRide===focused)?.focus({p
 }
 function frPaintRides(list){
 const host=$('ridesRecent');
-frRidesAll=list;
 frRidesFill(host,()=>host.append(...list.slice(0,FR_FORM_RIDES).map(frRideRow)));
 host.parentElement[list.length?'before':'after']($('formPower'));
 frUiText($('formRidesTitle'),list.length?frLang('Letzte Fahrten','Latest rides'):frLang('Noch keine Fahrt','No rides yet'));
@@ -20454,17 +20498,9 @@ $('ridesOpen').hidden=!list.length;frUiText($('ridesOpen'),frLang('Alle Fahrten'
 if(!list.length)host.append(frUiEl('p',{class:'muted',text:frLang('Nach deinem ersten Training steht sie hier.','Your first one will appear here.')}),
 frUiEl('div',{class:'links'},frUiEl('button',{type:'button',text:frLang('Fahrten mitbringen','Bring your rides'),onclick:()=>goWorkspace('transfer')}),frUiEl('button',{type:'button',text:frLang('Workout wählen','Choose a workout'),onclick:()=>goWorkspace('catalog')})));
 frPaintFormTop(list);
-frPaintRideList(true);
-}
-function frPaintRideList(anew=false){
-const host=$('historyList'),shown=host.querySelectorAll('.ride-row').length;
-if(document.body.dataset.workspace!=='rides')return anew&&host.replaceChildren();
-if(!frRidesAll||!anew&&host.childElementCount)return;
-frRidesRest=frRidesAll.slice();frRidesMonth='';
-frRidesFill(host,()=>frRidesAll.length?frRidesMore(Math.max(20,shown)):host.append(frUiEl('p',{class:'empty-note',text:frLang('Noch keine Fahrt.','No rides yet.')})));
+frPaintRideList(list);
 }
 $('ridesOpen').onclick=()=>goWorkspace('rides');
-new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)&&frRidesRest.length)frRidesMore(20);},{rootMargin:'900px'}).observe($('historyMore'));
 document.addEventListener('freeride:rides',()=>{if(document.body.dataset.workspace==='history')frPaintFormWeeks();});
 function frFormWeek(list){
 const today=frUiToday(),start=plusDays(today,-6),loads=new Map(frCachedRideDigests().filter(d=>d.assumed&&Number.isFinite(d.load)).map(d=>[d.id,d.load]));
@@ -20517,11 +20553,12 @@ if(!frArchiveViewAvailable())return;
 frRideSheet=s;frPaintRideSheet();
 if(!$('rideDialog').open)$('rideDialog').showModal();
 $('rideSheetBody').scrollTop=0;
-void frRideDetail(s).then(()=>frRideFindings(s)).catch(()=>{});
+void frRideDetail(s,frRideFindings(s).catch(()=>{})).catch(()=>{});
 }
-async function frRideDetail(s){
+async function frRideDetail(s,findings=null){
 try{
 const [recorded,{threshold,placed}]=await Promise.all([frArchive.series(s.id,['elapsed','power','hr','cadence','target','cadenceFrom','cadenceTo']),frRideContext(s)]);
+if(findings)await Promise.race([findings,new Promise(done=>setTimeout(done,400))]);
 if(frRideSheet!==s)return;
 if(!recorded)throw Error('Keine Messdaten');
 const series=frSeriesBySecond(recorded),digest=frUnpackRideDigest(s),body=$('rideSheetBody');
@@ -20553,6 +20590,7 @@ if(s.testResult){
 nodes.push(frUiEl('div',{class:'test-result'}));
 if(!s.demo&&(s.testResult.ftp||s.testResult.lthr))nodes.push(frUiEl('button',{type:'button',text:frLang('Ins Profil übernehmen','Use in profile'),onclick:()=>{$('rideDialog').close();openProfileProposal(s.testResult);}}));
 }
+nodes.push(frUiEl('div',{class:'ride-findings'}));
 if(s.route){const host=frUiEl('div');nodes.push(host);frPaintRouteResult(host,s.route,s.id);}
 nodes.push(frUiEl('div',{class:'ride-detail'}));
 if(!a.coverage)nodes.push(frUiEl('p',{class:'muted',text:frLang('Diese Fahrt hat keine Leistungsmessung.','This ride has no power data.')}));
@@ -20638,7 +20676,7 @@ if(head.demo)return;
 const debrief=await frLoadRideDebrief(head.id).catch(()=>null);
 if(frRideSheet!==head)return;
 if(head.testResult)$('rideSheetBody').querySelector('.test-result').replaceChildren(...frTestResultNodes(debrief?.outcome,head.testResult.text));
-$('rideSheetBody').append(...(debrief?.findings??[]).map(frInsightItem));
+$('rideSheetBody').querySelector('.ride-findings').replaceChildren(...(debrief?.findings??[]).map(frInsightItem));
 if(debrief?.outcome)$('rideSheetBody').append(frTestValues(head.testResult.text));
 }
 const frRecoveryNode=frUiEl('div',{});
@@ -20941,6 +20979,108 @@ const [seconds]=frUiMain(w),profile=frInsightCurrent(),best=profile?.curve?.find
 if(!best||!frIsSprint(seconds,best.power,frStatedProfile()?.ftp??Infinity))return null;
 return frUiEl('p',{class:'sprint-best',text:frLang('Dein Bestwert über '+seconds+' s: '+frUiNumber(best.power,0)+' W, am ','Your best over '+seconds+' s: '+frUiNumber(best.power,0)+' W, on ')+frUiDate(dayISO(new Date(best.date)),{day:'numeric',month:'long'})+'.'});
 }
+let frRidesKnown=null,frRidesHits=[],frRidesRest=[],frRidesMonth='',frRidesSums=new Map(),frRidesFrom=null,frRidesKind=0,frRidesKindsIn='';
+const FR_RIDE_KINDS=[,'Regeneration','Zone 2','Tempo','Sweet Spot','Schwelle','VO₂max','Anaerob'];
+const FR_RIDES_FEW=12;
+const FR_YEARS_FIRST=3;
+function frRideWords(ride){
+const [year,month]=ride.day.split('-'),at=new Date(+year,month-1,15);
+return ride.words??=frSearchKey([frRideName(ride.s),frRidePattern(ride.s),ride.s.name||'',...FR_UI_CATEGORY[FR_RIDE_KINDS[ride.tone]],...['de','en'].map(l=>at.toLocaleDateString(l,{month:'long'})),year,ride.s.demo?'demo':''].join(' '));
+}
+function frRidesMore(count){
+const host=$('historyList');
+for(const {s,day} of frRidesRest.splice(0,count)){
+const key=day.slice(0,7);
+if(key!==frRidesMonth){
+frRidesMonth=key;
+host.append(frUiEl('h3',{data:{month:key}},frUiEl('button',{type:'button',onclick:()=>void frReviewOpen(frReviewMonth(day))},frUiDate(day,{month:'long',year:'numeric'}),frUiIcon('chevron')),
+frUiEl('span',{class:'num',text:frUiDuration(frRidesSums.get(key))})));
+}
+host.append(frRideRow(s));
+}
+frRidesEnd.unobserve($('historyMore'));if(frRidesRest.length)frRidesEnd.observe($('historyMore'));
+}
+const frRidesEnd=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)&&frRidesRest.length)frRidesMore(20);},{rootMargin:'900px'});
+function frPaintRideList(list=null){
+const host=$('historyList'),shown=list?host.querySelectorAll('.ride-row').length:0;
+if(list)frRidesKnown=list.map(s=>({s,day:dayISO(new Date(s.created)),tone:frRideToneOf(s,s.stats),seconds:s.stats.duration||0}));
+if(document.body.dataset.workspace!=='rides')return list&&host.replaceChildren();
+if(frRidesKnown&&(list||!host.childElementCount))frRidesFind(shown);
+}
+function frRidesFind(shown=0){
+const many=frRidesKnown.length>FR_RIDES_FEW,field=$('rideSearch'),kinds=[...new Set(frRidesKnown.map(r=>r.tone))].sort((a,b)=>a-b);
+field.parentElement.hidden=!many;field.placeholder=frLang('Suchen','Search');
+if(!kinds.includes(frRidesKind))frRidesKind=0;
+$('rideKinds').hidden=!many||kinds.length<2;
+if(frRidesKindsIn!==frLanguage+kinds)$('rideKinds').replaceChildren(...[0,...kinds].map(tone=>frUiEl('button',{type:'button',data:tone?{tone}:{},
+onclick:()=>{frRidesKind=tone;frRidesFind();}},tone?frUiCategory(FR_RIDE_KINDS[tone]):frLang('Alle','All'))));
+frRidesKindsIn=frLanguage+kinds;
+for(const b of $('rideKinds').children)b.setAttribute('aria-pressed',String(+(b.dataset.tone||0)===frRidesKind));
+const terms=many?frSearchKey(field.value).trim().split(/\s+/).filter(Boolean):[];
+frRidesHits=frRidesKnown.filter(r=>(!frRidesKind||r.tone===frRidesKind)&&terms.every(t=>frRideWords(r).includes(t)));
+frRidesSums=new Map();
+for(const r of frRidesHits){const key=r.day.slice(0,7);frRidesSums.set(key,(frRidesSums.get(key)||0)+r.seconds);}
+if(frRidesFrom&&!frRidesSums.has(frRidesFrom))frRidesFrom=null;
+frPaintRideYears();
+frRidesShow(shown);
+}
+function frRidesShow(shown=0){
+const host=$('historyList');
+frRidesRest=frRidesFrom?frRidesHits.filter(r=>r.day.slice(0,7)<=frRidesFrom):frRidesHits.slice();frRidesMonth='';
+$('ridesNewer').hidden=frRidesRest.length===frRidesHits.length;
+frRidesFill(host,()=>frRidesHits.length?frRidesMore(Math.max(20,shown)):host.append(frUiEl('p',{class:'empty-note',text:frRidesKnown.length?frLang('Keine Fahrt gefunden.','No rides found.'):frLang('Noch keine Fahrt.','No rides yet.')})));
+frRidesAt(frRidesFrom||frRidesHits[0]?.day.slice(0,7));
+}
+function frRidesJump(month){
+frRidesFrom=month;frRidesShow();
+const top=$('ridesView').querySelector('.archive-list').getBoundingClientRect().top;
+if(top<0||top>innerHeight*.6)$('ridesView').querySelector('.archive-list').scrollIntoView({block:'start',behavior:FR_STILL.matches?'auto':'smooth'});
+}
+$('ridesNewer').onclick=()=>{frRidesFrom=null;frRidesShow();};
+function frRidesAt(month){
+const at=$('rideYears').querySelector('[data-month="'+month+'"]');
+for(const b of $('rideYears').querySelectorAll('[aria-current]'))if(b!==at){b.removeAttribute('aria-current');b.tabIndex=-1;}
+if(at){at.setAttribute('aria-current','true');at.tabIndex=0;}
+}
+$('rideYears').addEventListener('keydown',event=>{
+const from=event.target.dataset.month,step={ArrowLeft:-1,ArrowRight:1,ArrowUp:12,ArrowDown:-12}[event.key];
+if(!from||!step)return;
+event.preventDefault();
+const months=[...$('rideYears').querySelectorAll('[data-month]:enabled')],at=k=>+k.slice(0,4)*12+ +k.slice(5),far=b=>(at(b.dataset.month)-at(from))/step;
+const to=Math.abs(step)===1?months.filter(b=>far(b)>0).sort((a,b)=>far(a)-far(b))[0]:months.filter(b=>b.dataset.month.slice(0,4)!==from.slice(0,4)&&far(b)>0).sort((a,b)=>Math.abs(far(a)-1)-Math.abs(far(b)-1))[0];
+to?.focus();
+});
+let frRidesLook=0;
+addEventListener('scroll',()=>{
+if(document.body.dataset.workspace!=='rides'||frRidesLook)return;
+frRidesLook=requestAnimationFrame(()=>{
+frRidesLook=0;
+const heads=[...$('historyList').querySelectorAll('h3')],passed=heads.filter(h=>h.getBoundingClientRect().top<innerHeight*.3).at(-1)||heads[0];
+if(passed)frRidesAt(passed.dataset.month);
+});
+},{passive:true});
+function frPaintRideYears(){
+const host=$('rideYears'),years=frRideYears(frRidesHits.map(r=>({date:r.day,seconds:r.seconds,tone:r.tone}))),top=Math.max(1,...years.flatMap(y=>y.months.map(m=>m.seconds)));
+const months=[...frRidesSums.keys()].length,letter=m=>frUiDate('2024-'+String(m+1).padStart(2,'0')+'-01',{month:'narrow'});
+host.hidden=months<2;
+host.replaceChildren(...years.map(y=>frUiEl('div',{class:'ride-year'},
+frUiEl('button',{type:'button',class:'ride-year-name num',disabled:!y.rides,'aria-label':frLang('Rückblick ','Review of ')+y.year,onclick:()=>void frReviewOpen(frReviewYear(String(y.year)))},String(y.year)),
+frUiEl('div',{class:'ride-months'},...y.months.map((m,i)=>{
+const key=y.year+'-'+String(i+1).padStart(2,'0');
+return frUiEl('button',{type:'button',tabindex:-1,data:{month:key,time:frUiDuration(m.seconds)},disabled:!m.rides,'aria-label':frUiDate(key+'-01',{month:'long',year:'numeric'})+', '+frUiDuration(m.seconds)+', '+m.rides+(m.rides===1?frLang(' Fahrt',' ride'):frLang(' Fahrten',' rides')),onclick:()=>frRidesJump(key)},
+frUiEl('span',{class:'ride-month',style:'height:'+(m.seconds/top*100).toFixed(1)+'%'},...Object.keys(m.tones).sort((a,b)=>b-a).map(tone=>frUiEl('i',{data:{tone},style:'flex-grow:'+m.tones[tone]}))));
+})),
+frUiEl('span',{class:'ride-year-time num',data:{time:y.rides?frUiNumber(y.seconds/3600)+' h':''},text:y.rides?frUiNumber(y.seconds/3600)+' h':''}))),
+frUiEl('div',{class:'ride-year ride-letters','aria-hidden':'true'},frUiEl('div',{class:'ride-months'},...Array.from({length:12},(_,i)=>frUiEl('span',{text:letter(i)})))));
+$('rideYearsAll').hidden=host.hidden||years.length<=FR_YEARS_FIRST;
+frUiText($('rideYearsAll'),host.classList.contains('all')?frLang('Weniger Jahre','Fewer years'):frLang('Alle ','All ')+years.length+frLang(' Jahre',' years'));
+}
+for(const type of ['pointerover','pointerleave','focusin','focusout'])$('rideYears').addEventListener(type,event=>{
+const month=/over|in$/.test(type)&&event.pointerType!=='touch'?event.target.closest('[data-time]:enabled'):null;
+for(const time of $('rideYears').querySelectorAll('.ride-year-time'))frUiText(time,(month&&time.parentElement.contains(month)?month:time).dataset.time);
+});
+$('rideYearsAll').onclick=()=>{$('rideYears').classList.toggle('all');frPaintRideYears();frRidesAt($('historyList').querySelector('h3')?.dataset.month);};
+$('rideSearch').oninput=()=>frRidesFind();
 const FR_HELP=[
 {id:'ride',title:['Losfahren','Getting started'],text:[
 ['Trag unter Einstellungen, Profil deine FTP ein. Alle Wattziele richten sich danach. Kennst du sie nicht, hilft ein Leistungstest unter Form.','Enter your FTP under Settings, Profile. All power targets follow from it. If you do not know it, use a power test under Form.'],
