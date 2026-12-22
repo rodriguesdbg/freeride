@@ -7,7 +7,7 @@ Indoor-Radtraining im Browser: planen, fahren und auswerten, ohne Konto und ohne
 - **Trainer und Sensoren:** Chrome oder Edge auf Mac und Windows, Chrome auf Android, der Browser Bluefy auf iPhone und iPad. Nach einem Verbindungsabbruch verbindet FreeRide sich wieder, die Fahrt setzt du selbst fort. Beta, noch nicht mit echten Trainern geprüft.
 - **Safari auf iPhone und iPad:** Geeignet für Kalender, Katalog, Verlauf und Demo. Safari lässt keine Bluetooth-Geräte zu.
 - **Offline:** Die Seite einmal online laden, danach startet sie auch ohne Verbindung.
-- **Daten sichern:** Trainingsdaten liegen nur im Browser-Speicher. Sichere sie regelmäßig über „••• → Geräte & Sicherung“, bevor du Browserdaten löschst oder das Gerät wechselst.
+- **Daten sichern:** Trainingsdaten liegen nur im Browser-Speicher. Sichere sie regelmäßig über „Einstellungen → Geräte & Sicherung“, bevor du Browserdaten löschst oder das Gerät wechselst.
 - **Mehrere Geräte:** In Chrome oder Edge am Computer gleicht FreeRide sich über einen gemeinsamen Cloud-Ordner automatisch ab. iPhone und iPad tauschen den Stand als Datei aus.
 - **Andere Apps:** Fahrten (FIT, TCX, GPX, ZIP) und Workouts (ZWO, ERG, MRC) lassen sich unter „Geräte & Sicherung“ importieren.
 - **Sicherheit:** Bricht die Verbindung zum Trainer ab, kann die Seite keinen Stopp garantieren. Tritt dann nicht gegen unerwarteten Widerstand weiter und schalte den Trainer bei Bedarf aus. FreeRide ersetzt weder Coaching noch medizinische Beratung.
