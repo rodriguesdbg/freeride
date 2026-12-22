@@ -1,5 +1,6 @@
-const CACHE='freeride-10.4.77'; const ASSETS=['./','./index.html','./manifest.webmanifest','./icon-180.png','./icon-192.png','./icon-512.png','./icon.svg'];
-const SHELL_SHA256 = 'c681ef556a9cce564aaa13748f825998926e50ea28f6645a5fda9bd381f4bd60';
+// CACHE und Prüfsumme setzt build.py aus dem Inhalt des Pakets.
+const CACHE='freeride-11.0-1a9d879e603a'; const ASSETS=['./','./index.html','./manifest.webmanifest','./icon-180.png','./icon-192.png','./icon-512.png','./icon.svg'];
+const SHELL_SHA256 = 'f958a887fb3f46edbaa5741fe3421e9526f97a538e0875556b957bf20bc5df0f';
 async function installRelease(){
  // Verify the complete download before touching CacheStorage. A failed
  // installation never deletes a cache or writes to an existing one.
@@ -27,4 +28,25 @@ async function installRelease(){
 }
 self.addEventListener('install',event=>event.waitUntil(installRelease()));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('freeride-')&&k!==CACHE).map(k=>caches.delete(k))))));
-self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||new URL(e.request.url).origin!==self.location.origin)return;if(e.request.mode==='navigate'){e.respondWith(fetch(e.request).catch(()=>caches.match('./index.html',{cacheName:CACHE})));return}if(ASSETS.some(x=>new URL(x,self.registration.scope).href===e.request.url))e.respondWith(fetch(e.request).catch(()=>caches.match(e.request,{cacheName:CACHE})));});
+// Start und Symbole kommen sofort aus dem geprüften Paket, ohne auf das Netz zu warten.
+// Neue Versionen bringt allein ein neuer Worker mit; der Browser sucht ihn bei jedem Aufruf im Hintergrund.
+const SHELL=['./','./index.html'].map(path=>new URL(path,self.registration.scope).pathname);
+self.addEventListener('fetch',event=>{
+ const {request}=event,url=new URL(request.url);
+ if(request.method!=='GET'||url.origin!==self.location.origin)return;
+ const cached=path=>caches.match(path,{cacheName:CACHE});
+ if(request.mode==='navigate')
+  event.respondWith(SHELL.includes(url.pathname)
+   ?cached('./index.html').then(hit=>hit??fetch(request))
+   :fetch(request).catch(()=>cached('./index.html')));
+ else if(ASSETS.some(path=>new URL(path,self.registration.scope).href===request.url))
+  event.respondWith(cached(request).then(hit=>hit??fetch(request)));
+});
+// Die Seite bittet nur im Leerlauf um die Übernahme (src/js/14-app-update.js). Weitere offene Fenster
+// verhindern sie: Dort könnte eine Fahrt laufen.
+self.addEventListener('message',event=>{
+ if(event.data!=='freeride:uebernehmen')return;
+ event.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(list=>{
+  if(list.filter(client=>client.url.startsWith(self.registration.scope)).length<=1)return self.skipWaiting();
+ }));
+});
