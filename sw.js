@@ -1,6 +1,6 @@
 // CACHE und Prüfsumme setzt build.py aus dem Inhalt des Pakets.
-const CACHE='freeride-11.0-84d09ca3b486'; const ASSETS=['./','./index.html','./manifest.webmanifest','./icon-180.png','./icon-192.png','./icon-512.png','./icon.svg'];
-const SHELL_SHA256 = '2ec8b49a3eb07e76bf78e9270b3a155e67d9e6f985919afd165f37e70de59a78';
+const CACHE='freeride-11.0-0570f0076b97'; const ASSETS=['./','./index.html','./manifest.webmanifest','./icon-180.png','./icon-192.png','./icon-512.png','./icon.svg'];
+const SHELL_SHA256 = '06b13d474f5852d9b80774644e93e002a1eba8687bd0ddea6c3e44253b37f097';
 async function installRelease(){
  // Verify the complete download before touching CacheStorage. A failed
  // installation never deletes a cache or writes to an existing one.
