@@ -344,6 +344,7 @@ body:has(.hint.show) .view{padding-bottom:calc(var(--s8) + var(--tabs) + var(--m
 .field h1,.field-shape{font-size:2.5rem}
 }
 #todayView[data-kind=done] .hill-done{display:none}
+@media(min-width:761px) and (min-height:521px){[data-kind=done] #todayHill{height:38%}}
 #todayView[data-welcome] :is(#todayWeek,.hill-done){display:none}
 #todayView[data-welcome] .today-body{grid-template-columns:minmax(0,34em)}
 #setupDialog .ftp{display:block}
@@ -568,6 +569,8 @@ label.plan-goal svg{display:inline-block;width:.62em;height:.62em;margin-left:.2
 .version{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px var(--s4)}
 .version .seg button{min-width:58px;font-feature-settings:'tnum'}
 @media(max-width:640px){.version .seg button{min-width:50px;padding-inline:8px}}
+#workoutCadence{border:0;min-height:44px;padding:0}#workoutCadence strong{font-weight:inherit}
+.versions+#workoutCadence{margin-top:calc(10px - var(--s5))}
 .tile{position:relative;display:block;aspect-ratio:1.22;padding:0;overflow:hidden;text-align:left;background:var(--t);color:var(--i);border-radius:var(--r-s);font-weight:440;content-visibility:auto;contain-intrinsic-size:auto 220px}
 .tile:hover:not(:disabled){background:var(--t)}
 .tile .hill-mark{position:absolute;inset:auto 0 0;height:44%}
@@ -587,9 +590,10 @@ label.plan-goal svg{display:inline-block;width:.62em;height:.62em;margin-left:.2
 .step-disc{position:absolute;left:calc(var(--x)*100%);bottom:calc(var(--y)*56%);width:16px;height:16px;margin-left:-8px;border-radius:50%;background:var(--i)}
 .view-head #workoutTime{width:auto;flex:none;margin-left:auto;padding-right:34px}
 #workoutTime.on{font-weight:560}
-.kinds[data-more]{mask-image:linear-gradient(90deg,#000 calc(100% - 24px),transparent);padding-right:24px}
+.kinds[data-left]{--faded:24px}
+.kinds[data-more]{mask-image:linear-gradient(90deg,transparent,#000 var(--faded,0px),#000 calc(100% - 24px),transparent);padding-right:24px}
 @media(min-width:1000px) and (max-width:1399px){.kinds-row .kinds{gap:12px;font-size:.9375rem}.kinds-row .kinds button{gap:7px;font-size:inherit}}
-@media(max-width:1259px){.kinds{mask-image:linear-gradient(90deg,#000 calc(100% - 24px),transparent);padding-right:24px}}
+@media(max-width:1259px){.kinds{mask-image:linear-gradient(90deg,transparent,#000 var(--faded,0px),#000 calc(100% - 24px),transparent);padding-right:24px}}
 @media(max-width:1000px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}.slim{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(min-width:761px){.courses{grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(8px,1vw,14px)}.courses .tile{aspect-ratio:1.1}}
 @media(min-width:761px) and (max-width:1000px){.kind .tile:nth-child(4){display:none}}
@@ -705,7 +709,8 @@ label.plan-goal svg{display:inline-block;width:.62em;height:.62em;margin-left:.2
 .road.still :is(svg,.hill-rider){transition:none}
 .road-past{position:absolute;inset:0 auto 0 0;width:calc(var(--behind)*100%);overflow:hidden}
 .road-marks{fill:none;stroke:var(--i);stroke-width:1.5;opacity:.45}
-.hill-trace{fill:none;stroke:var(--i);stroke-width:1.5;stroke-linejoin:round;vector-effect:non-scaling-stroke;opacity:.75}
+#rideHill>svg{overflow:visible}
+.hill-trace{fill:none;stroke:var(--i);stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke;opacity:.75}
 .ride .primary{width:100%;min-height:64px;padding-inline:var(--s2);font-size:1.125rem;justify-content:center}
 .ride .primary:disabled{opacity:.5}
 .ride .links{justify-content:center;gap:0 var(--s5)}
@@ -728,14 +733,16 @@ body[data-workspace=live]:has(#rideView:not([hidden]) #rideMessage[data-warning]
 .ride-tune .quiet{margin-left:auto;padding-inline:var(--s2) 0;font-size:max(.8125rem,min(2vmin,1.125rem));line-height:1.25;text-align:right;white-space:normal;text-wrap:balance}
 .ride-now{grid-area:2/1;align-self:start;display:grid;grid-template-columns:repeat(2,minmax(0,.6fr)) repeat(2,minmax(0,1.5fr)) repeat(2,minmax(0,.9fr));gap:clamp(8px,2.2vh,22px) var(--s4);padding-top:clamp(2px,1.4vh,20px)}
 .ride-now dt{font-size:.9375rem;font-weight:500;opacity:.8;font-feature-settings:'tnum'}
-:is(.ride-left,.ride-hr,.ride-cadence,.ride-next) dt,.result .facts dt{white-space:nowrap}
+:is(.ride-left,.ride-target,.ride-hr,.ride-cadence,.ride-next) dt,.result .facts dt{white-space:nowrap}
 @media(max-width:374px){.ride-now{column-gap:10px}.ride-now dt{font-size:.8125rem}}
 .ride-now dd{font-feature-settings:'tnum';font-weight:520;letter-spacing:-.045em;line-height:1;font-size:clamp(1.75rem,8.4vw,2.6rem)}
 .ride-now dd{white-space:nowrap}
 :is(#ridePower,#rideLeft)[data-long]{scale:.72;transform-origin:0 100%}
 .ride-power{grid-column:1/-1}
 .ride-power dd{font-size:min(44vw,29dvh);font-weight:560;letter-spacing:-.07em;line-height:.84;margin-left:-.045em}
-.ride-left,.ride-target{grid-column:span 3}
+.ride-left{grid-column:span var(--wide,4)}.ride-target{grid-column:span var(--slim,2)}
+.ride[data-road]{--wide:3;--slim:3}
+@media(orientation:portrait){#rideTarget[data-long]{scale:.72;transform-origin:0 100%}}
 .ride-left dd,.ride-target dd{font-size:clamp(3rem,15vw,5.5rem);letter-spacing:-.055em}
 .ride-hr,.ride-cadence,.ride-next{grid-column:span 2;align-self:end}
 .ride-next dd{letter-spacing:-.035em;white-space:nowrap}
@@ -793,7 +800,7 @@ body[data-workspace=live] .app-header{display:none}
 @media(min-width:600px) and (min-height:900px) and (orientation:portrait){
 .ride-now{grid-template-columns:repeat(2,minmax(0,.7fr)) repeat(2,minmax(0,1.3fr)) repeat(2,minmax(0,1fr));row-gap:clamp(18px,2.4dvh,36px)}
 .ride-power{grid-column:1/-1}.ride-power dd{font-size:min(46vw,29dvh)}
-.ride-left,.ride-target{grid-column:span 3}.ride-left dd,.ride-target dd{font-size:min(17vw,11.5dvh);letter-spacing:-.055em}
+.ride-left{grid-column:span var(--wide,4)}.ride-target{grid-column:span var(--slim,2)}.ride-left dd,.ride-target dd{font-size:min(17vw,11.5dvh);letter-spacing:-.055em}
 .ride-hr,.ride-cadence,.ride-next{grid-column:span 2}:is(.ride-hr,.ride-cadence,.ride-gear,.ride-next) dd{font-size:min(8.6vw,6dvh)}
 .ride[data-gear] .ride-now{grid-template-columns:repeat(4,minmax(0,1fr));column-gap:var(--s4)}
 .ride[data-gear] .ride-power{grid-column:1/-1}.ride[data-gear] :is(.ride-left,.ride-target){grid-column:span 2}
@@ -945,6 +952,7 @@ body[data-ride-mini] :is(#todayView .field-act,#todayLinks,.plan-day>:is(.primar
 .form-weeks span{flex:1;transition:background-color .16s;height:max(2px,calc(var(--fill,0)*100%));background:var(--m0)}
 .form-weeks .now{background:var(--ink)}
 .form-charts{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:var(--s7) clamp(40px,6vw,96px);margin-bottom:clamp(40px,6vw,88px)}
+.form-charts>[hidden]+*,.form-charts>:has(+[hidden]){grid-column:1/-1}
 .form-charts h2{margin-bottom:var(--s3)}
 .chart-read{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:var(--s4);align-items:baseline}
 .chart-title{grid-column:1/-1}
@@ -1808,8 +1816,22 @@ if (frSameRows(rows, frUnpackRows(packed))) return packed;
 return {format: 0, count: rows.length, rows};
 }
 function frRowsOf(packed) { return packed.format === 0 ? packed.rows : frUnpackRows(packed); }
+function frPackedText(packed) {
+return JSON.stringify(packed, (_, value) => {
+if (!ArrayBuffer.isView(value)) return value;
+const bytes = new Uint8Array(value.buffer, value.byteOffset, value.byteLength);
+let text = '';
+for (let i = 0; i < bytes.length; i += 8192) text += String.fromCharCode(...bytes.subarray(i, i + 8192));
+return {typed: value.constructor.name, base64: btoa(text)};
+});
+}
+function frPackedOfText(text) {
+const types = {Uint8Array, Uint16Array, Uint32Array, Float64Array};
+return JSON.parse(text, (_, value) => typeof value?.base64 === 'string' && types[value.typed]
+? new types[value.typed](Uint8Array.from(atob(value.base64), c => c.charCodeAt(0)).buffer) : value);
+}
 if (typeof module !== 'undefined' && module.exports)
-module.exports = {frPackRows, frUnpackRows, frUnpackSeries, frPackRowsChecked, frRowsOf, frSameRows};
+module.exports = {frPackedText, frPackedOfText, frPackRows, frUnpackRows, frUnpackSeries, frPackRowsChecked, frRowsOf, frSameRows};
 const FR_COURSE_KINDS = Object.freeze(['power', 'hr', 'cadence']);
 const FR_COURSE_STEPS = Object.freeze([5, 10, 15, 20, 30, 60, 120, 300, 600]);
 function frRideCourse(series, {most = 360} = {}) {
@@ -1830,10 +1852,17 @@ return {from, at: from + length / 2, ...Object.fromEntries(keys.map((key, k) => 
 });
 return {step, seconds, parts, kinds: FR_COURSE_KINDS.filter((key) => parts.some((p) => (key === 'power' ? p[key] !== null : p[key] > 0)))};
 }
-function frRideIntervals(digest) {
+function frRideIntervals(digest, series) {
+const heart = (start, seconds) => {
+let sum = 0, n = 0;
+series?.elapsed.forEach((at, i) => {
+if (at >= start && at < start + seconds && series.hr[i] >= 25) { sum += series.hr[i]; n++; }
+});
+return n < seconds * 0.9 ? null : sum / n;
+};
 const prescribed = digest?.intervals?.list ?? [], planned = prescribed.length > 0;
-const list = planned ? prescribed.map((x) => ({start: x.start, seconds: x.seconds, power: x.power, target: x.target, hr: x.hrEnd}))
-: (digest?.efforts ?? []).map(([start, seconds, power, hr]) => ({start, seconds, power, target: null, hr}));
+const list = planned ? prescribed.map((x) => ({start: x.start, seconds: x.seconds, power: x.power, target: x.target, hr: heart(x.start, x.seconds)}))
+: (digest?.efforts ?? []).map(([start, seconds, power]) => ({start, seconds, power, target: null, hr: heart(start, seconds)}));
 if (!list.length) return null;
 const found = frEffortPattern(list, {exact: planned}), alike = found.count === list.length && !(planned && digest.intervals.count > list.length);
 const target = planned && list.every((x) => Math.abs(x.target - list[0].target) <= 0.03 * list[0].target) ? list[0].target : null;
@@ -1853,7 +1882,7 @@ if (typeof module !== 'undefined' && module.exports) {
 globalThis.frEffortPattern ??= require('./04-ride-efforts.js').frEffortPattern;
 module.exports = {frRideCourse, frRideIntervals, frZoneSeconds};
 }
-const FR_DIGEST_VERSION = 7;
+const FR_DIGEST_VERSION = 8;
 const FR_HEART_BIN = 5;
 const FR_DIGEST_ZONE_LIMITS = Object.freeze([0.55, 0.75, 0.90, 1.05, 1.20, 1.50]);
 function frDigestNumber(value, min, max) {
@@ -2002,6 +2031,37 @@ list: list.slice(0, 40),
 };
 }
 const frNoPowerMeter = (digest) => digest.quality?.power === 0 && !digest.sources?.power;
+const FR_HELD_TURNS = Object.freeze({seconds: 120, loaded: 108, fast: 0.5, slow: 0.75, ftp: 160});
+function frHeldTurns(rows, ftp) {
+const {seconds, loaded, fast, slow} = FR_HELD_TURNS, base = ftp ?? FR_HELD_TURNS.ftp, held = {fast: null, slow: null};
+const sum = {turns: 0, work: 0, fast: 0, slow: 0};
+const count = (row, sign) => {
+sum.turns += sign * row.cadence;
+sum.work += sign * row.power;
+if (row.power >= fast * base) sum.fast += sign;
+if (row.power >= slow * base) sum.slow += sign;
+};
+let from = 0, before = null, clock = 0;
+for (let i = 0; i < rows.length; i++) {
+const row = rows[i], wall = Date.parse(row?.time);
+const turning = Number.isSafeInteger(row?.elapsed) && frDigestNumber(row.cadence, 30, 200) && frDigestNumber(row.power, 0, 3500);
+if (!turning || !before || row.elapsed !== before.elapsed + 1 || !(wall - clock <= 2500)) {
+from = i;
+sum.turns = sum.work = sum.fast = sum.slow = 0;
+}
+before = turning ? row : null;
+clock = wall;
+if (!turning) continue;
+count(row, 1);
+if (i - from === seconds) count(rows[from++], -1);
+if (i - from + 1 < seconds) continue;
+const rpm = sum.turns / seconds, now = [rpm, sum.work / seconds];
+if (sum.fast >= loaded && !(rpm <= held.fast?.[0])) held.fast = now;
+if (sum.slow >= loaded && !(rpm >= held.slow?.[0])) held.slow = now;
+}
+for (const key in held) held[key] &&= held[key].map((x) => frDigestRound(x, 0));
+return held;
+}
 function frHeartBeats(rows) {
 const seconds = [];
 for (const row of rows) {
@@ -2013,7 +2073,7 @@ const first = seconds.findIndex((x) => x);
 return first < 0 ? null : [first, ...Array.from(seconds.slice(first), (x) => x ?? 0)];
 }
 function frRideDigest(session, {metrics = null} = {}) {
-const recorded = Array.isArray(session?.rows) ? session.rows : [], rows = frRowsBySecond(recorded), held = rows !== recorded;
+const recorded = Array.isArray(session?.rows) ? session.rows : [], rows = frRowsBySecond(recorded), held = frSparseRecording(recorded.map((row) => row?.elapsed));
 metrics ??= frAnalyzeSession({rows, ftp: session?.ftp});
 const quality = frMeasurementQuality(rows, {held});
 const line = frEffortLine(rows), efforts = frBestEfforts(rows, FR_EFFORT_DURATIONS, line);
@@ -2073,6 +2133,7 @@ hr: frDigestRound(metrics.hr),
 hrPeak: frDigestRound(heartPeak, 0),
 beats: frHeartBeats(rows),
 cadence: frDigestRound(metrics.cad, 0),
+turns: frHeldTurns(rows, ftp),
 drift: frDigestRound(metrics.drift, 2),
 coverage: frDigestRound(metrics.coverage, 3),
 zones,
@@ -2121,7 +2182,7 @@ if (typeof module !== 'undefined' && module.exports) {
 const efforts = require('./04-power-duration.js');
 for (const name of ['frBestEfforts', 'frLateEfforts', 'frEffortLine']) globalThis[name] ??= efforts[name];
 globalThis.FR_EFFORT_DURATIONS ??= efforts.FR_EFFORT_DURATIONS;
-globalThis.frRowsBySecond ??= require('./04-ride-seconds.js').frRowsBySecond;
+for (const name of ['frRowsBySecond', 'frSparseRecording']) globalThis[name] ??= require('./04-ride-seconds.js')[name];
 globalThis.frFindEfforts ??= require('./04-ride-efforts.js').frFindEfforts;
 globalThis.frAnalyzeSession ??= require('./04-session-metrics.js').analyze;
 module.exports = {frDecimal, frRideDigest, frAssumedLoad, frPackRideDigest, frUnpackRideDigest, frUnifyPowerMeters, frMeasurementQuality, frSteadySegments, frIntervalQuality, FR_DIGEST_VERSION, FR_DIGEST_ZONE_LIMITS, FR_HEART_BIN, frHeartBeats, frNoPowerMeter};
@@ -2274,20 +2335,23 @@ module.exports = {frFindEfforts, frEffortPattern, frCutLevels};
 }
 const FR_HOLD_LONGEST = 30;
 const FR_HOLD_SHARE = 0.2;
-function frHeldSeconds(elapsed) {
+const FR_SKIP_LONGEST = 3;
+function frSparseRecording(elapsed) {
 let steps = 0, wide = 0;
 for (let i = 1; i < elapsed.length; i++) {
 const step = elapsed[i] - elapsed[i - 1];
 if (step >= 1) steps++;
 if (step > 1 && step <= FR_HOLD_LONGEST) wide++;
 }
-if (steps < 10 || wide < FR_HOLD_SHARE * steps) return null;
-const held = [];
+return steps >= 10 && wide >= FR_HOLD_SHARE * steps;
+}
+function frHeldSeconds(elapsed) {
+const longest = frSparseRecording(elapsed) ? FR_HOLD_LONGEST : FR_SKIP_LONGEST, held = [];
 for (let i = 0; i < elapsed.length; i++) {
-const step = elapsed[i + 1] - elapsed[i], times = step > 1 && step <= FR_HOLD_LONGEST ? step : 1;
+const step = elapsed[i + 1] - elapsed[i], times = step > 1 && step <= longest ? step : 1;
 for (let k = 0; k < times; k++) held.push(i);
 }
-return held;
+return held.length > elapsed.length ? held : null;
 }
 function frRowsBySecond(rows) {
 const held = frHeldSeconds(rows.map((row) => row?.elapsed));
@@ -2295,8 +2359,10 @@ if (!held) return rows;
 let later = 0;
 return held.map((i, at) => {
 later = i === held[at - 1] ? later + 1 : 0;
-const row = rows[i], wall = later && Date.parse(row.time) + later * 1000;
-return later ? {...row, elapsed: row.elapsed + later, time: Number.isFinite(wall) ? new Date(wall).toISOString() : row.time} : row;
+if (!later) return rows[i];
+const row = rows[i], from = Date.parse(row.time), step = (Date.parse(rows[i + 1].time) - from) / (rows[i + 1].elapsed - row.elapsed);
+const wall = from + Math.round(later * (step > 0 && step < 1000 ? step : 1000));
+return {...row, elapsed: row.elapsed + later, time: Number.isFinite(wall) ? new Date(wall).toISOString() : row.time};
 });
 }
 function frSeriesBySecond(series) {
@@ -2306,7 +2372,7 @@ const all = Object.fromEntries(Object.entries(series).map(([key, values]) => [ke
 for (let at = 1; at < held.length; at++) if (held[at] === held[at - 1]) all.elapsed[at] = all.elapsed[at - 1] + 1;
 return all;
 }
-if (typeof module !== 'undefined' && module.exports) module.exports = {frRowsBySecond, frSeriesBySecond};
+if (typeof module !== 'undefined' && module.exports) module.exports = {frRowsBySecond, frSeriesBySecond, frSparseRecording};
 const FR_RIDE_STATS_VERSION = 4 * 100 + FR_DIGEST_VERSION;
 function frRideOutline(rows, parts = 60, key = 'power') {
 const seconds = Math.max(1, rows.at(-1)?.elapsed || rows.length);
@@ -2320,7 +2386,7 @@ count[i]++;
 return Array.from(sum, (value, i) => count[i] ? Math.round(value / count[i]) : null);
 }
 function frRideStats(session) {
-const rows = frRowsBySecond(session.rows), held = rows !== session.rows, metrics = frAnalyzeSession({...session, rows});
+const rows = frRowsBySecond(session.rows), held = frSparseRecording(session.rows.map(row => row?.elapsed)), metrics = frAnalyzeSession({...session, rows});
 const best = frBestMeanPower(rows);
 if (held) for (const seconds in best) if (seconds <= 30) best[seconds] = null;
 let digest = null, pattern = null;
@@ -2358,7 +2424,7 @@ const time = Date.parse(x.time);
 if (!Number.isFinite(time)) return false;
 if (i === 0) return true;
 const delta = time - Date.parse(all[i - 1].time);
-return x.elapsed === all[i - 1].elapsed + 1 && delta > 0 && delta <= 2000;
+return x.elapsed === all[i - 1].elapsed + 1 && delta > 0 && delta <= 2500;
 })
 );
 }
@@ -3117,6 +3183,7 @@ return assist.ease===null?own:frEaseTarget(own,assist.ease,FR_EASE_RULES[assist.
 return assist;
 }
 if(typeof module!=='undefined'&&module.exports)module.exports={FR_LEAD_MAX,FR_ROAD,FR_SPRINT,frIsSprint,frSprintGrade,FR_WHEEL,frFlywheel,FR_EASE_RULES,frEaseTarget,frIsPedalling,frMedian,frLagMeter,frPowerMatch,FR_GRADE_LIMITS,frGradeStep,frErgAssist};
+const FR_TRACE_SKIP=3;
 function frRecordedPowerColumns(previous, samples, seconds, width) {
 if(!Number.isFinite(seconds)||seconds<=0||!Number.isFinite(width)||width<1)return null;
 const n=Math.min(2048,Math.floor(width));
@@ -3125,17 +3192,14 @@ previous:{samples,seconds,n,read:0,buckets:Array(n).fill(null),last:null,peak:nu
 for(let i=state.read;i<samples.length;i++){
 const row=samples[i],t=row?.elapsed,p=row?.power;
 const wall=typeof row?.time==='string'?Date.parse(row.time):NaN;
-if(!Number.isSafeInteger(t)||t<0||t>seconds||!Number.isFinite(wall)||!Number.isFinite(p)||p<0||p>3500){
-state.last=null;
-continue;
-}
+if(!Number.isSafeInteger(t)||t<0||t>seconds||!Number.isFinite(wall)||!Number.isFinite(p)||p<0||p>3500)continue;
 const c=Math.min(n-1,Math.floor(t/seconds*n)), point={t,p,wall,c}, prior=state.last;
-const continuous=!!prior&&t===prior.t+1&&wall-prior.wall>=250&&wall-prior.wall<=1750;
+const continuous=!!prior&&t>prior.t&&t-prior.t<=FR_TRACE_SKIP;
 let bucket=state.buckets[c];
-if(!bucket)state.buckets[c]=bucket={first:point,last:point,low:point,high:point,joins:continuous,broken:false};
+if(!bucket)state.buckets[c]=bucket={first:point,last:point,low:point,high:point,sum:p,count:1,joins:continuous,broken:false};
 else{
 if(!continuous||prior.c!==c)bucket.broken=true;
-bucket.last=point;
+bucket.last=point;bucket.sum+=p;bucket.count++;
 if(p<bucket.low.p)bucket.low=point;
 if(p>bucket.high.p)bucket.high=point;
 }
@@ -6013,8 +6077,9 @@ if (generation === frCheckpointGeneration) {
 frCheckpointError = false;
 try { localStorage.removeItem('girona-last'); } catch {}
 }
-} catch {
-if (generation !== frCheckpointGeneration) return;
+} catch (error) {
+if (error?.silent && !frCheckpointLocal) frReviveDb();
+if (generation !== frCheckpointGeneration || snap.checkpoint?.finalized && frStoredRide === snap.id) return;
 frCheckpointError = true;
 try { localStorage.setItem('girona-last', JSON.stringify(snap)); }
 catch { say(frLang('Zwischensicherung fehlgeschlagen. Training beenden und FIT exportieren.', 'Checkpoint failed. End the ride and export FIT.')); }
@@ -6088,21 +6153,35 @@ return null;
 }
 }
 const FR_PARKED = 'freeride-parked:';
-function frParkRide(ride) {
-try { localStorage.setItem(FR_PARKED + ride.id, JSON.stringify(ride)); return true; }
+const frParkedKeys = () => { try { return Object.keys(localStorage).filter(key => key.startsWith(FR_PARKED)); } catch { return []; } };
+const frIsParked = id => frParkedKeys().includes(FR_PARKED + id);
+function frParkRide({rows, ...ride}) {
+try { localStorage.setItem(FR_PARKED + ride.id, JSON.stringify({...ride, packed: frPackedText(frPackRowsChecked(rows))})); return true; }
 catch { return false; }
 }
-async function frUnparkRides() {
-let keys = [], done = 0;
-try { keys = Object.keys(localStorage).filter(key => key.startsWith(FR_PARKED)); } catch {}
-for (const key of keys) {
-if (rideControlsNeeded()) break;
+function frParkedRide(key) {
+const {packed, ...ride} = JSON.parse(localStorage.getItem(key));
+return packed ? {...ride, rows: frRowsOf(frPackedOfText(packed))} : ride;
+}
+let frUnparking = null;
+const frUnparkErrors = new Map();
+function frUnparkRides() { return frUnparking ??= frUnparkAll().finally(() => { frUnparking = null; }); }
+async function frUnparkAll() {
+const tried = new Set();
+let done = 0;
+for (let key; !rideControlsNeeded() && (key = frParkedKeys().find(key => !tried.has(key)));) {
+tried.add(key);
 try {
-const ride = JSON.parse(localStorage.getItem(key));
-if (!(await frInTime(frArchive.ride(ride.id)))?.finished) await frInTime(putSession(ride), 15000);
+const ride = frParkedRide(key), old = await frInTime(frArchive.ride(ride.id), 10000);
+if (!old?.finished && !old?.upload) await frInTime(putSession(ride), 30000);
 localStorage.removeItem(key);
+frUnparkErrors.delete(ride.id);
 done++;
-} catch (error) { console.warn('Fahrt wartet weiter auf den Verlauf', error); break; }
+} catch (error) {
+console.warn('Fahrt wartet weiter auf den Verlauf', error);
+if (error?.silent) { frReviveDb(); break; }
+frUnparkErrors.set(key.slice(FR_PARKED.length), error);
+}
 }
 if (done) for (const listener of frArchive.listeners) listener();
 return done;
@@ -6182,9 +6261,54 @@ return Promise.race([promise, new Promise((_, reject) => { timer = setTimeout(()
 .finally(() => clearTimeout(timer));
 }
 const frDbBack = new Set();
+const FR_DB_LOG = 'freeride-db-log', FR_DB_SLOW = 1000;
+function frStorageReport() {
+try { const list = JSON.parse(localStorage.getItem(FR_DB_LOG)); return Array.isArray(list) ? list : []; } catch { return []; }
+}
+function frLogDb(step, since, hidden, answered) {
+const ms = Math.round(performance.now() - since);
+if (answered && ms < FR_DB_SLOW) return;
+try { localStorage.setItem(FR_DB_LOG, JSON.stringify([...frStorageReport(), {at: new Date().toISOString(), step, ms, answered, hidden: hidden || document.hidden}].slice(-20))); } catch {}
+}
+let frDbOpen = null, frDbWork = new Map();
+function frTraceDb(db) {
+const begin = db.transaction, work = new Map();
+db.transaction = function (stores, mode = 'readonly', ...rest) {
+const tx = begin.call(db, stores, mode, ...rest), one = {step: [stores].flat().join('+') + (mode === 'readonly' ? ' lesen' : ' schreiben'), since: performance.now(), hidden: document.hidden};
+const end = () => { if (work.delete(tx)) frLogDb(one.step, one.since, one.hidden, true); };
+work.set(tx, one);
+tx.addEventListener('complete', end);
+tx.addEventListener('abort', end);
+return tx;
+};
+frDbOpen = db;
+frDbWork = work;
+}
+let frDbRevived = -Infinity, frDbReviving = false;
+function frReviveDb() {
+if (frDbReviving || !frDbOpen || frDbUpdateWaiting || frDbIncompatible) return;
+frDbReviving = true;
+setTimeout(() => {
+frDbReviving = false;
+if (frDbUpdateWaiting) return;
+const db = frDbOpen, work = frDbWork;
+frDbRevived = performance.now();
+frDbOpen = null;
+frConnectDb();
+const fresh = dbPromise;
+for (const [tx, {step, since, hidden}] of work) if (performance.now() - since >= FR_DB_WAIT) {
+work.delete(tx);
+frLogDb(step, since, hidden, false);
+try { tx.abort(); } catch {}
+}
+try { db.close(); } catch {}
+void fresh.then(() => { for (const listener of frDbBack) listener(); }, () => {});
+}, Math.max(0, frDbRevived + 30000 - performance.now()));
+}
 let dbPromise;
 function frConnectDb() {
 let settled = false, held = false, late = false, tries = 0;
+const since = performance.now(), hidden = document.hidden;
 const opened = new Promise((resolve, reject) => {
 const fail = error => {
 if (settled) return;
@@ -6211,7 +6335,9 @@ const db = req.result;
 if (settled) return db.close();
 settled = true;
 frWatchDbVersion(db);
-db.onclose = frConnectDb;
+frTraceDb(db);
+frLogDb('öffnen', since, hidden, true);
+db.onclose = frReviveDb;
 if (!frDbUpdateWaiting) frSetDbNotice();
 resolve(db);
 };
@@ -6533,7 +6659,49 @@ $('saveConfig').onclick=async()=>{try{await api('config',{id:$('clientId').value
 $('connectStrava').onclick=async()=>{if(active||paused||busy){info('Bitte erst Training beenden.');return}try{let r=await api('connect',{});location.assign(r.url)}catch(e){info(e.message)}};
 $('disconnectStrava').onclick=async()=>{try{await api('disconnect',{});$('autoUpload').checked=false;pref('girona-auto','no');await cloudRefresh();info('Lokale Tokens gelöscht. Zugriff bei Bedarf auch in Strava widerrufen.')}catch(e){info(e.message)}};
 function analyze(session){return frAnalyzeSession(session)}
-async function archiveCurrent(final){if(archival||!rows.length)return;archival=true;try{let meta=frCheckpointLatest||{};try{if(!frCheckpointLatest)meta=JSON.parse(localStorage.getItem('girona-last'))||{}}catch{}let isCurrent=!!startedAt;let id=sessionId||meta.id||('recovered-'+Date.parse(rows[0].time));let old,silent=false;try{old=await frInTime(frArchive.ride(id))}catch(e){if(!e?.silent||!final)throw e;silent=true}if(old&&(old.finished||!final||old.upload)){if(old.finished)frStoredRide=id;info('Einheit bereits in Historie gesichert.',true);return}let s={id,workoutId:isCurrent?workout.id:meta.workoutId||null,name:isCurrent?workout.name:meta.name||'Wiederhergestellte Einheit',date:isCurrent?sessionDate:meta.date||null,ftp:isCurrent?sessionFTP:meta.ftp||null,planned:isCurrent?frRidePlanned():meta.planned||null,sources:isCurrent?publicSources(sessionSources):publicSources(meta.sources),rows:rows.slice(),demo:!!rows[0].demo,finished:!!final,created:rows[0].time,upload:null,testId:isCurrent?runTest:meta.testId||null,rampStopped:isCurrent?rampStopped:!!meta.rampStopped,testRecovery:isCurrent?testRecovery:meta.testRecovery,...(isCurrent?frRouteRecord():{})};s.testResult=evaluateTest(s);if(!silent)try{await frInTime(putSession(s),15000)}catch(e){if(!e?.silent||!final)throw e;silent=true}if(final)await frCheckpointFlush();if(silent&&(s.demo||!frParkRide(s)))throw frDbSilent();if(silent||frCheckpointLocal)try{localStorage.removeItem('girona-last')}catch{}if(final){frStoredRide=id;frRideArchived(s);}info(silent?frLang('Fahrt gesichert. Sie kommt in den Verlauf, sobald der Speicher wieder antwortet.','Ride saved. It joins your history as soon as storage answers again.'):'Training lokal gespeichert.',true);await frInTime(showHistory()).catch(()=>{});if(final&&!s.demo&&s.rows.length>=30&&$('autoUpload').checked&&cloud.connected)void syncSession(s)}catch(e){info('Historie konnte nicht gesichert werden: '+e.message+' – FIT manuell exportieren.')}finally{archival=false}void frUnparkRides();}
+const FR_ARCHIVE_PATIENCE=1500;
+function frRideToStore(final){
+let meta=frCheckpointLatest||{};
+try{if(!frCheckpointLatest)meta=JSON.parse(localStorage.getItem('girona-last'))||{};}catch{}
+const own=!!startedAt,id=sessionId||meta.id||('recovered-'+Date.parse(rows[0].time));
+const ride={id,workoutId:own?workout.id:meta.workoutId||null,name:own?workout.name:meta.name||'Wiederhergestellte Einheit',
+date:own?sessionDate:meta.date||null,ftp:own?sessionFTP:meta.ftp||null,planned:own?frRidePlanned():meta.planned||null,
+sources:publicSources(own?sessionSources:meta.sources),rows:rows.slice(),demo:!!rows[0].demo,finished:!!final,created:rows[0].time,upload:null,
+testId:own?runTest:meta.testId||null,rampStopped:own?rampStopped:!!meta.rampStopped,testRecovery:own?testRecovery:meta.testRecovery,...(own?frRouteRecord():{})};
+ride.testResult=evaluateTest(ride);
+return ride;
+}
+async function archiveCurrent(final){
+if(archival||!rows.length)return;
+archival=true;
+try{
+const ride=frRideToStore(final),{id}=ride;
+let stored=true;
+frUnparkErrors.delete(id);
+if(final&&!ride.demo&&frParkRide(ride)){
+frStoredRide=id;
+if(frReadLegacyCheckpoint()?.id===id)localStorage.removeItem('girona-last');
+const moved=Promise.all([frUnparkRides().then(()=>frIsParked(id)&&frUnparkRides()),frCheckpointFlush()]).then(()=>!frIsParked(id));
+stored=await Promise.race([moved,new Promise(resolve=>setTimeout(resolve,FR_ARCHIVE_PATIENCE,false))]);
+if(frUnparkErrors.has(id)){frStoredRide=null;throw frUnparkErrors.get(id);}
+if(ride.rows.length>=30&&$('autoUpload').checked&&cloud.connected)void moved.then(done=>{if(done)void syncSession(ride);});
+}else{
+const old=await frInTime(frArchive.ride(id));
+if(old&&(old.finished||!final||old.upload)){
+if(old.finished)frStoredRide=id;
+return info('Einheit bereits in Historie gesichert.',true);
+}
+await frInTime(putSession(ride),15000);
+if(final){await frCheckpointFlush();frStoredRide=id;}
+}
+if(final)frRideArchived(ride);
+info(stored?'Training lokal gespeichert.':frLang('Fahrt gesichert. Sie kommt in den Verlauf, sobald der Speicher wieder antwortet.','Ride saved. It joins your history as soon as storage answers again.'),true);
+if(stored)await frInTime(showHistory()).catch(()=>{});
+}catch(e){
+if(e?.silent)frReviveDb();
+info('Historie konnte nicht gesichert werden: '+e.message+' – FIT manuell exportieren.');
+}finally{archival=false;}
+}
 $('recover').onclick=()=>{if(active||paused||busy){info('Training zuerst beenden.');return}void archiveCurrent(false)};
 function base64(bytes){let s='';for(let i=0;i<bytes.length;i+=8192)s+=String.fromCharCode(...bytes.subarray(i,i+8192));return btoa(s)}
 async function syncSession(head){if(head.demo||syncing.has(head.id))return;syncing.add(head.id);let s=head;try{s=await frArchive.ride(head.id);if(!s)throw Error('Fahrt nicht gefunden');let v=await api('upload',{id:s.id,name:s.name,demo:s.demo,fit:base64(makeFIT(s.rows))});s.upload=v;await putSession(s);for(let n=0;n<12&&v.state==='pending';n++){await new Promise(r=>setTimeout(r,2000));v=await api('poll',{id:s.id});s.upload=v;await putSession(s)}info(v.state==='done'?'Strava hat die Aktivität erstellt. Wahoo separat kontrollieren.':v.message||'Uploadstatus aktualisiert.')}catch(e){info('Upload: '+e.message+' – FIT bleibt lokal verfügbar.')}finally{syncing.delete(head.id);await showHistory()}}
@@ -7491,6 +7659,7 @@ en.push('The target changed between ' + asked[0].from + ' and ' + asked.at(-1).t
 return [[title[0], de.join(' ')], [title[1], en.join(' ')]];
 }
 function frRideDebrief(session, {profile = null, weight = null, digest = null, history = null, test = null, needed = null, turn = null} = {}) {
+session = {...session, rows: frRowsBySecond(session.rows ?? [])};
 const d = digest ?? frRideDigest(session);
 const report = test ? frTestReport(session, {test, digest: d, history, heartMax: profile?.heartMax ?? null, weight}) : null;
 let findings = [];
@@ -7618,6 +7787,7 @@ globalThis.frDigestRound ??= (value, digits = 1) => value === null || !Number.is
 const reserve = require('./04-wprime-balance.js');
 globalThis.frWPrimeBalance ??= reserve.frWPrimeBalance;
 globalThis.frSamePowerMeter ??= reserve.frSamePowerMeter;
+globalThis.frRowsBySecond ??= require('./04-ride-seconds.js').frRowsBySecond;
 globalThis.frTestReport ??= require('./04-test-report.js').frTestReport;
 for (const name of ['frBestCounts', 'frBestLevel']) globalThis[name] ??= require('./04-power-duration.js')[name];
 const turns = require('./04-ride-turns.js');
@@ -8344,6 +8514,7 @@ const frArchive = {
 unconverted: new Map(),
 progress: null,
 ready: null,
+prepared: false,
 listeners: new Set(),
 channel: typeof BroadcastChannel === 'function' ? new BroadcastChannel('freeride-archive') : null,
 changed() {
@@ -8408,12 +8579,12 @@ this.changed();
 const frNewestRideFirst = (a, b) => a.created < b.created ? 1 : a.created > b.created ? -1 : indexedDB.cmp(a.id, b.id);
 if (frArchive.channel) frArchive.channel.onmessage = () => { for (const listener of frArchive.listeners) listener(); };
 async function frConvertArchive() {
-const db = await dbPromise;
-const legacy = await frRequest(db.transaction('sessions').objectStore('sessions').getAllKeys());
+const legacy = await frRequest((await dbPromise).transaction('sessions').objectStore('sessions').getAllKeys());
 if (legacy.length) frArchive.progress = {done: 0, total: legacy.length};
 let pausedSince = performance.now();
 for (const id of legacy) {
 while (rideControlsNeeded()) await new Promise(resolve => setTimeout(resolve, 2000));
+const db = await dbPromise;
 let old;
 try {
 old = await frRequest(db.transaction('sessions').objectStore('sessions').get(id));
@@ -8435,23 +8606,32 @@ frArchive.progress.done++;
 if (performance.now() - pausedSince > 40) { await new Promise(resolve => setTimeout(resolve)); pausedSince = performance.now(); }
 }
 frArchive.progress = null;
+frArchive.prepared = true;
 }
 async function frRefreshRideStats() {
-const db = await dbPromise, outdated = [];
+const outdated = [];
 for (const head of await frArchive.heads()) if (head.stats?.version !== FR_RIDE_STATS_VERSION && !frArchive.unconverted.has(head.id)) outdated.push(head.id);
 for (const [done, id] of outdated.entries()) {
 if (done === 100) for (const listener of frArchive.listeners) listener();
 while (rideControlsNeeded()) await new Promise(resolve => setTimeout(resolve, 2000));
 try {
-const {head, samples} = await frArchiveTransaction(db, 'readonly', async ({rides, samples}) =>
-({head: await frRequest(rides.get(id)), samples: await frRequest(samples.get(id))}));
+const db = await dbPromise;
+const {head, samples} = await frInTime(frArchiveTransaction(db, 'readonly', async ({rides, samples}) =>
+({head: await frRequest(rides.get(id)), samples: await frRequest(samples.get(id))})), 30000);
 if (!head || !samples || head.stats?.version === FR_RIDE_STATS_VERSION) continue;
 const stats = await frStatsWorker.stats(head, samples);
-await frArchiveTransaction(db, 'readwrite', async ({rides}) => {
+await frInTime(frArchiveTransaction(db, 'readwrite', async ({rides}) => {
 const now = await frRequest(rides.get(id));
 if (now && now.sampleCount === head.sampleCount && now.stats?.version !== FR_RIDE_STATS_VERSION) rides.put({...now, stats});
-});
-} catch (error) { console.warn('Kennzahlen einer Fahrt nicht erneuert', error); }
+}), 30000);
+} catch (error) {
+console.warn('Kennzahlen einer Fahrt nicht erneuert', error);
+if (error?.silent) {
+frStatsWorker.stop();
+frArchive.prepared = false;
+return frReviveDb();
+}
+}
 await new Promise(resolve => setTimeout(resolve));
 }
 frStatsWorker.stop();
@@ -9965,7 +10145,7 @@ frPaintLiveStartControl();
 }
 }
 frDbBack.add(async()=>{
-frPrepareArchive();
+if(!frArchive.prepared)frPrepareArchive();
 if(!frStorageReady)return;
 if(!rideControlsNeeded()&&!rows.length&&!recoverable)await frInitStorage();
 if(!await frUnparkRides())for(const listener of frArchive.listeners)listener();
@@ -14602,9 +14782,9 @@ const today = dayISO(new Date()), states = planExtra.hard === 0 || !frCachedRide
 return states && frRecoveryFinding(states, today);
 }
 async function frLoadRideDebrief(id) {
-const ride = await frArchive.ride(id);
-if (!ride?.rows?.length) return null;
-const session = {...ride, rows: frRowsBySecond(ride.rows)}, digest = frRideDigest(ride), until = Date.parse(session.created) + digest.seconds * 1000;
+const session = await frArchive.ride(id);
+if (!session?.rows?.length) return null;
+const digest = frRideDigest(session), until = Date.parse(session.created) + digest.seconds * 1000;
 const digests = (await frLoadRideDigests()).filter((d) => Date.parse(d.created) <= until);
 const profile = Number.isFinite(until)
 ? frPerformanceProfile(digests, {now: until, profile: {...riderProfile, ftp: session.ftp ?? frStatedProfile()?.ftp ?? null}, trendSteps: 1}) : null;
@@ -14620,7 +14800,7 @@ if (frDebriefShown?.id !== session?.id) frDebriefShown = null;
 if (!session?.finished || session.demo !== false || !Array.isArray(session.rows) || session.rows.length < 60) return;
 void (async () => {
 let digest = null, history = null, profile = frCachedPerformanceProfile();
-try { ({digest, profile, history} = await frIngestFinishedRide(session)); } catch {   }
+try { ({digest, profile, history} = await frInTime(frIngestFinishedRide(session))); } catch {   }
 frDebriefShown = frRideDebrief(session, {profile, weight: riderProfile?.weight, digest, history, test: frTestProtocol(session), needed: frRideNeeded(session), turn: byId.get(session.workoutId)?.turn ?? null});
 frPaintDebrief();
 })().catch((error) => console.warn('Ride debrief failed', error));
@@ -15568,6 +15748,7 @@ frUiText($('todayShape'),rode?[frRideName(rode),frRidePattern(rode).replaceAll('
 frTodayHill??=new FrHill($('todayHill'),{radius:15});
 const picture=rode?frRideShape(rode):m.kind==='event'?frEventPicture(m.event):m.workout;
 frTodayHill.show(picture,picture?m.kind==='done'?1:0:null);
+if(rode)void frRideLine(rode).then(finer=>finer&&frPaintToday());
 const go=$('todayGo');
 go.disabled=locked()||frCalendarReloadRequired;
 frUiText($('todayGoLabel'),m.kind==='done'?frLang('Fahrt ansehen','View ride'):road?frLang('Strecke ansehen','View route'):['rest','event'].includes(m.kind)?frLang('Plan ansehen','View plan'):
@@ -15993,6 +16174,7 @@ const tile=ride?frUiEl('button',{type:'button',class:'plan-tile',data:{tone:frRi
 frUiEl('button',{type:'button',class:'plan-tile',data:{tone:frUiWorkoutTone(w)},'aria-label':frLang('Einheit ansehen','View session'),onclick:session},frUiHillMark(w));
 picture=[tile,tile.firstChild];
 nodes.push(tile);
+if(ride)void frRideLine(ride.head).then(finer=>finer&&tile.querySelector('path').setAttribute('d',frUiHillPath(frRideShape(ride.head))));
 if(ride)nodes.push(frUiEl('p',{class:'muted',text:frUiDuration(ride.seconds)+(ride.free||!w||ride.share>=.95?'':frLang(' von geplanten ',' of the planned ')+frUiMinutes(w))+frLang(' gefahren',' ridden')}));
 else if(!left)nodes.push(frUiEl('p',{class:'muted',text:frUiMinutes(w)+frLang(' geplant, nicht gefahren',' planned, not ridden')}));
 else if(frPlanConflict(date,w))nodes.push(frUiEl('p',{class:'muted',text:frLang('Dauert ','Takes ')+frUiMinutes(w)+frLang('. Du hast an diesem Tag ','. You have ')+(isBlocked(date)?frLang('keine Radzeit eingetragen.','no cycling time that day.'):dayLimit(date)+frLang(' min.',' min that day.'))}));
@@ -17367,6 +17549,7 @@ time.value=value;time.classList.toggle('on',value!=='0');
 if(matchMedia('(min-width:1000px)').matches!==!!time.closest('.view-head'))matchMedia('(min-width:1000px)').matches?$('search').parentNode.before(time):$('workoutKinds').after(time);
 time.hidden=['series','routes'].includes(frGalleryKind);
 $('workoutKinds').removeAttribute('data-more');$('workoutKinds').toggleAttribute('data-more',$('workoutKinds').scrollWidth>$('workoutKinds').clientWidth+1);
+$('workoutKinds').onscroll=event=>event.currentTarget.toggleAttribute('data-left',event.currentTarget.scrollLeft>4);
 $('workoutKinds').querySelector('[aria-pressed=true]')?.scrollIntoView?.({block:'nearest',inline:'center'});
 $('workoutsPlanning').hidden=!frPlanTarget&&!frRouteTask;
 if(frRouteTask)frUiText($('workoutsPlanningText'),frUiTitle(byId.get(frRouteTask.key))+', '+frUiDuration(frRouteTask.seconds)+frLang(', auf Strecke',', on a route'));
@@ -17964,11 +18147,11 @@ return s;
 }
 function frRideRoom(){
 const now=document.querySelector('.ride-now'),ground=document.querySelector('.ride-act'),hill=$('rideHill');
-const watch=new ResizeObserver(()=>{
+const watch=new ResizeObserver(()=>requestAnimationFrame(()=>{
 if(!now.offsetHeight)return hill.style.removeProperty('--room');
 const digits=Math.max(...[...now.querySelectorAll('dd')].map(dd=>{const {top,height}=dd.getBoundingClientRect();return top+height*.8;}));
 hill.style.setProperty('--room',Math.floor(ground.getBoundingClientRect().top-digits-42)+'px');
-});
+}));
 for(const part of [$('rideView'),now,ground])watch.observe(part);
 }
 let frRideHill=null,frRideTrace=null,frRideRoad=null,frRideWhole=false;
@@ -17981,9 +18164,9 @@ frRideTrace=frRecordedPowerColumns(frRideTrace,rows,total(),Math.min(700,width))
 const top=frUiTop(workout),full=scale();
 let d='',open=false;
 for(const b of frRideTrace?.buckets||[]){
-if(!b){open=false;continue;}
+if(!b)continue;
 const x=(b.first.t/total()*1000).toFixed(1),y=p=>(100-Math.min(1.35,frUiRise(p/full)/top)*100).toFixed(1);
-d+=(open&&b.joins?'L':'M')+x+' '+y((b.low.p+b.high.p)/2);open=!b.broken;
+d+=(open&&b.joins?'L':'M')+x+' '+y(b.sum/b.count)+(open&&b.joins?'':'h0');open=!b.broken;
 }
 frRideHill.trace.setAttribute('d',d);
 }
@@ -18051,14 +18234,14 @@ frUiText($('end'),s.stopOpen?frLang('Erneut stoppen','Stop again'):starting&&!s.
 if(mini)frMiniPaint(s);
 }
 function frEffortRidden(e){
-let power=0,n=0,hr=null;
+const sum={power:0,hr:0},n={power:0,hr:0},mean=key=>n[key]<e.seconds*.9?null:sum[key]/n[key];
 for(let r=rows.length-1;r>=0&&rows[r].elapsed>e.start;r--){
 const row=rows[r];
 if(row.elapsed>e.start+e.seconds)continue;
-hr??=row.hr??null;
-if(Number.isFinite(row.power)){power+=row.power;n++;}
+if(Number.isFinite(row.power)){sum.power+=row.power;n.power++;}
+if(row.hr>=25){sum.hr+=row.hr;n.hr++;}
 }
-return {watts:n<e.seconds*.9?null:power/n,hr};
+return {watts:mean('power'),hr:mean('hr')};
 }
 function frRideCueNow(index){
 if(workout.type||workout.id==='FREE-RIDE')return '';
@@ -18074,8 +18257,8 @@ if(!e||efforts.length<2||e.seconds<120||efforts[i+1]?.start<e.start+e.seconds+30
 const key=sessionId+'/'+workout.id+'/'+i;
 if(frEffortNote.key!==key){
 const {watts,hr}=frEffortRidden(e);
-frEffortNote={key,text:watts===null?'':(i===efforts.length-1?frLang('Letztes Intervall geschafft: ','Last interval done: '):frLang('Intervall ','Interval ')+(i+1)+frLang(' geschafft: ',' done: '))+
-Math.round(watts)+frLang(' W im Schnitt',' W on average')+(hr===null?'.':frLang(', Puls ',', heart rate ')+Math.round(hr)+'.')};
+frEffortNote={key,text:watts===null?'':frLang('Intervall '+(i+1)+': im Schnitt ','Interval '+(i+1)+': on average ')+Math.round(watts)+' W'+
+(hr===null?'.':frLang(' und Puls ',' and heart rate ')+Math.round(hr)+'.')};
 }
 return frEffortNote.text;
 }
@@ -18152,7 +18335,7 @@ const a=at(s.elapsed),free=workout.type==='free',next=workout.blocks[a.i+1],rout
 frUiText($('rideClock'),free?[frRideTime(s.elapsed),frRouteGap()].filter(Boolean).join(' · '):frRideTime(s.elapsed)+' / '+frRideTime(total()));
 frUiText($('ridePower'),s.power===null?'–':String(Math.round(s.power)));
 frUiText($('ridePowerLabel'),frLang('Watt','Watts')+(route&&s.target!==null?frLang(' · Ziel ',' · target ')+Math.round(s.target):workout.task?frLang(' · bis ',' · up to ')+workout.task.most:''));
-$('ridePower').toggleAttribute('data-long',Math.round(s.power)>999);
+$('ridePower').toggleAttribute('data-long',s.power>=999.5);$('rideTarget').toggleAttribute('data-long',!route&&s.target>=999.5);
 if(s.phase!=='stopping'||s.target!==null){const [label,value]=frRideGoal(s);frUiText($('rideTargetLabel'),label);frUiText($('rideTarget'),value);}
 frUiText($('rideLeft'),frRideTime(free?s.elapsed:Math.ceil(a.left)));
 const efforts=workout.type||free?[]:frUiEfforts(workout),effort=efforts.findIndex(e=>s.elapsed>=e.start&&s.elapsed<e.start+e.seconds);
@@ -18173,7 +18356,7 @@ $('rideTune').hidden=!!workout.type&&!route?.hold;
 $('skipBlock').hidden=!next;
 frUiText($('skipBlock'),frRideSkip(a.i,effort>=0,efforts.length));
 frUiText($('liveIntensity'),Math.round(Number($('intensity').value)||100)+' %');
-$('rideGear').parentNode.hidden=!route?.hold;$('rideView').toggleAttribute('data-gear',!!route?.hold);
+$('rideGear').parentNode.hidden=!route?.hold;$('rideView').toggleAttribute('data-gear',!!route?.hold);$('rideView').toggleAttribute('data-road',!!route);
 if(route)frPaintRouteNumbers(route);
 else $('rideLeft').toggleAttribute('data-long',$('rideLeft').textContent.length>6);
 $('rampEnd').hidden=!(workout.type&&!free&&(active||paused)&&!testRecovery&&s.elapsed>=workout.window?.[0]&&s.elapsed<workout.window?.[1]);
@@ -18381,10 +18564,22 @@ const steps=Math.max(1,share.length-1);
 return {id:'ridden',duration:seconds,blocks:Array.from({length:steps},(_,i)=>[seconds/steps,share[i],share[i+1]??share[i]])};
 }
 const frRidePulse=s=>s.stats?.pulse?.some(v=>v!==null)?frHeartShares(s.stats.pulse,frStatedProfile()):null;
+const frRideLines=new Map();
+function frRideLineKeep(s,{elapsed,power,hr}){
+if(frRideLines.size>40)frRideLines.clear();
+frRideLines.set(s.id,frRideOutline(Array.from(elapsed,(t,i)=>({elapsed:t,power:power[i],hr:hr[i]})),220,frRidePulse(s)?'hr':'power'));
+}
+async function frRideLine(s){
+if(!s.id||frRideLines.has(s.id)||frRiding())return false;
+frRideLines.set(s.id,null);
+const recorded=await frArchive.series(s.id,['elapsed','power','hr']).catch(()=>null);
+if(recorded)frRideLineKeep(s,frSeriesBySecond(recorded));
+return !!recorded;
+}
 function frRideShape(s){
-const road=s.route&&frRouteById(s.route.id),pulse=frRidePulse(s),seconds=Math.max(1,s.stats?.duration||1);
+const road=s.route&&frRouteById(s.route.id),pulse=frRidePulse(s),fine=frRideLines.get(s.id),seconds=Math.max(1,s.stats?.duration||1);
 if(road)return frRoutePicture(road);
-return pulse?frRideLandscape(pulse,seconds,1):frRideLandscape(s.stats?.outline||[0],seconds,frRideFtp(s));
+return pulse?frRideLandscape(fine?frHeartShares(fine,frStatedProfile()):pulse,seconds,1):frRideLandscape(fine||s.stats?.outline||[0],seconds,frRideFtp(s));
 }
 function frRideToneOf(s,metrics){
 const w=frRideWorkout(s),power=metrics.np??metrics.power,pulse=w?null:frRidePulse(s)?.filter(v=>v!==null);
@@ -18464,6 +18659,7 @@ const slider=frUiEl('div',{class:'form-weeks',role:'slider',tabindex:0,'aria-lab
 onpointermove:pick,onpointerdown:pick,onpointerleave:event=>{if(event.pointerType==='mouse')show(11);},
 onkeydown:event=>{const to={ArrowLeft:shown-1,ArrowDown:shown-1,ArrowRight:shown+1,ArrowUp:shown+1,Home:0,End:11}[event.key];if(to===undefined)return;event.preventDefault();show(Math.max(0,Math.min(11,to)));}},...bars);
 show(11);
+slider.hidden=!weeks.slice(0,11).some(w=>w.rides);
 frFormLoads=()=>{const i=shown;weeks=frFormWeeks(list);shown=-1;show(i);};
 host.replaceChildren(frFtpStatement(),frUiEl('div',{class:'form-now'},when,time,facts),slider);
 frPaintInsights(frInsightCurrent());
@@ -18485,15 +18681,14 @@ try{
 const [recorded,{threshold,placed}]=await Promise.all([frArchive.series(s.id,['elapsed','power','hr','cadence','target','cadenceFrom','cadenceTo']),frRideContext(s)]);
 if(frRideSheet!==s)return;
 if(!recorded)throw Error('Keine Messdaten');
-const series=frSeriesBySecond(recorded),{elapsed,power}=series,digest=frUnpackRideDigest(s),body=$('rideSheetBody');
+const series=frSeriesBySecond(recorded),digest=frUnpackRideDigest(s),body=$('rideSheetBody');
 if(Number.isFinite(placed?.load)){
 const facts=body.querySelector('.facts');
 facts.replaceChildren(...frRideFacts({...s.stats,tss:placed.load}));
 if(placed.by==='heart')facts.after(frUiEl('p',{class:'muted',text:frHeartLoadNote(placed)}));
 }
 frShowRideDetail(body.querySelector('.ride-detail'),{series,digest,threshold});
-const rows=Array.from(elapsed,(t,i)=>({elapsed:t,power:power[i],hr:series.hr[i]})),seconds=Math.max(1,s.stats.duration);
-frRideSheetHill.show(frRidePulse(s)?frRideLandscape(frHeartShares(frRideOutline(rows,220,'hr'),frStatedProfile()),seconds,1):frRideLandscape(frRideOutline(rows,220),seconds,frRideFtp(s)));
+frRideLineKeep(s,series);frRideSheetHill.show(frRideShape(s));
 }catch{}
 const host=$('rideSheetBody').querySelector('.ride-detail');
 if(frRideSheet===s&&host)host.hidden=!host.childElementCount;
@@ -18785,7 +18980,7 @@ function frShowRideDetail(host,{series,digest,threshold}){
 series={...series,hr:series.hr.map(v=>v>=25?v:NaN)};
 const course=frRideCourse(series),powered=course.kinds.includes('power'),sprints=powered&&threshold?frRideSprints(series,threshold.watts):null;
 host.frPeak=sprints?.planned?Math.max(...sprints.list.map(x=>x.peak)):null;
-let intervals=powered?frRideIntervals(digest):null;
+let intervals=powered?frRideIntervals(digest,series):null;
 if(sprints&&intervals?.list.every(x=>sprints.list.some(s=>x.start<s.start+s.seconds+2&&s.start<x.start+x.seconds+2)))intervals=null;
 host.hidden=!course.kinds.length||course.seconds<60;
 if(host.hidden)return host.replaceChildren();
@@ -18818,7 +19013,7 @@ const tone=x=>threshold?frUiTone((x.target&&Math.abs(x.power-x.target)<=x.target
 const rows=frUiEl('div',{class:'rows'},...list.map((x,i)=>frUiEl('button',{type:'button',class:'list-row',data:{tone:tone(x)},onclick:()=>place(x)},
 frUiEl('i'),
 frUiEl('span',{class:'interval'},frUiEl('strong',{class:'num',text:pattern?i+1:frIntervalOf(intervals,x)}),
-frUiEl('small',{text:[!pattern?.target&&x.target&&goal(x),x.hr&&frLang('Puls am Ende ','Heart rate at the end ')+Math.round(x.hr)].filter(Boolean).join(' · ')})),
+frUiEl('small',{text:[!pattern?.target&&x.target&&goal(x),x.hr&&frLang('Puls im Schnitt ','Average heart rate ')+Math.round(x.hr)].filter(Boolean).join(' · ')})),
 frUiEl('span',{class:'num',text:watts(x)}))));
 const title=pattern?frIntervalTitle(pattern):frLang('Intervalle','Intervals');
 const words=[pattern&&(pattern.count>1?frLang('im Schnitt ','average ')+watts(pattern):watts(pattern)),pattern?.target&&goal(pattern),!planned&&frLang('aus der Leistung erkannt','recognised from power')].filter(Boolean).join(', ');
