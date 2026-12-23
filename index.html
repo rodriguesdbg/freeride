@@ -525,6 +525,25 @@ label.plan-goal svg{display:inline-block;width:.62em;height:.62em;margin-left:.2
 .plan-sheet .coach-preview{gap:var(--s4)}
 .plan-sheet .sheet-top>*+p{margin-top:var(--s4)}
 @media(max-height:520px) and (orientation:landscape){.plan-sheet .sheet-field{height:auto}}
+.plan-sheet[data-ask] :is(#planGoalLabel,#planAim,.edit-lines,#planPreview,#plannerStatus,#applyPlan),.plan-sheet[data-first] #saveAvailability,.plan-sheet[data-first]:not([data-ask]) #availability,.plan-sheet[data-ask=goal] .sheet-foot:has(>#firstNext[hidden]){display:none}
+.plan-sheet:is([data-ask=goal],[data-ask=past]) :is(#planRead,#planShape,.sheet-top){display:none}
+.plan-sheet:is([data-ask=goal],[data-ask=past]) .sheet-field{height:auto;min-height:0;padding-bottom:var(--s5)}
+.plan-sheet[data-ask=goal] .sheet-scroll{padding-top:var(--s1)}
+#firstTitle{margin:0}
+#firstBody{display:grid;gap:var(--s5)}#firstBody[hidden]{display:none}
+#firstBody:has(>.list-row){gap:0}
+#firstBody .list-row{grid-template-columns:minmax(0,1fr)}
+#firstBody .list-row[aria-pressed=true] strong::after{content:'';display:inline-block;width:.5em;height:.5em;margin-left:.6em;border-radius:50%;background:var(--ink);vertical-align:.08em}
+#firstBody h3{font-size:1rem}
+#firstBody .chips{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,max(3.6rem,20% - 5px)),1fr));gap:6px;margin-top:var(--s3)}
+#firstBody .chips[data-of='4']{grid-template-columns:repeat(auto-fit,minmax(min(100%,3.6rem),1fr))}
+#firstBody .chips[data-of='3']{grid-template-columns:repeat(auto-fit,minmax(min(100%,5.4rem),1fr))}
+#firstBody .chips[data-of='7']{grid-template-columns:repeat(7,minmax(0,1fr))}
+#firstBody .chips button{padding:8px 2px;font-feature-settings:'tnum';line-height:1.15}
+.plan-sheet[data-first]{height:min(90dvh,860px)}
+.plan-sheet[data-first] .sheet-scroll{flex:1}
+.plan-sheet[data-ask=time] .sheet-hill{background:repeating-linear-gradient(90deg,transparent 0 calc(100%/7 - 1px),color-mix(in srgb,var(--ink) 9%,transparent) 0 calc(100%/7))}
+#planFine{border-top:0}#planFine>div>:last-child{border-bottom:0}
 .coach-preview{margin-top:var(--s5);transition:opacity .15s .25s}
 .coach-preview.waiting{opacity:.45}
 .coach-preview:empty{display:none}
@@ -1456,6 +1475,10 @@ label.list-row:not(:has(>small))>:is(strong,input,.unit){grid-row:1}
 .sheet.wide .chart svg{height:clamp(240px,36vh,360px)}
 .sheet.wide .review-bars{inset-inline:var(--s6)}
 #reviewBody.sheet-scroll>.sheet-main>section:first-child>h3{margin-top:0}
+.plan-sheet.wide[data-first]{height:min(92dvh,820px)}
+.plan-sheet.wide:is([data-ask=goal],[data-ask=past])>.sheet-field{height:auto;padding-bottom:var(--s6)}
+.plan-sheet.wide>.sheet-scroll>#firstBody{grid-column:1/-1;grid-row:1;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s6) clamp(40px,5vw,72px)}
+.plan-sheet.wide>.sheet-scroll>#firstBody:has(>.list-row){row-gap:0}
 #rideDialog.wide{height:92dvh}
 #rideDialog.wide>.sheet-scroll{flex:1}
 :is(#rideDialog,#reviewDialog).wide>.sheet-foot .links{flex:1}
@@ -1837,25 +1860,27 @@ input[type=checkbox]:checked::before{background:HighlightText}
 <div class="dialog-act"><button id="eventRemove" class="quiet" type="button" data-t="Entfernen|Remove"></button><button id="eventSave" class="primary" type="button" data-t="Speichern|Save"></button></div></dialog>
 <dialog id="plannerDialog" class="sheet plan-sheet wide" aria-labelledby="plannerTitle" data-fr-localized>
 <div id="planField" class="field sheet-field" data-tone="0"><button type="button" class="icon sheet-close" data-close="plannerDialog" data-label="Schließen|Close">×</button><h2 autofocus tabindex="-1" id="plannerTitle" class="field-date" data-t="Trainingsplan|Training plan"></h2>
-<label id="planGoalLabel" class="plan-goal"><span id="planGoalText" aria-hidden="true"></span><select id="planGoal" data-label="Worauf trainierst du hin?|What are you working towards?"><option value="balanced" data-t="Rundum stärker werden|Get stronger all round"></option><option value="base" data-t="Ausdauer aufbauen|Build endurance"></option><option value="ftp" data-t="Schwelle anheben|Raise my threshold"></option><option value="vo2" data-t="VO₂max verbessern|Improve VO₂max"></option><option value="durability" data-t="Lange Ausfahrten schaffen|Handle long rides"></option></select></label><p id="planAim" class="plan-goal" hidden></p>
+<label id="planGoalLabel" class="plan-goal"><span id="planGoalText" aria-hidden="true"></span><select id="planGoal" data-label="Worauf trainierst du hin?|What are you working towards?"><option value="balanced" data-t="Rundum stärker werden|Get stronger all round"></option><option value="base" data-t="Ausdauer aufbauen|Build endurance"></option><option value="ftp" data-t="Schwelle anheben|Raise my threshold"></option><option value="vo2" data-t="VO₂max verbessern|Improve VO₂max"></option><option value="durability" data-t="Lange Ausfahrten schaffen|Handle long rides"></option></select></label><p id="planAim" class="plan-goal" hidden></p><h3 id="firstTitle" class="plan-goal" tabindex="-1" hidden></h3>
 <p id="planRead" class="sheet-read" role="status"></p><div id="planShape" class="sheet-hill"></div></div>
-<div class="sheet-scroll"><div class="sheet-top"><div id="availability" role="group" data-label="Zeit je Wochentag, in Stunden|Time per weekday, in hours"></div>
+<div class="sheet-scroll"><div id="firstBody" hidden></div><div class="sheet-top"><div id="availability" role="group" data-label="Zeit je Wochentag, in Stunden|Time per weekday, in hours"></div>
 <p id="planWhy" class="muted" role="status" hidden></p><p id="planSource" class="muted" hidden></p><p id="planStill" class="muted" hidden></p>
+<div id="planKnownLine" class="edit-line" hidden><label for="planKnown"><span id="planKnownText"></span><small data-t="Im letzten Jahr, über mehrere Wochen. Dann wächst der Plan schneller.|Within the last year, for several weeks. Then the plan grows faster."></small></label><input id="planKnown" type="checkbox"></div>
 <div><div id="planAhead" class="season-view" hidden></div><p id="planLong" class="muted"></p></div></div>
-<div class="edit-lines">
+<div id="planLines" class="edit-lines">
 <div class="edit-line"><label for="planEnd"><span data-t="Plan bis|Plan until"></span><small id="planEndNote" hidden></small></label><input id="planEnd" type="date" required></div>
 <div class="edit-line"><label for="weekHours" data-t="Stunden pro Woche|Hours per week"></label><div class="edit-set"><button type="button" class="icon" id="weekHoursLess" data-label="Weniger Stunden|Fewer hours"></button><input id="weekHours" inputmode="decimal" autocomplete="off"><button type="button" class="icon" id="weekHoursMore" data-label="Mehr Stunden|More hours"></button></div></div>
+<div id="planEvents" class="plan-events"></div>
+<label id="planKeepLabel" class="edit-line"><span id="planKeepText"></span><input id="planKeep" type="checkbox"></label><p id="planHeld" class="muted" hidden></p>
+<label id="planTestLabel" class="edit-line"><span id="planTestText"></span><input id="planTest" type="checkbox"></label>
+<details id="planFine"><summary data-t="Mehr einstellen|More settings"></summary><div>
 <div id="recentHoursLine" class="edit-line"><label for="recentHours" data-t="Bisher pro Woche|So far per week"></label><div class="edit-set"><button type="button" class="icon" id="recentHoursLess" data-label="Weniger Stunden|Fewer hours"></button><input id="recentHours" inputmode="decimal" autocomplete="off"><button type="button" class="icon" id="recentHoursMore" data-label="Mehr Stunden|More hours"></button></div></div>
 <div id="recentLongLine" class="edit-line"><label for="recentLong" data-t="Längste Fahrt zuletzt|Longest ride lately"></label><div class="edit-set"><button type="button" class="icon" id="recentLongLess" data-label="Kürzer|Shorter"></button><input id="recentLong" inputmode="decimal" autocomplete="off"><button type="button" class="icon" id="recentLongMore" data-label="Länger|Longer"></button></div></div>
-<div id="planKnownLine" class="edit-line" hidden><label for="planKnown"><span id="planKnownText"></span><small data-t="Im letzten Jahr, über mehrere Wochen. Dann wächst der Plan schneller.|Within the last year, for several weeks. Then the plan grows faster."></small></label><input id="planKnown" type="checkbox"></div>
 <div class="edit-line"><label for="hardMax" data-t="Harte Tage pro Woche|Hard days per week"></label><div class="edit-set"><button type="button" class="icon" id="hardMaxLess" data-label="Weniger harte Tage|Fewer hard days"></button><input id="hardMax" inputmode="numeric" autocomplete="off"><button type="button" class="icon" id="hardMaxMore" data-label="Mehr harte Tage|More hard days"></button></div></div>
 <div id="planBlocksLine" class="edit-line" hidden><label for="planBlocks"><span data-t="Harte Einheiten bündeln|Bundle hard sessions"></span><small id="planBlocksNote"></small></label><input id="planBlocks" type="checkbox"></div>
 <div class="edit-line"><label for="experience" data-t="Erfahrung|Experience"></label><select id="experience"><option value="new" data-t="Neu oder Wiedereinstieg|New or returning"></option><option value="trained" data-t="Regelmäßig|Regular"></option><option value="advanced" data-t="Sehr gut trainiert|Highly trained"></option></select></div>
-<div id="planEvents" class="plan-events"></div>
-<label id="planKeepLabel" class="edit-line"><span id="planKeepText"></span><input id="planKeep" type="checkbox"></label><p id="planHeld" class="muted" hidden></p>
-<label id="planTestLabel" class="edit-line"><span id="planTestText"></span><input id="planTest" type="checkbox"></label></div>
+</div></details></div>
 <div id="planPreview" class="coach-preview sheet-main"></div></div>
-<div class="sheet-foot"><p id="plannerStatus" class="muted" role="status"></p><button id="applyPlan" class="primary" type="button" disabled><span data-t="Plan übernehmen|Apply plan"></span><span id="planUntil"></span></button><div class="links"><button id="saveAvailability" class="quiet" type="button" data-t="Nur Einstellungen speichern|Save settings only"></button></div></div></dialog>
+<div class="sheet-foot"><p id="plannerStatus" class="muted" role="status"></p><button id="applyPlan" class="primary" type="button" disabled><span data-t="Plan übernehmen|Apply plan"></span><span id="planUntil"></span></button><button id="firstNext" class="primary" type="button" hidden></button><div class="links"><button id="firstBack" class="quiet" type="button" hidden data-t="Zurück|Back"></button><button id="saveAvailability" class="quiet" type="button" data-t="Nur Einstellungen speichern|Save settings only"></button></div></div></dialog>
 <dialog id="frAdaptiveDialog" class="sheet plan-sheet wide" aria-labelledby="frAdaptiveTitle" data-fr-localized>
 <div id="weekField" class="field sheet-field" data-tone="0"><button type="button" class="icon sheet-close" data-close="frAdaptiveDialog" data-label="Schließen|Close">×</button><h2 autofocus tabindex="-1" id="frAdaptiveTitle" class="field-date" data-t="Woche anpassen|Adjust the week"></h2>
 <p id="weekResult" class="plan-goal"></p><p id="weekRead" class="sheet-read" role="status"></p><div id="weekShape" class="sheet-hill"></div></div>
@@ -20003,6 +20028,7 @@ default:return row.blocked?frLang('Keine Radzeit','No cycling time'):'';
 const FR_TODAY_PLAIN=new Set(['savedFits','savedKey','fixedToday','keySession']);
 const FR_TODAY_WEEK=new Set(['recoveryChosen','recoveryAfterCamp','recoveryAfterBlock','recoveryPulledForward','recoveryRhythm','returnAfterIllness','returnAfterBreak',
 'returnAfterEvent','afterEvent','lowChosen','taper','raceWeek','blockWeek','timeLimited']);
+const FR_TODAY_BACK=new Set(['returnAfterIllness','returnAfterBreak']);
 const FR_TODAY_STEP_DAYS=60;
 const frTodayText=pair=>pair?frLang(pair.de,pair.en):'';
 const frTodayDays=(from,to)=>Math.round((Date.parse(to)-Date.parse(from))/864e5);
@@ -20025,17 +20051,24 @@ frLang('Dieselben Intervalle wie am ','The same intervals as on ')+frUiDate(last
 }
 function frTodayAdapt(coach){
 const {code,reason}=coach?.adapt??{};
-if(code==='missed'){
-const last=DATA.days.filter(d=>d.date<frUiToday()&&byId.has(d.key)).reduce((date,d)=>d.date>date?d.date:date,'');
-if(last&&frUiDayShown(last).ride)return '';
+if(code!=='missed')return frTodayText(reason);
+const days=frTodayLeftOut(),many=days.filter(d=>!frUiDayShown(d).ride).length;
+return days.length&&frUiDayShown(days.at(-1)).ride?'':many<2?frTodayText(reason):frLang('Diese Woche sind '+many+' Einheiten ausgefallen.','You missed '+many+' sessions this week.');
 }
-return frTodayText(reason);
+const frTodayLeftOut=()=>DATA.days.filter(d=>d.date>=monday(frUiToday())&&d.date<frUiToday()&&byId.has(d.key)).map(d=>d.date).sort();
+const frTodayTrained=()=>frCachedRideDigests().some(r=>!r.demo&&r.date<=frUiToday()&&r.date>=plusDays(frUiToday(),-3));
+function frTodayMissed(coach){
+const today=frUiToday(),last=coach&&!coach.adapt&&frCoachPlan()?frTodayLeftOut().at(-1):null;
+if(!last||frUiDayShown(last).ride)return '';
+return frTodayDays(last,today)===1?frLang('Die Einheit von gestern musst du nicht nachholen.','There is no need to make up for the session of yesterday.'):
+frLang('Die Einheit vom '+frUiDate(last,{weekday:'long'})+' musst du nicht nachholen.','There is no need to make up for the session on '+frUiDate(last,{weekday:'long'})+'.');
 }
 function frTodayWhy(w,coach){
 const at=coach.codes?.findIndex((code,i)=>i&&FR_TODAY_WEEK.has(code))??-1,kind=frCoachPlan()?.weeks.find(week=>week.start===monday(coach.date))?.kind;
 const week=at>0?frTodayText(coach.detail[at-1]):kind==='recovery'?frLang('Diese Woche ist bewusst leichter.','This week is lighter on purpose.'):
 ['taper','race'].includes(kind)?frTodayText(FR_ENGINE.text({code:'taper'})):'';
-return[FR_TODAY_PLAIN.has(coach.codes?.[0])?frTodayPurpose(w):frTodayText(coach.reason),frTodayAdapt(coach)||week||frTodayStep(w)].filter(Boolean).join(' ');
+const back=coach.codes?.[0]==='easyAfterBreak'&&FR_TODAY_BACK.has(coach.codes[at]);
+return[FR_TODAY_PLAIN.has(coach.codes?.[0])?frTodayPurpose(w):frTodayText(coach.reason),frTodayAdapt(coach)||frTodayMissed(coach)||(back?'':week)||frTodayStep(w)].filter(Boolean).join(' ');
 }
 const FR_TODAY_GOOD=['best','intervals_held','steady'],FR_TODAY_AMISS=['intervals_faded','off_target'];
 function frTodayResult(head){
@@ -20093,7 +20126,10 @@ if(m.overLimit)return frLang('Diese Einheit ist länger als deine Zeit heute.','
 const over=m.ending?.over&&m.ending.days<=FR_PLAN_ENDING.told?frLang('Dein Plan ist zu Ende.','Your plan has ended.'):'';
 if(m.coach?.reason&&(m.workout?m.coach.status!=='done':m.coach.status!=='planned')){
 if(m.kind==='planned'||m.kind==='suggested')return over?frTodayText(m.coach.reason)+' '+over:frTodayWhy(m.workout,m.coach);
-return[frTodayText(m.coach.reason),frTodayAdapt(m.coach)||(m.kind==='rest'&&!m.ill?over||frTodayNext(m.next):'')].filter(Boolean).join(' ');
+const missed=m.kind==='rest'&&!m.ill&&!over&&frTodayMissed(m.coach);
+if(missed)return[missed,frTodayNext(m.next)].filter(Boolean).join(' ');
+const said=[m.coach.codes?.[0]==='restDay'&&!frTodayTrained()?'':frTodayText(m.coach.reason),frTodayAdapt(m.coach)||(m.kind==='rest'&&!m.ill?over||frTodayNext(m.next):'')].filter(Boolean).join(' ');
+if(said)return said;
 }
 if(m.kind==='rest')return over||frTodayNext(m.next)||frLang('Heute ist keine Zeit zum Fahren eingetragen.','No riding time is set for today.');
 if(m.workout)return[frTodayPurpose(m.workout),frTodayStep(m.workout)].filter(Boolean).join(' ');
@@ -20146,6 +20182,7 @@ if(!m.coach?.adapt)links.push(link('Nicht fit?','Tired or ill?',()=>frWeekOpen()
 }else if(m.kind==='unknown')links.push(link('Andere Einheit','Other session',()=>frWorkoutsFor(m.today)));
 else if(m.ending&&['rest','done','open'].includes(m.kind))links.push(link('Weiter planen','Plan ahead',()=>frTodayPlanWeek()));
 else if(m.kind==='open'||m.kind==='done'&&!m.next)links.push(link('Woche planen','Plan the week',()=>frTodayPlanWeek()));
+if(m.kind==='rest'&&!m.ill&&known&&!m.coach.adapt&&frCoachPlan()?.weeks.some(week=>week.start===monday(m.today)))links.push(link('Heute doch Zeit?','Time today after all?',()=>frWeekOpen()));
 if(m.kind!=='pause'&&!m.beside&&(!m.workout||m.kind==='done'))links.push(link('Frei fahren','Free ride',frFreeRide));
 $('todayLinks').replaceChildren(...links);
 $('todayWeek').replaceChildren(frUiWeek(monday(m.today),{onpick:frPlanOpen}));
@@ -20199,6 +20236,7 @@ if(this.closed[at])return;
 land.setPointerCapture(event.pointerId);
 this.pull={id:event.pointerId,scale:this.scale};this.at=at;
 this.paint();this.drag(event);
+if(!this.hours[at])this.put(at,FR_WEEK_STEP);
 });
 land.addEventListener('pointermove',event=>{if(event.pointerId===this.pull?.id)this.drag(event);});
 for(const name of['pointerup','pointercancel'])land.addEventListener(name,event=>{if(event.pointerId===this.pull?.id){this.pull=null;this.fit();this.paint();this.changed(null);}});
@@ -20706,14 +20744,20 @@ else if(sports.length)text.append(name(frSportName(sports[0])),frUiEl('span',{te
 return frUiEl('button',{type:'button',class:'day'+(date.slice(0,7)!==dayISO(month).slice(0,7)?' outside':'')+(frPlanMove===date?' lift':'')+(open&&!left&&!ride?' missed':'')+(held?' held':''),
 data:{date},'aria-label':frPlanFacts(date,w,sports,held),'aria-pressed':String(date===chosenDate),'aria-current':date===today?'date':null,
 disabled:!!frPlanMove&&(date<today||ridden)},
-frUiEl('span',{class:'day-num',text:String(+date.slice(8))}),...blocks,frUiSportBlock('day-block',sports,longest,!block.classList.contains('none')),text);
+frUiEl('span',{class:'day-num',text:+date.slice(8)>1||date.slice(0,7)===dayISO(month).slice(0,7)?String(+date.slice(8)):frUiDate(date,{day:'numeric',month:'short'}).replace(/\.$/,'')}),...blocks,frUiSportBlock('day-block',sports,longest,!block.classList.contains('none')),text);
 }
 function frPlanHours(minutes){return minutes?Math.floor(minutes/60)+':'+String(Math.round(minutes%60)).padStart(2,'0')+' h':'';}
 function frPlanMonth(){
 const first=dayISO(month),last=new Date(month.getFullYear(),month.getMonth()+1,0).getDate();
-const start=monday(first),weeks=Math.ceil((weekday(first)+last)/7);
+let start=monday(first),weeks=Math.ceil((weekday(first)+last)/7);
+const today=frUiToday(),checkins=frCoachStore.checkins(),holds=frHeld();
+if(today.slice(0,7)===first.slice(0,7)){
+const blank=date=>{const {w,ride}=frUiDayShown(date);return !w&&!ride&&!frPlanUnknown(date)&&!frEventOn(date)&&!dayInfo(date).kind&&!frDaySports(date,checkins).length;};
+weeks=Math.max(weeks,Math.floor(frTodayDays(start,today)/7)+3);
+while(frCalendarEvidenceCurrent()&&plusDays(start,7)<=plusDays(monday(today),-7)&&Array.from({length:7},(_,i)=>plusDays(start,i)).every(blank)){start=plusDays(start,7);weeks--;}
+}
 const dates=Array.from({length:weeks*7},(_,i)=>plusDays(start,i));
-const checkins=frCoachStore.checkins(),holds=frHeld(),days=dates.map(frUiDayShown),longest=Math.max(7200,...days.map(d=>Math.max(d.w?.duration||0,d.ride?.total||0)));
+const days=dates.map(frUiDayShown),longest=Math.max(7200,...days.map(d=>Math.max(d.w?.duration||0,d.ride?.total||0)));
 const nodes=Array.from({length:7},(_,i)=>frUiEl('span',{class:'month-head','aria-hidden':'true',text:frUiDate(plusDays(start,i),{weekday:'short'}).replace('.','')}));
 nodes.push(frUiEl('span',{class:'month-head','aria-hidden':'true'}));
 const outdoor=frOutdoorMinutes(dates[0],dates.at(-1));
@@ -23173,14 +23217,16 @@ function frFtpStatement(finding=null){
 const p=frInsightCurrent(),ftp=p?.ftp,known=!!ftp&&ftp.value!==null,lower=ftp?.bound==='lower';
 const set=frStatedProfile()?.ftp,heart=!known||lower?p?.byHeart:null,parts=[];
 if(known&&!lower)parts.push(ftp.low+' '+frLang('bis','to')+' '+ftp.high+' W, '+frLang('Sicherheit ','confidence ')+frLang(...FR_GRADES[ftp.grade]||FR_GRADES.low));
-const own=!!set&&!heart&&(!known||lower&&set>=ftp.low),open=!set&&!heart&&(!known||lower&&p.rides<FR_PROFILE_FEW_RIDES);
-if(known&&lower&&!(own&&ftp.low<.9*set))parts.push(own||open?frLang('Deine Fahrten belegen bisher mindestens ','So far your rides prove at least ')+ftp.low+' W':heart?frLang('Belegt sind mindestens ','Your rides prove at least ')+ftp.low+' W':frLang('So viel belegen deine Fahrten','Proven by your rides'));
+const fits=!!set&&!!heart&&!heart.check&&set>=heart.low&&set<=heart.high;
+const own=fits||!!set&&!heart&&(!known||lower&&set>=ftp.low),open=!set&&!heart&&(!known||lower&&p.rides<FR_PROFILE_FEW_RIDES);
+if(fits)parts.push(frLang('Das passt zu deinen Fahrten bisher, sie sprechen für '+heart.low+' bis '+heart.high+' W','That fits your rides so far, they suggest '+heart.low+' to '+heart.high+' W'));
+else if(known&&lower&&!(own&&ftp.low<.9*set))parts.push(own||open?frLang('Deine Fahrten belegen bisher mindestens ','So far your rides prove at least ')+ftp.low+' W':heart?frLang('Belegt sind mindestens ','Your rides prove at least ')+ftp.low+' W':frLang('So viel belegen deine Fahrten','Proven by your rides'));
 const verdict=finding&&(FR_FTP_VERDICTS[finding.code]||(set>ftp.value?['eher hoch','rather high']:['eher niedrig','rather low']));
 if((known||heart)&&set&&!own)parts.push(frLang('Eingestellt: ','Set to ')+set+' W'+(verdict?', '+frLang(...verdict):''));
 if(!known&&!heart)parts.push(frLang('Für eine Einschätzung fehlen passende Fahrten','There are no suitable rides for an estimate yet'));
 return frUiEl('div',{class:'form-ftp'},
-frUiEl('p',{class:'eyebrow',text:heart?.check?frLang('FTP, aus deiner Einstufung','FTP, from your fitness check'):heart?frLang('FTP, aus deinen Fahrten','FTP, from your rides'):own?frLang('FTP, eingestellt','FTP, as set'):open?'FTP':lower?frLang('FTP, mindestens','FTP, at least'):frLang('FTP, geschätzt','FTP, estimated')}),
-frUiEl('p',{class:'form-big num'+(heart?' range':''),text:open?frLang('offen','open'):(heart?heart.low+'–'+heart.high:own?set:lower?ftp.low:ftp.value)+' W'}),
+frUiEl('p',{class:'eyebrow',text:heart?.check?frLang('FTP, aus deiner Einstufung','FTP, from your fitness check'):heart&&!fits?frLang('FTP, aus deinen Fahrten','FTP, from your rides'):own?frLang('FTP, eingestellt','FTP, as set'):open?'FTP':lower?frLang('FTP, mindestens','FTP, at least'):frLang('FTP, geschätzt','FTP, estimated')}),
+frUiEl('p',{class:'form-big num'+(heart&&!fits?' range':''),text:open?frLang('offen','open'):(heart&&!fits?heart.low+'–'+heart.high:own?set:lower?ftp.low:ftp.value)+' W'}),
 parts.length?frUiEl('p',{class:'muted',text:frUnitsKept(parts.join('. ')+'.')}):null,finding&&frInsightLink(finding));
 }
 function frPaintInsights(profile=frInsightProfile){
@@ -23967,6 +24013,9 @@ frUiText($('soundNow'),[frTonesOn()&&frLang('Töne','Tones'),fuel.voice&&frLang(
 frUiText($('fuelNow'),[...every(fuel.drink,fuel.drinkEvery,'Trinken','Drink'),...every(fuel.eat,fuel.eatEvery,'Essen','Eat')].join(', ')||frLang('Aus','Off'));
 }
 $('settingsView').addEventListener('toggle',frPaintRideSettings,true);
+const FR_VIEW_NAMES={settings:['Einstellungen','Settings'],today:['Heute','Today'],rides:['Fahrten','Rides']};
+let frViewShown=null,frTransferFrom='settings';
+const frViewParent=view=>view==='transfer'?frTransferFrom:FR_VIEW_PARENT[view];
 function frPaintView(){
 if(!frUiReady)return;
 const view=document.body.dataset.workspace;
@@ -23981,8 +24030,12 @@ else if(view==='profile')frPaintProfile();
 if(view!=='live')frPaintRide();
 $('openSettings').dataset.label=frInSettings(view)?'Einstellungen schließen|Close settings':'Einstellungen|Settings';
 $('openSettings').setAttribute('aria-label',frLang(...$('openSettings').dataset.label.split('|')));
-const parent=FR_VIEW_PARENT[view];
-if(parent)$('viewBack').replaceChildren(frUiIcon('back'),parent==='settings'?frLang('Einstellungen','Settings'):'Form');
+if(view!==frViewShown){
+if(view==='transfer')frTransferFrom=['today','rides'].includes(frViewShown)?frViewShown:'settings';
+frViewShown=view;
+}
+const parent=frViewParent(view);
+if(parent)$('viewBack').replaceChildren(frUiIcon('back'),frLang(...FR_VIEW_NAMES[parent]||['Form','Form']));
 }
 for(const button of document.querySelectorAll('[data-close]')){button.replaceChildren(frUiIcon('close'));button.onclick=()=>$(button.dataset.close).close();}
 for(const id of['seriesDialog','devicesDialog','helpDialog','reviewDialog','curveDialog','clearDialog','whyDialog'])frPullToClose($(id),$(id).querySelector('.dialogHead,.sheet-field'));
@@ -23995,7 +24048,7 @@ let frBeforeSettings='today';
 $('openSettings').onclick=()=>goWorkspace(frInSettings(document.body.dataset.workspace)?frBeforeSettings:'settings');
 $('transferOpen').onclick=()=>goWorkspace('transfer');
 $('devicesOpen').onclick=()=>frDevicesOpen();
-$('viewBack').onclick=()=>document.body.dataset.workspace==='catalog'?frGalleryBack():goWorkspace(FR_VIEW_PARENT[document.body.dataset.workspace]||'today');
+$('viewBack').onclick=()=>document.body.dataset.workspace==='catalog'?frGalleryBack():goWorkspace(frViewParent(document.body.dataset.workspace)||'today');
 $('homeLink').onclick=event=>{event.preventDefault();goWorkspace('today');};
 const FR_ROUTES={today:'heute',calendar:'plan',catalog:'workouts',history:'form',rides:'fahrten',tests:'tests',settings:'einstellungen',live:'fahrt',profile:'profil',transfer:'sicherung'};
 let frRouteFromHistory=false;
@@ -24633,6 +24686,92 @@ $('clearDialog').close();
 }
 $('clearOpen').onclick=frClearOpen;
 $('clearApply').onclick=frClearApply;
+const FR_ASK_GOALS={balanced:['Ausdauer und Intervalle im Wechsel. Gut, wenn du noch kein festes Ziel hast.','Endurance and intervals in turn. Good if you have no fixed goal yet.'],
+base:['Viel lockeres und langes Fahren, wenig harte Intervalle.','Plenty of easy and long riding, few hard intervals.'],
+ftp:['Mehr Watt am Stück, etwa für lange Anstiege.','More watts at a stretch, for long climbs for instance.'],
+vo2:['Mehr Watt für harte Minuten, etwa für kurze Anstiege.','More watts for hard minutes, for short climbs for instance.'],
+durability:['Auch nach Stunden noch Kraft haben.','Still have strength after hours.']};
+const FR_ASK_TITLES={goal:['Was möchtest du erreichen?','What do you want to achieve?'],time:['Wann hast du Zeit?','When do you have time?'],past:['Was bist du zuletzt gefahren?','What have you been riding lately?']};
+const FR_ASK_PAST=[
+['recent',['Stunden pro Woche','Hours per week'],['Im Schnitt der letzten vier Wochen','On average over the last four weeks'],[[0,'Keine','None'],[1],[2],[3],[4],[5],[6],[8],[10],[12,'12+']]],
+['longest',['Längste Fahrt in Stunden','Longest ride in hours'],null,[[.5,'½'],[1],[1.5,'1½'],[2],[3],[4],[5,'5+']]],
+['hard',['Harte Einheiten pro Woche','Hard sessions per week'],['Intervalle, Rennen, schnelle Gruppenfahrten','Intervals, races, fast group rides'],[[0,'Keine','None'],[1],[2],[3,'3+']]],
+['since',['Wie lange schon so regelmäßig?','How long have you been this regular?'],null,[[0,'Unter 3 Monate','Under 3 months'],[12,'3 bis 9 Monate','3 to 9 months'],[40,'Länger','Longer']]]];
+let frAsk=null;
+function frAskDue(){return planExtra.recentOn==null&&frPlannerUntouched()&&!Object.keys(frCoachStore.weeks()).length;}
+const frAskOpen=()=>frAsk?.at!=null;
+function frAskStart(habits,told){
+const steps=[...frPlannerMain()?[]:['goal'],'time',...habits||told?[]:['past']];
+frAsk={recent:null,longest:null,hard:null,since:null,goal:null,...frAsk,steps,habits,week:frAsk?.week??(habits?.availability??Array(7).fill(0))};
+frAskShow(steps[0]);
+}
+function frAskEnd(){
+if(frAsk)frAsk.at=null;
+$('planLines').after($('planPreview'));$('plannerDialog').removeAttribute('data-first');delete $('plannerDialog').dataset.ask;
+for(const id of['firstTitle','firstBody','firstNext','firstBack'])$(id).hidden=true;
+frUiText($('plannerTitle'),frLang('Trainingsplan','Training plan'));
+}
+const frAskFree=()=>frPlanShape.hours.reduce((n,h)=>n+h,0);
+const frAskAnswered=()=>({goal:!!frAsk.goal,time:frAskFree()>0,past:frAsk.recent===0||frAsk.recent!==null&&FR_ASK_PAST.every(([key])=>frAsk[key]!==null)})[frAsk.at];
+function frAskShow(at,way=0){
+const dialog=$('plannerDialog');
+frAsk.at=at;
+dialog.toggleAttribute('data-first',true);
+$('planLines').before($('planPreview'));
+if(at)dialog.dataset.ask=at;else delete dialog.dataset.ask;
+for(const id of['firstTitle','firstBody','firstNext'])$(id).hidden=!at;
+$('firstBack').hidden=at===frAsk.steps[0];
+frUiText($('plannerTitle'),at&&frAsk.steps.length>1?frLang('Frage '+(frAsk.steps.indexOf(at)+1)+' von '+frAsk.steps.length,'Question '+(frAsk.steps.indexOf(at)+1)+' of '+frAsk.steps.length):frLang('Trainingsplan','Training plan'));
+if(at){
+frPlanner.stop();
+frPlanShape.train(null);
+frUiText($('firstTitle'),frLang(...FR_ASK_TITLES[at]));frAskPaint();
+}
+dialog.querySelector('.sheet-scroll').scrollTop=0;
+if(way)for(const node of[$('firstTitle'),dialog.querySelector('.sheet-scroll')])frSlide(node,way);
+(at?$('firstTitle'):$('plannerTitle')).focus({preventScroll:true});
+}
+function frAskPaint(){
+if(!frAskOpen())return;
+const {at}=frAsk,body=$('firstBody'),focus=body.contains(document.activeElement)?document.activeElement.dataset.ask:null;
+if(at==='goal')body.replaceChildren(...[...$('planGoal').options].map(({value,textContent})=>frAskRow(value,textContent,frLang(...FR_ASK_GOALS[value]),()=>{frAsk.goal=value;frAskStep(1);})),
+frAskRow('event',frLang('Ein Event','An event'),frLang('In Form kommen für einen festen Tag.','Get fit for a fixed day.'),()=>frEventOpen(frPlannerMain())));
+else if(at==='past')body.replaceChildren(...FR_ASK_PAST.slice(0,frAsk.recent?FR_ASK_PAST.length:1).map(frAskGroup));
+else body.replaceChildren();
+if(focus)body.querySelector('[data-ask="'+focus+'"]')?.focus({preventScroll:true});
+$('firstNext').replaceChildren(at===frAsk.steps.at(-1)?frLang('Plan ansehen','See the plan'):frLang('Weiter','Continue'),frUiIcon('chevron'));
+$('firstNext').hidden=at==='goal'&&!frAsk.goal;$('firstNext').disabled=!frAskAnswered();
+}
+const frAskRow=(key,title,text,onclick)=>frUiEl('button',{type:'button',class:'list-row','aria-pressed':String(frAsk.goal===key),data:{ask:key},onclick},frUiEl('strong',{text:title}),frUiEl('small',{text}));
+function frAskGroup([key,title,note,answers]){
+return frUiEl('div',{role:'group','aria-label':frLang(...title)},frUiEl('h3',{text:frLang(...title)}),note&&frUiEl('p',{class:'muted',text:frLang(...note)}),
+frUiEl('div',{class:'chips',data:{of:answers.length}},...answers.map(([value,de=String(value),en=de])=>frUiEl('button',{type:'button','aria-pressed':String(frAsk[key]===value),data:{ask:key+value},text:frLang(de,en),
+onclick:()=>{const more=key==='recent'&&!frAsk.recent&&value;frAsk[key]=value;frAskPaint();if(more)[...$('firstBody').children].slice(1).forEach(node=>frSlide(node,1));}}))));
+}
+function frAskEvent(){
+if(frAsk.at!=='goal'||!!frPlannerMain()===(frAsk.goal==='event'))return;
+frAsk.goal=frPlannerMain()?'event':null;
+if(frAsk.goal)frAskStep(1);else frAskPaint();
+}
+function frAskStep(way){
+const {steps,at}=frAsk,next=way<0&&!at?steps.at(-1):steps[steps.indexOf(at)+way];
+if(way>0)frAskTake();
+if(next)return frAskShow(next,way);
+frAskShow(null,way);
+frPlan.hint=false;$('planSource').hidden=true;
+frPlannerEvents();frPlanPaint();void frPlanner.now();
+}
+function frAskTake(){
+const {habits,recent,longest,hard,since,goal}=frAsk,free=frAskFree();
+frAsk.week=[...frPlanShape.hours];
+if(FR_ASK_GOALS[goal])frPlan.goal=$('planGoal').value=goal;
+frPlan.hours=frShapeClamp(habits?habits.hours+free-habits.availability.reduce((n,h)=>n+h,0):free,1,30);
+if(recent===null)return;
+Object.assign(frPlan,{recent,recentOn:frUiToday(),longest:recent?longest:null,hard:recent?Math.max(1,hard??1):1,experience:recent<3||!since?'new':recent>=8&&since>=40?'advanced':'trained'});
+$('experience').value=frPlan.experience;
+}
+$('firstNext').onclick=()=>frAskStep(1);
+$('firstBack').onclick=()=>frAskStep(-1);
 const frPlannerDay=(date,options={weekday:'short'})=>frUiDate(date,options).replace('.','');
 const frPlannerLabel=id=>byId.has(id)?frUiLabel(byId.get(id)):frLang('Frei','Rest');
 const frPlannerText=pair=>pair?frLang(pair.de,pair.en):'';
@@ -24677,10 +24816,11 @@ return live;
 let frPlan=null,frPlanSeasonView=null;
 const frPlannerRead=()=>({settings:{goal:frPlan.goal,availability:[...frPlanShape.hours],hours:frPlan.hours,recent:frPlan.recent,longest:frPlan.longest,known:frPlan.known,experience:frPlan.experience,hard:frPlan.hard,blocks:frPlan.blocks,until:frPlan.until,recentOn:frPlan.recentOn,...(frPlan.days?{days:frPlan.days}:{})}});
 const frPlanner=frPlannerLive($('plannerDialog'),$('plannerStatus'),()=>{
+if(frAskOpen())return null;
 const {settings}=frPlannerRead();
 return {scope:'plan',settings,keepOwn:$('planKeep').checked,test:$('planTest').checked?'new':'none'};
 },frPlannerShow);
-const frPlannerChanged=flow=>{frUiText($('plannerStatus'),'');if(flow)frPlanner.flow();else if(flow===null)frPlanner.rest();else frPlanner.soon();};
+const frPlannerChanged=flow=>{if(frAskOpen())return frAskPaint();frUiText($('plannerStatus'),'');if(flow)frPlanner.flow();else if(flow===null)frPlanner.rest();else frPlanner.soon();};
 const frPlanShape=new FrWeekShape($('planShape'),$('availability'),{id:'avail',changed:frPlannerChanged,read:frPlanReadLine,bad:()=>{$('applyPlan').disabled=true;},good:()=>frPlanRest()});
 const frPlannerMain=()=>frCoachEvents().find(e=>frEventMain(e)&&e.date>=frUiToday())??null;
 function frPlannerEvents(){
@@ -24695,22 +24835,26 @@ const frPlannerUntouched=()=>FR_PLANNER_WEEK.every(key=>frSameValue(planExtra[ke
 const frPlannerHabits=()=>!DATA.days.length&&frPlannerUntouched()?frCachedHistoryStart()?.habits??null:null;
 function frPlannerOpen(wish=null){
 if(rideControlsNeeded()||locked()||frImportBusy)return;
-const habits=frPlannerHabits(),usual=wish||habits||planExtra;
+const habits=frPlannerHabits(),usual=wish||habits||planExtra,ask=!wish&&frAskDue();
 frPlan={goal:planExtra.goal==='next'?'balanced':planExtra.goal,hours:+usual.hours,recent:+usual.recent,longest:planExtra.longest??null,known:planExtra.known??0,experience:usual.experience,hard:+usual.hard,blocks:planExtra.blocks===true,until:planExtra.until>frUiToday()?planExtra.until:null,next:false,days:wish?.away?wish.days:null,
 recentOn:Object.keys(frCoachStore.weeks()).length?planExtra.recentOn??null:frUiToday()};
+const told=FR_ENGINE.stated({dates:frCachedRideDigests().filter(r=>!r.demo&&r.date).map(r=>r.date),checkins:frCoachStore.checkins(),today:frUiToday(),availability:planExtra.availability})<.5;
 $('planGoal').value=frPlan.goal;$('experience').value=frPlan.experience;
 frUiText($('planSource'),habits?frLang('Deine übliche Woche aus den letzten zwölf Wochen ist schon eingetragen. Ändere, was nicht mehr passt.','Your usual week from the last twelve weeks is already filled in. Change whatever no longer fits.'):
 frLang('Zieh jeden Tag so hoch, wie du Zeit hast, oder nimm die Pfeile.','Pull each day as high as you have time, or use the arrows.'));
+if(ask&&!habits)frUiText($('planSource'),frLang('Tippe auf jeden Tag, an dem du fahren kannst, und zieh ihn so hoch, wie du Zeit hast.','Tap each day you can ride and pull it as high as you have time.'));
 if(wish)frUiText($('planSource'),frLang('Mit ','With ')+frWeekHoursText(wish.hours)+frLang(' pro Woche',' per week')+(wish.away?frLang(' und einer Pause vom ',' and a break from ')+frPlannerRange(wish.away.from,plusDays(wish.away.from,wish.away.weeks*7-1)):'')+frLang(', wie eben ausgesucht.',', as just chosen.'));
 frPlan.hint=!!wish||!!habits||!DATA.days.length;$('planSource').hidden=!frPlan.hint;$('planWhy').hidden=true;
-$('recentHoursLine').hidden=$('recentLongLine').hidden=FR_ENGINE.stated({dates:frCachedRideDigests().filter(r=>!r.demo&&r.date).map(r=>r.date),checkins:frCoachStore.checkins(),today:frUiToday(),availability:planExtra.availability})<.5;
+$('recentHoursLine').hidden=$('recentLongLine').hidden=told;$('planFine').open=false;
 $('planKeep').checked=$('planTest').checked=true;$('planKeepLabel').hidden=$('planTestLabel').hidden=$('planHeld').hidden=true;
 $('planPreview').replaceChildren();$('planAhead').hidden=true;frUiText($('plannerStatus'),'');frUiText($('planLong'),'');
 frPlannerEvents();
 $('plannerDialog').showModal();$('plannerDialog').querySelector('.sheet-scroll').scrollTop=0;
-frPlanShape.show({hours:Array.from({length:7},(_,i)=>usual.availability[i]??0),at:weekday(frUiToday()),dates:Array.from({length:7},(_,i)=>plusDays('2024-01-01',i))});
+if(ask)frAskStart(habits,told);else frAskEnd();
+const week=ask?frAsk.week:usual.availability;
+frPlanShape.show({hours:Array.from({length:7},(_,i)=>week[i]??0),at:weekday(frUiToday()),dates:Array.from({length:7},(_,i)=>plusDays('2024-01-01',i))});
 frPlanPaint();
-void frPlanner.now();
+if(ask)frAskPaint();else void frPlanner.now();
 }
 const frPlanLongest=()=>frPlan.longest??Math.round(FR_ENGINE.statedLong({recentWeeklyHours:frPlan.recent,experience:frPlan.experience,availability:frPlanShape.hours.map(h=>h*60)})/15)/4;
 const frPlanUsualEnd=()=>frCoachUsualEnd(frUiToday());
@@ -24729,6 +24873,7 @@ if(!frPlan.typing){$(id).value=text;$(id).removeAttribute('aria-invalid');}
 function frPlanReadLine(day){
 const {hours,days}=frPlanShape,free=hours.reduce((n,h)=>n+h,0),planned=days?.reduce((n,d)=>n+d.minutes,0);
 frUiText($('planRead'),day!==null?frUiDate(plusDays('2024-01-01',day),{weekday:'long'})+', '+(hours[day]?frWeekHoursText(hours[day]):frLang('frei','off')):
+frAskOpen()?free?frWeekHoursText(free)+frLang(' pro Woche',' per week'):frLang('Noch kein Tag','No day yet'):
 days?(frPlan.next?frLang('Nächste Woche ','Next week '):frLang('Diese Woche ','This week '))+(planned?frUiDuration(planned*60):frLang('Pause','rest'))+frLang(' · Ziel ',' · goal ')+frWeekHoursText(Math.min(free,frPlan.hours)):frWeekHoursText(free));
 }
 function frPlannerBars(week,longest){
@@ -24799,7 +24944,7 @@ rest:(next,end)=>next?[frEventLeft(next.date),frUiDate(next.date,{day:'numeric',
 frUiText($('planLong'),event?frPlannerLong(event):'');
 frUiText($('planBlocksNote'),frPlannerText(frCoachDraft.bundling(result,date=>frUiDate(date,{day:'numeric',month:'long'}))));
 const why=frCoachDraft.volume(result,date=>frUiDate(date,{day:'numeric',month:'long'})),asks=frCoachDraft.asksKnown(result);
-if(why?.recent)$('recentHoursLine').hidden=false;
+if(why?.recent){$('recentHoursLine').hidden=false;$('planFine').open=true;}
 if(asks!==frPlan.asks){frPlan.asks=asks;frPlanPaint();}
 $('planWhy').hidden=!why;$('planSource').hidden=!!why||!frPlan.hint;frUiText($('planWhy'),frPlannerText(why));
 const still=frCoachDraft.still(result);$('planStill').hidden=!still;frUiText($('planStill'),frPlannerText(still));
@@ -24825,7 +24970,7 @@ field('recentLong',text=>frWeekHours(text,.25,10),'longest',.25,.25,10);
 field('hardMax',text=>/^[0-3]$/.test(text.trim())?+text:NaN,'hard',1,0,3);
 $('planGoalText').after(frUiIcon('chevron'));
 const head=new ResizeObserver(()=>requestAnimationFrame(()=>$('planField').style.setProperty('--head',Math.max(128,$('planRead').offsetTop+$('planRead').offsetHeight+16)+'px')));
-for(const id of['planAim','planGoalLabel'])head.observe($(id));
+for(const id of['planAim','planGoalLabel','firstTitle','planRead'])head.observe($(id));
 $('planGoal').onchange=()=>{frPlan.goal=$('planGoal').value;frPlannerEvents();frPlannerChanged();};
 $('experience').onchange=()=>{frPlan.experience=$('experience').value;frPlanPaint();frPlannerChanged();};
 $('planKnown').onchange=()=>{frPlan.known=$('planKnown').checked?frPlan.hours:0;frPlannerChanged();};
@@ -24926,7 +25071,9 @@ frCoachCheckedIn()?frLang('Gespeichert. An deiner Woche ändert sich nichts.','S
 $('frAdaptive').onclick=()=>frWeekOpen(chosenDate);
 frPullToClose($('frAdaptiveDialog'),$('weekField'));
 $('frApplyWeek').onclick=()=>frWeekReady()?frWeekPlanner.apply(frLang('Woche angepasst.','Week adjusted.')):$('frAdaptiveDialog').close();
-document.addEventListener('freeride:plan',()=>{if($('plannerDialog').open){frPlannerEvents();void frPlanner.now();}});
+document.addEventListener('freeride:plan',()=>{if(!$('plannerDialog').open)return;
+if(frAskOpen())frAskEvent();
+frPlannerEvents();void frPlanner.now();});
 document.addEventListener('freeride:rides',()=>{
 if($('plannerDialog').open)void frPlanner.now();
 if($('frAdaptiveDialog').open)void frWeekPlanner.now();
