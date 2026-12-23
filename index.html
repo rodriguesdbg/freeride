@@ -1452,6 +1452,7 @@ fieldset{border:0;margin:0;padding:0;min-width:0}
 .ftp-value input:focus{box-shadow:inset 0 -2px 0 var(--ink);outline:none}
 .ftp-value>span{font-size:.34em;letter-spacing:-.03em;color:var(--ink-2)}
 #profileRatio{margin-top:var(--s3)}
+#profileEasy{margin-top:var(--s4)}
 .profile-cols .links{margin-bottom:var(--s4)}
 .zone-head{display:flex;align-items:center;justify-content:space-between;gap:var(--s3);margin-bottom:var(--s2)}
 .zones+.quiet+.zone-head,.zones+.zone-head{margin-top:var(--s6)}
@@ -1806,17 +1807,27 @@ input[type=checkbox]:checked::before{background:HighlightText}
 <label class="list-row"><strong data-t="Maximalpuls|Maximum heart rate"></strong><span class="unit"><input type="number" id="profileMaxHR" min="80" max="250" step="1" inputmode="numeric" placeholder="–"></span></label>
 <label class="list-row"><strong data-t="Schwellenpuls|Threshold heart rate"></strong><span class="unit"><input type="number" id="profileLTHR" min="60" max="250" step="1" inputmode="numeric" placeholder="–"></span></label>
 <label class="list-row"><strong data-t="Ruhepuls|Resting heart rate"></strong><span class="unit"><input type="number" id="profileRestHR" min="25" max="120" step="1" inputmode="numeric" placeholder="–"></span></label>
+<details id="profileLab"><summary><strong data-t="Leistungsdiagnostik|Lab test"></strong><span class="value" id="labNow"></span></summary><div>
+<p class="muted" data-t="Laktat oder Atemgas. Trag ein, was auf deinem Bericht steht.|Lactate or gas analysis. Enter what your report says."></p>
+<label class="list-row"><strong data-t="Datum|Date"></strong><input type="date" id="labDate"></label>
+<label class="list-row"><strong data-t="Erste Schwelle, Puls|First threshold, heart rate"></strong><span class="unit"><input type="number" id="labPulse1" min="60" max="230" step="1" inputmode="numeric" placeholder="–"></span><small data-t="Auch LT1, VT1 oder aerobe Schwelle|Also LT1, VT1 or aerobic threshold"></small></label>
+<label class="list-row"><strong data-t="Erste Schwelle, Watt|First threshold, watts"></strong><span class="unit"><input type="number" id="labWatts1" min="30" max="600" step="1" inputmode="numeric" placeholder="–"></span></label>
+<label class="list-row"><strong data-t="Zweite Schwelle, Puls|Second threshold, heart rate"></strong><span class="unit"><input type="number" id="labPulse2" min="70" max="240" step="1" inputmode="numeric" placeholder="–"></span><small data-t="Auch LT2, VT2 oder anaerobe Schwelle|Also LT2, VT2 or anaerobic threshold"></small></label>
+<label class="list-row"><strong data-t="Zweite Schwelle, Watt|Second threshold, watts"></strong><span class="unit"><input type="number" id="labWatts2" min="40" max="800" step="1" inputmode="numeric" placeholder="–"></span></label>
+<p class="muted" data-t="Der Puls gilt lange. Die Watt ändern sich mit deiner Form und zählen mit der Zeit immer weniger. Deine FTP bleibt, wie du sie eingestellt hast.|Heart rate holds for a long time. Watts change with your fitness and count less as time passes. Your FTP stays as you set it."></p>
+</div></details>
 <label class="list-row"><strong data-t="Gewicht in kg|Weight in kg"></strong><span class="unit"><input id="profileWeight" type="number" min="25" max="250" step="0.1" inputmode="decimal" placeholder="–"></span></label>
 <label class="list-row"><strong data-t="Rad und Ausrüstung in kg|Bike and equipment in kg"></strong><span class="unit"><input id="profileKit" type="number" min="5" max="40" step="0.1" inputmode="decimal"></span><small data-t="Rad, Kleidung, Flaschen, Werkzeug. Zählt beim Tempo auf Strecken.|Bike, clothes, bottles, tools. Affects your speed on routes."></small></label>
-</div></div>
+</div>
+<p id="profileEasy" class="muted num" hidden></p></div>
 <div>
-<div class="zone-head"><h2 data-t="Leistungszonen|Power zones"></h2><select id="powerModel" data-label="Leistungsmodell|Power model"><option value="coggan6" data-t="6 Zonen, Coggan|6 zones, Coggan"></option><option value="power7" data-t="7 Zonen|7 zones"></option><option value="custom" data-t="Eigene|Custom"></option></select></div>
+<div class="zone-head"><h2 data-t="Leistungszonen|Power zones"></h2><select id="powerModel" data-label="Leistungsmodell|Power model"><option value="coggan6" data-t="6 Zonen, Coggan|6 zones, Coggan"></option><option value="power7" data-t="7 Zonen|7 zones"></option><option value="thresholds" data-t="3 Zonen|3 zones"></option><option value="custom" data-t="Eigene|Custom"></option></select></div>
 <div id="powerZoneEditor" class="zones"></div>
 <button id="addPowerZone" class="quiet" type="button" hidden data-t="Zone hinzufügen|Add zone"></button>
-<div class="zone-head"><h2 data-t="Pulszonen|Heart rate zones"></h2><select id="hrModel" data-label="Pulsmodell|Heart rate model"><option value="max5" data-t="Nach Maximalpuls|From maximum"></option><option value="friel" data-t="Nach Schwellenpuls, Friel|From threshold, Friel"></option><option value="reserve" data-t="Nach Pulsreserve|From reserve"></option><option value="custom" data-t="Eigene|Custom"></option></select></div>
+<div class="zone-head"><h2 data-t="Pulszonen|Heart rate zones"></h2><select id="hrModel" data-label="Pulsmodell|Heart rate model"><option value="max5" data-t="Nach Maximalpuls|From maximum"></option><option value="thresholds" data-t="3 Zonen|3 zones"></option><option value="friel" data-t="Nach Schwellenpuls, Friel|From threshold, Friel"></option><option value="reserve" data-t="Nach Pulsreserve|From reserve"></option><option value="custom" data-t="Eigene|Custom"></option></select></div>
 <div id="hrZoneEditor" class="zones"></div>
 <button id="addHRZone" class="quiet" type="button" hidden data-t="Zone hinzufügen|Add zone"></button>
-<details><summary data-t="Woher diese Zonen kommen|Where these zones come from"></summary><div class="prose muted"><p data-t="Leistungszonen teilen die FTP nach Coggan. Die siebte Zone ist nur eine Anzeigegrenze für Sprints. Pulszonen sind grobe Bereiche: Wärme, Ermüdung und Verzögerung verschieben den Puls. Eigene Grenzen bleiben auch nach einem Test, wie sie sind.|Power zones divide your FTP as Coggan does. The seventh zone is only a display limit for sprints. Heart rate zones are rough ranges, because heat, fatigue and lag shift your heart rate. Custom limits stay as they are, even after a test."></p>
+<details><summary data-t="Woher diese Zonen kommen|Where these zones come from"></summary><div class="prose muted"><p data-t="Leistungszonen teilen die FTP nach Coggan. Die siebte Zone ist nur eine Anzeigegrenze für Sprints. Pulszonen sind grobe Bereiche: Wärme, Ermüdung und Verzögerung verschieben den Puls. Bei drei Zonen endet Locker an deiner ersten Schwelle, Hart beginnt an der FTP oder am Schwellenpuls. Eigene Grenzen bleiben auch nach einem Test, wie sie sind.|Power zones divide your FTP as Coggan does. The seventh zone is only a display limit for sprints. Heart rate zones are rough ranges, because heat, fatigue and lag shift your heart rate. With three zones, easy ends at your first threshold and hard starts at your FTP or threshold heart rate. Custom limits stay as they are, even after a test."></p>
 <p><a href="https://www.trainingpeaks.com/blog/power-training-levels/" target="_blank" rel="noopener">Coggan</a>, <a href="https://www.trainingpeaks.com/learn/articles/joe-friel-s-quick-guide-to-setting-zones/" target="_blank" rel="noopener">Friel</a>, <a href="https://www.polar.com/en/guide/heart-rate-zones" target="_blank" rel="noopener">Polar</a></p></div></details>
 </div></div>
 </fieldset>
@@ -1982,6 +1993,11 @@ atThreshold:0.9,
 lost:30,
 early:2,
 rise:4});
+const FR_TALK=Object.freeze({
+count:50,ask:8,
+wait:40,
+error:0.16,
+share:0.8,among:0.08});
 function frGaugeStages({ftp=null,weight=null}={}){
 const five=(watts,least)=>Math.max(least,5*Math.round(watts / 5));
 if(ftp>0)return {first:five(0.45*ftp,40),step:five(0.1*ftp,10),top:five(1.45*ftp,60)};
@@ -2014,6 +2030,29 @@ if(now>=enough*most)return 'heart';
 const before=beats(end-2*stage-60,end-2*stage,40),watts=(until)=>{ const part=within(until-60,until);return part.reduce((sum,row)=>sum+(row.power??row.target??0),0)/ part.length;};
 return before!==null&&now-before<rise&&watts(end)- watts(end-2*stage)>=15&&!frGaugePaused(within(end-2*stage-60,end))?'flat':null;
 }
+function frTalkNow(elapsed,said){
+const {from,stage}=FR_GAUGE,into=elapsed-from,at=Math.floor(into / stage),left=stage-into%stage;
+if(into<0)return null;
+if(at>0&&said[at-1]===undefined)return into%stage<FR_TALK.wait?{stage:at-1,ask:true}:{stage:at-1,late:true};
+if(left>FR_TALK.count||said[at]!==undefined)return null;
+return left>FR_TALK.ask?{stage:at,count:true}:{stage:at,ask:true};
+}
+function frGaugeTalk(rows,meta){
+const {from,stage}=FR_GAUGE,said=meta?.said;
+if(!Array.isArray(said)||!said.length)return null;
+const watts=(at)=>{
+const until=Math.min(meta.end??Infinity,from+stage*(at+1)),part=rows.filter((row)=>row.elapsed>from+stage*at&&row.elapsed<=until&&Number.isFinite(row.power));
+return at<0||part.length<0.9*stage||frGaugePaused(part)?null:Math.round(part.reduce((sum,row)=>sum+row.power,0)/ part.length);
+};
+const no=said.indexOf(false),last=no<0?said.length-1:no-1;
+return[watts(last),no<0?null:watts(no)];
+}
+function frGaugeByTalk(talk){
+const[yes,no]=talk??[],{share,error,among}=FR_TALK;
+if(!(yes>0)||!(no>yes))return null;
+const value=(yes+no)/ 2 / share,off=Math.hypot(error,among),at=(times)=>5*Math.round(value*Math.exp(times*off)/ 5);
+return {value:Math.round(value),low:at(-1.28),high:at(1.28),limits:[at(-1.645),at(1.645)],basis:'talk',rides:1};
+}
 function frGaugeSegments(rows,meta){
 const {stage,early}=FR_GAUGE,from=meta?.window?.[0]??FR_GAUGE.from,to=Math.min(meta?.end??Infinity,meta?.window?.[1]??Infinity),list=[];
 const mean=(part,key,least)=>{ const seen=part.filter((row)=>Number.isFinite(row[key])&&row[key]>=least);return seen.length?seen.reduce((sum,row)=>sum+row[key],0)/ seen.length:null;};
@@ -2033,16 +2072,23 @@ return list;
 function frGaugeReport(session,{digest,heart={},ftp=null}={}){
 const pair=(de,en)=>({de,en}),say=(code,evidence,title,text)=>({code,evidence,title,text});
 const none=(de,en)=>({valid:false,findings:[],outcome:say('gauge_open','measured',pair('Kein Ergebnis','No result'),pair(de,en))});
-const lthr=frGaugeLthr(heart.lthr),stages=digest.steady??[];
-if(!(digest.hr>0))return none('Es fehlt der Puls. Verbinde vor der Einstufung einen Pulssensor.','Heart rate is missing. Connect a heart rate sensor before the check.');
+const lthr=frGaugeLthr(heart.lthr),stages=digest.steady??[],spoken=session.testRecovery?.said;
+if(spoken&&spoken[0]===false)return none('Schon die erste Stufe war zu schnell, um bequem zu sprechen. Stell deine FTP niedriger ein und fahr die Einstufung noch einmal.',
+'Even the first stage was too fast to speak comfortably. Lower your FTP and ride the check again.');
+const ridden=spoken&&Math.floor((Math.min(session.testRecovery.end??Infinity,(session.rows??[]).at(-1)?.elapsed??0)- FR_GAUGE.from+FR_TALK.ask)/ FR_GAUGE.stage);
+if(spoken?.length&&!spoken.includes(false)&&ridden>spoken.length)return none('Nach Stufe ' +(spoken.length+1)+ ' fehlt deine Antwort, ob du bequem sprechen konntest.','Your answer whether speaking was comfortable is missing after stage ' +(spoken.length+1)+ '.');
+if(spoken&&!spoken.includes(false))return none(spoken.length?'Du konntest bis zum Schluss bequem sprechen. Eine Spanne gibt es erst, wenn das nicht mehr ganz geht.':'Es fehlt deine Antwort, ob du bequem sprechen konntest.',
+spoken.length?'You could speak comfortably to the end. There is a range only once that is no longer quite possible.':'Your answer whether speaking was comfortable is missing.');
+if(!spoken&&!(digest.hr>0))return none('Es fehlt der Puls. Verbinde vor der Einstufung einen Pulssensor.','Heart rate is missing. Connect a heart rate sensor before the check.');
 const end=session.testRecovery?.end,rows=session.rows??[];
-if(stages.length<FR_GAUGE.least&&end&&frGaugeDone(rows.filter((row)=>row.elapsed<=end),end,heart)==='heart')
+if(!spoken&&stages.length<FR_GAUGE.least&&end&&frGaugeDone(rows.filter((row)=>row.elapsed<=end),end,heart)==='heart')
 return none('Dein Puls war schnell oben, die Stufen waren zu hart. Stell deine FTP niedriger ein und fahr die Einstufung noch einmal.',
 'Your heart rate was up quickly, the stages were too hard. Lower your FTP and ride the check again.');
-if(stages.length<FR_GAUGE.least)return none('Für eine Schätzung braucht es drei ganze Stufen mit Puls, gefahren sind ' +['keine','eine','zwei'][stages.length]+ '.',
+if(!spoken&&stages.length<FR_GAUGE.least)return none('Für eine Schätzung braucht es drei ganze Stufen mit Puls, gefahren sind ' +['keine','eine','zwei'][stages.length]+ '.',
 'An estimate needs three whole stages with heart rate, you rode ' +['none','one','two'][stages.length]+ '.');
-if(!(heart.max>0||lthr))return none('Dein Maximalpuls fehlt noch. Trag ihn im Profil ein, dann steht hier eine Spanne für deine FTP.','Your maximum heart rate is missing. Enter it in your profile and a range for your FTP will stand here.');
-const found=frHeartThreshold(stages,{heartMax:heart.max??null,measured:!!heart.measured,lthr});
+if(!spoken&&!(heart.max>0||lthr))return none('Dein Maximalpuls fehlt noch. Trag ihn im Profil ein, dann steht hier eine Spanne für deine FTP.','Your maximum heart rate is missing. Enter it in your profile and a range for your FTP will stand here.');
+const found=spoken?frGaugeByTalk(digest.talk):frHeartThreshold(stages,{heartMax:heart.max??null,measured:!!heart.measured,lthr});
+if(!found&&spoken)return none('Zu den Stufen fehlen Watt. Fahr sie ohne Pause bis zum Ende.','Power is missing for the stages. Ride them to the end without a pause.');
 if(!found)return none('Dein Puls stieg dafür zu wenig oder zu ungleichmäßig. Prüf den Gurt und deinen Maximalpuls und fahr die Stufen, bis die Einstufung von selbst endet.',
 'Your heart rate rose too little or too unevenly. Check your strap and your maximum heart rate, and ride the stages until the check ends by itself.');
 const {low,high}=found,careful=Math.round((low+found.value)/ 2);
@@ -2053,7 +2099,9 @@ pair('Eingestellt sind ' + Math.round(ftp)+ ' W. Ein vorsichtiger Wert zum Train
 'You have set ' + Math.round(ftp)+ ' W. A careful value to train with is ' + careful + ' W. Nothing changes without you.')),
 action:{label:pair('Im Profil prüfen','Review in profile'),ftp:careful}});
 return {valid:true,findings,outcome:say('gauge_ftp_range','estimate',pair('FTP grob ' + low + ' bis ' + high + ' W','FTP roughly ' + low + ' to ' + high + ' W'),
-pair('Aus Puls und Leistung deiner ' + stages.length + ' Stufen, gerechnet mit ' + based[0]+ '.' +(fits?' Deine eingestellten ' + Math.round(ftp)+ ' W passen dazu.':'')+ ' Genauer ist der FTP-Test.',
+spoken?pair('Bis ' + digest.talk[0]+ ' W ging Sprechen bequem, bei ' + digest.talk[1]+ ' W nicht mehr ganz. Dazwischen endet dein lockerer Bereich, die FTP liegt meist etwa ein Viertel höher.' +(fits?' Deine eingestellten ' + Math.round(ftp)+ ' W passen dazu.':'')+ ' Genauer ist der FTP-Test.',
+'Speaking was comfortable up to ' + digest.talk[0]+ ' W, at ' + digest.talk[1]+ ' W not quite. Your easy range ends in between, and FTP is usually about a quarter higher.' +(fits?' Your set ' + Math.round(ftp)+ ' W fits.':'')+ ' The FTP test is more precise.')
+:pair('Aus Puls und Leistung deiner ' + stages.length + ' Stufen, gerechnet mit ' + based[0]+ '.' +(fits?' Deine eingestellten ' + Math.round(ftp)+ ' W passen dazu.':'')+ ' Genauer ist der FTP-Test.',
 'From heart rate and power of your ' + stages.length + ' stages, based on ' + based[1]+ '.' +(fits?' Your set ' + Math.round(ftp)+ ' W fits.':'')+ ' The FTP test is more precise.'))};
 }
 const FR_HEART_TRUST=Object.freeze({
@@ -2953,6 +3001,7 @@ const day=typeof session?.date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(session.da
 :Number.isFinite(started.getTime())
 ?started.getFullYear()+ '-' + String(started.getMonth()+ 1).padStart(2,'0')+ '-' + String(started.getDate()).padStart(2,'0')
 :null;
+const talk=session?.testId==='TEST-STEP'?frGaugeTalk(rows,session.testRecovery):null;
 const targeted=rows.filter((row)=>frDigestNumber(row?.target,1,2200)&&frDigestNumber(row.power,0,3500)&&
 row.phase!=='warmup'&&row.phase!=='cooldown');
 const within=targeted.filter((row)=>Math.abs(row.power-row.target)<=Math.max(10,row.target*0.1)).length;
@@ -2988,6 +3037,7 @@ zones,
 mmp,
 late:frLateEfforts(rows,line).map(([kj,seconds,watts,hr])=>[kj,seconds,frDigestRound(watts),frDigestRound(hr,0)]),
 steady:session?.testId==='TEST-STEP'?frGaugeSegments(rows,session.testRecovery):frSteadySegments(rows),
+...(talk?{talk}:null),
 intervals:frIntervalQuality(rows,ftp,session?.planned,adapted?.changes.filter((c)=>c[1]==='ease'||c[1]==='plan').map((c)=>c[0])),
 outcome:frRideOutcome(rows,session,ftp),
 efforts:frFindEfforts(rows,line,ftp).map((x)=>[x.start,x.seconds,frDigestRound(x.power,0),frDigestRound(x.hr,0)]),
@@ -3511,7 +3561,7 @@ try{if(localStorage.getItem('freeride-language')==='en')frLanguage='en';}catch{}
 function frLang(de,en){return frLanguage==='en'?en:de;}
 const FR_NAMES={
 'Regeneration':'Recovery','Grundlage':'Endurance','Tempo':'Tempo','Subschwelle':'Sub-threshold','Schwelle':'Threshold','Anaerob':'Anaerobic','Sprint':'Sprint',
-'Sehr locker':'Very easy','Locker':'Easy','Moderat':'Moderate','Hart':'Hard','Sehr hart':'Very hard',
+'Sehr locker':'Very easy','Locker':'Easy','Mittel':'Medium','Moderat':'Moderate','Hart':'Hard','Sehr hart':'Very hard',
 'Ruhetag':'Rest day','Nicht verfügbar':'Unavailable','Urlaub':'Holiday','Wenig Zeit':'Little time','Trainingslager':'Training camp',
 'Laufen':'Running','Schwimmen':'Swimming','Krafttraining':'Strength training','Yoga':'Yoga','Core / Stabilität':'Core and stability','Outdoor Rad':'Riding outdoors','Sonstiges':'Other',
 'Wandern':'Hiking','Langlauf':'Cross-country skiing','Skifahren':'Skiing','Rudern':'Rowing','Klettern':'Climbing','Fitness':'Fitness',
@@ -5307,8 +5357,8 @@ const TESTS=[
 'Warm up for 10 minutes, then ride 45 minutes steadily at 60% of FTP. It shows whether your heart rate climbs in the second half at the same power.'],blocks:[[600,.4,.6],[2700,.6,.6],[300,.6,.4]],window:[600,3300]},
 {id:'TEST-AER90',name:'Aerobe Effizienz · 90 Minuten',type:'aer',about:['10 Minuten einrollen, dann 75 Minuten gleichmäßig bei 60 % der FTP. Verglichen wird, ob dein Puls bei gleicher Leistung in der zweiten Hälfte steigt.',
 'Warm up for 10 minutes, then ride 75 minutes steadily at 60% of FTP. It shows whether your heart rate climbs in the second half at the same power.'],blocks:[[600,.4,.6],[4500,.6,.6],[300,.6,.4]],window:[600,5100]}
-,{id:'TEST-STEP',name:'Einstufung · ohne Ausbelasten',type:'step',about:['Zehn Minuten einrollen, dann alle drei Minuten etwas mehr Watt. Bei rund 80 % deines Maximalpulses ist Schluss und du rollst aus. Kannst du nicht mehr in ganzen Sätzen sprechen, beende die Belastung schon vorher. Heraus kommt eine Spanne für deine FTP. Du brauchst einen Pulssensor. Nimmst du Medikamente, die den Puls senken, ist die Einstufung nichts für dich.',
-'Warm up for ten minutes, then a few more watts every three minutes. It ends at about 80% of your maximum heart rate and you cool down. If you can no longer speak in whole sentences, end the effort before that. The result is a range for your FTP. You need a heart rate sensor. If you take medication that lowers your heart rate, this check is not for you.'],blocks:[[600,.4,.5],[180,.5,.5],[600,.4,.3]],window:[600,780]},{id:'TEST-SPRINT',name:'Sprint · 15 Sekunden',type:'sprint',about:['20 Minuten einrollen, dann 15 Sekunden mit voller Kraft. Das Ergebnis sind deine besten 5, 10 und 15 Sekunden.',
+,{id:'TEST-STEP',name:'Einstufung · ohne Ausbelasten',type:'step',about:['Zehn Minuten einrollen, dann alle drei Minuten etwas mehr Watt. Mit Pulssensor ist bei rund 80 % deines Maximalpulses Schluss. Ohne ihn zählst du am Ende jeder Stufe laut, und Schluss ist, sobald das nicht mehr bequem geht. Heraus kommt eine Spanne für deine FTP. Nimmst du Medikamente, die den Puls senken, fahr ohne Pulssensor.',
+'Warm up for ten minutes, then a few more watts every three minutes. With a heart rate sensor it ends at about 80% of your maximum heart rate. Without one you count aloud at the end of each stage, and it ends as soon as that is no longer comfortable. The result is a range for your FTP. If you take medication that lowers your heart rate, ride it without a sensor.'],blocks:[[600,.4,.5],[180,.5,.5],[600,.4,.3]],window:[600,780]},{id:'TEST-SPRINT',name:'Sprint · 15 Sekunden',type:'sprint',about:['20 Minuten einrollen, dann 15 Sekunden mit voller Kraft. Das Ergebnis sind deine besten 5, 10 und 15 Sekunden.',
 'Warm up for 20 minutes, then sprint all out for 15 seconds. The result is your best 5, 10 and 15 seconds.'],blocks:[[1200,.4,.7],[15,null,null],[600,.4,.3]],window:[1200,1215]},...[3,7,15].map(m=>({id:'TEST-CP'+m,name:'Critical Power · '+m+' Minuten',type:'cp',about:['15 Minuten einrollen, dann '+m+' Minuten so stark, wie du sie durchhältst. Fahr ihn ausgeruht, jeden der drei Tests an einem eigenen Tag.',
 '15 minutes of warm-up, then '+m+' minutes as hard as you can hold. Ride it rested, each of the three tests on its own day.'],blocks:[[600,.4,.65],[300,.65,.45],[m*60,null,null],[600,.35,.30]],window:[900,900+m*60]}))];for(let t of TESTS){t.category='Leistungstest';t.duration=t.blocks.reduce((a,b)=>a+b[0],0);t.intensity=0;t.tss=0;byId.set(t.id,t)}
 let autoPaused=false,zeroSince=null,resumeSince=null,freeSupported=false,freeMode=false,rampStopped=false,testFTP=null,runTest=null,wakePending=false;const nowDate=new Date(),date=`${nowDate.getFullYear()}-${String(nowDate.getMonth()+1).padStart(2,'0')}-${String(nowDate.getDate()).padStart(2,'0')}`;let month=new Date(date+'T12:00:00');month.setDate(1);let chosenDate=date;let marks=new Map();const locked=()=>active||paused||busy;const currentSelection=()=>$('workout').value;
@@ -6519,6 +6569,7 @@ if(workout.check)workout=byId.get(workout.id)??workout;
 frAdaptStart();
 frMatch=frPowerMatch();
 if(workout.type==='ramp'||workout.type==='step')configureRamp(workout);
+if(workout.type==='step')frTalkBegin();
 if(workout.blocks.some(b=>b[1]===null)&&!demo&&!solo&&!freeSupported&&frHold()===null)
 throw Error(frLang('Dein Trainer kann keine Steigung nachbilden, freie Abschnitte gehen damit nicht.','Your trainer cannot simulate a gradient, so free sections do not work with it.'));
 if(rows.length&&!rows[0].demo&&frStoredRide!==sessionId&&!confirm(frLang('Deine letzte Fahrt ist noch nicht gespeichert. Beginnst du jetzt neu, geht sie verloren. Trotzdem beginnen?','Your last ride is not saved yet. If you start now, it will be lost. Start anyway?')))return;
@@ -6760,10 +6811,10 @@ return;
 }
 }else zeroSince=null;
 }else zeroSince=null;
-const seen=workout.type==='step'&&!testRecovery&&frGaugeDone(rows,elapsed,frGaugeLimits);
+const seen=workout.type==='step'&&!testRecovery&&(workout.said?frTalkTick():frGaugeDone(rows,elapsed,frGaugeLimits));
 if(seen){
 await finishEffort();
-if(active)say(seen==='heart'?frLang('Das genügt. Roll jetzt zehn Minuten locker aus.','That is enough. Now ride easily for ten minutes.'):
+if(active)say(seen==='late'?frLang('Deine Antwort fehlt, deshalb endet die Einstufung hier.','Your answer is missing, so the check ends here.'):seen==='heart'||seen==='talk'?frLang('Das genügt. Roll jetzt zehn Minuten locker aus.','That is enough. Now ride easily for ten minutes.'):
 frLang('Der Puls fehlt oder folgt der Leistung nicht, deshalb endet die Einstufung. Prüf den Gurt.','Heart rate is missing or does not follow power, so the check ends here. Check your strap.'));
 return;
 }
@@ -6962,6 +7013,7 @@ const FR_ATHLETE=(()=>{
 const NODE=typeof module!=='undefined'&&module.exports;
 const shownLevel=NODE?require('./04-ride-threshold.js').frShownLevel:frShownLevel;
 const profileOf=NODE?require('./04-performance-profile.js').frPerformanceProfile:frPerformanceProfile;
+const {frLabClean:labClean,frLabLthr:labLthr,frFirstThreshold:firstThreshold}=NODE?require('./04-thresholds.js'):{frLabClean,frLabLthr,frFirstThreshold};
 const DAY=86400000,RANGE=1.28;
 const SECONDS=Object.freeze([5,15,60,180,300,600,1200]);
 const NAMES=Object.freeze({5:'p5s',60:'p60s',300:'p300s',1200:'p1200s'});
@@ -6987,22 +7039,22 @@ sure:0.045,fair:0.09,
 });
 const old=(date,now)=>!date||now-Date.parse(date)>SET.window*DAY;
 const missing=()=>({value:null,low:null,high:null,from:'missing',date:null,old:false,trust:'low'});
-const known=(from,value,{low=null,high=null,date=null,now,trust,old:aged}={})=>
-({value,low,high,from,date:date?.slice(0,10)??null,old:aged??(date!==null&&old(date,now)),trust});
+const known=(from,value,{low=null,high=null,date=null,now,trust,old:aged,basis=null}={})=>
+({value,low,high,from,date:date?.slice(0,10)??null,old:aged??(date!==null&&old(date,now)),trust,...(basis&&{basis})});
 const number=(x,from,to)=>Number.isFinite(x)&&x>=from&&x<=to?x:null;
 const step=(watts,by=5)=>by*Math.round(watts / by);
 function placed(place,{home,both,offset}={}){
 const outdoors=!offset||offset.place===home.place?0:offset.place==='outside'?offset.pct:-offset.pct;
 return {place:place==='inside'&&!both?null:place??null,elsewhere:!outdoors||!place?null:(place==='inside')===outdoors>0?'more':'less'};
 }
-function threshold(power,stated,now){
-const {ftp,byHeart,sources}=power,proof=ftp.grade==='high'||ftp.grade==='medium';
+function threshold(power,stated,lab,now){
+const {ftp,sources}=power,byHeart=power.byHeart?.basis==='lab'&&!lab?null:power.byHeart,proof=ftp.grade==='high'||ftp.grade==='medium';
 if(proof){
 const date=power.anchors.map((a)=>a.date).sort().at(-1)??null;
 return {...known('measured',ftp.value,{low:ftp.low,high:ftp.high,date,now,trust:ftp.grade}),...placed(sources?.proof,sources)};
 }
-if(byHeart)return {...known('estimated',byHeart.value,{low:byHeart.low,high:byHeart.high,now,trust:byHeart.high / byHeart.low<1.25?'medium':'low',
-date:byHeart.last?new Date(byHeart.last).toISOString():null}),...placed(byHeart.place??sources?.home?.place,sources)};
+if(byHeart)return {...known('estimated',byHeart.value,{low:byHeart.low,high:byHeart.high,now,trust:byHeart.high / byHeart.low<1.25?'medium':'low',basis:byHeart.basis==='lab'?'lab':null,
+date:byHeart.basis==='lab'?lab.date:byHeart.last?new Date(byHeart.last).toISOString():null}),...placed(byHeart.place??sources?.home?.place,sources)};
 return stated===null?missing():known('stated',stated,{trust:'low'});
 }
 const scatter=(ftp)=>ftp.low===null?SET.stated:Math.max(0.02,Math.log(ftp.high / ftp.low)/ 2 / RANGE);
@@ -7046,7 +7098,7 @@ return {mean,cov};
 }
 function powers(power,ftp,now){
 const efforts=bestEfforts(power,now),said=says(efforts,now),held=ftp.value===null?null:abilities(ftp.value,scatter(ftp),said,power.shape);
-const recent=efforts.some((x)=>x.best),basis=said.length||ftp.from!=='stated'?'rides':'ftp',out={};
+const recent=efforts.some((x)=>x.best),basis=!said.length&&ftp.basis==='lab'?'lab':said.length||ftp.from!=='stated'?'rides':'ftp',out={};
 const view=(k,{proven,ever})=>{
 if(held)return {middle:Math.exp(held.mean[k]),error:Math.sqrt(held.cov[k][k])};
 const p=proven??(ever?.maximal?ever:null);
@@ -7083,10 +7135,11 @@ return value<least?missing():{...known('estimated',round(value),{low:Math.max(le
 };
 return {cp:proven(cp)?entry(cp):made(-a /(b-a),b /(b-a),5,0,out.p1200s.value),wprime:made(a*b /(b-a),-a*b /(b-a),500,4000,Infinity)};
 }
-function firstRise(ftp,now){
-if(ftp.value===null)return missing();
-const error=Math.hypot(0.08,scatter(ftp)),edge=(side)=>step(0.75*ftp.value*Math.exp(side*RANGE*error));
-return known('estimated',step(0.75*ftp.value),{low:edge(-1),high:edge(1),date:ftp.date,now,old:ftp.old,trust:'low'});
+function easyEnd(ftp,{maxHR,lthr},lab,today,now){
+const {watts,pulse}=firstThreshold({ftp:ftp.value,ftpError:scatter(ftp),heartMax:maxHR.value,measured:maxHR.from==='measured',lthr:lthr.from==='stated'?lthr.value:null,lab,today});
+const entry=(x,date,aged)=>x===null?missing():x.lab>=0.5?known('measured',x.value,{low:x.low,high:x.high,date:lab.date,now,trust:x.high / x.low<1.25?'medium':'low',basis:'lab',...(x===pulse&&{old:false})})
+:known('estimated',x.value,{low:x.low,high:x.high,date,now,old:aged,trust:'low'});
+return {lt1:entry(watts,ftp.date,ftp.old),lt1HR:entry(pulse,null,false)};
 }
 const WORTH=Object.freeze([['TEST-FTP20','ftp',0.06],['TEST-P5','p300s',0.08],['TEST-SPRINT','p5s',0.15]]);
 function worthTesting(values,power,said,now){
@@ -7095,12 +7148,13 @@ if(!(power.rides>=SET.tested)||!(age(power.since)>=SET.first)||spent||said==='il
 const[test,value]=WORTH.find(([,name,enough])=>{ const {low,high}=values[name];return low===null||Math.log(high / low)/ 2>enough;})??[];
 return test?{test,value}:null;
 }
-function heart(power,stated){
-const max=number(stated?.maxHR,80,250),lthr=number(stated?.lthr,60,250),rest=number(stated?.restHR,25,120),out={};
+function heart(power,stated,lab,today){
+const max=number(stated?.maxHR,80,250),entered=number(stated?.lthr,60,250),found=labLthr(lab,today),lthr=entered===found?null:entered,rest=number(stated?.restHR,25,120),out={};
 out.maxHR=power.heartMeasured?known('measured',power.heartMax,{trust:'high'})
 :max!==null&&!power.heartAbove?known('stated',max,{trust:'medium'})
 :power.heartMax?known('estimated',power.heartMax,{low:power.heartMax,high:Math.round(power.heartMax*1.06),trust:'low'}):missing();
 out.lthr=lthr!==null?known('stated',lthr,{trust:'medium'})
+:found?known('measured',found,{date:lab.date,trust:'medium',old:false,basis:'lab'})
 :out.maxHR.value!==null?known('estimated',Math.round(0.92*out.maxHR.value),{low:Math.round(0.87*out.maxHR.value),high:Math.round(0.96*out.maxHR.value),trust:'low'}):missing();
 out.restingHR=rest!==null?known('stated',rest,{trust:'medium'}):missing();
 return out;
@@ -7109,13 +7163,12 @@ function athleteOf({digests=[],profile=null,checkins={},today,power=null}){
 const now=Date.parse(today + 'T00:00:00Z')+ DAY;
 if(!Number.isFinite(now))throw new TypeError('FR_ATHLETE needs a day');
 const model=power??profileOf(digests,{now,profile,trendSteps:1});
-const stated=number(profile?.ftp,30,800),ftp=threshold(model,stated,now),strength=powers(model,ftp,now),weight=number(profile?.weight,25,250);
+const stated=number(profile?.ftp,30,800),lab=labClean(profile?.lab),ftp=threshold(model,stated,lab,now),strength=powers(model,ftp,now),weight=number(profile?.weight,25,250),pulses=heart(model,profile,lab,today);
 const late=model.durability??null;
 const values={
 ftp,setFtp:stated===null?missing():known('stated',stated,{trust:'medium'}),
 ...critical(model,strength,ftp,now),...strength.out,
-lt1:firstRise(ftp,now),
-...heart(model,profile),
+...pulses,...easyEnd(ftp,pulses,lab,today,now),
 durability:late?known('measured',late.share,{date:late.date,now,trust:late.verdict==='usual'?'low':'medium'}):missing(),
 weight:weight===null?missing():known('stated',weight,{trust:'medium'}),
 sleep:missing(),hrv:missing(),
@@ -7955,7 +8008,7 @@ const own=!!startedAt,id=sessionId||meta.id||('recovered-'+Date.parse(rows[0].ti
 const ride={id,workoutId:own?workout.id:meta.workoutId||null,name:own?workout.name:meta.name||'Wiederhergestellte Fahrt',
 date:own?sessionDate:meta.date||null,ftp:own?sessionFTP:meta.ftp||null,planned:own?frRidePlanned():meta.planned||null,
 sources:publicSources(own?sessionSources:meta.sources),rows:rows.slice(),demo:!!rows[0].demo,finished:!!final,created:rows[0].time,upload:null,
-testId:own?runTest:meta.testId||null,rampStopped:own?rampStopped:!!meta.rampStopped,testRecovery:own?testRecovery:meta.testRecovery,...(own?frRouteRecord():{}),...frRideChange.kept(own?workout:meta.checkpoint?.workout,rows.at(-1).elapsed)};
+testId:own?runTest:meta.testId||null,rampStopped:own?rampStopped:!!meta.rampStopped,testRecovery:own?frTestMeta(testRecovery,workout):frTestMeta(meta.testRecovery,meta.checkpoint?.workout),...(own?frRouteRecord():{}),...frRideChange.kept(own?workout:meta.checkpoint?.workout,rows.at(-1).elapsed)};
 ride.testResult=evaluateTest(ride);
 return ride;
 }
@@ -8006,7 +8059,7 @@ const evaluateTest=ride=>frTestValuesOf(ride,TESTS.find(test=>test.id===ride.tes
 const frTestWords=result=>frLang(result.text,result.en||result.text);
 let frTestShown=null;
 function showTestResult(){
-const session={id:sessionId,created:rows[0]?.time,testId:runTest,rows,demo,rampStopped,testRecovery},result=evaluateTest(session);
+const session={id:sessionId,created:rows[0]?.time,testId:runTest,rows,demo,rampStopped,testRecovery:frTestMeta(testRecovery,workout)},result=evaluateTest(session);
 if(!result)return;
 testFTP=result.ftp;frTestShown=result;
 $('testResult').hidden=false;$('applyFTP').hidden=!(result.ftp||result.lthr);$('applyFTP').onclick=()=>openProfileProposal(result);
@@ -8078,7 +8131,7 @@ function frThresholdCourse(digests,history,{now,profile=null,windowDays=90}){
 const rides=frProfileRides(digests).filter((ride)=>ride.time<=now);
 const heart=frProfileHeartMax(rides,profile?.maxHR,now),proven=frProvenBefore(rides,now,windowDays,heart.value);
 if(!history.length)return history;
-const {states:guesses}=frProfileByHeart(rides,history.map((x)=>({at:x.at,proof:x.proof,scale:x.scale,ftp:{value:x.ftp,low:x.low}})),heart,{windowDays,lthr:profile?.lthr,proven});
+const {states:guesses}=frProfileByHeart(rides,history.map((x)=>({at:x.at,proof:x.proof,scale:x.scale,ftp:{value:x.ftp,low:x.low}})),heart,{windowDays,lthr:profile?.lthr,lab:profile?.lab,proven});
 const first=history.findIndex((x,i)=>x.known||x.ftp!==null||guesses[i].byHeart),ranged=guesses.some((x)=>x.byHeart);
 return history.map((x,i)=>{
 if(x.known)return x;
@@ -8570,12 +8623,14 @@ clear:Math.abs(change)>FR_RANGE*Math.hypot(now.error,then.error)};
 }
 return null;
 }
-function frProfileByHeart(rides,states,heart,{windowDays,lthr,proven}){
+function frProfileByHeart(rides,states,heart,{windowDays,lthr,lab=null,proven}){
 const now=states.at(-1).at,past=rides.filter((ride)=>ride.time<=now),days=windowDays*FR_PROFILE_DAY;
 const seen=heart.value===null&&heart.rides>=FR_HEART_SEEN_RIDES?heart.seen:null;
 const reference={heartMax:heart.value??seen,measured:heart.measured,seen:seen!==null,lthr,proven:proven.filter((x)=>x.time<=now)};
-const checks=past.filter(({digest})=>digest.test==='TEST-STEP').map(({digest,time})=>({time,scale:frRideScale(digest),guess:digest.steady?.length?frHeartThreshold(digest.steady,reference):null})).filter((x)=>x.guess);
-reference.checks=checks.map(({time,scale,guess})=>({time,scale,watts:guess.value,error:Math.log(guess.high / guess.low)/ 2.56}));
+const checks=past.filter(({digest})=>digest.test==='TEST-STEP').map(({digest,time})=>({time,scale:frRideScale(digest),
+guess:frGaugeByTalk(digest.talk)??(digest.steady?.length?frHeartThreshold(digest.steady,reference):null)})).filter((x)=>x.guess);
+const measured=frLabThreshold(lab,new Date(now).toISOString().slice(0,10)),labs=measured?[{time:Date.parse(lab.date),scale:'|',guess:measured}].filter((x)=>x.time<=now):[];
+reference.checks=[...checks,...labs].map(({time,scale,guess})=>({time,scale,watts:guess.value,error:Math.log(guess.high / guess.low)/ 2.56}));
 const times=states.map((x)=>x.at);
 let {line,home,away}=frRideThresholdLine(past,times,reference);
 const least=states.map(({ftp,scale})=>Math.round((ftp.low??0)/(away.find((x)=>x.scales.includes(scale))?.watts??1)));
@@ -8583,12 +8638,12 @@ const above=states.flatMap((x,i)=>(x.proof===null&&line[i]&&least[i]>line[i].val
 if(above.length)line=frRideThresholds(past,times,{...reference,checks:[...reference.checks,...above]});
 return {home,away,states:states.map(({at,proof},i)=>{
 if(proof!==null)return {byHeart:null,needs:null};
-const check=checks.findLast(({time})=>time<=at&&time>at-days);
-const guess=[line[i],check&&{...check.guess,check:true,place:check.scale.split('|')[0]}].filter(Boolean).sort((a,b)=>a.high / a.low-b.high / b.low)[0]??null;
+const tests=[checks,line[i]?[]:labs].map((list)=>list.findLast(({time})=>time<=at&&time>at-days)).filter(Boolean);
+const guess=[line[i],...tests.map((x)=>({...x.guess,check:true,place:x.scale.split('|')[0]||null}))].filter(Boolean).sort((a,b)=>a.high / a.low-b.high / b.low)[0]??null;
 if(!guess)return {byHeart:null,needs:at===now?frRideThresholdNeeds(past,{now,...reference}):null};
 const earlier=guess.check?null:reference.proven.findLast((x)=>x.time<=at),value=Math.max(guess.value,least[i]);
 return {needs:null,byHeart:{...guess,value,low:Math.max(guess.low,least[i]),high:Math.max(guess.high,value),limits:[guess.limits[0],Math.max(guess.limits[1],guess.high,value)],
-...(seen!==null&&guess.basis==='max'&&{basis:'seen',max:seen}),
+...(seen!==null&&guess.basis==='max'&&{basis:'seen',max:seen}),...(!guess.check&&labs.some((x)=>x.time<=at&&at-x.time<365*FR_PROFILE_DAY)&&{lab:true}),
 ...(earlier&&{proven:{date:new Date(earlier.time).toISOString().slice(0,10),watts:Math.round(earlier.watts)}})}};
 })};
 }
@@ -8621,7 +8676,7 @@ trend.push({at,date:new Date(at).toISOString().slice(0,10),cp:past.cp.value,ftp:
 low:past.ftp.low,high:past.ftp.high,grade:past.ftp.grade,rides:past.rides});
 }
 trend.reverse();
-const {states:ordinary,home,away}=frProfileByHeart(rides,(trend.length?trend.map(({at},i)=>({at,...states.at(-1-i)})):[{at:now,...model}]).map((x)=>({...x,scale:frModelScale(x.anchors)})),heart,{windowDays,lthr:profile?.lthr,proven:earlier});
+const {states:ordinary,home,away}=frProfileByHeart(rides,(trend.length?trend.map(({at},i)=>({at,...states.at(-1-i)})):[{at:now,...model}]).map((x)=>({...x,scale:frModelScale(x.anchors)})),heart,{windowDays,lthr:frBeatsAtFtp(profile?.lthr,profile?.lab),lab:profile?.lab,proven:earlier});
 trend.forEach((point,i)=>{
 const guess=ordinary[i].byHeart;
 delete point.at;
@@ -8643,7 +8698,7 @@ since:rides.length?new Date(rides[0].time).toISOString():null,
 cp,wPrime,ftp,
 method:model.method,
 setFtp,
-inputs:{ftp:profile?.ftp??null,maxHR:profile?.maxHR??null,lthr:profile?.lthr??null,sex:profile?.sex??null},
+inputs:{ftp:profile?.ftp??null,maxHR:profile?.maxHR??null,lthr:profile?.lthr??null,sex:profile?.sex??null,lab:profile?.lab??null},
 ftpStatus:setFtp===null||ftp.value===null?null:setFtp<ftp.low?'below'
 :ftp.bound==='lower'&&setFtp>ftp.value?'unverified':setFtp>ftp.high?'above':'within',
 perKg:weight===null?null:{weight,ftp:ftp.value===null?null:frProfileRound(ftp.value / weight,2),
@@ -8694,15 +8749,18 @@ return list;
 const {ftp,cp,wPrime,setFtp,gaps}=profile;
 const span=ftp.low + '–' + ftp.high + ' W';
 const firm=ftp.grade==='high'||ftp.grade==='medium';
+const byHeart=profile.byHeart,coarse=byHeart&&byHeart.low + '–' + byHeart.high + ' W',lab=byHeart?.basis==='lab',talk=byHeart?.basis==='talk';
+const speaks=lab?['Deine Leistungsdiagnostik spricht','Your lab test points']:talk?['Deine Einstufung spricht','Your fitness check points']
+:['Puls und Leistung ' +(byHeart?.check?'deiner Einstufung':'deiner Fahrten')+ ' sprechen','Heart rate and power of ' +(byHeart?.check?'your fitness check':'your rides')+ ' point'];
 if(setFtp===null){
-const lower=ftp.bound==='lower'||ftp.value===null,guess=profile.byHeart,rough=guess&&guess.low + '–' + guess.high + ' W';
-add(96,'ftp_unset',lower&&!guess?null:'estimate',
-['Deine FTP ist noch nicht eingestellt','Bis dahin rechnen alle Ziele mit einem Platzhalter. ' +(!lower?'Deine Fahrten sprechen für etwa ' + ftp.value + ' W (' + span + ').':guess?'Puls und Leistung deiner Fahrten sprechen grob für ' + rough + '.':'Für den Anfang genügt ein grober Wert.')],
-['Your FTP is not set yet','Until then every target uses a placeholder. ' +(!lower?'Your rides point to about ' + ftp.value + ' W (' + span + ').':guess?'Heart rate and power of your rides roughly point to ' + rough + '.':'A rough value is enough to begin with.')],
+const lower=ftp.bound==='lower'||ftp.value===null;
+add(96,'ftp_unset',lower&&!byHeart?null:'estimate',
+['Deine FTP ist noch nicht eingestellt','Bis dahin rechnen alle Ziele mit einem Platzhalter. ' +(!lower?'Deine Fahrten sprechen für etwa ' + ftp.value + ' W (' + span + ').':byHeart?speaks[0]+ ' grob für ' + coarse + '.':'Für den Anfang genügt ein grober Wert.')],
+['Your FTP is not set yet','Until then every target uses a placeholder. ' +(!lower?'Your rides point to about ' + ftp.value + ' W (' + span + ').':byHeart?speaks[1]+ ' roughly to ' + coarse + '.':'A rough value is enough to begin with.')],
 {label:{de:'Werte ansehen',en:'View values'},setup:true});
 }
 const fresh=profile.ftpAge!==null&&profile.ftpAge<=56,set=setFtp!==null;
-const byHeart=profile.byHeart,gap=gaps.includes('long')||ftp.value===null,below=setFtp!==null&&profile.ftpStatus==='below'&&fresh;
+const gap=gaps.includes('long')||ftp.value===null,below=setFtp!==null&&profile.ftpStatus==='below'&&fresh;
 const wrong=gap&&byHeart?byHeart.verdict==='high'?'high':byHeart.verdict==='low'||below?'low':null:null;
 if(below&&!wrong){
 const byTest=ftp.basis[0]==='ftp20';
@@ -8732,24 +8790,25 @@ else add(58,'ftp_edge','estimate',
 ['Your FTP is set rather ' +(share>0?'high':'low'),'You have set ' + setFtp + ' W, about ' + ftp.value + ' W is most likely (' + span + '). A test shows it more precisely.'],
 test('TEST-FTP20','20-Minuten-Test ansehen','View 20-minute test'));
 }
-const coarse=byHeart&&byHeart.low + '–' + byHeart.high + ' W',from=byHeart?.check?['deiner Einstufung','your fitness check']:['deiner Fahrten','your rides'];
 if(wrong){
 const high=wrong==='high',careful=high?Math.round((byHeart.low+byHeart.value)/ 2):byHeart.low;
 add(93,'ftp_heart','estimate',
-['Deine FTP ist wahrscheinlich zu ' +(high?'hoch':'niedrig')+ ' eingestellt','Eingestellt sind ' + setFtp + ' W. Puls und Leistung ' + from[0]+ ' sprechen für ' + coarse + '. Vorsichtig wären ' + careful + ' W, genauer zeigt es ein Test.'],
-['Your FTP is probably set too ' +(high?'high':'low'),'You have set ' + setFtp + ' W. Heart rate and power of ' + from[1]+ ' point to ' + coarse + '. ' + careful + ' W would be a careful value, a test shows it more precisely.'],
+['Deine FTP ist wahrscheinlich zu ' +(high?'hoch':'niedrig')+ ' eingestellt','Eingestellt sind ' + setFtp + ' W. ' + speaks[0]+ ' für ' + coarse + '. Vorsichtig wären ' + careful + ' W, genauer zeigt es ein Test.'],
+['Your FTP is probably set too ' +(high?'high':'low'),'You have set ' + setFtp + ' W. ' + speaks[1]+ ' to ' + coarse + '. ' + careful + ' W would be a careful value, a test shows it more precisely.'],
 {label:{de:'Im Profil prüfen',en:'Review in profile'},ftp:careful});
 } else if(gap&&byHeart){
 const fits=byHeart.verdict==='fits'&&setFtp>=byHeart.low&&setFtp<=byHeart.high,{proven,recent,last}=byHeart;
 const month=(time,language)=>new Intl.DateTimeFormat(language,{month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(time));
-const source=byHeart.check?from:[(byHeart.rides===1?'einer Fahrt':byHeart.rides + ' Fahrten')+(proven?' und aus ' + proven.watts + ' W, die eine harte Fahrt im ' + month(proven.date,'de')+ ' belegt':''),
-(byHeart.rides===1?'one ride':byHeart.rides + ' rides')+(proven?' and from ' + proven.watts + ' W, proven by a hard ride in ' + month(proven.date,'en'):'')];
+const source=lab?['deiner Leistungsdiagnostik','your lab test']:byHeart.check?['deiner Einstufung','your fitness check']:[(byHeart.rides===1?'einer Fahrt':byHeart.rides + ' Fahrten')+(proven?' und aus ' + proven.watts + ' W, die eine harte Fahrt im ' + month(proven.date,'de')+ ' belegt':'')+(byHeart.lab?(proven?', dazu':' und')+ ' aus deiner Leistungsdiagnostik':''),
+(byHeart.rides===1?'one ride':byHeart.rides + ' rides')+(proven?' and from ' + proven.watts + ' W, proven by a hard ride in ' + month(proven.date,'en'):'')+(byHeart.lab?(proven?', plus':' and')+ ' from your lab test':'')];
 const single=byHeart.rides===1,old=recent===0&&[(single?'Sie':'Die letzte davon')+ ' war im ' + month(last,'de')+ ', deshalb ist die Spanne breit. ',(single?'It':'The last of them')+ ' was in ' + month(last,'en')+ ', so the range is wide. '];
+const range=lab?['deiner Leistungsdiagnostik. Je nach Verfahren liegt die zweite Schwelle verschieden weit über der FTP','your lab test. Depending on the method, the second threshold lies more or less above your FTP']
+:talk?['deiner Einstufung','your fitness check']:['Puls und Leistung ' +(byHeart.check?'':'von ')+ source[0],'heart rate and power of ' + source[1]];
 const tail=byHeart.basis==='seen'?['Dein höchster Puls war ' + Math.round(byHeart.max)+ '. Warst du nie am Limit, liegt deine FTP höher.','Your highest heart rate was ' + Math.round(byHeart.max)+ '. If you were never at your limit, your FTP is higher.']
 :old?['Neue Fahrten oder ein Test machen sie enger.','New rides or a test narrow it.']:['Genau zeigt es erst eine Fahrt über 20 Minuten mit voller Kraft.','Only an all-out ride of 20 minutes shows it precisely.'];
 add(fits?62:80,'test_long','estimate',
-[fits?'Deine FTP passt zu ' +(byHeart.check?'deiner Einstufung':'deinen Fahrten'):'Ein Test macht deine FTP genauer','Die Spanne kommt aus Puls und Leistung ' +(byHeart.check?'':'von ')+ source[0]+ '. ' +(old?old[0]:'')+ tail[0]],
-[fits?'Your FTP fits ' + from[1]:'A test makes your FTP more precise','The range comes from heart rate and power of ' + source[1]+ '. ' +(old?old[1]:'')+ tail[1]],
+[fits?'Deine FTP passt zu ' +(byHeart.check?source[0]:'deinen Fahrten'):'Ein Test macht deine FTP genauer','Die Spanne kommt aus ' + range[0]+ '. ' +(old?old[0]:'')+ tail[0]],
+[fits?'Your FTP fits ' +(byHeart.check?source[1]:'your rides'):'A test makes your FTP more precise','The range comes from ' + range[1]+ '. ' +(old?old[1]:'')+ tail[1]],
 test('TEST-FTP20','20-Minuten-Test ansehen','View 20-minute test'));
 } else if(gap){
 const twenty=test('TEST-FTP20','20-Minuten-Test ansehen','View 20-minute test');
@@ -8766,8 +8825,8 @@ add(80,'heart_needs',null,
 [store?'Your FTP needs power and heart rate together':'Your FTP can soon be estimated',why[1]+ enough[1]+ ' Or ride the fitness check, without going all out.'],test('TEST-STEP','Einstufung ansehen','See the fitness check'));
 } else if(needs?.code==='belt'){
 add(80,'test_long',null,
-[set?'Ein Test zeigt, ob deine FTP stimmt':'Ein Test zeigt deine FTP',store?store[0]+ enough[0]:'Bisher ist keine Fahrt über 10 bis 30 Minuten nachweislich mit voller Kraft gefahren. Mit Pulssensor genügt für eine Schätzung auch eine zügige Fahrt.'],
-[set?'A test shows whether your FTP is right':'A test shows your FTP',store?store[1]+ enough[1]:'So far no ride of 10 to 30 minutes was demonstrably all-out. With a heart rate sensor, one brisk ride is enough for an estimate.'],twenty);
+[set?'Ein Test zeigt, ob deine FTP stimmt':'Ein Test zeigt deine FTP',store?store[0]+ enough[0]:'Bisher ist keine Fahrt über 10 bis 30 Minuten nachweislich mit voller Kraft gefahren. Mit Pulssensor genügt für eine Schätzung auch eine zügige Fahrt, ohne ihn die Einstufung.'],
+[set?'A test shows whether your FTP is right':'A test shows your FTP',store?store[1]+ enough[1]:'So far no ride of 10 to 30 minutes was demonstrably all-out. With a heart rate sensor, one brisk ride is enough for an estimate, without one the fitness check.'],twenty);
 } else {
 add(80,'test_long','measured',
 ['Eine lange harte Belastung fehlt','Wie hoch deine FTP wirklich liegt, zeigt erst eine Fahrt über 10 bis 30 Minuten mit voller Kraft.'],
@@ -9022,6 +9081,20 @@ if(!part)return sets.count>1?{...whole,count:sets.count-1,more:true}:null;
 const open=sets.ended<0.9*part;
 return {...whole,open,held:whole.held+(held&&!open?1:0)};
 }
+function frBeatsAbove([first,...seconds],limit){
+return seconds.reduce((sum,n,i)=>sum+n*Math.min(1,Math.max(0,(first+i+1)- limit / 5)),0);
+}
+const FR_EASY=Object.freeze({share:0.8,brief:0.02,least:1200,below:0.9,above:1 / 3});
+function frDebriefEasy(d,rows,profile){
+if(!profile||d.test||d.intervals||!d.ftp||!d.beats||!d.workoutId||d.seconds<FR_EASY.least||d.quality.hr<0.9)return null;
+const asked=rows.filter((row)=>row.target>0);
+if(asked.length<0.8*d.seconds||asked.filter((row)=>row.target>FR_EASY.share*d.ftp).length>FR_EASY.brief*asked.length)return null;
+const {lthr=null,lab=null}=profile.inputs??{},{pulse}=frFirstThreshold({heartMax:profile.heartMax,measured:profile.heartMeasured,lthr,lab,today:d.date});
+if(!pulse)return null;
+const known=d.beats.slice(1).reduce((sum,n)=>sum+n,0),high=frBeatsAbove(d.beats,pulse.high),stayed=frBeatsAbove(d.beats,pulse.value)<=(1-FR_EASY.below)*known;
+if(!stayed&&high<FR_EASY.above*known)return null;
+return {stayed,over:pulse.high,minutes:Math.round(high / 60),of:Math.round(known / 60),end:pulse.value,sure:pulse.lab>=0.5};
+}
 function frHeartRacing(rows,digest){
 return digest.doubt.some(([start,seconds])=>{
 const there=rows.filter((row)=>row.elapsed>=start&&row.elapsed<start+seconds&&row.hr>0),beats=there.map((row)=>row.hr);
@@ -9125,6 +9198,17 @@ samePower?'Higher heart rate at the same power':'Higher heart rate than the powe
 add(change==='same'?42:change==='higher'?75:78,'compared','measured',
 [text[0],'Diesmal ' + de+text[1]],[text[2],'This time ' + en+text[3]]);
 }
+const easy=frDebriefEasy(d,session.rows,profile);
+if(easy?.stayed){
+add(46,'easy_kept',easy.sure?'measured':'estimate',
+['Locker geblieben','Dein Puls lag fast immer unter ' + easy.end + ', dem ' +(easy.sure?'':'geschätzten ')+ 'Ende deines lockeren Bereichs.'],
+['Kept it easy','Your heart rate was nearly always below ' + easy.end + ', the ' +(easy.sure?'':'estimated ')+ 'end of your easy range.']);
+} else if(easy){
+const why=comparison?.change==='higher'?['','']:[' Häufige Gründe sind Wärme, Müdigkeit oder eine zu hoch eingestellte FTP.',' Common reasons are heat, fatigue or an FTP that is set too high.'];
+add(74,'easy_high',easy.sure?'measured':'estimate',
+['Für eine lockere Fahrt war dein Puls hoch','In ' + easy.minutes + ' von ' + easy.of + ' Minuten lag er über ' + easy.over + '. Locker heißt für dich bis etwa ' + easy.end + '.' + why[0]],
+['Your heart rate was high for an easy ride','For ' + easy.minutes + ' of ' + easy.of + ' minutes it was above ' + easy.over + '. Easy for you means up to about ' + easy.end + '.' + why[1]]);
+}
 const bests=[];
 if(profile&&profile.rides>=5){
 for(const seconds of FR_DEBRIEF_BESTS){
@@ -9154,7 +9238,7 @@ add(50,'reserve_deep','model',
 ['Reserve drawn deep','Of what you can do above threshold (W′), ' +(left?'only a modelled ' + left + '% was left at one point.':'the model says nothing was left at one point.')]);
 }
 }
-if(d.drift!==null&&d.drift>=5){
+if(d.drift!==null&&d.drift>=5&&(!easy||easy.stayed)){
 add(65,'drift','measured',
 ['Der Puls lief davon','Leistung je Pulsschlag sank in der zweiten Hälfte um ' + frDecimal(d.drift)+ ' %. Wärme, zu wenig Trinken oder Müdigkeit sind häufige Gründe.'],
 ['Heart rate drifted','Power per heartbeat fell by ' + frDecimal(d.drift,'en')+ '% in the second half. Heat, too little fluid or fatigue are common reasons.']);
@@ -10874,6 +10958,10 @@ result.en +=' Highest heart rate ' + peak+(after.length?', ' + last.hr + ' at th
 return result;
 function protocol(){
 if(type==='step'){
+if(meta?.said){
+const[yes,no]=frGaugeTalk(rows,meta)??[];
+return yes?said('Sprechen ging bequem bis ' + watts(yes)+ ' W' +(no?', bei ' + watts(no)+ ' W nicht mehr ganz.':'.'),'Speaking was comfortable up to ' + watts(yes)+ ' W' +(no?', at ' + watts(no)+ ' W not quite.':'.')):meta.said.length?said('Keine Stufe, in der Sprechen bequem ging.','No stage in which speaking was comfortable.'):said('Die Antworten zum Sprechen fehlen.','The answers about speaking are missing.');
+}
 const stages=frGaugeSegments(rows,meta),list=(word)=>stages.map((stage)=>watts(stage[2])+ ' W ' + word + ' ' + Math.round(stage[3])).join(', ');
 return stages.length?said(list('bei Puls')+ '.',list('at')+ ' bpm.'):said('Keine ganze Stufe gefahren.','No complete step.');
 }
@@ -10923,6 +11011,63 @@ en + ' Average heart rate ' + Math.round(mean(both,'hr'))+ '. ' + share + '% ' +
 return said(de,en);
 }
 function incomplete(){ return said('Der Test ist nicht vollständig, oder es fehlen Messwerte.','The test is incomplete, or readings are missing.');}
+}
+const FR_FIRST=Object.freeze({
+watts:0.8,wattsError:0.08,
+beats:0.82,beatsError:0.04,
+atThreshold:0.91,fromThreshold:0.045,
+entered:0.045,measured:0.022,
+ftp:0.05,
+labWatts:0.07,fade:0.15,
+labBeats:0.035,slow:0.01,
+day:0.035,
+});
+const FR_SECOND=Object.freeze({above:1.06,error:0.1,fade:0.15,beats:1.03,years:5});
+const frLabNumber=(value,low,high)=>Number.isFinite(value)&&value>=low&&value<=high?Math.round(value):null;
+function frLabClean(raw){
+const day=typeof raw?.date==='string'&&raw.date>='1970'?Date.parse(raw.date):NaN,date=Number.isFinite(day)&&new Date(day).toISOString().slice(0,10)===raw.date?raw.date:null;
+const lab={date,watts1:frLabNumber(raw?.watts1,30,600),pulse1:frLabNumber(raw?.pulse1,60,230),watts2:frLabNumber(raw?.watts2,40,800),pulse2:frLabNumber(raw?.pulse2,70,240)};
+if(lab.watts1&&lab.watts2&&lab.watts1>=lab.watts2)lab.watts1=null;
+if(lab.pulse1&&lab.pulse2&&lab.pulse1>=lab.pulse2)lab.pulse1=null;
+return date&&(lab.watts1||lab.pulse1||lab.watts2||lab.pulse2)?lab:null;
+}
+const FR_LAB_NONE=Object.freeze({date:null,watts1:null,pulse1:null,watts2:null,pulse2:null});
+function frLabProblem(lab,{maxHR=null,today}){
+if(!lab)return null;
+if(!lab.date)return['Trag das Datum deiner Leistungsdiagnostik ein.','Enter the date of your lab test.'];
+if(lab.date>today||lab.date<'1970')return['Das Datum der Leistungsdiagnostik kann nicht stimmen.','The date of the lab test cannot be right.'];
+for(const[key,low,high,unit,de,en]of[['pulse1',60,230,'','Der Puls an der ersten Schwelle','Heart rate at the first threshold'],['watts1',30,600,' W','Die Leistung an der ersten Schwelle','Power at the first threshold'],
+['pulse2',70,240,'','Der Puls an der zweiten Schwelle','Heart rate at the second threshold'],['watts2',40,800,' W','Die Leistung an der zweiten Schwelle','Power at the second threshold']])
+if(lab[key]!==null&&frLabNumber(lab[key],low,high)===null)return[de + ' muss zwischen ' + low + ' und ' + high+unit + ' liegen.',en + ' must be between ' + low + ' and ' + high+unit + '.'];
+if(lab.pulse1&&lab.pulse2&&lab.pulse1>=lab.pulse2||lab.watts1&&lab.watts2&&lab.watts1>=lab.watts2)return['Die erste Schwelle liegt unter der zweiten. Sind die Werte vertauscht?','The first threshold lies below the second. Are the values swapped?'];
+if(maxHR&&Math.max(lab.pulse1??0,lab.pulse2??0)>maxHR)return['Der Puls an der Schwelle liegt über deinem Maximalpuls. Einer der beiden Werte stimmt nicht.','Heart rate at the threshold is above your maximum. One of the two values is wrong.'];
+return lab.pulse1||lab.watts1||lab.pulse2||lab.watts2?null:['Trag mindestens eine Schwelle deiner Leistungsdiagnostik ein.','Enter at least one threshold of your lab test.'];
+}
+const frLabYears=(lab,today)=>Math.max(0,(Date.parse(today)- Date.parse(lab.date))/ 86400000 / 365.25);
+function frLabLthr(lab,today){ return lab?.pulse2&&frLabYears(lab,today)<=FR_SECOND.years?lab.pulse2:null;}
+function frBeatsAtFtp(lthr,lab){ return lthr&&lthr===lab?.pulse2?Math.round(lthr / FR_SECOND.beats):lthr??null;}
+function frBlend(list,day=0){
+const known=list.filter((x)=>x&&x.value>0),sure=known.reduce((sum,x)=>sum+1 / x.error**2,0);
+if(!known.length)return null;
+const middle=known.reduce((sum,x)=>sum+Math.log(x.value)/ x.error**2,0)/ sure,apart=known.reduce((sum,x)=>sum+(Math.log(x.value)- middle)**2 / x.error**2,0)/ Math.max(1,known.length-1);
+const error=Math.hypot(Math.sqrt(Math.max(1,apart)/ sure),day);
+return {value:Math.exp(middle),low:Math.exp(middle-1.28*error),high:Math.exp(middle+1.28*error),lab:known.reduce((sum,x)=>sum+(x.lab?1 / x.error**2:0),0)/ sure};
+}
+function frFirstThreshold({ftp=null,ftpError=FR_FIRST.ftp,heartMax=null,measured=false,lthr=null,lab=null,today}){
+const F=FR_FIRST,years=lab?frLabYears(lab,today):0;
+const own=lthr&&lthr!==lab?.pulse2?lthr:null,at=own??lab?.pulse2??null;
+const watts=frBlend([ftp>0&&{value:F.watts*ftp,error:Math.hypot(F.wattsError,ftpError)},
+lab?.watts1&&{value:lab.watts1,error:Math.hypot(F.labWatts,F.fade*years),lab:true}],F.day);
+const pulse=frBlend([heartMax>0&&{value:F.beats*heartMax,error:Math.hypot(F.beatsError,measured?F.measured:F.entered)},
+at>0&&{value:F.atThreshold*at,error:Math.hypot(F.fromThreshold,own?0:F.slow*years),lab:!own&&!!lab.pulse1},
+lab?.pulse1&&{value:lab.pulse1,error:Math.hypot(F.labBeats,F.slow*years),lab:true}],F.day);
+const round=(x,by)=>x&&{value:by*Math.round(x.value / by),low:by*Math.round(x.low / by),high:by*Math.round(x.high / by),lab:x.lab};
+return {watts:round(watts,5),pulse:round(pulse,1)};
+}
+function frLabThreshold(lab,today){
+if(!lab?.watts2)return null;
+const {above,fade}=FR_SECOND,error=Math.hypot(FR_SECOND.error,fade*frLabYears(lab,today)),value=lab.watts2 / above,edge=(wide)=>5*Math.round(value*Math.exp(wide*error)/ 5);
+return {value:Math.round(value),low:edge(-1.28),high:edge(1.28),limits:[edge(-1.645),edge(1.645)],basis:'lab',rides:0};
 }
 const frSentShape=typeof frShapeRidden==='function'?{frShapeRidden,FR_SHAPE_LIMIT,FR_SHAPE_PEAK}:require('./01-workout-shape.js');
 function frSentWrite(sets,name=''){
@@ -11169,6 +11314,7 @@ return {minBalance:min / wPrime,feasible:min>=0.05*wPrime,minAt};
 }
 const P_NAMES=['Regeneration','Grundlage','Tempo','Schwelle','VO₂max','Anaerob','Sprint'];
 const H_NAMES=['Sehr locker','Locker','Moderat','Hart','Sehr hart'];
+const T_NAMES=['Locker','Mittel','Hart'];
 const F_NAMES=['Regeneration','Grundlage','Tempo','Subschwelle','Schwelle','VO₂max','Sehr hart'];
 function copyData(v){return JSON.parse(JSON.stringify(v))}
 function num(v,min,max){return typeof v==='number'&&Number.isFinite(v)&&v>=min&&v<=max?Math.round(v):null}
@@ -11176,13 +11322,16 @@ const kilos=(v,min,max)=>Number(v)>=min&&Number(v)<=max?Number(v):null;
 function makeZones(names,starts,codes){return names.map((name,i)=>({name,min:starts[i],code:codes?.[i]||'Z'+(i+1)}))}
 function validZones(z,max){return Array.isArray(z)&&z.length>=2&&z.length<=10&&z.every((v,i)=>v&&typeof v.name==='string'&&v.name.trim().length>0&&v.name.length<=60&&Number.isInteger(v.min)&&v.min>=0&&v.min<=max&&(i===0||v.min>z[i-1].min))&&z[0].min===0}
 function cleanZones(z){return z.map((v,i)=>({name:v.name.trim(),min:v.min,code:'Z'+(i+1)}))}
-function normalizeProfile(raw,fallback=200){let r=raw||{},p={weight:kilos(r.weight,25,250),kit:kilos(r.kit,5,40),height:num(r.height,100,250),sex:['female','male','other'].includes(r.sex)?r.sex:'',ftp:num(r.ftp,30,800)||num(fallback,30,800)||200,maxHR:num(r.maxHR,80,250),lthr:num(r.lthr,60,250),restHR:num(r.restHR,25,120),powerModel:['coggan6','power7','custom'].includes(r.powerModel)?r.powerModel:'coggan6',hrModel:['max5','friel','reserve','custom'].includes(r.hrModel)?r.hrModel:'max5',powerCustom:validZones(r.powerCustom,1000)?cleanZones(r.powerCustom):null,hrCustom:validZones(r.hrCustom,250)?cleanZones(r.hrCustom):null};if(p.maxHR&&p.restHR&&p.restHR>=p.maxHR)p.restHR=null;if(p.maxHR&&p.lthr&&p.lthr>p.maxHR)p.lthr=null;if(p.lthr&&p.restHR&&p.lthr<=p.restHR)p.lthr=null;if(p.powerModel==='custom'&&!p.powerCustom)p.powerModel='coggan6';if(p.hrModel==='custom'&&!p.hrCustom)p.hrModel='max5';return p}
+function normalizeProfile(raw,fallback=200){let r=raw||{},p={weight:kilos(r.weight,25,250),kit:kilos(r.kit,5,40),height:num(r.height,100,250),sex:['female','male','other'].includes(r.sex)?r.sex:'',ftp:num(r.ftp,30,800)||num(fallback,30,800)||200,maxHR:num(r.maxHR,80,250),lthr:num(r.lthr,60,250),restHR:num(r.restHR,25,120),lab:frLabClean(r.lab),powerModel:['coggan6','power7','thresholds','custom'].includes(r.powerModel)?r.powerModel:'coggan6',hrModel:['max5','thresholds','friel','reserve','custom'].includes(r.hrModel)?r.hrModel:'max5',powerCustom:validZones(r.powerCustom,1000)?cleanZones(r.powerCustom):null,hrCustom:validZones(r.hrCustom,250)?cleanZones(r.hrCustom):null};if(p.maxHR&&p.restHR&&p.restHR>=p.maxHR)p.restHR=null;if(p.maxHR&&p.lthr&&p.lthr>p.maxHR)p.lthr=null;if(p.lthr&&p.restHR&&p.lthr<=p.restHR)p.lthr=null;if(p.powerModel==='custom'&&!p.powerCustom)p.powerModel='coggan6';if(p.hrModel==='custom'&&!p.hrCustom)p.hrModel='max5';return p}
 const frSystemMass=()=>frRouteMass(riderProfile?.weight,riderProfile?.kit);
-function powerZones(p){if(!p)return[];if(p.powerModel==='custom')return p.powerCustom||[];let upper=[.55,.75,.90,1.05,1.20];if(p.powerModel==='power7')upper.push(1.50);let starts=[0,...upper.map(x=>Math.floor(x*p.ftp+1e-8)+1)];return makeZones(P_NAMES.slice(0,starts.length),starts)}
-function hrZones(p){if(!p)return[];if(p.hrModel==='custom')return p.hrCustom||[];if(p.hrModel==='friel'){if(!p.lthr)return[];return makeZones(F_NAMES,[0,.81,.90,.94,1,1.03,1.07].map(x=>Math.ceil(x*p.lthr-1e-8)),['Z1','Z2','Z3','Z4','Z5a','Z5b','Z5c'])}if(!p.maxHR||p.hrModel==='reserve'&&(!p.restHR||p.restHR>=p.maxHR))return[];let base=p.hrModel==='reserve'?p.restHR:0,span=p.maxHR-base;return makeZones(H_NAMES,[0,.6,.7,.8,.9].map((x,i)=>i===0?0:Math.ceil(base+span*x-1e-8)))}
+const frEasyEnd=p=>frFirstThreshold({ftp:p.ftp,heartMax:p.maxHR,lthr:p.lthr,lab:p.lab??null,today:dayISO(new Date())});
+function frThresholdZones(easy,hard,most){return easy&&hard>0?makeZones(T_NAMES,[0,Math.min(easy.value,Math.round(most*hard)),Math.round(hard)]):[]}
+function powerZones(p){if(!p)return[];if(p.powerModel==='custom')return p.powerCustom||[];if(p.powerModel==='thresholds')return frThresholdZones(frEasyEnd(p).watts,p.ftp,.9);let upper=[.55,.75,.90,1.05,1.20];if(p.powerModel==='power7')upper.push(1.50);let starts=[0,...upper.map(x=>Math.floor(x*p.ftp+1e-8)+1)];return makeZones(P_NAMES.slice(0,starts.length),starts)}
+function hrZones(p){if(!p)return[];if(p.hrModel==='custom')return p.hrCustom||[];const lthr=p.lthr??frLabLthr(p.lab,dayISO(new Date()));if(p.hrModel==='thresholds')return frThresholdZones(frEasyEnd(p).pulse,lthr??FR_HEART_AT_THRESHOLD.mean*(p.maxHR||0),.95);if(p.hrModel==='friel'){if(!lthr)return[];return makeZones(F_NAMES,[0,.81,.90,.94,1,1.03,1.07].map(x=>Math.ceil(x*lthr-1e-8)),['Z1','Z2','Z3','Z4','Z5a','Z5b','Z5c'])}if(!p.maxHR||p.hrModel==='reserve'&&(!p.restHR||p.restHR>=p.maxHR))return[];let base=p.hrModel==='reserve'?p.restHR:0,span=p.maxHR-base;return makeZones(H_NAMES,[0,.6,.7,.8,.9].map((x,i)=>i===0?0:Math.ceil(base+span*x-1e-8)))}
 function zoneIndex(z,v){if(!Number.isFinite(v)||v<0)return -1;for(let i=z.length-1;i>=0;i--)if(v>=z[i].min)return i;return -1}
-function persistProfile(){try{localStorage.setItem('freeride-profile-v1',JSON.stringify(riderProfile));localStorage.setItem('freeride-ftp',String(riderProfile.ftp));localStorage.setItem('freeride-settings-v1',JSON.stringify(stateSettings()))}catch(e){say(frLang('Dein Profil ließ sich nicht speichern. ','Your profile could not be saved. ')+'('+e.message+')')}}
-try{riderProfile=normalizeProfile(JSON.parse(localStorage.getItem('freeride-profile-v1')||'null'),+$('ftp').value)}catch{riderProfile=normalizeProfile(null,+$('ftp').value)}$('ftp').value=riderProfile.ftp;
+function persistProfile(){try{localStorage.setItem('freeride-profile-v1',JSON.stringify(riderProfile));localStorage.setItem('freeride-lab-v1',JSON.stringify(riderProfile.lab));localStorage.setItem('freeride-ftp',String(riderProfile.ftp));localStorage.setItem('freeride-settings-v1',JSON.stringify(stateSettings()))}catch(e){say(frLang('Dein Profil ließ sich nicht speichern. ','Your profile could not be saved. ')+'('+e.message+')')}}
+const frWithLab=p=>p&&!('lab' in p)?{...p,lab:JSON.parse(localStorage.getItem('freeride-lab-v1')||'null')}:p;
+try{riderProfile=normalizeProfile(frWithLab(JSON.parse(localStorage.getItem('freeride-profile-v1')||'null')),+$('ftp').value)}catch{riderProfile=normalizeProfile(null,+$('ftp').value)}$('ftp').value=riderProfile.ftp;
 const SERIES=[{"name":"Endurance Builder","category":"Zone 2","ids":["FR-0001","FR-0002","FR-0003","FR-0004","FR-0005","FR-0006","FR-0007","FR-0008","FR-0009","FR-0010","FR-0011","FR-0012"]},{"name":"Dynamic Endurance","category":"Zone 2","ids":["FR-0013","FR-0014","FR-0015","FR-0016","FR-0017","FR-0018","FR-0019","FR-0020","FR-0021","FR-0022"]},{"name":"Cadence Endurance","category":"Zone 2","ids":["FR-0023","FR-0024","FR-0025","FR-0026","FR-0027","FR-0028","FR-0029","FR-0030"]},{"name":"Climbing Endurance","category":"Zone 2","ids":["FR-0031","FR-0032","FR-0033","FR-0034","FR-0035","FR-0036","FR-0037","FR-0038"]},{"name":"Tempo Builder","category":"Tempo","ids":["FR-0039","FR-0040","FR-0041","FR-0042","FR-0043","FR-0044","FR-0045","FR-0046","FR-0047","FR-0048"]},{"name":"Sweet Spot Progression","category":"Sweet Spot","ids":["FR-0049","FR-0050","FR-0051","FR-0052","FR-0053","FR-0054","FR-0055","FR-0056","FR-0057","FR-0058"]},{"name":"Threshold Builder","category":"Schwelle","ids":["FR-0059","FR-0060","FR-0061","FR-0062","FR-0063","FR-0064","FR-0065","FR-0066","FR-0067","FR-0068"]},{"name":"VO₂max Long Intervals","category":"VO₂max","ids":["FR-0069","FR-0070","FR-0071","FR-0072","FR-0073","FR-0074","FR-0075","FR-0076"]},{"name":"Anaerobic Capacity","category":"Anaerob","ids":["FR-0077","FR-0078","FR-0079","FR-0080","FR-0081","FR-0082","FR-0083","FR-0084"]},{"name":"VO₂max Microbursts","category":"VO₂max","ids":["FR-1153","FR-1154","FR-1157","FR-1155","FR-1156","FR-1158","FR-1159","FR-1161"]},{"name":"Over-Under Progression","category":"Over-Unders","ids":["FR-0093","FR-0094","FR-0095","FR-0096","FR-0097","FR-0098","FR-0099","FR-0100"]},{"name":"Durability Builder","category":"Durability","ids":["FR-1179","FR-1180","FR-1181","FR-1182","FR-1183","FR-1184","FR-1185","FR-1186","FR-1187"]},{"name":"Sprint Development","category":"Anaerob","ids":["FR-0109","FR-0110","FR-0111","FR-0112","FR-0113","FR-0114"]},{"name":"Fast Cadence Builder","category":"Zone 2","ids":["FR-1084","FR-1085","FR-1087","FR-1089","FR-1092","FR-1093","FR-1057","FR-1058","FR-1059"]},{"name":"Low Cadence Builder","category":"Sweet Spot","ids":["FR-1047","FR-1048","FR-1049","FR-1051","FR-1052","FR-1071","FR-1072","FR-1073"]},{"name":"Long Climb Builder","category":"Schwelle","ids":["FR-1053","FR-1112","FR-1056","FR-1113","FR-1114","FR-1111","FR-1110","FR-1115"]},{"name":"Fast Sprint Builder","category":"Sprint","ids":["FR-1121","FR-1122","FR-1123","FR-1124"]}];
 function dayISO(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
 function plusDays(k,n){let d=new Date(k+'T12:00:00');d.setDate(d.getDate()+n);return dayISO(d)}
@@ -11611,6 +11760,7 @@ function frAdaptAnswer(yes){
 const offer=frAdaptOffer();
 if(!offer)return;
 frAdapt.offer=null;
+if(offer.kind==='talk'){frTalkAnswer(offer.stage,yes);return frPaintRide();}
 if(offer.kind==='stop'){
 if(yes){frAdapt.unwell='asked';$('pause').click();}
 return frPaintRide();
@@ -11801,7 +11951,7 @@ const {b,left}=at(s.elapsed);
 return b[0]>=45&&b[0]-left<20?frLang(...frFeelAt(s.elapsed)?.talk??['','']):'';
 }
 function frFeelHeart(s){
-const[seconds,from,to]=at(s.elapsed).b,range=s.target===null?null:frFeelPulse(riderProfile||{},s.target/(sessionFTP||riderProfile?.ftp||200),seconds,from===to);
+const[seconds,from,to]=at(s.elapsed).b,range=s.target===null?null:frFeelPulse(frStatedProfile()||{},s.target/(sessionFTP||riderProfile?.ftp||200),seconds,from===to);
 return range&&(range[0]?range.join('–'):frLang('bis ','up to ')+range[1]);
 }
 function frSoloIntro(){
@@ -11826,6 +11976,29 @@ if(next&&after)frUiText($('rideNext'),String(after.level));
 if(heart)frUiText($('rideHrLabel'),frLang('Puls','Heart rate')+' · '+heart);
 }
 $('rideSolo').onclick=()=>frSoloChoose(!frSoloNow());
+let frTalkTold='';
+const frTalkByPulse=()=>{const {max,lthr}=frHeartLimits();return !!(max||lthr)&&fresh('hr')!==null;};
+function frTalkBegin(){
+frTalkTold='';
+if(frTalkByPulse())delete workout.said;else workout.said=[];
+}
+function frTalkTick(){
+const {said}=workout,now=frTalkNow(elapsed,said),tell=(key,text,seconds)=>{if(frTalkTold!==key){frTalkTold=key;frNotice(text,true,seconds);}};
+if(elapsed<FR_GAUGE.from-FR_TALK.count){if(frTalkByPulse()){delete workout.said;frGaugeLimits=frHeartLimits();}return null;}
+if(said.at(-1)===false)return 'talk';
+if(elapsed<FR_GAUGE.from)tell('how',frLang('Gleich beginnen die Stufen. Am Ende jeder Stufe zählst du laut und sagst, ob das bequem ging.','The stages start soon. At the end of each stage you count aloud and say whether that was comfortable.'),30);
+if(now?.late)return 'late';
+if(now?.count)tell('count'+now.stage,frLang('Zähl jetzt laut von 21 bis 60.','Now count aloud from 21 to 60.'),FR_TALK.count-FR_TALK.ask);
+if(now?.ask&&!frAdaptOffer()){
+$('frCoachStatus').hidden=true;
+frAdaptState().offer={kind:'talk',stage:now.stage,from:elapsed,until:FR_GAUGE.from+FR_GAUGE.stage*(now.stage+1)+FR_TALK.wait};
+}
+return null;
+}
+function frTalkAnswer(stage,yes){
+if(workout.said&&workout.said[stage]===undefined)workout.said[stage]=yes;
+}
+const frTestMeta=(recovery,plan)=>Array.isArray(plan?.said)?{...recovery,said:plan.said.slice()}:recovery;
 const FR_ROUTE_FEEL_KEY='freeride-route-feel';
 const FR_ROUTE_FLAT=frRouteLand({name:'',step:500,base:1000,rise:[0,0,0,0]});
 let frRouteRide=null;
@@ -12401,7 +12574,7 @@ function frRideOfCheckpoint(x){
 const ride={id:x.id,workoutId:x.workoutId||null,name:x.name||'Wiederhergestellte Fahrt',
 date:x.date||null,ftp:x.ftp||null,planned:x.planned||null,sources:publicSources(x.sources),
 rows:x.rows,created:x.rows[0].time,demo:false,finished:true,upload:null,testId:x.testId||null,
-rampStopped:!!x.rampStopped,testRecovery:x.testRecovery,...frRideChange.kept(x.checkpoint?.workout,x.rows.at(-1).elapsed)};
+rampStopped:!!x.rampStopped,testRecovery:frTestMeta(x.testRecovery,x.checkpoint?.workout),...frRideChange.kept(x.checkpoint?.workout,x.rows.at(-1).elapsed)};
 ride.testResult=evaluateTest(ride);
 return ride;
 }
@@ -12598,7 +12771,8 @@ if(end<start||end>=stop||session.planned!==end+600)return null;
 const planned=step?stop+test.blocks.at(-1)[0]:test.duration;
 if(end!==stop||session.planned!==planned)return null;
 }
-return {end,reason:meta.reason,window:[start,stop]};
+const said=test.type==='step'&&Array.isArray(meta.said)&&meta.said.length<=99&&meta.said.every(x=>typeof x==='boolean')?meta.said.slice():null;
+return {end,reason:meta.reason,window:[start,stop],...(said&&{said})};
 }
 function frValidArchiveRideId(id){return frString(id,120)&&/^[-\w]+$/.test(id);}
 function frCleanSession(s){if(!s||!frValidArchiveRideId(s.id)||!frString(s.name,250)||!Number.isFinite(Date.parse(s.created)))throw Error('Ungültige Einheit / invalid activity');let z={id:s.id,name:s.name,created:s.created,date:frDate(s.date)?s.date:null,ftp:frNum(s.ftp,30,800)?s.ftp:null,planned:frNum(s.planned,0,172800)?s.planned:null,finished:!!s.finished,demo:!!s.demo,rows:frCleanRows(s.rows),upload:null,workoutId:frString(s.workoutId,100)?s.workoutId:null,testId:frString(s.testId,100)?s.testId:null,rampStopped:!!s.rampStopped};z.demo=z.demo||z.rows.some(x=>x.demo);const recovery=frCleanDiagnosticRecovery(s.testRecovery,z);if(recovery)z.testRecovery=recovery;if(s.sources){z.sources={};for(let k of['power','hr','cadence','speed']){let v=s.sources[k];if(v&&['trainer','pedals','heart','csc'].includes(v.role)&&frString(v.name,160)){z.sources[k]={role:v.role,name:v.name};const also=(Array.isArray(v.also)?v.also:[]).slice(0,6).filter(a=>['trainer','pedals','heart','csc'].includes(a?.role)&&frString(a.name,160)&&frNum(a.seconds,1,172800)).map(({role,name,seconds})=>({role,name,seconds}));if(also.length)z.sources[k].also=also;}}}if(s.testResult&&frString(s.testResult.text,4000)){let t=s.testResult;z.testResult={text:t.text,...(frString(t.en,4000)?{en:t.en}:{}),ftp:frNum(t.ftp,30,800)?t.ftp:null,lthr:frNum(t.lthr,60,250)?t.lthr:null};if(t.cpTrial&&[180,420,900].includes(t.cpTrial.seconds)&&frNum(t.cpTrial.power,10,2200))z.testResult.cpTrial={seconds:t.cpTrial.seconds,power:t.cpTrial.power};}if(s.upload?.state==='done'&&/^\d+$/.test(String(s.upload.activity_id)))z.upload={state:'done',activity_id:String(s.upload.activity_id)};frCopyRideExtras(s,z);return z;}
@@ -12994,11 +13168,12 @@ const p=normalizeProfile(raw,Number(ftp)||200),out={};
 if(p.ftp!==200)out.ftp=p.ftp;
 for(const key of['weight','kit','height','sex'])if(p[key])out[key]=p[key];
 if(p.maxHR||p.lthr||p.restHR)out.heart={maxHR:p.maxHR,lthr:p.lthr,restHR:p.restHR};
+if(p.lab)out.lab=p.lab;
 if(p.powerModel!=='coggan6'||p.powerCustom)out.powerZones={model:p.powerModel,custom:p.powerCustom};
 if(p.hrModel!=='max5'||p.hrCustom)out.hrZones={model:p.hrModel,custom:p.hrCustom};
 return out;
 }
-const frProfileRaw=v=>({ftp:v.ftp??200,weight:v.weight,kit:v.kit,height:v.height,sex:v.sex,...v.heart,
+const frProfileRaw=v=>({ftp:v.ftp??200,weight:v.weight,kit:v.kit,height:v.height,sex:v.sex,lab:v.lab,...v.heart,
 powerModel:v.powerZones?.model,powerCustom:v.powerZones?.custom,hrModel:v.hrZones?.model,hrCustom:v.hrZones?.custom});
 frRegisterStatePart({
 id:'profile',
@@ -17168,7 +17343,8 @@ const FR_REGISTER_CACHE_KEY='freeride-ride-register-v1';
 async function frLoadRideDigests(){
 return frUnifyPowerMeters((await frArchive.heads()).map(frUnpackRideDigest).filter(Boolean));
 }
-const frStatedProfile=()=>riderProfile&&frProfileUnset()?{...riderProfile,ftp:null}:riderProfile;
+const frStatedLthr=()=>riderProfile?.lthr??frLabLthr(riderProfile?.lab,dayISO(new Date()));
+const frStatedProfile=()=>riderProfile&&{...riderProfile,lthr:frStatedLthr(),...(frProfileUnset()?{ftp:null}:null)};
 function frStoreProfileCaches(profile,digests){
 const since=Date.now()- 180*86400000;
 const recent=frPlaceRides(digests.filter((d)=>!d.demo&&Date.parse(d.created)>=since-550*86400000),{now:Date.now(),profile:frStatedProfile()});
@@ -17234,13 +17410,11 @@ const frAthleteNow=()=>FR_ATHLETE.of({profile:frStatedProfile(),power:frCachedPe
 const frTestPaceNow=(test)=>frTestPace(test,{profile:frCachedPerformanceProfile(),athlete:frAthleteNow().values,ftp:frStatedProfile()?.ftp??null,now:Date.now()});
 function frHeartLimits(){
 const profile=frCachedPerformanceProfile(),stated=riderProfile?.maxHR??null,known=profile?.inputs?.maxHR===stated?profile:null;
-return {max:known?.heartMax??stated,measured:!!known?.heartMeasured,lthr:frGaugeLthr(riderProfile?.lthr)};
+return {max:known?.heartMax??stated,measured:!!known?.heartMeasured,lthr:frGaugeLthr(frBeatsAtFtp(frStatedLthr(),riderProfile?.lab))};
 }
 function frGaugeIssue(){
-if(workout?.type!=='step'||paused&&testRecovery)return null;
-const {max,lthr}=frHeartLimits();
-if(!max&&!lthr)return frLang('Für die Einstufung fehlt dein Maximalpuls. Trag ihn im Profil ein.','The fitness check needs your maximum heart rate. Enter it in your profile.');
-return fresh('hr')===null?frLang('Die Einstufung braucht deinen Puls. Verbinde zuerst einen Pulssensor.','The fitness check needs your heart rate. Connect a heart rate sensor first.'):null;
+if(workout?.type!=='step'||!paused||testRecovery||workout.said)return null;
+return fresh('hr')===null?frLang('Diese Einstufung geht nach deinem Puls. Verbinde den Pulssensor wieder.','This check goes by your heart rate. Connect your sensor again.'):null;
 }
 frGaugeFit();
 const frTestProtocol=(session)=>TESTS.find((x)=>x.id===session.testId)??null;
@@ -17268,7 +17442,7 @@ const digest=frRideDigest(session),until=Date.parse(session.created)+ digest.sec
 const digests=(await frLoadRideDigests()).filter((d)=>Date.parse(d.created)<=until);
 await frUiPainted();
 const profile=Number.isFinite(until)
-?frPerformanceProfile(digests,{now:until,profile:{...riderProfile,ftp:frProfileUnset()?null:session.ftp??riderProfile?.ftp??null},trendSteps:1}):null;
+?frPerformanceProfile(digests,{now:until,profile:{...frStatedProfile(),ftp:frProfileUnset()?null:session.ftp??riderProfile?.ftp??null},trendSteps:1}):null;
 await frUiPainted();
 return frRideDebrief(session,{profile,weight:riderProfile?.weight,digest,history:digests,...frDebriefPlan(session)});
 }
@@ -20078,6 +20252,7 @@ let frChangesTimer=0,frAnswerSaid='';
 function frAdaptWords(offer){
 const efforts=frRideChange.units(workout).filter(u=>u.start>elapsed).length,minutes=frUiDuration(Math.abs(offer.seconds??0));
 const why=offer.note||(offer.reason==='cadence'?frLang('Dein Tritt wird langsamer.\n','Your pedalling is slowing down.\n'):offer.reason==='power'?frLang('Deine Leistung lässt nach.\n','Your power is fading.\n'):'');
+if(offer.kind==='talk')return[frLang('Konntest du dabei bequem sprechen?','Was speaking comfortable?'),frLang('Ja, bequem','Yes, comfortable'),frLang('Nicht ganz','Not quite')];
 if(offer.kind==='more')return[frLang(`Da ist noch Luft.\nNoch ein Intervall, ${minutes} länger?`,`There is room for more.\nOne more interval, ${minutes} longer?`),frLang('Noch eins','One more'),frLang('Wie geplant','As planned')];
 if(offer.kind==='stop')return[frLang(`Dein Puls sprang von ${offer.before} auf ${offer.now}. Das kann am Sensor liegen.\nFühlst du dich unwohl?`,`Your heart rate jumped from ${offer.before} to ${offer.now}. It may be the sensor.\nDo you feel unwell?`),frLang('Ja, anhalten','Yes, stop'),frLang('Mir geht es gut','I feel fine')];
 if(offer.kind==='easy')return[frLang('Genug harte Arbeit für heute?\nDen Rest locker weiterfahren?','Enough hard work for today?\nRide easily for the rest?'),frLang('Locker weiter','Ride easily'),frLang('Weiter wie jetzt','Go on as now')];
@@ -21220,7 +21395,7 @@ host.replaceChildren(frUiEl('div',{class:'form-today'}),frUiEl('div',{class:'for
 frUiEl('div',{class:'links form-what'},frUiEl('button',{type:'button',text:frLang('Was wäre, wenn','What if'),onclick:()=>void frWhatOpen()})));
 frFormCourseView=new FrFormCourse(land,{read:frFormRead});
 frPaintInsights(frInsightCurrent());
-if(['ftp','maxHR','lthr','sex'].some(key=>(frInsightProfile?.inputs?.[key]??null)!==(frStatedProfile()?.[key]??null)))frRefreshProfileSoon();
+if(['ftp','maxHR','lthr','sex','lab'].some(key=>JSON.stringify(frInsightProfile?.inputs?.[key]??null)!==JSON.stringify(frStatedProfile()?.[key]??null)))frRefreshProfileSoon();
 }
 let frFormFound=null;
 function frFormRead(words){
@@ -21352,7 +21527,7 @@ const verdict=finding&&(FR_FTP_VERDICTS[finding.code]||(set>ftp.value?['eher hoc
 if((known||heart)&&set&&!own)parts.push(frLang('Eingestellt: ','Set to ')+set+' W'+(verdict?', '+frLang(...verdict):''));
 if(!known&&!heart)parts.push(frLang('Für eine Einschätzung fehlen passende Fahrten','There are no suitable rides for an estimate yet'));
 return frUiEl('div',{class:'form-ftp'},
-frUiEl('p',{class:'eyebrow',text:heart?.check?frLang('FTP, aus deiner Einstufung','FTP, from your fitness check'):heart&&!fits?frLang('FTP, aus deinen Fahrten','FTP, from your rides'):own?frLang('FTP, eingestellt','FTP, as set'):open?'FTP':lower?frLang('FTP, mindestens','FTP, at least'):frLang('FTP, geschätzt','FTP, estimated')}),
+frUiEl('p',{class:'eyebrow',text:heart?.basis==='lab'?frLang('FTP, aus deiner Leistungsdiagnostik','FTP, from your lab test'):heart?.check?frLang('FTP, aus deiner Einstufung','FTP, from your fitness check'):heart&&!fits?frLang('FTP, aus deinen Fahrten','FTP, from your rides'):own?frLang('FTP, eingestellt','FTP, as set'):open?'FTP':lower?frLang('FTP, mindestens','FTP, at least'):frLang('FTP, geschätzt','FTP, estimated')}),
 frUiEl('p',{class:'form-big num'+(heart&&!fits?' range':''),text:open?frLang('offen','open'):(heart&&!fits?heart.low+'–'+heart.high:own?set:lower?ftp.low:ftp.value)+' W'}),
 parts.length?frUiEl('p',{class:'muted',text:frUnitsKept(parts.join('. ')+'.')}):null,finding&&frInsightLink(finding));
 }
@@ -21377,7 +21552,7 @@ function frTestPaceNodes(test){
 if(test.type==='step'){
 const {max,lthr}=frHeartLimits();
 return max||lthr?[]:[frUiEl('p',{class:'test-pace'},frUiEl('strong',{text:frLang('Dein Maximalpuls fehlt noch.','Your maximum heart rate is missing.')}),' ',
-frLang('Ohne ihn beginnt die Einstufung nicht. Kennst du ihn nicht, nimm 208 minus 0,7 mal dein Alter.','The check does not start without it. If you do not know it, use 208 minus 0.7 times your age.')),
+frLang('Kennst du ihn, trag ihn ein. Sonst entscheidet, ob du noch bequem sprechen kannst.','If you know it, enter it. Otherwise what counts is whether you can still speak comfortably.')),
 frUiEl('div',{class:'links'},frUiEl('button',{type:'button',text:frLang('Maximalpuls eintragen','Enter maximum heart rate'),onclick:()=>{$('workoutDialog').close();frInsightAct({enter:'maxHR'});}}))];
 }
 const pace=frTestPaceNow(test);
@@ -21570,7 +21745,7 @@ function frRideZones(kind,threshold){
 if(kind==='hr')return riderProfile&&!frProfileUnset()?hrZones(riderProfile).map((z,i,all)=>({...z,tone:frZoneTone('hr',all,i)})):[];
 if(kind!=='power'||!threshold)return[];
 const {watts}=threshold,own=riderProfile?.powerModel==='custom'&&!frProfileUnset(),scale=own?watts/riderProfile.ftp:1;
-const zones=(own?powerZones(riderProfile):powerZones({...riderProfile,powerModel:riderProfile?.powerModel==='power7'?'power7':'coggan6',ftp:watts})).map(z=>({...z,min:Math.round(z.min*scale)}));
+const zones=(own?powerZones(riderProfile):powerZones({...riderProfile,powerModel:['power7','thresholds'].includes(riderProfile?.powerModel)?riderProfile.powerModel:'coggan6',ftp:watts})).map(z=>({...z,min:Math.round(z.min*scale)}));
 return zones.map((z,i)=>({...z,tone:frZoneTone('power',zones,i,watts)}));
 }
 function frShowRideDetail(host,{series,digest,threshold}){
@@ -21895,23 +22070,27 @@ return {text:frLang(`Nimm etwa ${plan.grams}\u00a0g Kohlenhydrate und ${ml} zu t
 }
 let profileDraft=null,profileProposal=null;
 const FR_PROFILE_FIELDS=[['ftp','profileFTP'],['maxHR','profileMaxHR'],['lthr','profileLTHR'],['restHR','profileRestHR'],['weight','profileWeight'],['kit','profileKit']];
+const FR_LAB_FIELDS=[['date','labDate'],['pulse1','labPulse1'],['watts1','labWatts1'],['pulse2','labPulse2'],['watts2','labWatts2']];
 function loadProfileDraft(){
 if(!riderProfile)return;
 profileDraft=copyData(riderProfile);
 for(const[key,id]of FR_PROFILE_FIELDS)$(id).value=profileDraft[key]??'';
+for(const[key,id]of FR_LAB_FIELDS)$(id).value=profileDraft.lab?.[key]??'';
 $('powerModel').value=profileDraft.powerModel;$('hrModel').value=profileDraft.hrModel;
 frPaintProfile();
 }
 function readDraftFields(){
 if(!profileDraft)return;
 for(const[key,id]of FR_PROFILE_FIELDS)profileDraft[key]=$(id).value===''?null:Number($(id).value);
+const lab=Object.fromEntries(FR_LAB_FIELDS.map(([key,id])=>[key,$(id).value===''?null:key==='date'?$(id).value:Number($(id).value)]));
+profileDraft.lab=Object.values(lab).some(x=>x!==null)?{...FR_LAB_NONE,...lab}:null;
 profileDraft.powerModel=$('powerModel').value;profileDraft.hrModel=$('hrModel').value;
 }
 const frProfileChanged=()=>!!profileDraft&&JSON.stringify(profileDraft)!==JSON.stringify(riderProfile);
 function frZoneRange(zones,i,unit){
 return i===0?frLang('unter ','below ')+zones[1].min+' '+unit:i===zones.length-1?frLang('ab ','from ')+zones[i].min+' '+unit:zones[i].min+' – '+(zones[i+1].min-1)+' '+unit;
 }
-const frZoneTone=(kind,zones,i,ftp)=>kind==='hr'?zones.length>5?Math.min(7,i+1):[1,2,3,5,6][i]:frUiTone((i+1<zones.length?(zones[i].min+zones[i+1].min)/2:zones[i].min*1.08)/ftp);
+const frZoneTone=(kind,zones,i,ftp)=>zones.length===3&&zones[1].name===T_NAMES[1]?[2,4,6][i]:kind==='hr'?zones.length>5?Math.min(7,i+1):[1,2,3,5,6][i]:frUiTone((i+1<zones.length?(zones[i].min+zones[i+1].min)/2:zones[i].min*1.08)/ftp);
 function frPaintZones(kind,zones,custom,ftp){
 const unit=kind==='power'?'W':'bpm',host=$(kind+'ZoneEditor'),limit=kind==='power'?1000:250;
 if(!zones.length){host.replaceChildren(frUiEl('p',{class:'muted',text:frLang('Dafür fehlt noch ein Pulswert.','This still needs a heart rate value.')}));return;}
@@ -21936,11 +22115,18 @@ const p=profileDraft;
 for(const kind of['power','hr']){
 const custom=p[kind+'Model']==='custom',key=kind+'Custom';
 if(custom&&!p[key])p[key]=kind==='power'?powerZones({...p,powerModel:'coggan6',ftp:num(p.ftp,30,800)||200}):hrZones({...p,hrModel:'max5',maxHR:num(p.maxHR,80,250)||180});
-const valid={...p,ftp:num(p.ftp,30,800)||200,maxHR:num(p.maxHR,80,250),lthr:num(p.lthr,60,250),restHR:num(p.restHR,25,120)};
+const valid={...p,ftp:num(p.ftp,30,800)||200,maxHR:num(p.maxHR,80,250),lthr:num(p.lthr,60,250),restHR:num(p.restHR,25,120),lab:frLabClean(p.lab)};
 frPaintZones(kind,custom?p[key]:kind==='power'?powerZones(valid):hrZones(valid),custom,valid.ftp);
 $(kind==='power'?'addPowerZone':'addHRZone').hidden=!custom||p[key].length>=10;
 }
 frUiText($('profileRatio'),p.weight&&p.ftp?frUiNumber(p.ftp/p.weight,1)+frLang(' Watt je Kilogramm',' watts per kilogram'):frProfileUnset()?frLang('Ein Startwert. Trage deine FTP ein oder teste sie.','A starting value. Enter your FTP or test it.'):'');
+const lab=frLabClean(p.lab),today=dayISO(new Date()),set=frProfileUnset()&&!frProfileChanged()?null:num(p.ftp,30,800);
+$('profileLTHR').placeholder=frLabLthr(lab,today)??'–';
+frUiText($('labNow'),lab?frUiDate(p.lab.date,{month:'short',year:'numeric'}):'');
+const {watts,pulse}=frEasyEnd({...p,ftp:set,maxHR:num(p.maxHR,80,250),lthr:num(p.lthr,60,250),lab}),ends=[pulse&&pulse.value+' bpm',watts&&watts.value+' W'].filter(Boolean);
+const says=frLabThreshold(lab,today),apart=says&&set&&(set<says.low||set>says.high);
+$('profileEasy').hidden=!ends.length;
+frUiText($('profileEasy'),frLang('Locker heißt für dich bis etwa ','Easy for you means up to about ')+ends.join(frLang(' und ',' and '))+'.'+(apart?frLang(' Zu deiner Leistungsdiagnostik passt eher eine FTP von ',' Your lab test rather fits an FTP of ')+says.low+frLang(' bis ',' to ')+says.high+' W.':''));
 frPaintProfileSave();
 }
 function addCustomZone(kind){
@@ -21987,6 +22173,8 @@ for(const[key,min,max,de,en,unit='']of[['maxHR',80,250,'Der Maximalpuls','Maximu
 if(p[key]!==null&&!num(p[key],min,max))return frLang(de+' muss zwischen '+min+' und '+max+unit+' liegen.',en+' must be between '+min+' and '+max+unit+'.');
 if((p.maxHR&&p.restHR&&p.maxHR<=p.restHR)||(p.lthr&&p.maxHR&&p.lthr>p.maxHR)||(p.lthr&&p.restHR&&p.lthr<=p.restHR))
 return frLang('Der Ruhepuls muss unter dem Schwellenpuls liegen, dieser höchstens beim Maximalpuls.','Resting heart rate must be below threshold, and threshold no higher than maximum.');
+const lab=frLabProblem(p.lab,{maxHR:p.maxHR,today:dayISO(new Date())});
+if(lab)return frLang(...lab);
 if((p.powerModel==='custom'&&!validZones(p.powerCustom,1000))||(p.hrModel==='custom'&&!validZones(p.hrCustom,250)))
 return frLang('Eigene Zonen beginnen bei 0, steigen in ganzen Zahlen und brauchen alle einen Namen.','Custom zones start at 0, rise in whole numbers and all need a name.');
 return '';
@@ -22006,7 +22194,7 @@ if($('proposalHR').checked&&profileProposal.lthr)$('profileLTHR').value=profileP
 if($('proposalMax').checked&&profileProposal.maxHR)$('profileMaxHR').value=profileProposal.maxHR;
 closeProposal();readDraftFields();frPaintProfile();
 };
-for(const[,id]of FR_PROFILE_FIELDS)$(id).addEventListener('input',()=>{readDraftFields();frPaintProfile();});
+for(const[,id]of[...FR_PROFILE_FIELDS,...FR_LAB_FIELDS])$(id).addEventListener('input',()=>{readDraftFields();frPaintProfile();});
 for(const id of['powerModel','hrModel'])$(id).addEventListener('change',()=>{readDraftFields();frPaintProfile();});
 const FR_DEVICE_HINT_KEY='freeride-device-hint',FR_DEVICE_HINT_WAIT=5200;
 function frDeviceHintDone(){
@@ -23974,7 +24162,7 @@ const frStateGroups=[
 ['plan/feedback/','Rückmeldungen','Feedback'],['plan/series/','Serienfortschritt','Series progress'],
 ['plan/custom/','Eigene Workouts','Custom workouts'],['plan/set/sports','Sport jede Woche','Sport every week'],['plan/set/','Planungsvorgaben','Planning preferences'],
 ['profile/ftp','FTP','FTP'],['profile/heart','Pulswerte','Heart rate values'],['profile/weight','Gewicht','Weight'],['profile/kit','Rad und Ausrüstung','Bike and equipment'],
-['profile/height','Größe','Height'],['profile/','Profil','Profile'],['settings/maxPower','Leistungsgrenze','Power limit'],
+['profile/height','Größe','Height'],['profile/lab','Leistungsdiagnostik','Lab test'],['profile/','Profil','Profile'],['settings/maxPower','Leistungsgrenze','Power limit'],
 ['settings/','Fahrteinstellungen','Ride settings'],['app/','Sprache','Language'],
 ];
 function frStateGroup(key){
@@ -23988,6 +24176,7 @@ if(key==='profile/weight'||key==='profile/kit')return value+' kg';
 if(key==='profile/height')return value+' cm';
 if(key==='app/language')return 'English';
 if(key==='profile/heart')return[value.restHR,value.lthr,value.maxHR].map(v=>v??'–').join(' / ')+' bpm';
+if(key==='profile/lab')return frDayText(value.date);
 if(key.startsWith('plan/calendar/'))return byId.get(value)?frWorkoutName(byId.get(value)):frLang('Einheit aus einer neueren Version','session from a newer version');
 if(key.startsWith('plan/custom/'))return value.name+' · '+Math.round(value.duration/60)+' min';
 if(key.startsWith('route/'))return value.name+' · '+frRouteFacts(value);
@@ -26002,13 +26191,13 @@ frUiSay(frLang('Nicht gespeichert.','Not saved.'),{label:frLang('Weiter zeichnen
 });
 }
 const FR_KNOWN_POWER=['ftp','p1200s','p300s','p60s','p5s'];
-const FR_KNOWN_MORE=['cp','wprime','lt1','maxHR','lthr','restingHR','durability','weight'];
+const FR_KNOWN_MORE=['cp','wprime','lt1','lt1HR','maxHR','lthr','restingHR','durability','weight'];
 const frKnownName=key=>({ftp:'FTP',p1200s:frChartDuration(1200),p300s:frChartDuration(300),p60s:frChartDuration(60),p5s:'Sprint, 5\u00a0s',
-cp:'Critical Power',wprime:frLang('Reserve darüber (W′)','Reserve above it (W′)'),lt1:frLang('Ende des lockeren Bereichs','End of the easy range'),
+cp:'Critical Power',wprime:frLang('Reserve darüber (W′)','Reserve above it (W′)'),lt1:frLang('Ende des lockeren Bereichs','End of the easy range'),lt1HR:frLang('Ende des lockeren Bereichs, Puls','End of the easy range, heart rate'),
 maxHR:frLang('Maximalpuls','Maximum heart rate'),lthr:frLang('Schwellenpuls','Threshold heart rate'),restingHR:frLang('Ruhepuls','Resting heart rate'),
 durability:frLang('Leistung mit müden Beinen','Power on tired legs'),weight:frLang('Gewicht','Weight')})[key];
 const FR_KNOWN_ENTER=['maxHR','restingHR','weight'];
-const FR_KNOWN_PULSE=['maxHR','lthr','restingHR'];
+const FR_KNOWN_PULSE=['maxHR','lthr','restingHR','lt1HR'];
 function frKnownAmount(key,{value,low,high}){
 const[unit,form]=key==='wprime'?['kJ',n=>frUiNumber(n/1000,0)]:FR_KNOWN_PULSE.includes(key)?['bpm',n=>frUiNumber(n)]:key==='durability'?['%',n=>frUiNumber(100*n)]
 :key==='weight'?['kg',n=>frUiNumber(n,1)]:['W',n=>frUiNumber(n)];
@@ -26019,10 +26208,12 @@ const x=values[key];
 if(x.from==='missing')return FR_KNOWN_ENTER.includes(key)?frLang('Unbekannt, steht noch nicht im Profil','Unknown, not in your profile yet'):frLang('Noch unbekannt','Not known yet');
 if(x.from==='stated')return frLang('Von dir eingetragen','Entered by you');
 const day=x.date&&frUiDate(x.date,{day:'numeric',month:'long',...(x.date.slice(0,4)===frUiToday().slice(0,4)?{}:{year:'numeric'})});
+if(x.basis==='lab')return(x.from==='measured'?frLang('Aus','From'):frLang('Geschätzt aus','Estimated from'))+frLang(' deiner Leistungsdiagnostik vom ',' your lab test on ')+day;
 if(x.from==='measured')return !day||key==='maxHR'?frLang('In deinen Fahrten gemessen','Measured in your rides')
 :['ftp','cp','wprime'].includes(key)?frLang('Aus harten Fahrten, zuletzt am ','From hard rides, last on ')+day:frLang('Gezeigt am ','Shown on ')+day;
 return(key==='ftp'||key==='maxHR'||x.basis==='rides'?frLang('Geschätzt aus deinen Fahrten','Estimated from your rides')
-:key==='lthr'?frLang('Geschätzt aus deinem Maximalpuls','Estimated from your maximum heart rate'):frLang('Geschätzt aus deiner FTP','Estimated from your FTP'))
+:key==='lt1HR'&&values.lthr.from!=='estimated'?frLang('Geschätzt aus deinem Schwellenpuls','Estimated from your threshold heart rate')
+:key==='lthr'||key==='lt1HR'?frLang('Geschätzt aus deinem Maximalpuls','Estimated from your maximum heart rate'):frLang('Geschätzt aus deiner FTP','Estimated from your FTP'))
 +(x.old&&day?frLang(', Stand ',', as of ')+day:'');
 }
 function frKnownPlace({place,elsewhere}){
