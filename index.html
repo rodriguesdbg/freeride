@@ -396,7 +396,8 @@ body[data-ride-controls] .app-update{display:none}
 .view-head:has(.stepper){flex-wrap:wrap}
 #planTitle{flex:1 1 0;min-width:min-content}
 .stepper{display:flex;align-items:center;gap:var(--s2);margin:0 -11px -6px auto}
-@media(max-width:359px){.stepper{gap:0;margin-right:0}#planTitle{font-size:1.875rem}}
+@media(max-width:640px){#planTitle{display:flex;flex-direction:column-reverse;gap:2px}#planYear{font-size:.9375rem;font-weight:500;letter-spacing:-.01em;line-height:1.3}}
+@media(max-width:359px){.stepper{gap:0;margin-right:0}#planTitle{font-size:1.625rem}}
 .plan{display:grid;grid-template:auto 1fr/minmax(0,1fr) 336px;column-gap:clamp(36px,5vw,80px);align-items:start}
 .month{display:grid;grid-template-columns:repeat(7,minmax(0,1fr)) 58px;column-gap:clamp(4px,.9vw,14px);touch-action:pan-y pinch-zoom}
 #planView{overflow-x:clip}
@@ -701,8 +702,8 @@ label.plan-goal svg{display:inline-block;width:.62em;height:.62em;margin-left:.2
 #workoutsToday .tile{flex:0 0 43vw;scroll-snap-align:start}
 .kinds{gap:16px}
 }
-.sheet{padding:0;width:min(680px,100vw);overflow:hidden}
-.sheet[open]{display:flex;flex-direction:column}
+.sheet{padding:0;width:min(680px,100vw);overflow:hidden;flex-direction:column}
+.sheet[open]{display:flex}
 .sheet-field{flex:none;height:clamp(230px,34dvh,300px);min-height:min-content;padding:var(--s5) var(--s5) 0}
 .sheet-field h2{font-size:clamp(1.75rem,1.4rem + 1.6vw,2.5rem);letter-spacing:-.045em;line-height:1;padding-right:48px}
 .sheet-field .shape{display:block}
@@ -738,8 +739,9 @@ label.plan-goal svg{display:inline-block;width:.62em;height:.62em;margin-left:.2
 .sheet-scroll .tiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s2)}
 @media(max-width:640px){.sheet{max-height:94dvh}.sheet-scroll .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-height:520px) and (orientation:landscape){
-.sheet[open]{max-height:100dvh}
-.sheet[open]:has(>.sheet-field){display:grid;grid-template:minmax(0,1fr) auto/minmax(0,2fr) minmax(0,3fr);width:min(860px,100vw);height:100dvh}
+.sheet{max-height:100dvh}
+.sheet[open]:has(>.sheet-field){display:grid}
+.sheet:has(>.sheet-field){grid-template:minmax(0,1fr) auto/minmax(0,2fr) minmax(0,3fr);width:min(860px,100vw);height:100dvh}
 .sheet-field{grid-row:1/span 2;height:auto;padding-left:max(var(--s5),env(safe-area-inset-left,0px))}
 }
 .edit-sheet .sheet-field{height:clamp(250px,42dvh,380px)}
@@ -1332,6 +1334,8 @@ body[data-ride-mini] :is(#todayView .field-act,#todayLinks,.plan-day>:is(.primar
 .zone-names{display:flex;flex-wrap:wrap;gap:var(--s1) var(--s4);font-feature-settings:'tnum'}
 .zone-names .key::before{width:10px;height:10px;background:var(--m)}
 .zone-names+.muted{margin-top:var(--s1)}
+#reviewDialog{height:min(94dvh,800px)}
+#reviewBody{flex:1}
 .review-bars{position:absolute;inset:auto var(--s5) 0;height:52%;display:flex;align-items:flex-end;gap:clamp(2px,.5vw,4px)}
 .review-block{flex:1;height:max(2px,calc(var(--fill,0)*100%));background:var(--m)}
 .review-bars.year{height:58%}
@@ -1383,7 +1387,8 @@ body[data-ride-mini] :is(#todayView .field-act,#todayLinks,.plan-day>:is(.primar
 #whatIfKey>.links{margin-top:var(--s2)}
 .what-sheet :is(.edit-line>input[type=date]){width:auto;flex:none;font-feature-settings:'tnum'}
 #whatIfBasisText p{max-width:44em}
-.what-sheet:is(.waiting,.empty) :is(#whatIfChart,#whatIfWeeks,.edit-lines,#whatIfKey){visibility:hidden}
+.what-sheet:is(.waiting,.empty) :is(#whatIfChart,#whatIfWeeks,.edit-lines,#whatIfKey),.what-sheet.waiting .sheet-foot{visibility:hidden}
+.what-sheet .sheet-scroll{flex:1}
 .what-sheet.empty :is(#whatIfChart,#whatIfWeeks,.edit-lines,#whatIfKey,.sheet-foot){display:none}
 .form-top>.form-what{grid-column:1/-1;margin-top:calc(-1*var(--s4))}
 @media(min-width:1000px) and (min-height:600px){
@@ -1395,7 +1400,7 @@ body[data-ride-mini] :is(#todayView .field-act,#todayLinks,.plan-day>:is(.primar
 #whatIfPlan{width:min(360px,40%)}
 .what-words{min-height:4.8em}
 }
-@media(orientation:portrait),(min-height:521px){.what-sheet[open]:not(.empty){container-type:size;height:min(94dvh,880px);max-height:none;overflow-y:auto}}
+@media(orientation:portrait),(min-height:521px){.what-sheet:not(.empty){container-type:size;height:min(94dvh,880px);max-height:none;overflow-y:auto}}
 @container (max-height:26rem) and (orientation:portrait){
 .what-sheet>.sheet-field{touch-action:auto}
 .what-sheet>.sheet-scroll{flex:none;overflow:visible}
@@ -1461,7 +1466,7 @@ label.list-row:not(:has(>small))>:is(strong,input,.unit){grid-row:1}
 .sheet.wide>.sheet-scroll:not(:has(>.sheet-main,>.ride-detail)){grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:none}
 .sheet.wide>.sheet-scroll:not(:has(>.sheet-main,>.ride-detail))>*{grid-column:auto}
 .sheet.wide>.sheet-scroll:not(:has(>.sheet-main,>.ride-detail))>:is(.facts,p){grid-column:1/-1}
-.sheet.wide>.sheet-scroll:not(:has(>.sheet-main,>.ride-detail))>.facts{grid-template-columns:repeat(auto-fit,minmax(7rem,1fr))}
+:is(#rideDialog,#reviewDialog).wide>.sheet-scroll:not(:has(>.sheet-main,>.ride-detail))>.facts{grid-template-columns:repeat(auto-fit,minmax(7rem,1fr))}
 .sheet.wide .chips{align-items:start}
 .sheet.wide .sheet-top>*+p{margin-top:var(--s4)}
 .sheet.wide>.sheet-foot{display:flex;flex-direction:row-reverse;align-items:center;justify-content:space-between;gap:var(--s5);padding:var(--s4) var(--s6)}
@@ -1517,6 +1522,8 @@ dialog:not(.ask):not([open]){opacity:1}
 ::view-transition-old(fr-sheet):only-child{animation:rise .3s ease-in reverse}
 @keyframes rise{from{transform:translateY(64px);opacity:0}}
 @media(max-width:640px){@keyframes rise{from{transform:translateY(100%)}}}
+#reviewBody>.insight{animation:appear .3s}
+@keyframes appear{from{opacity:0}}
 .result-field{animation:land .7s var(--ease)}
 @keyframes land{from{height:100dvh}}
 .view.on:is(#profileSection,#transferSection,#testsPane){animation:enter .3s var(--ease)}
@@ -2996,7 +3003,7 @@ let digest;
 try { digest=JSON.parse(head.stats.digest);} catch { return null;}
 if(digest?.v!==FR_DIGEST_VERSION)return null;
 return {...digest,id:head.id,created:head.created,date:head.date||digest.date,name:head.name??null,result:head.testResult?.ftp??null,
-demo:digest.demo||head.demo===true,samples:head.sampleCount,
+demo:digest.demo||head.demo===true,samples:head.sampleCount,...(head.imported?.place&&{place:head.imported.place}),
 sources:{power:head.sources?.power?.name??null,hr:head.sources?.hr?.name??null}};
 }
 function frUnifyPowerMeters(digests){
@@ -7308,14 +7315,18 @@ const known=(from,value,{low=null,high=null,date=null,now,trust,old:aged}={})=>
 ({value,low,high,from,date:date?.slice(0,10)??null,old:aged??(date!==null&&old(date,now)),trust});
 const number=(x,from,to)=>Number.isFinite(x)&&x>=from&&x<=to?x:null;
 const step=(watts,by=5)=>by*Math.round(watts / by);
+function placed(place,{home,both,offset}={}){
+const outdoors=!offset||offset.place===home.place?0:offset.place==='outside'?offset.pct:-offset.pct;
+return {place:place==='inside'&&!both?null:place??null,elsewhere:!outdoors||!place?null:(place==='inside')===outdoors>0?'more':'less'};
+}
 function threshold(power,stated,now){
-const {ftp,byHeart}=power,proof=ftp.grade==='high'||ftp.grade==='medium';
+const {ftp,byHeart,sources}=power,proof=ftp.grade==='high'||ftp.grade==='medium';
 if(proof){
 const date=power.anchors.map((a)=>a.date).sort().at(-1)??null;
-return known('measured',ftp.value,{low:ftp.low,high:ftp.high,date,now,trust:ftp.grade});
+return {...known('measured',ftp.value,{low:ftp.low,high:ftp.high,date,now,trust:ftp.grade}),...placed(sources?.proof,sources)};
 }
-if(byHeart)return known('estimated',byHeart.value,{low:byHeart.low,high:byHeart.high,now,trust:byHeart.high / byHeart.low<1.25?'medium':'low',
-date:byHeart.last?new Date(byHeart.last).toISOString():null});
+if(byHeart)return {...known('estimated',byHeart.value,{low:byHeart.low,high:byHeart.high,now,trust:byHeart.high / byHeart.low<1.25?'medium':'low',
+date:byHeart.last?new Date(byHeart.last).toISOString():null}),...placed(byHeart.place??sources?.home?.place,sources)};
 return stated===null?missing():known('stated',stated,{trust:'low'});
 }
 const scatter=(ftp)=>ftp.low===null?SET.stated:Math.max(0.02,Math.log(ftp.high / ftp.low)/ 2 / RANGE);
@@ -8340,7 +8351,7 @@ const {ftp,cpError,anchors,proof,rides:used}=frProfileModel(rides.slice(from,to)
 states.push({at,date:new Date(at).toISOString().slice(0,10),ftp:ftp.value,low:ftp.low,high:ftp.high,grade:ftp.grade,proof,
 known:ftp.value!==null&&ftp.bound!=='lower'&&(ftp.grade==='high'||ftp.grade==='medium'),bound:ftp.bound,basis:ftp.basis[0]??null,error:ftp.basis[0]==='ftp20'?FR_EFFORT_ERROR:ftp.basis[0]==='cp'?cpError:null,rides:used,
 proven:anchors.length?anchors.reduce((a,b)=>b.time>a.time?b:a).date:null,
-source:anchors.length&&anchors.every((p)=>p.source===anchors[0].source)?anchors[0].source:anchors.length?'mixed':null});
+scale:frModelScale(anchors),source:anchors.length&&anchors.every((p)=>p.source===anchors[0].source)?anchors[0].source:anchors.length?'mixed':null});
 }
 states.reverse();
 const known=states.filter((x)=>x.known),drift=(a,b)=>FR_HISTORY_CHANGE*Math.abs(a.at-b.at)/(365*FR_PROFILE_DAY);
@@ -8382,7 +8393,7 @@ function frThresholdCourse(digests,history,{now,profile=null,windowDays=90}){
 const rides=frProfileRides(digests).filter((ride)=>ride.time<=now);
 const heart=frProfileHeartMax(rides,profile?.maxHR,now),proven=frProvenBefore(rides,now,windowDays,heart.value);
 if(!history.length)return history;
-const guesses=frProfileByHeart(rides,history.map((x)=>({at:x.at,proof:x.proof,ftp:{value:x.ftp,low:x.low}})),heart,{windowDays,lthr:profile?.lthr,proven});
+const {states:guesses}=frProfileByHeart(rides,history.map((x)=>({at:x.at,proof:x.proof,scale:x.scale,ftp:{value:x.ftp,low:x.low}})),heart,{windowDays,lthr:profile?.lthr,proven});
 const first=history.findIndex((x,i)=>x.known||x.ftp!==null||guesses[i].byHeart),ranged=guesses.some((x)=>x.byHeart);
 return history.map((x,i)=>{
 if(x.known)return x;
@@ -8450,7 +8461,7 @@ add(50,'streak','measured',[streak.length + ' Wochen in Folge gefahren',running?
 findings.sort((a,b)=>b.priority-a.priority);
 return {years,top,facts,history:frThresholdCourse(digests,history,{now,profile}),streak:streak.length,findings};
 }
-const FR_PROFILE_VERSION=11;
+const FR_PROFILE_VERSION=12;
 const FR_PROFILE_FEW_RIDES=8;
 const FR_PROFILE_DAY=86400000;
 const FR_EFFORT_ERROR=0.02;
@@ -8529,7 +8540,7 @@ const[seconds,power,,hr]=entry;
 if(!Number.isFinite(power)||power<=0)continue;
 const maximal=tested.includes(entry)?'test':strained.includes(entry)&&!nested(entry)?'hr':null;
 const point={seconds,power,date:digest.created,time,id:digest.id,hr:hr??null,maximal,
-source:digest.sources?.power??null};
+source:digest.sources?.power??null,scale:frRideScale(digest)};
 const keep=(map)=>{ if(!(map.get(seconds)?.power>=power))map.set(seconds,point);};
 keep(best);
 if(maximal)keep(proven[maximal]);
@@ -8613,11 +8624,12 @@ return {value:frProfileRound(value,digits),low:frProfileRound(low,digits),
 high:frProfileRound(high,digits),grade,basis,bound};
 }
 const FR_PROFILE_NONE=Object.freeze({value:null,low:null,high:null,grade:'none',basis:Object.freeze([]),bound:null});
+const frModelScale=(anchors)=>(anchors.length&&anchors.every((p)=>p.scale===anchors[0].scale)?anchors[0].scale:null);
 function frProvenBefore(rides,now,windowDays,heartMax){
 const list=[],span=windowDays*FR_PROFILE_DAY;
 for(let at=now-span;list.length<12&&at>now-1095*FR_PROFILE_DAY&&rides.length&&at>=rides[0].time;at -=span){
-const {proof,ftp,ftpAge}=frProfileModel(rides,at,windowDays,heartMax);
-if(proof!==null&&ftp.value>0)list.unshift({time:at-(ftpAge??0)*FR_PROFILE_DAY,watts:ftp.value});
+const {proof,ftp,ftpAge,anchors}=frProfileModel(rides,at,windowDays,heartMax);
+if(proof!==null&&ftp.value>0)list.unshift({time:at-(ftpAge??0)*FR_PROFILE_DAY,watts:ftp.value,scale:frModelScale(anchors)});
 }
 return list;
 }
@@ -8777,7 +8789,7 @@ if(!weak||seconds>weak.seconds||(seconds===weak.seconds&&entry.share>weak.share)
 }
 return strong?{...strong,verdict:'strong'}:weak?{...weak,verdict:weak.share<=FR_DURABLE.weak&&spent.size>1?'weak':'usual'}:null;
 }
-function frProfileSources(rides,now,windowDays,anchors,samples,slope){
+function frProfileSources(rides,now,windowDays,anchors,{home,away}){
 const names=new Map();
 for(const {digest,time} of rides){
 const name=digest.sources?.power;
@@ -8785,29 +8797,9 @@ if(name&&time<=now&&time>now-windowDays*FR_PROFILE_DAY)names.set(name,(names.get
 }
 const list=[...names].map(([name,count])=>({name,rides:count})).sort((a,b)=>b.rides-a.rides);
 const used=[...new Set(anchors.map((p)=>p.source).filter(Boolean))];
-const result={list,model:used.length===1?used[0]:null,mixed:used.length>1,offset:null};
-if(list.length<2||slope===null)return result;
-const side=(name)=>{
-const part=samples.filter((x)=>x.source===name&&x.days<windowDays);
-const days=part.map((x)=>x.days);
-return {part,first:Math.max(...days),last:Math.min(...days),rides:new Set(part.map((x)=>x.id)).size};
-};
-const a=side(list[0].name),b=side(list[1].name);
-if(a.rides<3||b.rides<3)return result;
-const from=Math.min(a.first,b.first)+ 7,to=Math.max(a.last,b.last)- 7;
-const within=(part)=>part.filter((x)=>x.days<=from&&x.days>=to);
-const left=within(a.part),right=within(b.part);
-if(new Set(left.map((x)=>x.id)).size<3||new Set(right.map((x)=>x.id)).size<3)return result;
-const at=frProfileMedian([...left,...right].map((x)=>x.hr));
-const adjusted=(part)=>part.map((x)=>x.power-slope*(x.hr-at));
-const middle=frProfileMedian(adjusted(left)),other=frProfileMedian(adjusted(right));
-const error=(part,median)=>1.2533*Math.max(0.01*median,
-1.4826*frProfileMedian(adjusted(part).map((v)=>Math.abs(v-median))))/ Math.sqrt(part.length);
-const change=other / middle-1,spread=1.645*Math.hypot(error(left,middle),error(right,other))/ middle;
-if(Math.abs(change)>=0.03&&Math.abs(change)>spread){
-result.offset={from:list[0].name,to:list[1].name,pct:frProfileRound(change*100,0)};
-}
-return result;
+const places=[...new Set(anchors.map((p)=>p.scale.split('|')[0]))],other=away.find((x)=>x.clear&&x.last>now-365*FR_PROFILE_DAY&&x.place&&(x.place!==home.place||x.meter&&home.meter));
+return {list,model:used.length===1?used[0]:null,mixed:used.length>1,proof:places.length===1?places[0]:null,home,
+both:away.some((x)=>x.place!==home.place&&x.rides>0),offset:other?{place:other.place,meter:other.meter,pct:frProfileRound(other.pct)}:null};
 }
 const FR_BEAT_SCATTER=Object.freeze({usual:6,weight:6,low:3,high:12});
 function frBeatScatter(count,spread){
@@ -8903,22 +8895,23 @@ function frProfileByHeart(rides,states,heart,{windowDays,lthr,proven}){
 const now=states.at(-1).at,past=rides.filter((ride)=>ride.time<=now),days=windowDays*FR_PROFILE_DAY;
 const seen=heart.value===null&&heart.rides>=FR_HEART_SEEN_RIDES?heart.seen:null;
 const reference={heartMax:heart.value??seen,measured:heart.measured,seen:seen!==null,lthr,proven:proven.filter((x)=>x.time<=now)};
-const checks=past.filter(({digest})=>digest.test==='TEST-STEP').map(({digest,time})=>({time,guess:digest.steady?.length?frHeartThreshold(digest.steady,reference):null})).filter((x)=>x.guess);
-reference.checks=checks.map(({time,guess})=>({time,watts:guess.value,error:Math.log(guess.high / guess.low)/ 2.56}));
+const checks=past.filter(({digest})=>digest.test==='TEST-STEP').map(({digest,time})=>({time,scale:frRideScale(digest),guess:digest.steady?.length?frHeartThreshold(digest.steady,reference):null})).filter((x)=>x.guess);
+reference.checks=checks.map(({time,scale,guess})=>({time,scale,watts:guess.value,error:Math.log(guess.high / guess.low)/ 2.56}));
 const times=states.map((x)=>x.at);
-let line=frRideThresholds(past,times,reference);
-const above=states.filter((x,i)=>x.proof===null&&line[i]&&x.ftp.low>line[i].value).map((x)=>({time:x.at,watts:x.ftp.low,error:0.03}));
+let {line,home,away}=frRideThresholdLine(past,times,reference);
+const least=states.map(({ftp,scale})=>Math.round((ftp.low??0)/(away.find((x)=>x.scales.includes(scale))?.watts??1)));
+const above=states.flatMap((x,i)=>(x.proof===null&&line[i]&&least[i]>line[i].value?{time:x.at,scale:x.scale,watts:x.ftp.low,error:0.03}:[]));
 if(above.length)line=frRideThresholds(past,times,{...reference,checks:[...reference.checks,...above]});
-return states.map(({at,proof,ftp},i)=>{
+return {home,away,states:states.map(({at,proof},i)=>{
 if(proof!==null)return {byHeart:null,needs:null};
-const check=checks.findLast(({time})=>time<=at&&time>at-days)?.guess;
-const guess=[line[i],check&&{...check,check:true}].filter(Boolean).sort((a,b)=>a.high / a.low-b.high / b.low)[0]??null;
+const check=checks.findLast(({time})=>time<=at&&time>at-days);
+const guess=[line[i],check&&{...check.guess,check:true,place:check.scale.split('|')[0]}].filter(Boolean).sort((a,b)=>a.high / a.low-b.high / b.low)[0]??null;
 if(!guess)return {byHeart:null,needs:at===now?frRideThresholdNeeds(past,{now,...reference}):null};
-const earlier=guess.check?null:reference.proven.findLast((x)=>x.time<=at),least=ftp.low??0,value=Math.max(guess.value,least);
-return {needs:null,byHeart:{...guess,value,low:Math.max(guess.low,least),high:Math.max(guess.high,value),limits:[guess.limits[0],Math.max(guess.limits[1],guess.high,value)],
+const earlier=guess.check?null:reference.proven.findLast((x)=>x.time<=at),value=Math.max(guess.value,least[i]);
+return {needs:null,byHeart:{...guess,value,low:Math.max(guess.low,least[i]),high:Math.max(guess.high,value),limits:[guess.limits[0],Math.max(guess.limits[1],guess.high,value)],
 ...(seen!==null&&guess.basis==='max'&&{basis:'seen',max:seen}),
 ...(earlier&&{proven:{date:new Date(earlier.time).toISOString().slice(0,10),watts:Math.round(earlier.watts)}})}};
-});
+})};
 }
 function frPerformanceProfile(digests,{now,profile=null,windowDays=90,trendSteps=13}={}){
 if(!Number.isFinite(now))throw new TypeError('frPerformanceProfile needs an explicit time');
@@ -8949,7 +8942,7 @@ trend.push({at,date:new Date(at).toISOString().slice(0,10),cp:past.cp.value,ftp:
 low:past.ftp.low,high:past.ftp.high,grade:past.ftp.grade,rides:past.rides});
 }
 trend.reverse();
-const ordinary=frProfileByHeart(rides,trend.length?trend.map(({at},i)=>({at,...states.at(-1-i)})):[{at:now,...model}],heart,{windowDays,lthr:profile?.lthr,proven:earlier});
+const {states:ordinary,home,away}=frProfileByHeart(rides,(trend.length?trend.map(({at},i)=>({at,...states.at(-1-i)})):[{at:now,...model}]).map((x)=>({...x,scale:frModelScale(x.anchors)})),heart,{windowDays,lthr:profile?.lthr,proven:earlier});
 trend.forEach((point,i)=>{
 const guess=ordinary[i].byHeart;
 delete point.at;
@@ -8988,7 +8981,7 @@ anchors:model.anchors.map((p)=>({seconds:p.seconds,power:frProfileRound(p.power)
 phenotype:frProfilePhenotype(model.efforts,ftp),
 aerobic,
 durability:frProfileDurability(rides,now,windowDays,model.efforts,heartMax),
-sources:frProfileSources(rides,now,windowDays,model.anchors,steady.samples,aerobic.slope),
+sources:frProfileSources(rides,now,windowDays,model.anchors,{home,away}),
 trend,
 change:frProfileChange(states,windowDays),
 gaps:model.gaps,
@@ -9169,14 +9162,21 @@ strong?['Auch müde noch stark','Nach ' + kj('de')+ ' in derselben Fahrt bist du
 strong?['Still strong when tired','After ' + kj('en')+ ' in the same ride you held ' + tired.power + ' W for ' + minutes + ' minutes. Fresh it was ' + tired.fresh + ' W.']
 :['Power fades after long work','After ' + kj('en')+ ' you could still hold ' + tired.power + ' W for ' + minutes + ' minutes, ' + pct + '% less than fresh. Long easy rides and enough carbohydrate on the way help.']);
 }
-const {list:meters,mixed,offset}=profile.sources;
-if(meters.length>1&&(mixed||offset)){
-const pair=offset?[offset.to,offset.from]:[meters[0].name,meters[1].name];
-const gap=offset?[pair[0]+ ' zeigt bei gleichem Puls etwa ' + Math.abs(offset.pct)+ ' % ' +(offset.pct>0?'mehr':'weniger')+ ' als ' + pair[1]+(mixed?'. ':'. Auch andere Bedingungen, etwa drinnen und draußen, können das erklären. '),
-pair[0]+ ' reads about ' + Math.abs(offset.pct)+ '% ' +(offset.pct>0?'more':'less')+ ' than ' + pair[1]+ ' at the same heart rate. ' +(mixed?'':'Different conditions, such as indoors and outdoors, can also explain this. ')]:['',''];
-add(mixed?85:52,'sources','measured',
-[mixed?'Zwei Leistungsmesser gemischt':'Deine Leistungsmesser zeigen Verschiedenes an',gap[0]+(mixed?'Die Schwelle stützt sich auf Belastungen von beiden und ist deshalb unsicher. ':'')+ 'Nutze für Tests und Vergleiche immer denselben.'],
-[mixed?'Two power meters mixed':'Your power meters disagree',gap[1]+(mixed?'Your threshold rests on efforts from both and is therefore uncertain. ':'')+ 'Always use the same one for tests and comparisons.']);
+const {list:meters,mixed,home,offset}=profile.sources;
+if(mixed&&meters.length>1){
+add(85,'sources','measured',
+['Zwei Leistungsmesser gemischt','Die Schwelle stützt sich auf Belastungen von ' + meters[0].name + ' und ' + meters[1].name + ' und ist deshalb unsicher. Nutze für Tests und Vergleiche immer denselben.'],
+['Two power meters mixed','Your threshold rests on efforts from ' + meters[0].name + ' and ' + meters[1].name + ' and is therefore uncertain. Always use the same one for tests and comparisons.']);
+} else if(offset&&offset.place===home.place){
+const more=offset.pct>0,pct=Math.abs(offset.pct);
+add(52,'sources','measured',
+['Deine Leistungsmesser zeigen Verschiedenes an',offset.meter + ' zeigt bei gleichem Puls etwa ' + pct + ' % ' +(more?'mehr':'weniger')+ ' als ' + home.meter + '. Nutze für Tests und Vergleiche immer denselben.'],
+['Your power meters disagree',offset.meter + ' reads about ' + pct + '% ' +(more?'more':'less')+ ' than ' + home.meter + ' at the same heart rate. Always use the same one for tests and comparisons.']);
+} else if(offset){
+const outside=offset.place==='outside'?offset.pct:frProfileRound(100*(1 /(1+offset.pct / 100)- 1)),more=outside>0,pct=Math.abs(outside);
+add(52,'sources','measured',
+['Draußen trittst du ' +(more?'mehr':'weniger')+ ' als drinnen','Bei gleichem Puls sind es draußen etwa ' + pct + ' % ' +(more?'mehr':'weniger')+ ' Watt. Der Leistungsmesser, Wärme und Fahrtwind können das erklären. Für die Einheiten hier zählt, was du drinnen trittst.'],
+['You put out ' +(more?'more':'less')+ ' power outdoors','At the same heart rate it is about ' + pct + '% ' +(more?'more':'less')+ ' outdoors. The power meter, heat and wind can explain this. For the sessions here, what you ride indoors counts.']);
 }
 const names={sprint:['Sprint','sprint'],anaerobic:['eine Minute','one minute'],vo2:['fünf Minuten','five minutes']};
 const {strength,limiter,ratios}=profile.phenotype;
@@ -9895,7 +9895,10 @@ seen:0.96,seenError:0.045,
 wide:1.75,
 vague:0.21,
 spare:0.07,
+outside:Object.freeze({differ:0.072,watts:0.6,stray:0.035}),meter:Object.freeze({differ:0.045,watts:1,stray:0}),kinds:4,enough:3,worth:0.03,varies:0.08,known:20,close:14,
 });
+const frRidePlace=(digest)=>(digest.place==='outside'?'outside':'inside');
+const frRideScale=(digest)=>frRidePlace(digest)+ '|' +(digest.sources?.power??'');
 const frThresholdEfforts=(digest)=>(digest.mmp??[]).filter(([seconds,power,,hr])=>
 FR_RIDE_THRESHOLD.usual[seconds]&&power>=40&&power<3000&&hr>0);
 const frThresholdRides=(rides,now)=>rides.filter(({digest,time})=>time<=now&&digest.test!=='TEST-STEP'&&digest.quality?.grade!=='poor'&&
@@ -9913,7 +9916,7 @@ share +=at;
 watts +=Math.log(power)- a-(b+c*x)*x+(rough?lost:0);
 }
 const lasted=Math.min(longest,Math.max(shortest,digest.seconds>0?digest.seconds / 60:minutes));
-if(count)hints.push({time,share:share / count,watts:watts / count-length*Math.log(lasted / minutes),...(rough&&{rough:stopped})});
+if(count)hints.push({time,scale:frRideScale(digest),share:share / count,watts:watts / count-length*Math.log(lasted / minutes),...(rough&&{rough:stopped})});
 }
 return hints.sort((a,b)=>a.time-b.time);
 }
@@ -9929,78 +9932,126 @@ for(const[seconds,power,,hr,,free]of digest.mmp??[]){
 if(seconds<600||seconds>3600||!(power<3000))continue;
 const watts=seconds===3600?power:0.97*(power-reserve / seconds);
 if(!(watts>40))continue;
-const seen=hr>0&&maximum>0,day=time / 86400000,ride={time,watts,share:seen?hr / maximum:null,given:free===0};
+const seen=hr>0&&maximum>0,day=time / 86400000,ride={time,watts,scale:frRideScale(digest),share:seen?hr / maximum:null,given:free===0};
 for(const at of[seen&&'w' + Math.floor(day / block),'y' + Math.floor(day / blind)])if(at&&!(best.get(at)?.watts>=watts))best.set(at,ride);
 }
 }
 const all=[...best].filter(([at,{share}])=>at[0]==='w'||share===null).map(([,x])=>x).sort((a,b)=>a.time-b.time);
-return all.map(({time,watts,share,given})=>{
+return all.map(({time,watts,scale,share,given})=>{
 const likely=given?0:share?1 /(1+Math.exp((middle-share)/ width)):1,held=share?reach:apart;
-return {time,least:Math.log(watts),full:likely*(share?most:unknown),reach:held,slope:likely / held};
+return {time,scale,least:Math.log(watts),full:likely*(share?most:unknown),reach:held,slope:likely / held};
 });
 }
-function frFollowThreshold(hints,times,{maximum,measured=false,seen=false,lthr=null,proven=[],checks=[],shown=[]}){
+function frThresholdScales(rides,hints,shown=[]){
+const {outside,meter,kinds,enough}=FR_RIDE_THRESHOLD,count=new Map(),lately=new Map();
+for(const {scale} of hints)count.set(scale,(count.get(scale)??0)+ 1);
+for(const {scale} of shown)if(!count.has(scale))count.set(scale,0);
+const own=rides.filter(({digest})=>!String(digest.id).startsWith('import-')&&count.get(frRideScale(digest))>=enough),since=Math.max(...own.map((x)=>x.time))- 90*86400000;
+for(const {digest,time} of own)if(time>since)lately.set(frRideScale(digest),(lately.get(frRideScale(digest))??0)+ 1);
+const most=[...count.keys()].sort((a,b)=>count.get(b)- count.get(a)),place=(scale)=>scale?.split('|')[0];
+const home=[...lately.keys()].sort((a,b)=>lately.get(b)- lately.get(a))[0]??most[0],others=most.filter((x)=>x!==home);
+return {home,away:others.slice(0,kinds).map((scale,i)=>{
+const scales=i<kinds-1?[scale]:others.slice(i),usual=scales.every((x)=>place(x)===place(home))?meter:outside;
+return {scales,rides:scales.reduce((sum,x)=>sum+count.get(x),0),...usual,...frScaleOffset(hints,home,scales,usual.differ)};
+})};
+}
+function frScaleOffset(hints,home,scales,differ){
+const {block,day,slope,varies,known,close}=FR_RIDE_THRESHOLD,blocks=new Map(),mean=(list,of)=>list.reduce((sum,x)=>sum+of(x),0)/ list.length;
+for(const {time,scale,share,watts} of hints){
+const side=scale===home?0:scales.includes(scale)?1:-1,at=Math.floor(time / 86400000 / block);
+if(side>=0)(blocks.get(at)??blocks.set(at,[[],[]]).get(at))[side].push({days:time / 86400000,share,watts});
+}
+const pairs=[...blocks.values()].filter((pair)=>pair.every((x)=>x.length)).map((pair)=>pair.map((list)=>
+({list,days:mean(list,(x)=>x.days),share:mean(list,(x)=>x.share),watts:mean(list,(x)=>x.watts)}))).filter(([a,b])=>Math.abs(a.days-b.days)<=close);
+let climb=0,doubt=slope**2,scatter=day**2,across=0,along=0,up=0,free=known;
+for(const {list,share,watts} of pairs.flat()){
+free +=list.length-1;
+for(const x of list){
+const right=x.share-share,high=Math.max(-0.3,Math.min(0.3,x.watts-watts));
+across +=right**2;
+along +=right*high;
+up +=high**2;
+}
+}
+for(let round=0;round<3;round++){
+doubt=1 /(across / scatter+1 / slope**2);
+climb=along / scatter*doubt;
+scatter=(Math.max(0,up-2*climb*along+climb**2*across)+ known*day**2)/ free;
+}
+let weight=1 / differ**2,offset=0,harder=0;
+for(const[a,b]of pairs){
+const says=1 /(scatter*(1 / a.list.length+1 / b.list.length)+ varies**2);
+weight +=says;
+offset +=says*(b.watts-a.watts-climb*(b.share-a.share));
+harder +=says*(b.share-a.share);
+}
+return {offset:offset / weight,error:Math.sqrt(1 / weight+doubt*(harder / weight)**2)};
+}
+function frFollowThreshold(hints,times,{maximum,measured=false,seen=false,lthr=null,proven=[],checks=[],shown=[],away=[]}){
 const F=FR_RIDE_THRESHOLD,until=times.at(-1);
 const wrong=measured||frHintMaximum({lthr})!==null?0:1.4*(seen?F.seenError:F.entered / maximum);
+const index=new Map(away.flatMap(({scales},i)=>scales.map((scale)=>[scale,i])));
+const row=(scale,share=null)=>[1,share===null?0:1,share===null?0:share-0.9,...away.map((x,i)=>index.get(scale)===i?share===null?x.watts:1:0)];
+const stray=(scale)=>away[index.get(scale)]?.stray??0;
 const events=[
-...hints.map(({time,share,watts,rough=1},i)=>({time,row:[1,1,share-0.9],value:watts,error:(F.day**2+(F.below*(share-0.9))**2)*rough**2,odd:i>2})),
-...[...proven,...checks].filter((x)=>x.watts>0).map(({time,watts,error=F.proven})=>({time,row:[1,0,0],value:Math.log(watts),error:error**2})),
-...shown.map((x)=>({...x,row:[1,0,0]})),
-...times.map((time)=>({time})),
+...hints.map(({time,scale,share,watts,rough=1},i)=>({time,row:row(scale,share),value:watts,error:(F.day**2+(F.below*(share-0.9))**2)*rough**2,odd:i>2})),
+...[...proven,...checks].filter((x)=>x.watts>0).map(({time,scale,watts,error=F.proven})=>({time,row:row(scale),value:Math.log(watts),error:error**2+stray(scale)**2})),
+...shown.map((x)=>({...x,row:row(x.scale),by:stray(x.scale)?{...F,shown:Math.hypot(F.shown,stray(x.scale)),around:Math.hypot(F.around,stray(x.scale))}:F})),
+...times.map((time)=>({time,row:row(),asked:true})),
 ].filter((x)=>x.time<=until).sort((a,b)=>a.time-b.time);
-const traits=[F.own**2+wrong**2,F.slope**2],limits=events.filter((x)=>x.least!==undefined);
-let states=frSmoothThreshold(events,traits);
+const traits=[[0,F.own**2+wrong**2],[0,F.slope**2],...away.map((x)=>[x.offset,x.error**2])],limits=events.filter((x)=>x.least!==undefined);
+frSmoothThreshold(events,traits);
 for(let round=0,moved=limits.length;round<F.rounds&&moved>0.003;round++){
 moved=0;
-events.forEach((x,k)=>{
-if(x.least===undefined)return;
-const {at:[mean],v:[[spread]]}=states[k],sure=x.error?1 / x.error:0,says=sure*(x.value??0),free=1 /(1 / spread-sure);
-if(!(free>0))return;
-const middle=free*(mean / spread-says),[value,left]=frShownLevel(middle,free,x);
+for(const x of limits){
+const {mean,spread}=x,sure=x.error?1 / x.error:0,says=sure*(x.value??0),free=1 /(1 / spread-sure);
+if(!(free>0))continue;
+const middle=free*(mean / spread-says),[value,left]=frShownLevel(middle,free,x,x.by);
 const tight=Math.max(0.01,1 / left-1 / free),pulls=value*(1 / free+tight)- middle / free;
 const next=sure+F.damp*(tight-sure);
 moved=Math.max(moved,Math.abs(value-mean));
 Object.assign(x,{error:1 / next,value:(says+F.damp*(pulls-says))/ next});
-});
-states=frSmoothThreshold(events,traits);
 }
-return times.map((time)=>{
-const {at,v}=states[events.findIndex((x)=>x.time===time&&!x.row)];
-return {value:at[0],error:Math.hypot(Math.sqrt(Math.max(0,v[0][0])),F.least)};
-});
+frSmoothThreshold(events,traits);
 }
-function frSmoothThreshold(events,[own,slope]){
-const F=FR_RIDE_THRESHOLD,day=86400000,steps=[];
-let at=[Math.log(200),0,0],v=[[4,0,0],[0,own,0],[0,0,slope]],ridden=null,wandered=0,idled=0;
-for(const {time,row,value,error,odd} of events){
+return events.filter((x)=>x.asked).map(({mean,spread})=>({value:mean,error:Math.hypot(Math.sqrt(Math.max(0,spread)),F.least)}));
+}
+function frSmoothThreshold(events,traits){
+const F=FR_RIDE_THRESHOLD,day=86400000,n=traits.length+1,all=[...Array(n).keys()];
+const at=[Math.log(200),...traits.map((x)=>x[0])],v=[4,...traits.map((x)=>x[1])].map((x,i)=>all.map((j)=>(i===j?x:0)));
+const dot=(a,b)=>{ let sum=0;for(let i=0;i<n;i++)sum +=a[i]*b[i];return sum;};
+let ridden=null,wandered=0,idled=0;
+for(const x of events){
+const {time,row,value,error,odd,asked}=x;
 const days=ridden===null?0:(time-ridden)/ day,wander=1-Math.exp(-days / F.settle),idle=days>F.idle?1-Math.exp(-(days-F.idle)/ F.rest):0;
-const fell=F.loss*(idle-idled),wider=F.change**2*(wander-wandered)+ F.unsure**2*(idle**2-idled**2);
+at[0]-=F.loss*(idle-idled);
+v[0][0]+=F.change**2*(wander-wandered)+ F.unsure**2*(idle**2-idled**2);
 wandered=wander;
 idled=idle;
-at=[at[0]- fell,at[1],at[2]];
-v=v.map((line,i)=>(i?line.slice():[line[0]+ wider,line[1],line[2]]));
-if(row){ ridden=time;wandered=idled=0;}
+if(!asked){ ridden=time;wandered=idled=0;}
+x.gain=null;
 if(error){
-const gain=v.map((line)=>line[0]*row[0]+ line[1]*row[1]+ line[2]*row[2]),off=value-row[0]*at[0]- row[1]*at[1]- row[2]*at[2];
-let whole=row[0]*gain[0]+ row[1]*gain[1]+ row[2]*gain[2]+ error;
+const seen=v.map((line)=>dot(line,row)),off=value-dot(row,at);
+let whole=dot(row,seen)+ error;
 if(odd&&off*off>F.odd**2*whole)whole=off*off / F.odd**2;
-at=at.map((x,i)=>x+gain[i]/ whole*off);
-v=v.map((line,i)=>line.map((x,j)=>x-gain[i]*gain[j]/ whole));
+x.gain=seen.map((y)=>y / whole);
+x.pull=off / whole;
+x.whole=whole;
+for(let i=0;i<n;i++){ at[i]+=seen[i]*x.pull;for(let j=0;j<n;j++)v[i][j]-=seen[i]*x.gain[j];}
 }
-steps.push({at,v,fell,wider});
+x.sight=v.map((line)=>dot(line,row));
+x.mean=dot(row,at);
+x.spread=dot(row,x.sight);
 }
-for(let k=steps.length-2;k>=0;k--){
-const step=steps[k],next=steps[k+1],q=next.wider,p=step.v.map((line,i)=>(i?line:[line[0]+ q,line[1],line[2]]));
-if(!(q>0)){ step.at=[next.at[0]+ next.fell,next.at[1],next.at[2]];step.v=next.v;continue;}
-const row=[p[1][1]*p[2][2]- p[1][2]**2,p[0][2]*p[1][2]- p[0][1]*p[2][2],p[0][1]*p[1][2]- p[0][2]*p[1][1]];
-const whole=p[0][0]*row[0]+ p[0][1]*row[1]+ p[0][2]*row[2];
-const back=[[1-q*row[0]/ whole,-q*row[1]/ whole,-q*row[2]/ whole],[0,1,0],[0,0,1]];
-const off=[next.at[0]+ next.fell-step.at[0],next.at[1]- step.at[1],next.at[2]- step.at[2]],more=next.v.map((line,i)=>line.map((x,j)=>x-p[i][j]));
-const times=(line,list)=>line[0]*list[0]+ line[1]*list[1]+ line[2]*list[2],half=back.map((line)=>[0,1,2].map((j)=>times(line,[more[0][j],more[1][j],more[2][j]])));
-step.at=step.at.map((x,i)=>x+times(back[i],off));
-step.v=step.v.map((line,i)=>line.map((x,j)=>x+times(half[i],back[j])));
+const move=at.map(()=>0),sure=all.map(()=>all.map(()=>0));
+for(let k=events.length-1;k>=0;k--){
+const x=events[k],{row,gain,sight}=x;
+x.mean -=dot(sight,move);
+x.spread -=dot(sight,sure.map((line)=>dot(line,sight)));
+if(!gain)continue;
+const back=sure.map((line)=>dot(line,gain)),more=dot(gain,back)+ 1 / x.whole,by=dot(gain,move)+ x.pull;
+for(let i=0;i<n;i++){ move[i]-=row[i]*by;for(let j=0;j<n;j++)sure[i][j]+=more*row[i]*row[j]- row[i]*back[j]- back[i]*row[j];}
 }
-return steps;
 }
 function frShownLevel(mean,spread,{least:held,full:likely,reach,slope},F=FR_RIDE_THRESHOLD){
 const bell=(z)=>Math.exp(-z*z / 2)/ Math.sqrt(2*Math.PI),least=Math.min(held,mean+F.tame*Math.sqrt(spread));
@@ -10022,17 +10073,24 @@ function frRideThreshold(rides,{now,...reference}={}){
 return frRideThresholds(rides,[now],reference)[0];
 }
 function frRideThresholds(rides,times,reference={}){
-const F=FR_RIDE_THRESHOLD,maximum=frHintMaximum(reference),now=times.at(-1);
-const hints=maximum===null?[]:frThresholdHints(frThresholdRides(rides,now),maximum),shown=frThresholdShown(rides,now,maximum,reference.proven);
-if(!hints.length)return times.map(()=>null);
+return frRideThresholdLine(rides,times,reference).line;
+}
+function frRideThresholdLine(rides,times,reference={}){
+const F=FR_RIDE_THRESHOLD,maximum=frHintMaximum(reference),now=times.at(-1),used=frThresholdRides(rides,now);
+const hints=maximum===null?[]:frThresholdHints(used,maximum),shown=frThresholdShown(rides,now,maximum,reference.proven);
+if(!hints.length)return {line:times.map(()=>null),home:null,away:[]};
+const scales=frThresholdScales(used,hints,shown),found=frFollowThreshold(hints,times,{...reference,maximum,shown,away:scales.away});
+const named=(scale)=>({place:scale.split('|')[0],meter:scale.slice(scale.indexOf('|')+ 1)||null});
 const first=Math.min(hints[0].time,shown[0]?.time??Infinity),last=hints.at(-1).time,ridden=Math.max(last,shown.at(-1)?.time??0);
-return frFollowThreshold(hints,times,{...reference,maximum,shown}).map(({value,error},i)=>{
+const line=found.map(({value,error},i)=>{
 const at=times[i],before=hints.filter((x)=>x.time<=at);
 if(!(error<=F.vague*(at<ridden?1.5:1))||at<first||at>last+F.until*86400000)return null;
 const edge=(wide)=>5*Math.round(Math.exp(value+wide*error)/ 5);
 return {value:Math.round(Math.exp(value)),low:edge(-1.28),high:edge(1.28),limits:[edge(-F.wide),edge(F.wide)],basis:frHintMaximum({lthr:reference.lthr})?'lthr':'max',
 rides:before.length,recent:before.filter((x)=>x.time>at-90*86400000).length,last:before.at(-1)?.time??null};
 });
+return {line,home:named(scales.home),away:scales.away.map(({scales:held,rides:count,offset,error,watts})=>({...named(held[0]),...(held.length>1&&{meter:null,place:held.every((x)=>named(x).place===named(held[0]).place)?named(held[0]).place:null}),scales:held,rides:count,last:hints.findLast((x)=>held.includes(x.scale))?.time??null,
+pct:100*(Math.exp(offset)- 1),watts:Math.exp(watts*offset),clear:count>=F.enough&&Math.abs(offset)>=F.worth&&Math.abs(offset)>1.28*error}))};
 }
 function frRideThresholdNeeds(rides,{now,...reference}={}){
 const past=rides.filter(({time})=>time<=now),maximum=frHintMaximum(reference);
@@ -10041,9 +10099,9 @@ const have={rides:past.length,power:past.filter(power).length,heart:past.filter(
 if(!have.heart)return {code:'belt',have};
 if(maximum===null)return {code:'maximum',have};
 if(frRideThreshold(rides,{now,...reference}))return null;
-const hints=frThresholdHints(frThresholdRides(rides,now),maximum),shown=frThresholdShown(rides,now,maximum,reference.proven);
-const follow=(more)=>frFollowThreshold([...hints,...more],[now],{...reference,maximum,shown})[0],about=hints.length||shown.length?follow([]).value:Math.log(200);
-const {spare,vague}=FR_RIDE_THRESHOLD,enough=(share)=>[0,-0.25,0.25].every((more)=>follow([{time:now,share,watts:about+more}]).error<=vague);
+const used=frThresholdRides(rides,now),hints=frThresholdHints(used,maximum),shown=frThresholdShown(rides,now,maximum,reference.proven),{home,away}=frThresholdScales(used,hints,shown);
+const follow=(more)=>frFollowThreshold([...hints,...more],[now],{...reference,maximum,shown,away})[0],about=hints.length||shown.length?follow([]).value:Math.log(200);
+const {spare,vague}=FR_RIDE_THRESHOLD,enough=(share)=>[0,-0.25,0.25].every((more)=>follow([{time:now,scale:home,share,watts:about+more}]).error<=vague);
 let low=70,high=85;
 while(low<high){ const middle=low+high>>1;if(enough(middle / 100))high=middle;else low=middle+1;}
 return {code:'effort',beats:Math.ceil((low / 100+spare)*maximum),old:hints.length>0&&hints.at(-1).time<now-90*86400000,have};
@@ -19183,10 +19241,13 @@ return {test:frTestProtocol(session),needed:frRideNeeded(session),turn:workout?.
 async function frLoadRideDebrief(id){
 const session=await frArchive.ride(id);
 if(!session?.rows?.length)return null;
+await frUiPainted();
 const digest=frRideDigest(session),until=Date.parse(session.created)+ digest.seconds*1000;
 const digests=(await frLoadRideDigests()).filter((d)=>Date.parse(d.created)<=until);
+await frUiPainted();
 const profile=Number.isFinite(until)
 ?frPerformanceProfile(digests,{now:until,profile:{...riderProfile,ftp:frProfileUnset()?null:session.ftp??riderProfile?.ftp??null},trendSteps:1}):null;
+await frUiPainted();
 return frRideDebrief(session,{profile,weight:riderProfile?.weight,digest,history:digests,...frDebriefPlan(session)});
 }
 let frDebriefShown=null;
@@ -19744,6 +19805,7 @@ return frFormats.get(key)||frFormats.set(key,new type(locale,options)).get(key);
 const frUiNumber=(value,digits=0)=>frFormat(Intl.NumberFormat,{maximumFractionDigits:digits,minimumFractionDigits:0}).format(Number(value));
 const frUiDate=(iso,options)=>frFormat(Intl.DateTimeFormat,options).format(new Date(iso+'T12:00:00'));
 const frUiToday=()=>dayISO(new Date());
+const frUiPainted=()=>new Promise(done=>requestAnimationFrame(()=>setTimeout(done)));
 function frUiEl(tag,props={},...children){
 const node=document.createElement(tag);
 for(const[key,value]of Object.entries(props)){
@@ -23269,7 +23331,7 @@ void frRideDetail(s,frRideFindings(s).catch(()=>{})).catch(()=>{});
 async function frRideDetail(s,findings=null){
 try{
 const[recorded,{threshold,placed}]=await Promise.all([frArchive.series(s.id,['elapsed','power','hr','cadence','target','cadenceFrom','cadenceTo',...frRideOutside(s)?['altitude','speed']:[]]),frRideContext(s)]);
-if(findings)await Promise.race([findings,new Promise(done=>setTimeout(done,400))]);
+if(findings)await Promise.race([findings,new Promise(done=>setTimeout(done,1500))]);
 if(frRideSheet!==s)return;
 if(!recorded)throw Error('Keine Messdaten');
 const series=frSeriesBySecond(recorded),digest=frUnpackRideDigest(s),body=$('rideSheetBody');
@@ -23357,7 +23419,7 @@ if(known&&!lower)parts.push(ftp.low+' '+frLang('bis','to')+' '+ftp.high+' W, '+f
 const fits=!!set&&!!heart&&!heart.check&&set>=heart.low&&set<=heart.high;
 const own=fits||!!set&&!heart&&(!known||lower&&set>=ftp.low),open=!set&&!heart&&(!known||lower&&p.rides<FR_PROFILE_FEW_RIDES);
 if(fits)parts.push(frLang('Das passt zu deinen Fahrten bisher, sie sprechen für '+heart.low+' bis '+heart.high+' W','That fits your rides so far, they suggest '+heart.low+' to '+heart.high+' W'));
-else if(known&&lower&&!(own&&ftp.low<.9*set))parts.push(own||open?frLang('Deine Fahrten belegen bisher mindestens ','So far your rides prove at least ')+ftp.low+' W':heart?frLang('Belegt sind mindestens ','Your rides prove at least ')+ftp.low+' W':frLang('So viel belegen deine Fahrten','Proven by your rides'));
+else if(known&&lower&&!(own&&ftp.low<.9*set))parts.push(own||open?frLang('Deine Fahrten belegen bisher mindestens ','So far your rides prove at least ')+ftp.low+' W':heart?(p.sources?.proof==='outside'&&p.sources.home?.place==='inside'?frLang('Draußen belegt sind mindestens ','Outdoors your rides prove at least '):frLang('Belegt sind mindestens ','Your rides prove at least '))+ftp.low+' W':frLang('So viel belegen deine Fahrten','Proven by your rides'));
 const verdict=finding&&(FR_FTP_VERDICTS[finding.code]||(set>ftp.value?['eher hoch','rather high']:['eher niedrig','rather low']));
 if((known||heart)&&set&&!own)parts.push(frLang('Eingestellt: ','Set to ')+set+' W'+(verdict?', '+frLang(...verdict):''));
 if(!known&&!heart)parts.push(frLang('Für eine Einschätzung fehlen passende Fahrten','There are no suitable rides for an estimate yet'));
@@ -25639,10 +25701,17 @@ return(key==='ftp'||key==='maxHR'||x.basis==='rides'?frLang('Geschätzt aus dein
 :key==='lthr'?frLang('Geschätzt aus deinem Maximalpuls','Estimated from your maximum heart rate'):frLang('Geschätzt aus deiner FTP','Estimated from your FTP'))
 +(x.old&&day?frLang(', Stand ',', as of ')+day:'');
 }
+function frKnownPlace({place,elsewhere}){
+if(!place)return '';
+const more=elsewhere==='more',how=!elsewhere?place==='outside'?['oft etwas anders','often a little different']:null:more?['eher höher','rather higher']:['eher niedriger','rather lower'];
+return place==='outside'?frLang('Gilt für draußen, drinnen '+how[0],'Holds outdoors, '+how[1]+' indoors')
+:frLang('Gilt für drinnen'+(how?', draußen '+how[0]:''),'Holds indoors'+(how?', '+how[1]+' outdoors':''));
+}
 function frKnownRow(key,values,common){
 const x=values[key],source=frKnownSource(key,values),{amount,range}=x.value===null?{amount:'–',range:''}:frKnownAmount(key,x);
 return frUiEl('li',{},frUiEl('strong',{text:frKnownName(key)}),frUiEl('small',{class:'num',text:range}),frUiEl('strong',{class:'num',text:amount}),
 source!==common&&frUiEl('small',{text:source}),
+key==='ftp'&&frKnownPlace(x)&&frUiEl('small',{text:frKnownPlace(x)}),
 key==='ftp'&&x.from!=='stated'&&values.setFtp.value!==null&&values.setFtp.value!==x.value&&frUiEl('small',{text:frLang('Eingestellt sind ','Your setting is ')+values.setFtp.value+'\u00a0W'}));
 }
 function frPaintKnown(){
@@ -25662,28 +25731,43 @@ const frReviewIsYear=([from,to])=>from.slice(0,7)!==to.slice(0,7);
 const frReviewName=span=>span===FR_REVIEW_ALL?frLang('Alle Jahre','All years'):frReviewIsYear(span)?span[0].slice(0,4):frUiDate(span[0],{month:'long',year:'numeric'});
 async function frReviewOpen(span){
 if(!frArchiveViewAvailable())return;
-const shown=frReviewShown={span},digests=(await frLoadRideDigests()).filter(d=>!d.demo&&d.date);
-if(frReviewShown!==shown||!frArchiveViewAvailable())return;
-const all=span===FR_REVIEW_ALL,before=$('reviewDialog').open?frReviewSpan:null;
+const dialog=$('reviewDialog'),before=dialog.open?frReviewSpan:null,shown=frReviewShown={span},all=span===FR_REVIEW_ALL;
+const live=()=>frReviewShown===shown&&dialog.open&&frArchiveViewAvailable(),next=async()=>{await frUiPainted();return live();};
 frReviewSpan=span;
-if(all)frReviewAll(frPerformanceYears(digests,{now:Date.now(),today:frUiToday(),profile:frStatedProfile()}),frEnduranceHistory(digests,{now:Date.now()}),frCadenceHistory(digests,{now:Date.now(),turned:frCadenceTurned}));else frReviewPeriod(span,digests);
+if(!before){
+frUiText($('reviewTitle'),frReviewName(span));frUiText($('reviewDate'),frLang('Rückblick','Review'));
+for(const id of['reviewBars','reviewBody','reviewLinks'])$(id).replaceChildren();
+dialog.showModal();
+if(!await next())return;
+}
+const digests=(await frLoadRideDigests()).filter(d=>!d.demo&&d.date);
+if(!live())return;
+let rest=null;
+if(all)frReviewAll(frPerformanceYears(digests,{now:Date.now(),today:frUiToday(),profile:frStatedProfile()}),frEnduranceHistory(digests,{now:Date.now()}),frCadenceHistory(digests,{now:Date.now(),turned:frCadenceTurned}));else rest=frReviewPeriod(span,digests);
 frUiText($('reviewTitle'),frReviewName(span));
 const links=frReviewLinks(span,digests);
 if(shown.picture)links.push(frUiEl('button',{type:'button',text:frLang('Als Bild teilen','Share as a picture'),onclick:()=>void frShareReview({title:frReviewName(span),...shown.picture})}));
 $('reviewLinks').replaceChildren(...links);$('reviewLinks').parentElement.hidden=!links.length;
-if(!$('reviewDialog').open)$('reviewDialog').showModal();
 $('reviewBody').scrollTop=0;
 if(before&&!all&&before!==FR_REVIEW_ALL&&frReviewIsYear(before)===frReviewIsYear(span)&&before[0]!==span[0])frSlide($('reviewBars'),before[0]<span[0]?1:-1);
+await rest?.(next);
 }
 function frReviewPeriod(span,all){
 const digests=frPlaceRides(all,{now:Date.now(),profile:frStatedProfile()});
-const[from,to]=span,year=frReviewIsYear(span);
-const profileOn=day=>frPerformanceProfile(digests,{now:Math.min(Date.now(),Date.parse(plusDays(day,1)+'T00:00:00')),profile:frStatedProfile(),trendSteps:1});
-const review=frTrainingReview(digests,{from,to,today:frUiToday(),before:year?profileOn(plusDays(from,-1)):null,after:profileOn(to)});
+const[from,to]=span,today=frUiToday(),review=frTrainingReview(digests,{from,to,today});
 frUiText($('reviewDate'),frLang('Rückblick','Review')+(review?.ongoing?frLang(' bis heute',' until today'):''));
 const bars=frPaintReviewBars(review);
-if(review)frReviewShown.picture={bars,rides:review.facts.rides};
 $('reviewBody').replaceChildren(...frReviewNodes(review));
+if(!review)return null;
+frReviewShown.picture={bars,rides:review.facts.rides};
+return async next=>{
+const ends={};
+for(const[name,day]of[review.year&&['before',plusDays(from,-1)],['after',to]].filter(Boolean)){
+if(!await next())return;
+ends[name]=frPerformanceProfile(digests,{now:Math.min(Date.now(),Date.parse(plusDays(day,1)+'T00:00:00')),profile:frStatedProfile(),trendSteps:1});
+}
+if(await next())$('reviewBody').append(...frTrainingReview(digests,{from,to,today,...ends}).findings.map(frInsightItem));
+};
 }
 function frPaintReviewBars(review){
 const months=new Map();
@@ -25720,8 +25804,7 @@ return[frReviewFacts(facts),
 ...(f.scored&&f.scored<f.rides?[frUiEl('p',{class:'muted',text:frLang('Belastung aus ','Load from ')+f.scored+frLang(' von ',' of ')+f.rides+frLang(' Fahrten.',' rides.')})]:[]),
 ...(f.assumed?[frUiEl('p',{class:'muted',text:(f.assumed===f.rides?frLang('Die Fahrten nennen keine FTP. ','The rides state no FTP. '):f.assumed+frLang(f.assumed===1?' Fahrt nennt':' Fahrten nennen',f.assumed===1?' ride states':' rides state')+frLang(' keine FTP. ',' no FTP. '))+
 frLang('Ihre Belastung ist mit der geschätzten Schwelle jener Zeit berechnet.','Their load uses the threshold estimated for that time.')})]:[]),
-...(f.heart?[frUiEl('p',{class:'muted',text:(f.heart===1?frLang('Bei einer Fahrt','One ride lacks'):frLang('Bei ','')+f.heart+frLang(' Fahrten',' rides lack'))+frLang(' fehlen Leistungswerte. Die Belastung ist dort aus dem Puls geschätzt.',' power data. The load there is estimated from heart rate.')})]:[]),
-...review.findings.map(frInsightItem)];
+...(f.heart?[frUiEl('p',{class:'muted',text:(f.heart===1?frLang('Bei einer Fahrt','One ride lacks'):frLang('Bei ','')+f.heart+frLang(' Fahrten',' rides lack'))+frLang(' fehlen Leistungswerte. Die Belastung ist dort aus dem Puls geschätzt.',' power data. The load there is estimated from heart rate.')})]:[])];
 }
 function frReviewAll(review,endurance,cadence){
 frUiText($('reviewDate'),frLang('Rückblick','Review'));
@@ -25825,8 +25908,9 @@ const opened=++frWhat.opened,dialog=$('whatIfDialog');
 frWhat.known=null;dialog.classList.add('waiting');dialog.classList.remove('empty');
 frUiText($('whatIfText'),frLang('Wird aus deinen Fahrten berechnet.','Being worked out from your rides.'));frUiText($('whatIfNote'),'');
 $('whatIfPlan').disabled=true;$('whatIfBasis').hidden=true;$('whatIfBasis').open=false;
+frWhat.chart??=Object.assign(new FrWhatChart($('whatIfChart'),''),{moved:stop=>{if(stop.x>0)frWhatSay(stop.x);}});
 dialog.showModal();dialog.querySelector('.sheet-scroll').scrollTop=0;
-await new Promise(done=>requestAnimationFrame(()=>setTimeout(done)));
+await frUiPainted();
 let known={missing:'archive'};
 try{known=await frTwinLearn();}catch(error){console.warn('Outlook failed',error);}
 if(opened!==frWhat.opened||!dialog.open)return;
@@ -25840,7 +25924,6 @@ return;
 const target=(known.event?frTwinDay(known.event.date):frTwinDay(known.start)+7*FR_WHAT_TARGET)-frTwinDay(known.today);
 known.axis=frWhatAxis(known);
 Object.assign(frWhat,{known,hours:known.usual,away:null,goal:null,read:target,day:target,low:Infinity,high:-Infinity});
-frWhat.chart??=Object.assign(new FrWhatChart($('whatIfChart'),''),{moved:stop=>{if(stop.x>0)frWhatSay(stop.x);}});
 const {chart}=frWhat;
 if(!$('whatIfKey').contains(chart.legend)){$('whatIfKey').append(chart.legend,chart.more.parentElement,chart.table);$('whatIfKey').classList.add('chart');chart.title.after(frUiEl('small',{class:'evidence',text:frLang(...FR_EVIDENCE.model)}));}
 chart.spec=null;
