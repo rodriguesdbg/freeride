@@ -517,6 +517,22 @@ label.plan-goal svg{display:inline-block;width:.62em;height:.62em;margin-left:.2
 .coach-feel button{flex:1;padding-inline:4px}
 :is(#frWeekStatus,#plannerStatus):not(:empty){margin-bottom:var(--s3);font-size:.9375rem}
 #eventDialog :is(.wide,label:has(+[hidden])){grid-column:1/-1}
+.pick[type=checkbox]{width:24px;height:24px;margin:0;border-radius:50%;background:none;border:1.6px solid var(--ink-3);display:grid;place-items:center}
+.pick[type=checkbox]::before{position:static;width:10px;height:5px;margin-top:-3px;border-radius:0;background:none;border:solid var(--on-ink);border-width:0 0 2px 2px;transform:rotate(-45deg);opacity:0;transition:none}
+.pick[type=checkbox]:is(:checked,:indeterminate){background:var(--ink);border-color:var(--ink)}
+.pick[type=checkbox]:is(:checked,:indeterminate)::before{background:none;opacity:1;transform:rotate(-45deg)}
+.pick[type=checkbox]:indeterminate::before{height:0;margin:0;border-left-width:0;transform:none}
+.pick[type=checkbox]:focus-visible{border-radius:50%}
+.clear-sheet .sheet-scroll{gap:var(--s3)}
+#clearList label{font-size:1rem}.clear-days label{padding-block:5px}
+.clear-week{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 var(--s4);border-top:1px solid var(--line)}
+.clear-week>label{align-self:start;min-height:72px;margin-right:calc(-1*var(--s3));padding-right:var(--s3)}
+.clear-week .coach-week{border:0;margin:0}
+.coach-bars i{transition:opacity .18s}.coach-bars i.off{opacity:.25}
+.coach-week[open]>.clear-days{margin:calc(-1*var(--s1)) 0 var(--s3)}
+.clear-days strong{flex:none;width:2.2em;font-weight:440;color:var(--ink-2)}
+.clear-days small{display:block;color:var(--ink-2)}
+#clearStatus:not(:empty){margin-bottom:var(--s3);font-size:.9375rem}
 #transferSection>*{max-width:720px}
 #transferSection>h1{margin-bottom:clamp(20px,2.6vw,36px)}
 .transfer-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,8.4rem),1fr));gap:var(--s3)}
@@ -1472,7 +1488,7 @@ input[type=checkbox]:checked::before{background:HighlightText}
 <div id="calendarGrid" class="month" role="group"></div>
 </div>
 <aside id="planDay" class="plan-day" aria-live="polite"></aside>
-<div class="links plan-links"><button id="frAdaptive" type="button" data-t="Woche anpassen|Adjust the week"></button><button id="plannerOpen" type="button" data-t="Neuer Plan|New plan"></button><button id="whatIfOpen" type="button" data-t="Was wäre, wenn|What if"></button></div>
+<div class="links plan-links"><button id="frAdaptive" type="button" data-t="Woche anpassen|Adjust the week"></button><button id="plannerOpen" type="button" data-t="Neuer Plan|New plan"></button><button id="whatIfOpen" type="button" data-t="Was wäre, wenn|What if"></button><button id="clearOpen" type="button" data-t="Einheiten löschen|Delete sessions" hidden></button></div>
 </div>
 </section>
 <section id="workoutsView" class="page view" data-view="catalog" aria-labelledby="workoutsTitle" data-fr-localized>
@@ -1778,6 +1794,10 @@ input[type=checkbox]:checked::before{background:HighlightText}
 <div id="frFeel" class="seg coach-feel" role="group" aria-labelledby="frFeelTitle"></div></div>
 <div id="frAdaptiveResult" class="coach-preview sheet-main" aria-live="polite"></div></div>
 <div class="sheet-foot"><p id="frWeekStatus" class="muted" role="status"></p><button id="frApplyWeek" class="primary" type="button" disabled data-t="Übernehmen|Apply"></button></div></dialog>
+<dialog id="clearDialog" class="sheet clear-sheet" aria-labelledby="clearTitle" data-fr-localized>
+<div class="dialogHead"><h2 autofocus tabindex="-1" id="clearTitle" data-t="Einheiten löschen|Delete sessions"></h2><button type="button" data-close="clearDialog" data-label="Schließen|Close">×</button></div>
+<div class="sheet-scroll"><p class="muted" data-t="Alles, was noch kommt. Gefahrene Einheiten, Events und deine Zeiten bleiben.|Everything still to come. Rides, events and your times stay."></p><div id="clearList"></div></div>
+<div class="sheet-foot"><p id="clearStatus" class="muted" role="status"></p><button id="clearApply" class="primary" type="button"></button></div></dialog>
 <dialog id="devicesDialog" aria-labelledby="devicesTitle">
 <div class="dialogHead" data-fr-localized><h2 autofocus tabindex="-1" id="devicesTitle" data-t="Geräte|Devices"></h2><button type="button" data-close="devicesDialog" data-label="Schließen|Close">×</button></div>
 <p id="devicesMessage" class="lead" role="status"></p>
@@ -8566,8 +8586,9 @@ function frProfileByHeart(rides, now, {proof, ftp}, heart, {windowDays, lthr, pr
 if (proof !== null) return {byHeart: null, needs: null};
 const seen = heart.value === null && heart.rides >= FR_HEART_SEEN_RIDES ? heart.seen : null;
 const reference = {now, heartMax: heart.value ?? seen, measured: heart.measured, seen: seen !== null, lthr, proven: proven.filter((x) => x.time <= now)};
-const check = rides.findLast(({digest, time}) => digest.test === 'TEST-STEP' && time > now - windowDays * FR_PROFILE_DAY && digest.steady?.length);
-const line = check && frHeartThreshold(check.digest.steady, reference);
+const checks = rides.filter(({digest, time}) => digest.test === 'TEST-STEP' && time > now - windowDays * FR_PROFILE_DAY && digest.steady?.length);
+let line = null;
+while (!line && checks.length) line = frHeartThreshold(checks.pop().digest.steady, reference);
 const guess = [frRideThreshold(rides, reference), line && {...line, check: true}].filter(Boolean).sort((a, b) => a.high / a.low - b.high / b.low)[0] ?? null;
 if (!guess) return {byHeart: null, needs: frRideThresholdNeeds(rides, reference)};
 if (ftp.value !== null && guess.high <= ftp.value) return {byHeart: null, needs: null};
@@ -13616,10 +13637,10 @@ const pack=await frBuildTransfer({only,most:FR_LINK_BYTES,has:heads.slice(0,FR_L
 return {ids:pack.ids,fresh:pack.ids.filter(id=>!handed.has(id)).length,left:open.length-pack.ids.length,
 url:frLinkBase()+FR_LINK+await frLinkWrite(pack.blob,pack.keys)};
 }
-async function frShareLink(link){
+async function frShareLink(link,copy=false){
 let how='copied';
-if(navigator.share)try{await navigator.share({url:link.url});how='shared';}
-catch(error){if(['AbortError','InvalidStateError'].includes(error.name))return '';}
+if(navigator.share&&!copy)try{await navigator.share({url:link.url});how='shared';}
+catch(error){if(error.name==='AbortError')return 'closed';if(error.name==='InvalidStateError')return '';}
 if(how==='copied')await frWriteClipboard(Promise.resolve({text:link.url}));
 await frNoteElsewhere(link.ids,true);
 return how;
@@ -13632,11 +13653,11 @@ const [name]=names;
 return names.size===1&&name&&name!==own&&name!=='Computer'?frLang('An ','To ')+name:'';
 }
 const frLinkReady=record=>frLinkPossible()&&Object.keys(record?.peers||{}).some(id=>/^[0-9a-f]{24}$/.test(id))&&(record.keys||[]).length>1;
-const frHand={link:null,round:0,timer:0};
+const frHand={link:null,round:0,timer:0,copy:false};
 async function frPrepareHand(){
 const button=$('rideHand'),round=++frHand.round;
 const open=()=>round===frHand.round&&!$('rideResult').hidden&&!!sessionId&&frTransferReady()&&!frImportBusy;
-frHand.link=null;
+frHand.link=null;frHand.copy=false;
 if(!open()){button.hidden=true;return;}
 try{
 const record=await frTransferDb.get('checkpoint',FR_SYNC);
@@ -13656,8 +13677,10 @@ $('rideHand').onclick=async()=>{
 const {link}=frHand;
 if(!link)return;
 try{
-const how=await frShareLink(link);
-if(how)frUiText($('rideHand'),how==='shared'?frLang('Gesendet','Sent'):frLang('Link kopiert','Link copied'));
+const how=await frShareLink(link,frHand.copy);
+frHand.copy=how==='closed'&&!matchMedia('(pointer:coarse)').matches;
+if(frHand.copy)frUiText($('rideHand'),frLang('Link kopieren','Copy link'));
+else if(how==='shared'||how==='copied')frUiText($('rideHand'),how==='shared'?frLang('Gesendet','Sent'):frLang('Link kopiert','Link copied'));
 }catch{frUiSay(frLang('Senden hat nicht geklappt. Nutze „Geräte & Sicherung“ in den Einstellungen.','Sending did not work. Use Devices & backup in the settings.'));}
 };
 const frLinked=new WeakSet();
@@ -14308,9 +14331,10 @@ setTimeout(()=>URL.revokeObjectURL(url),120000);
 }
 const frTransferName=(pack,end='freeride')=>'FreeRide '+dayISO(new Date(pack.made))+'.'+end;
 const frSharesText=()=>/Chrome\//.test(navigator.userAgent),FR_TEXT_MOST=36*1048576;
+const frShareBlank=()=>frSharesText()&&frDeviceName()==='Mac'&&!matchMedia('(display-mode: browser)').matches;
 let frShareRefused=false;
 function frShareFile(pack){
-if(frShareRefused||frSharesText()&&!pack.text)return null;
+if(frShareRefused||frShareBlank()||frSharesText()&&!pack.text)return null;
 const file=pack.text?new File([pack.text],frTransferName(pack,'txt'),{type:'text/plain'}):
 new File([pack.blob],frTransferName(pack),{type:'application/octet-stream'});
 try{return navigator.canShare?.({files:[file]})?file:null;}catch{return null;}
@@ -14333,7 +14357,7 @@ v.packing.round=round;
 frPaintTransfer();
 try{
 const pack=await v.packing;
-if(navigator.canShare&&frSharesText()&&pack.blob.size<=FR_TEXT_MOST)pack.text=await frAsText(pack.blob);
+if(navigator.canShare&&frSharesText()&&!frShareBlank()&&pack.blob.size<=FR_TEXT_MOST)pack.text=await frAsText(pack.blob);
 if(round===v.round)v.pack=pack;
 }
 catch(error){if(error.code!=='interrupted')v.error=frTransferMessage(error);}
@@ -14359,6 +14383,10 @@ await frRemindBackup();
 v.storage=await frStorageRoom();
 frPaintTransfer();
 }
+function frNotSent(text,label,run){
+frTransferView.result={text,other:{label,run}};
+frPaintTransfer();
+}
 async function frSendTransfer(asFile){
 const v=frTransferView,pack=v.pack;
 if(!pack||v.busy)return;
@@ -14367,23 +14395,30 @@ let file=asFile?null:frShareFile(pack);
 try{
 if(file)try{await navigator.share({files:[file]});}
 catch(error){
-if(['AbortError','InvalidStateError'].includes(error.name))return;
+if(error.name==='InvalidStateError')return;
+if(error.name==='AbortError')return frNotSent(frLang('Nichts gesendet. Fehlt dein Gerät im Menü, sichere den Stand als Datei.','Nothing sent. If your device is missing in the menu, save the data as a file.'),
+frLang('Als Datei sichern','Save as file'),()=>frSendTransfer(true));
 frShareRefused=true;file=null;
 }
 if(!file)frSaveBlob(pack.blob,frTransferName(pack));
 await frMarkSent(pack);
 frAskPersistence();
-v.result={text:file?frLang('Stand gesendet. Öffne FreeRide auf dem anderen Gerät, tippe auf „Empfangen“ und wähle die Datei.','Data sent. Open FreeRide on the other device, tap Receive and choose the file.'):frLang('Datei gespeichert. Bringe sie zum Beispiel per AirDrop auf das andere Gerät und öffne sie dort mit „Empfangen“.',
+v.result={text:file?frLang('Stand gesendet. Öffne FreeRide auf dem anderen Gerät, tippe auf „Empfangen“ und wähle die Datei.','Data sent. Open FreeRide on the other device, tap Receive and choose the file.'):
+frDeviceName()==='Mac'?frLang('Datei gespeichert, meist in „Downloads“. Klicke sie dort mit der rechten Maustaste an und wähle „Teilen“, dann AirDrop. Auf dem anderen Gerät öffnest du sie mit „Empfangen“.',
+'File saved, usually in Downloads. Right-click it there and choose Share, then AirDrop. On the other device, open it with Receive.'):
+frLang('Datei gespeichert. Bringe sie zum Beispiel per AirDrop auf das andere Gerät und öffne sie dort mit „Empfangen“.',
 'File saved. Move it to the other device, for example with AirDrop, and open it there with Receive.')};
 }catch(error){v.error=frTransferMessage(error);}
 await frRefreshTransferFacts();
 }
-async function frSendNew(){
+async function frSendNew(copy=false){
 const v=frTransferView,{link}=v;
 if(!link||v.busy)return;
 Object.assign(v,{error:'',forward:'',result:null,source:null,plan:null,replace:null});
 try{
-const how=await frShareLink(link);
+const how=await frShareLink(link,copy);
+if(how==='closed')return frNotSent(frLang('Nichts gesendet. Fehlt dein Gerät im Menü, kopiere den Link.','Nothing sent. If your device is missing in the menu, copy the link.'),
+frLang('Link kopieren','Copy link'),()=>frSendNew(true));
 if(!how)return;
 link.fresh=0;
 v.result={text:how==='shared'?frLang('Gesendet. Auf dem anderen Gerät öffnet der Link FreeRide und übernimmt alles.','Sent. On the other device, the link opens FreeRide and applies everything.'):
@@ -14680,6 +14715,7 @@ v.result.what?frEl('p',{className:'muted'},v.result.what):null,
 next?frEl('p',{className:'muted'},frLang('Aus deinen Fahrten kann FreeRide dir jetzt Startwerte und einen passenden Plan vorschlagen.','From your rides, FreeRide can now suggest starting values and a plan that fits.')):null,
 next?frEl('div',{className:'controls'},frEl('button',{type:'button',className:'primary btn',id:'transferNext',disabled:!!v.busy,onclick:()=>{goWorkspace('today');frSetupOpen();}},frLang('Weiter','Continue'))):null,
 v.result.warn?frEl('p',{},v.result.warn):null,
+v.result.other?frEl('div',{className:'controls'},frEl('button',{type:'button',className:'btn',id:'transferOther',disabled:!ready,onclick:()=>void v.result.other.run()},v.result.other.label)):null,
 v.result.ride?frEl('div',{className:'controls'},frEl('button',{type:'button',className:imported?'primary btn':'btn quiet',id:'transferRide',onclick:()=>void frOpenRideById(v.result.ride)},frLang('Fahrt ansehen','View ride'))):null,
 v.result.rides>1&&!next?frEl('div',{className:'controls'},frEl('button',{type:'button',className:'primary btn',id:'transferRides',onclick:()=>goWorkspace('rides')},frLang('Fahrten ansehen','View rides'))):null,
 v.result.back?frEl('p',{className:'muted'},frLang('Dem anderen Gerät fehlen noch: ','Still missing on the other device: ')+v.result.back+frLang('. Sende deinen Stand zurück.','. Send your data back.')):null,
@@ -17587,6 +17623,22 @@ calendar: nextCalendar(calendar, [...list].map(([date, after]) => ({date, after}
 }
 const mondayOf = date => B.isoDay(B.mondayOf(B.dayNumber(date)));
 const isCoachEntry = (entry, weeks) => weeks[mondayOf(entry.date)]?.ids?.[B.weekdayOf(B.dayNumber(entry.date))] === entry.key;
+const MOVED = 14;
+function upcoming({calendar, weeks, today, ridden = () => false}) {
+const now = new Map(calendar.map(e => [e.date, e.key])), apart = (a, b) => Math.abs(B.dayNumber(a) - B.dayNumber(b));
+const left = Object.entries(weeks).flatMap(([start, {ids}]) => ids.map((key, i) => ({key, date: B.addDays(start, i)}))).filter(({key, date}) => key && now.get(date) !== key);
+const moved = ({date, key}) => {
+const from = left.filter(e => e.key === key && apart(e.date, date) <= MOVED).sort(B.by(e => apart(e.date, date)))[0];
+return !!from && !!left.splice(left.indexOf(from), 1);
+};
+return calendar.filter(e => e.date >= today && !ridden(e.date)).sort(B.by(e => e.date)).map(e => ({date: e.date, key: e.key, plan: isCoachEntry(e, weeks) || moved(e)}));
+}
+function cleared({before, calendar, weeks, today}) {
+const monday = mondayOf(today), last = planEnd({calendar, weeks, today});
+const has = (list, start) => list.some(e => e.date >= today && mondayOf(e.date) === start && isCoachEntry(e, weeks));
+return Object.fromEntries(Object.keys(weeks).filter(start => start >= monday && !(start === monday && (weeks[start].block || weeks[start].kind === 'recovery')) &&
+!has(calendar, start) && (has(before, start) || start > last)).map(start => [start, null]));
+}
 const isQuiet = (result, date) => !!result.state.quiet && date <= result.state.quiet.until;
 const lastDay = today => B.addDays(mondayOf(today), 13);
 const FAR = Object.freeze(['ill', 'event', 'camp', 'overloaded', 'level', 'fit', 'far', 'outgrown']);
@@ -17773,7 +17825,7 @@ event, phases: phases.map(p => ({kind: p.kind, start: p.start, end: p.end, label
 weeks: weeks.map(w => ({start: w.start, kind: w.kind, phase: w.phase, ...known(w)})),
 };
 }
-return Object.freeze({reachesFar, planEnd, changes, within, nextCalendar, weekEntries, back, isCoachEntry, mondayOf, trigger, ahead, outgrown, triggerText, keepOwn, volume, asksKnown, bundling, focus, words, notable, today, season});
+return Object.freeze({upcoming, cleared, reachesFar, planEnd, changes, within, nextCalendar, weekEntries, back, isCoachEntry, mondayOf, trigger, ahead, outgrown, triggerText, keepOwn, volume, asksKnown, bundling, focus, words, notable, today, season});
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = frCoachDraft;
 const frHistoryStart = (() => {
@@ -19833,6 +19885,63 @@ frUiEl('strong',{text:frEventName(e)}),frUiEl('span',{class:'value num',text:frU
 frUiEl('button',{type:'button',class:'list-row',onclick:()=>frEventOpen()},frUiEl('strong',{text:frCoachEvents().some(e=>e.date>=frUiToday())?frLang('Weiteres Event','Another event'):frLang('Event an einem festen Tag','Event on a fixed day')}),
 frUiEl('span',{class:'value',text:frLang('Eintragen','Add')}))];
 }
+const frClearUpcoming=()=>frCoachDraft.upcoming({calendar:DATA.days,weeks:frCoachStore.weeks(),today:frUiToday(),ridden:frPlanRidden});
+let frClear=null;
+const frClearMinutes=e=>(byId.get(e?.key)?.duration||0)/60;
+const frClearCount=n=>n===1?frLang('Eine Einheit','One session'):n+frLang(' Einheiten',' sessions');
+function frClearMark(dates,label){
+const node=frUiEl('input',{type:'checkbox',class:'pick','aria-label':label,onchange:()=>{for(const d of dates)frClear.chosen[node.checked?'add':'delete'](d);frClearPaint();}});
+frClear.marks.push({node,dates});
+return node;
+}
+function frClearDay(e){
+const w=byId.get(e.key);
+return frUiEl('label',{},frClearMark([e.date]),frUiEl('strong',{text:frPlannerDay(e.date)}),
+frUiEl('span',{text:w?frUiLabel(w):frLang('Geplant','Planned')},!e.plan&&frUiEl('small',{text:frLang('selbst geplant','planned yourself')})));
+}
+function frClearWeek(start,list,longest,open){
+const range=frPlannerRange(start,plusDays(start,6)),minutes=list.reduce((n,e)=>n+frClearMinutes(e),0);
+const days=Array.from({length:7},(_,i)=>{const date=plusDays(start,i),e=list.find(e=>e.date===date);return {date,workoutId:e?.key,minutes:e?frClearMinutes(e)||30:0};});
+const bars=frPlannerBars({days},longest);
+days.forEach(({date},i)=>frClear.bars.set(date,bars.children[i]));
+return frUiEl('div',{class:'clear-week'},frUiEl('label',{class:'clear-all'},frClearMark(list.map(e=>e.date),range)),
+frUiEl('details',{class:'coach-week',open},
+frUiEl('summary',{},frUiEl('span',{class:'coach-week-text'},frUiEl('strong',{class:'num',text:range}),frUiEl('small',{class:'num',text:frClearCount(list.length)+(minutes?' · '+frPlanHours(minutes):'')})),bars),
+frUiEl('div',{class:'clear-days'},...list.map(frClearDay))));
+}
+function frClearPaint(){
+const {chosen,marks,bars}=frClear,n=chosen.size;
+for(const {node,dates} of marks){
+const some=dates.filter(d=>chosen.has(d)).length;
+node.checked=some===dates.length;node.indeterminate=some>0&&some<dates.length;
+}
+for(const [date,bar] of bars)bar.classList.toggle('off',!chosen.has(date));
+$('clearApply').disabled=!n;
+frUiText($('clearApply'),!n?frLang('Nichts ausgewählt','Nothing selected'):n===1?frLang('Eine Einheit löschen','Delete one session'):frLang(n+' Einheiten löschen','Delete '+n+' sessions'));
+}
+function frClearOpen(){
+if(rideControlsNeeded()||locked()||frImportBusy||!frCalendarCanWrite())return;
+const list=frClearUpcoming(),plan=list.filter(e=>e.plan),weeks=[...new Set(list.map(e=>monday(e.date)))],longest=Math.max(90,...list.map(frClearMinutes));
+if(!list.length)return renderCalendar();
+frClear={list,chosen:new Set((plan.length?plan:list).map(e=>e.date)),marks:[],bars:new Map()};
+$('clearList').replaceChildren(frUiEl('label',{class:'clear-all'},frClearMark(list.map(e=>e.date)),frUiEl('span',{text:frLang('Alle','All')})),
+...weeks.map(start=>frClearWeek(start,list.filter(e=>monday(e.date)===start),longest,weeks.length===1)));
+frUiText($('clearStatus'),'');frClearPaint();
+$('clearDialog').showModal();$('clearDialog').querySelector('.sheet-scroll').scrollTop=0;
+}
+function frClearApply(){
+const today=frUiToday(),{list,chosen}=frClear,known=new Map(list.map(e=>[e.date,e.key]));
+const gone=new Set(frClearUpcoming().filter(e=>chosen.has(e.date)&&known.get(e.date)===e.key).map(e=>e.date));
+const fail=()=>frUiText($('clearStatus'),frCalendarReloadRequired?frCalendarReloadMessage():frLang('Nicht gespeichert. Es wurde nichts gelöscht.','Not saved. Nothing was deleted.'));
+if(!gone.size)return $('clearDialog').close();
+if(locked()||rideControlsNeeded()||!frCalendarCanWrite())return fail();
+const weeks=frCoachStore.weeks(),next=DATA.days.filter(d=>!gone.has(d.date)),ends=Object.keys(frCoachDraft.cleared({before:DATA.days,calendar:next,weeks,today}));
+const put=value=>frCoachStore.update(Object.fromEntries(ends.map(start=>['week:'+start,value(start)])),today),restore=()=>put(start=>weeks[start]);
+if(!put(()=>null)||!frPlanWrite(next,frClearCount(gone.size)+frLang(' gelöscht.',' deleted.'),restore)){restore();return fail();}
+$('clearDialog').close();
+}
+$('clearOpen').onclick=frClearOpen;
+$('clearApply').onclick=frClearApply;
 let frSportForm=null;
 const FR_SPORT_USUAL=45;
 const frSportName=a=>localizedText(a.sport);
@@ -20187,6 +20296,7 @@ if(document.body.dataset.workspace!=='calendar')return;
 if(frPlanMove&&!frPlanEntry(frPlanMove))frPlanMove=null;
 frUiText($('planMonth'),frUiDate(dayISO(month),{month:'long'}));
 frUiText($('planYear'),String(month.getFullYear()));
+const today=frUiToday();$('clearOpen').hidden=!DATA.days.some(d=>d.date>=today&&!frPlanRidden(d.date));
 frPlanSeason();frPlanMonth();frPlanDay();
 }
 function frPlanTurn(step){
@@ -24477,7 +24587,7 @@ const parent=FR_VIEW_PARENT[view];
 if(parent)$('viewBack').replaceChildren(frUiIcon('back'),parent==='settings'?frLang('Einstellungen','Settings'):'Form');
 }
 for(const button of document.querySelectorAll('[data-close]')){button.replaceChildren(frUiIcon('close'));button.onclick=()=>$(button.dataset.close).close();}
-for(const id of ['seriesDialog','devicesDialog','helpDialog','reviewDialog','curveDialog'])frPullToClose($(id),$(id).querySelector('.dialogHead,.sheet-field'));
+for(const id of ['seriesDialog','devicesDialog','helpDialog','reviewDialog','curveDialog','clearDialog'])frPullToClose($(id),$(id).querySelector('.dialogHead,.sheet-field'));
 $('navToday').onclick=()=>goWorkspace('today');
 $('navPlan').onclick=()=>frPlanOpen(document.body.dataset.workspace==='calendar'?frUiToday():chosenDate);
 $('catalogTile').onclick=()=>{if(document.body.dataset.workspace==='catalog'){frPlanTarget=null;frGalleryPick(null);}else goWorkspace('catalog');};
