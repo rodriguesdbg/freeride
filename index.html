@@ -7996,8 +7996,8 @@ while (soon && rides[soon - 1].time > at + 365 * FR_PROFILE_DAY) soon--;
 while (from && rides[from - 1].time > at - windowDays * FR_PROFILE_DAY) from--;
 const years = (now - at) / (365 * FR_PROFILE_DAY);
 const heart = frProfileHeartMax(rides.slice(0, soon), stated === null ? null : stated + FR_HISTORY_HEART * years, at).value;
-const {ftp, cpError, anchors, rides: used} = frProfileModel(rides.slice(from, to), at, windowDays, heart);
-states.push({at, date: new Date(at).toISOString().slice(0, 10), ftp: ftp.value, low: ftp.low, high: ftp.high, grade: ftp.grade,
+const {ftp, cpError, anchors, proof, rides: used} = frProfileModel(rides.slice(from, to), at, windowDays, heart);
+states.push({at, date: new Date(at).toISOString().slice(0, 10), ftp: ftp.value, low: ftp.low, high: ftp.high, grade: ftp.grade, proof,
 known: ftp.value !== null && ftp.bound !== 'lower' && (ftp.grade === 'high' || ftp.grade === 'medium'), bound: ftp.bound, basis: ftp.basis[0] ?? null, error: ftp.basis[0] === 'ftp20' ? FR_EFFORT_ERROR : ftp.basis[0] === 'cp' ? cpError : null, rides: used,
 proven: anchors.length ? anchors.reduce((a, b) => b.time > a.time ? b : a).date : null,
 source: anchors.length && anchors.every((p) => p.source === anchors[0].source) ? anchors[0].source : anchors.length ? 'mixed' : null});
@@ -8036,6 +8036,16 @@ const history = frThresholdHistory(digests, {now, profile}), stated = Number.isF
 return digests.map((d) => {
 if (d.ftp !== null) return d;
 return {...d, ...frAssumedLoad(d, frAssumedThreshold(frStateAt(history, d.created), stated))};
+});
+}
+function frThresholdCourse(digests, history, {now, profile = null, windowDays = 90}) {
+const rides = frProfileRides(digests).filter((ride) => ride.time <= now);
+const heart = frProfileHeartMax(rides, profile?.maxHR, now), proven = frProvenBefore(rides, now, windowDays, heart.value);
+return history.map((x) => {
+if (x.known) return x;
+const {byHeart} = frProfileByHeart(rides.filter((ride) => ride.time <= x.at), x.at, {proof: x.proof, ftp: {value: x.ftp, low: x.low}}, heart, {windowDays, lthr: profile?.lthr, proven});
+return byHeart ? {...x, level: byHeart.value, from: byHeart.low, to: byHeart.high, byHeart: true}
+: x.proof !== null && x.ftp !== null ? {...x, level: Math.round(x.ftp), from: x.low, to: x.high ?? x.to} : x;
 });
 }
 function frPerformanceYears(digests, {now, today, profile = null, history = frThresholdHistory(digests, {now, profile})}) {
@@ -8094,17 +8104,17 @@ add(50, 'streak', 'measured', [streak.length + ' Wochen in Folge gefahren', runn
 [streak.length + ' weeks in a row', running ? 'Your longest streak, and it is still going.' : 'Your longest streak, until ' + month(end, 'en') + '.']);
 }
 findings.sort((a, b) => b.priority - a.priority);
-return {years, top, facts, history, streak: streak.length, findings};
+return {years, top, facts, history: frThresholdCourse(digests, history, {now, profile}), streak: streak.length, findings};
 }
 if (typeof module !== 'undefined' && module.exports) {
 const profile = require('./04-performance-profile.js');
-for (const name of ['frProfileRides', 'frProfileHeartMax', 'frProfileModel', 'FR_PROFILE_DAY', 'FR_RANGE', 'FR_EFFORT_ERROR']) globalThis[name] ??= profile[name];
+for (const name of ['frProfileRides', 'frProfileHeartMax', 'frProfileModel', 'frProfileByHeart', 'frProvenBefore', 'FR_PROFILE_DAY', 'FR_RANGE', 'FR_EFFORT_ERROR']) globalThis[name] ??= profile[name];
 globalThis.frSamePowerMeter ??= require('./04-wprime-balance.js').frSamePowerMeter;
 globalThis.frAssumedLoad ??= require('./04-ride-digest.js').frAssumedLoad;
 globalThis.frPlaceByHeart ??= require('./04-heart-load.js').frPlaceByHeart;
 module.exports = {frThresholdHistory, frThresholdAt, frPlaceRides, frPerformanceYears};
 }
-const FR_PROFILE_VERSION = 9;
+const FR_PROFILE_VERSION = 10;
 const FR_PROFILE_FEW_RIDES = 8;
 const FR_PROFILE_DAY = 86400000;
 const FR_EFFORT_ERROR = 0.02;
@@ -8267,6 +8277,14 @@ return {value: frProfileRound(value, digits), low: frProfileRound(low, digits),
 high: frProfileRound(high, digits), grade, basis, bound};
 }
 const FR_PROFILE_NONE = Object.freeze({value: null, low: null, high: null, grade: 'none', basis: Object.freeze([]), bound: null});
+function frProvenBefore(rides, now, windowDays, heartMax) {
+const list = [], span = windowDays * FR_PROFILE_DAY;
+for (let at = now - span; list.length < 12 && at > now - 1095 * FR_PROFILE_DAY && rides.length && at >= rides[0].time; at -= span) {
+const {proof, ftp, ftpAge} = frProfileModel(rides, at, windowDays, heartMax);
+if (proof !== null && ftp.value > 0) list.unshift({time: at - (ftpAge ?? 0) * FR_PROFILE_DAY, watts: ftp.value});
+}
+return list;
+}
 function frProfileModel(rides, to, windowDays, heartMax) {
 const from = to - windowDays * FR_PROFILE_DAY;
 const envelope = frProfileEnvelope(rides, from, to, heartMax);
@@ -8544,6 +8562,20 @@ clear: Math.abs(change) > FR_RANGE * Math.hypot(now.error, then.error)};
 }
 return null;
 }
+function frProfileByHeart(rides, now, {proof, ftp}, heart, {windowDays, lthr, proven}) {
+if (proof !== null) return {byHeart: null, needs: null};
+const seen = heart.value === null && heart.rides >= FR_HEART_SEEN_RIDES ? heart.seen : null;
+const reference = {now, heartMax: heart.value ?? seen, measured: heart.measured, seen: seen !== null, lthr, proven: proven.filter((x) => x.time <= now)};
+const check = rides.findLast(({digest, time}) => digest.test === 'TEST-STEP' && time > now - windowDays * FR_PROFILE_DAY && digest.steady?.length);
+const line = check && frHeartThreshold(check.digest.steady, reference);
+const guess = [frRideThreshold(rides, reference), line && {...line, check: true}].filter(Boolean).sort((a, b) => a.high / a.low - b.high / b.low)[0] ?? null;
+if (!guess) return {byHeart: null, needs: frRideThresholdNeeds(rides, reference)};
+if (ftp.value !== null && guess.high <= ftp.value) return {byHeart: null, needs: null};
+const earlier = guess.check ? null : reference.proven.at(-1), least = ftp.low ?? 0;
+return {needs: null, byHeart: {...guess, value: Math.max(guess.value, least), low: Math.max(guess.low, least),
+...(seen !== null && guess.basis === 'max' && {basis: 'seen', max: seen}),
+...(earlier && {proven: {date: new Date(earlier.time).toISOString().slice(0, 10), watts: Math.round(earlier.watts)}})}};
+}
 function frPerformanceProfile(digests, {now, profile = null, windowDays = 90, trendSteps = 13} = {}) {
 if (!Number.isFinite(now)) throw new TypeError('frPerformanceProfile needs an explicit time');
 const rides = frProfileRides(digests).filter((ride) => ride.time <= now);
@@ -8562,31 +8594,27 @@ low: frProfileRound(side === null ? cp.low + reserveLow / seconds : power - side
 high: frProfileRound(side === null ? cp.high + reserveHigh / seconds : power + Math.hypot(side, model.proof === 'hr' ? FR_RANGE * FR_HEART_PROOF * power : 0))});
 }
 }
-const trend = [], states = [];
+const trend = [], states = [], earlier = frProvenBefore(rides, now, windowDays, heartMax);
+const ordinary = (at, state) => frProfileByHeart(at === now ? rides : rides.filter((ride) => ride.time <= at), at, state, heart, {windowDays, lthr: profile?.lthr, proven: earlier});
 const first = rides.length ? rides[0].time : now;
 for (let step = 0; step < trendSteps; step++) {
 const at = now - step * 28 * FR_PROFILE_DAY;
 if (at < first) break;
 const past = step ? frProfileModel(rides, at, windowDays, heartMax) : model;
+const {byHeart: guess} = ordinary(at, past);
 states.push(past);
 trend.push({date: new Date(at).toISOString().slice(0, 10), cp: past.cp.value, ftp: past.ftp.value,
-low: past.ftp.low, high: past.ftp.high, grade: past.ftp.grade, rides: past.rides});
+low: past.ftp.low, high: past.ftp.high, grade: past.ftp.grade, rides: past.rides,
+...(guess && {byHeart: {value: guess.value, low: guess.low, high: guess.high}})});
 }
 trend.reverse();
 const weight = Number.isFinite(profile?.weight) && profile.weight >= 25 && profile.weight <= 250 ? profile.weight : null;
 const setFtp = Number.isFinite(profile?.ftp) && profile.ftp >= 30 && profile.ftp <= 800 ? profile.ftp : null;
 const sprint = model.points.find((p) => p.seconds === 5) ?? null;
 const steady = frProfileAerobicSamples(rides, now, setFtp), aerobic = frProfileAerobic(steady);
-const seen = heartMax === null && heart.rides >= FR_HEART_SEEN_RIDES ? heart.seen : null;
-const reference = {now, windowDays, heartMax: heartMax ?? seen, measured: heart.measured, seen: seen !== null, lthr: profile?.lthr,
-source: aerobic.source ?? rides.findLast(({digest}) => digest.hr > 0 && digest.mmp.some((x) => x[0] === 600))?.digest.sources?.power ?? null};
-const check = rides.findLast(({digest, time}) => digest.test === 'TEST-STEP' && time > now - windowDays * FR_PROFILE_DAY && digest.steady?.length);
-const line = check && frHeartThreshold(check.digest.steady, reference);
-const guess = model.proof !== null ? null : [frRideThreshold(rides, reference), line && {...line, check: true}]
-.filter(Boolean).sort((a, b) => a.high / a.low - b.high / b.low)[0] ?? null;
-const byHeart = guess && (ftp.value === null || guess.high > ftp.value) ? {...guess, value: Math.max(guess.value, ftp.low ?? 0), low: Math.max(guess.low, ftp.low ?? 0),
-...(seen !== null && guess.basis === 'max' && {basis: 'seen', max: seen}),
-verdict: setFtp === null || seen !== null && guess.basis === 'max' ? null : setFtp > guess.limits[1] ? 'high' : setFtp < guess.limits[0] ? 'low' : 'fits'} : null;
+const {byHeart, needs} = ordinary(now, model);
+if (byHeart) byHeart.verdict = setFtp === null || byHeart.basis === 'seen' || !byHeart.check && byHeart.rides < 3 ? null
+: setFtp > byHeart.limits[1] ? 'high' : setFtp < byHeart.limits[0] ? 'low' : 'fits';
 return {
 version: FR_PROFILE_VERSION,
 asOf: new Date(now).toISOString(),
@@ -8603,7 +8631,7 @@ cp: cp.value === null ? null : frProfileRound(cp.value / weight, 2)},
 sprint: sprint ? {value: frProfileRound(sprint.power), date: sprint.date} : null,
 heartMax, heartMeasured: heart.measured,
 byHeart,
-byHeartNeeds: model.proof !== null || guess ? null : frRideThresholdNeeds(rides, reference),
+byHeartNeeds: needs,
 heartAbove: heart.stated !== null && heart.seen >= heart.stated + 3 ? {stated: heart.stated, seen: heart.seen} : null,
 curve: measured(model.points),
 efforts: measured(model.efforts),
@@ -8628,10 +8656,17 @@ const list = [];
 const add = (priority, code, evidence, de, en, action) => list.push({code, priority, evidence,
 title: {de: de[0], en: en[0]}, text: {de: de[1], en: en[1]}, ...(action ? {action} : {})});
 const test = (workoutId, de, en) => ({label: {de, en}, workoutId});
-if (!profile || profile.ftp.value === null) {
+const needs = profile?.byHeartNeeds ?? null, have = needs?.have ?? null, count = (n, none) => n || none;
+const store = have?.rides > 9 && have.both < 3 && [
+have.rides + ' Fahrten sind gespeichert: ' + count(have.power, 'keine') + ' mit Leistung, ' + count(have.heart, 'keine') + ' mit Puls, ' + count(have.both, 'keine') + ' mit beidem.' + (have.power < 3 ? ' Geschätzte Watt, etwa von Strava, stehen nicht in den Dateien.' : ''),
+have.rides + ' rides are stored: ' + count(have.power, 'none') + ' with power, ' + count(have.heart, 'none') + ' with heart rate, ' + count(have.both, 'none') + ' with both.' + (have.power < 3 ? ' Estimated watts, such as those of Strava, are not in the files.' : '')];
+const enough = needs?.code === 'effort' ? [store || !have.both ? ' Es genügt eine mit beidem, davon zehn Minuten bei einem Puls ab ' + needs.beats + '.' : ' Es genügt eine mit zehn Minuten bei einem Puls ab ' + needs.beats + '.',
+store || !have.both ? ' One with both is enough, ten minutes of it at a heart rate of ' + needs.beats + ' or above.' : ' One with ten minutes at a heart rate of ' + needs.beats + ' or above is enough.']
+: [' Für eine Schätzung genügt eine zügige mit beidem.', ' One brisk ride with both is enough for an estimate.'];
+if (!profile || profile.ftp.value === null && !profile.byHeart && !have?.both) {
 add(100, 'no_estimate', 'measured',
-['Noch keine Einschätzung möglich', 'Aus den letzten ' + (profile?.windowDays ?? 90) + ' Tagen liegt keine Fahrt mit mindestens zehn Minuten durchgehender Leistung vor.'],
-['No estimate yet', 'There is no ride with at least ten minutes of continuous power in the last ' + (profile?.windowDays ?? 90) + ' days.'],
+['Noch keine Einschätzung möglich', store ? store[0] + enough[0] : 'Aus den letzten ' + (profile?.windowDays ?? 90) + ' Tagen liegt keine Fahrt mit mindestens zehn Minuten durchgehender Leistung vor.'],
+['No estimate yet', store ? store[1] + enough[1] : 'There is no ride with at least ten minutes of continuous power in the last ' + (profile?.windowDays ?? 90) + ' days.'],
 test('TEST-FTP20', '20-Minuten-Test ansehen', 'See the 20-minute test'));
 return list;
 }
@@ -8639,14 +8674,14 @@ const {ftp, cp, wPrime, setFtp, gaps} = profile;
 const span = ftp.low + '–' + ftp.high + ' W';
 const firm = ftp.grade === 'high' || ftp.grade === 'medium';
 if (setFtp === null) {
-const lower = ftp.bound === 'lower', guess = profile.byHeart, rough = guess && guess.low + '–' + guess.high + ' W';
+const lower = ftp.bound === 'lower' || ftp.value === null, guess = profile.byHeart, rough = guess && guess.low + '–' + guess.high + ' W';
 add(96, 'ftp_unset', lower && !guess ? null : 'estimate',
 ['Deine FTP ist noch nicht eingestellt', 'Bis dahin rechnen alle Ziele mit einem Platzhalter. ' + (!lower ? 'Deine Fahrten sprechen für etwa ' + ftp.value + ' W (' + span + ').' : guess ? 'Puls und Leistung deiner Fahrten sprechen grob für ' + rough + '.' : 'Für den Anfang genügt ein grober Wert.')],
 ['Your FTP is not set yet', 'Until then every target uses a placeholder. ' + (!lower ? 'Your rides point to about ' + ftp.value + ' W (' + span + ').' : guess ? 'Heart rate and power of your rides roughly point to ' + rough + '.' : 'A rough value is enough to begin with.')],
 {label: {de: 'Werte ansehen', en: 'See the numbers'}, setup: true});
 }
 const fresh = profile.ftpAge !== null && profile.ftpAge <= 56, set = setFtp !== null;
-const byHeart = profile.byHeart, gap = gaps.includes('long'), below = setFtp !== null && profile.ftpStatus === 'below' && fresh;
+const byHeart = profile.byHeart, gap = gaps.includes('long') || ftp.value === null, below = setFtp !== null && profile.ftpStatus === 'below' && fresh;
 const wrong = gap && byHeart ? byHeart.verdict === 'high' ? 'high' : byHeart.verdict === 'low' || below ? 'low' : null : null;
 if (below && !wrong) {
 const byTest = ftp.basis[0] === 'ftp20';
@@ -8684,29 +8719,34 @@ add(93, 'ftp_heart', 'estimate',
 ['Your FTP is probably set too ' + (high ? 'high' : 'low'), 'You have set ' + setFtp + ' W. Heart rate and power of ' + from[1] + ' point to ' + coarse + '. ' + careful + ' W would be a careful value, a test shows it more precisely.'],
 {label: {de: 'Im Profil prüfen', en: 'Review in profile'}, ftp: careful});
 } else if (gap && byHeart) {
-const fits = byHeart.verdict === 'fits' && setFtp >= byHeart.low && setFtp <= byHeart.high, seen = byHeart.basis === 'seen';
+const fits = byHeart.verdict === 'fits' && setFtp >= byHeart.low && setFtp <= byHeart.high, {proven, recent, last} = byHeart;
+const month = (time, language) => new Intl.DateTimeFormat(language, {month: 'long', year: 'numeric', timeZone: 'UTC'}).format(new Date(time));
+const source = byHeart.check ? from : [(byHeart.rides === 1 ? 'einer Fahrt' : byHeart.rides + ' Fahrten') + (proven ? ' und aus ' + proven.watts + ' W, die eine harte Fahrt im ' + month(proven.date, 'de') + ' belegt' : ''),
+(byHeart.rides === 1 ? 'one ride' : byHeart.rides + ' rides') + (proven ? ' and from ' + proven.watts + ' W, proven by a hard ride in ' + month(proven.date, 'en') : '')];
+const single = byHeart.rides === 1, old = recent === 0 && [(single ? 'Sie' : 'Die letzte davon') + ' war im ' + month(last, 'de') + ', deshalb ist die Spanne breit. ', (single ? 'It' : 'The last of them') + ' was in ' + month(last, 'en') + ', so the range is wide. '];
+const tail = byHeart.basis === 'seen' ? ['Dein höchster Puls war ' + Math.round(byHeart.max) + '. Warst du nie am Limit, liegt deine FTP höher.', 'Your highest heart rate was ' + Math.round(byHeart.max) + '. If you were never at your limit, your FTP is higher.']
+: old ? ['Neue Fahrten oder ein Test machen sie enger.', 'New rides or a test narrow it.'] : ['Genau zeigt es erst eine ausbelastete Fahrt über 20 Minuten.', 'Only an all-out ride of 20 minutes shows it precisely.'];
 add(fits ? 62 : 80, 'test_long', 'estimate',
-[fits ? 'Deine FTP passt zu ' + (byHeart.check ? 'deiner Einstufung' : 'deinen Fahrten') : 'Ein Test macht deine FTP genauer', 'Die Spanne kommt aus Puls und Leistung ' + from[0] + (seen ? ', mit ' + Math.round(byHeart.max) + ' als höchstem Puls. Warst du nie am Limit, liegt deine FTP höher.' : '. Genau zeigt es erst eine ausbelastete Fahrt über 20 Minuten.')],
-[fits ? 'Your FTP fits ' + from[1] : 'A test makes your FTP more precise', 'The range comes from heart rate and power of ' + from[1] + (seen ? ', with ' + Math.round(byHeart.max) + ' as the highest heart rate. If you were never at your limit, your FTP is higher.' : '. Only an all-out ride of 20 minutes shows it precisely.')],
+[fits ? 'Deine FTP passt zu ' + (byHeart.check ? 'deiner Einstufung' : 'deinen Fahrten') : 'Ein Test macht deine FTP genauer', 'Die Spanne kommt aus Puls und Leistung ' + (byHeart.check ? '' : 'von ') + source[0] + '. ' + (old ? old[0] : '') + tail[0]],
+[fits ? 'Your FTP fits ' + from[1] : 'A test makes your FTP more precise', 'The range comes from heart rate and power of ' + source[1] + '. ' + (old ? old[1] : '') + tail[1]],
 test('TEST-FTP20', '20-Minuten-Test ansehen', 'See the 20-minute test'));
 } else if (gap) {
-const needs = profile.byHeartNeeds, twenty = test('TEST-FTP20', '20-Minuten-Test ansehen', 'See the 20-minute test');
+const twenty = test('TEST-FTP20', '20-Minuten-Test ansehen', 'See the 20-minute test');
 if (needs?.code === 'maximum') {
 if (set) add(80, 'heart_needs', null,
-['Dein Maximalpuls fehlt noch', 'Kennst du ihn, trag ihn ein. FreeRide schätzt deine FTP dann aus Puls und Leistung ' + (needs.count ? 'von drei Fahrten' : 'deiner Fahrten') + ', ganz ohne Test.'],
-['Your maximum heart rate is missing', 'If you know it, enter it. FreeRide then estimates your FTP from heart rate and power of ' + (needs.count ? 'three rides' : 'your rides') + ', without a test.'],
+['Dein Maximalpuls fehlt noch', 'Kennst du ihn, trag ihn ein. FreeRide schätzt deine FTP dann aus Puls und Leistung deiner Fahrten, ganz ohne Test.'],
+['Your maximum heart rate is missing', 'If you know it, enter it. FreeRide then estimates your FTP from heart rate and power of your rides, without a test.'],
 {label: {de: 'Maximalpuls eintragen', en: 'Enter maximum heart rate'}, enter: 'maxHR'});
-} else if (needs?.code === 'rides' || needs?.code === 'effort') {
-const more = needs.count && [['eine Fahrt', 'zwei Fahrten', 'drei Fahrten'][needs.count - 1], ['one more ride', 'two more rides', 'three more rides'][needs.count - 1]];
+} else if (needs?.code === 'effort') {
+const why = store || (needs.old ? ['Deine letzte Fahrt mit Leistung und Puls ist lange her.', 'Your last ride with power and heart rate was long ago.']
+: have.both ? ['Deine Fahrten waren dafür noch zu kurz oder zu locker.', 'Your rides were still too short or too easy for that.'] : ['Dafür fehlt eine Fahrt mit Leistung und Puls.', 'A ride with power and heart rate is missing for that.']);
 add(80, 'heart_needs', null,
-['Bald lässt sich deine FTP schätzen', more ? 'Dafür braucht FreeRide noch ' + more[0] + ' mit Puls, mindestens zehn Minuten am Stück. Schneller geht es mit der Einstufung, ohne dich auszubelasten.'
-: 'Deine Fahrten waren dafür noch zu locker. Es genügt eine mit zehn Minuten bei einem Puls ab ' + needs.beats + '. Oder du fährst die Einstufung, ohne dich auszubelasten.'],
-['Your FTP can soon be estimated', more ? 'FreeRide needs ' + more[1] + ' with heart rate, at least ten minutes without a stop. The fitness check is quicker, without going all out.'
-: 'Your rides were still too easy for that. One with ten minutes at a heart rate of ' + needs.beats + ' or above is enough. Or ride the fitness check, without going all out.'], test('TEST-STEP', 'Einstufung ansehen', 'See the fitness check'));
+[store ? 'Für deine FTP fehlen Leistung und Puls zusammen' : 'Bald lässt sich deine FTP schätzen', why[0] + enough[0] + ' Oder du fährst die Einstufung, ohne dich auszubelasten.'],
+[store ? 'Your FTP needs power and heart rate together' : 'Your FTP can soon be estimated', why[1] + enough[1] + ' Or ride the fitness check, without going all out.'], test('TEST-STEP', 'Einstufung ansehen', 'See the fitness check'));
 } else if (needs?.code === 'belt') {
 add(80, 'test_long', null,
-[set ? 'Ein Test zeigt, ob deine FTP stimmt' : 'Ein Test zeigt deine FTP', 'Bisher ist keine Fahrt über 10 bis 30 Minuten nachweislich ausbelastet. Mit Pulsgurt genügen für eine Schätzung auch drei Fahrten.'],
-[set ? 'A test shows whether your FTP is right' : 'A test shows your FTP', 'So far no ride of 10 to 30 minutes was demonstrably all-out. With a heart-rate strap, three rides are enough for an estimate.'], twenty);
+[set ? 'Ein Test zeigt, ob deine FTP stimmt' : 'Ein Test zeigt deine FTP', store ? store[0] + enough[0] : 'Bisher ist keine Fahrt über 10 bis 30 Minuten nachweislich ausbelastet. Mit Pulsgurt genügt für eine Schätzung auch eine zügige Fahrt.'],
+[set ? 'A test shows whether your FTP is right' : 'A test shows your FTP', store ? store[1] + enough[1] : 'So far no ride of 10 to 30 minutes was demonstrably all-out. With a heart-rate strap, one brisk ride is enough for an estimate.'], twenty);
 } else {
 add(80, 'test_long', 'measured',
 ['Eine lange harte Belastung fehlt', 'Wie hoch deine FTP wirklich liegt, zeigt erst eine ausbelastete Fahrt über 10 bis 30 Minuten.'],
@@ -8824,7 +8864,7 @@ globalThis.frNoPowerMeter ??= require('./04-ride-digest.js').frNoPowerMeter;
 globalThis.frUsualShare ??= require('./04-power-duration.js').frUsualShare;
 globalThis.frHeartThreshold ??= require('./04-heart-threshold.js').frHeartThreshold;
 for (const name of ['frRideThreshold', 'frRideThresholdNeeds']) globalThis[name] ??= require('./04-ride-threshold.js')[name];
-module.exports = {FR_PROFILE_FEW_RIDES, frCurveStandout, frPerformanceProfile, frPerformanceInsights, frProfileMedian, frProfileRound, frProfileRides, frProfileHeartMax, frProfileModel, FR_PROFILE_DAY, frFitPowerEnvelope, FR_PROFILE_VERSION, FR_MAXIMAL_TESTS, FR_RANGE, FR_EFFORT_ERROR, frFinishedTestEntry};
+module.exports = {FR_PROFILE_FEW_RIDES, frCurveStandout, frPerformanceProfile, frPerformanceInsights, frProfileMedian, frProfileRound, frProfileRides, frProfileHeartMax, frProfileModel, frProfileByHeart, frProvenBefore, FR_PROFILE_DAY, frFitPowerEnvelope, FR_PROFILE_VERSION, FR_MAXIMAL_TESTS, FR_RANGE, FR_EFFORT_ERROR, frFinishedTestEntry};
 }
 const FR_DEBRIEF_BESTS = Object.freeze([5, 60, 300, 1200, 3600]);
 function frRideEnergy(kj, intensity) {
@@ -9412,24 +9452,26 @@ usual: Object.freeze({600: [-0.245, 1.762, -2.02], 1200: [-0.287, 1.568, -1.799]
 length: 0.06, minutes: 75, shortest: 20, longest: 180,
 still: 0.02,
 from: 0.6, to: 1.02,
-effort: 0.68,
-rides: 3,
-day: 0.09, below: 0.779,
-slope: 0.4,
-spread: 0.09,
+day: 0.09, below: 1.217, odd: 2.4,
+change: 0.07, settle: 140,
+loss: 0.04, unsure: 0.14, rest: 38, idle: 21,
+until: 1095,
+own: 0.046, slope: 0.5,
+proven: 0.045,
 atTest: 0.925,
 entered: 10,
 seen: 0.96, seenError: 0.045,
 wide: 1.75,
+vague: 0.2,
+spare: 0.07,
 });
 const frThresholdEfforts = (digest) => (digest.mmp ?? []).filter(([seconds, power, , hr, even]) =>
-FR_RIDE_THRESHOLD.usual[seconds] && power >= 40 && hr > 0 && (even ?? 1) >= FR_RIDE_THRESHOLD.still);
-const frThresholdRides = (rides, {now, windowDays, source}) => rides.filter(({digest, time}) => time <= now && time > now - windowDays * 86400000 &&
-(digest.sources?.power ?? null) === source && digest.test !== 'TEST-STEP' && digest.quality?.grade !== 'poor' &&
+FR_RIDE_THRESHOLD.usual[seconds] && power >= 40 && power < 3000 && hr > 0 && (even ?? 1) >= FR_RIDE_THRESHOLD.still);
+const frThresholdRides = (rides, now) => rides.filter(({digest, time}) => time <= now && digest.test !== 'TEST-STEP' && digest.quality?.grade !== 'poor' &&
 !digest.quality?.issues?.includes('hr_missing') && frThresholdEfforts(digest).length > 0);
 function frThresholdHints(rides, maximum) {
 const {usual, from, to, length, minutes, shortest, longest} = FR_RIDE_THRESHOLD, hints = [];
-for (const {digest} of rides) {
+for (const {digest, time} of rides) {
 let count = 0, share = 0, watts = 0;
 for (const [seconds, power, , hr] of frThresholdEfforts(digest)) {
 const [a, b, c] = usual[seconds], at = hr / maximum, x = at - 0.8;
@@ -9439,37 +9481,71 @@ share += at;
 watts += Math.log(power) - a - (b + c * x) * x;
 }
 const lasted = Math.min(longest, Math.max(shortest, digest.seconds > 0 ? digest.seconds / 60 : minutes));
-if (count) hints.push([share / count, watts / count - length * Math.log(lasted / minutes)]);
+if (count) hints.push({time, share: share / count, watts: watts / count - length * Math.log(lasted / minutes)});
 }
-return hints;
+return hints.sort((a, b) => a.time - b.time);
 }
 function frHintMaximum({heartMax = null, seen = false, lthr = null}) {
 if (lthr >= 90 && lthr <= 230) return lthr / FR_RIDE_THRESHOLD.atTest;
 return heartMax > 0 ? heartMax / (seen ? FR_RIDE_THRESHOLD.seen : 1) : null;
 }
-function frRideThresholdNeeds(rides, {now, windowDays = 90, source = null, ...reference} = {}) {
-if (!rides.some(({digest, time}) => time <= now && time > now - windowDays * 86400000 && digest.hr > 0)) return {code: 'belt'};
-const {rides: need, effort} = FR_RIDE_THRESHOLD, maximum = frHintMaximum(reference), usable = frThresholdRides(rides, {now, windowDays, source});
-const missing = (list) => Math.max(0, need - list.length);
-if (maximum === null) return {code: 'maximum', count: missing(usable)};
-if (missing(usable)) return {code: 'rides', count: missing(usable)};
-const hints = frThresholdHints(usable, maximum);
-if (usable.every(({digest}) => frThresholdEfforts(digest).every(([, , , hr]) => hr < effort * maximum))) return {code: 'effort', beats: Math.ceil(effort * maximum)};
-return missing(hints) ? {code: 'rides', count: missing(hints)} : null;
+function frFollowThreshold(hints, {now, maximum, measured = false, seen = false, lthr = null, proven = []}) {
+const F = FR_RIDE_THRESHOLD, day = 86400000;
+const known = [...hints, ...proven.filter((x) => x.time <= now && x.watts > 0).map(({time, watts}) => ({time, proof: Math.log(watts)}))].sort((a, b) => a.time - b.time);
+const wrong = measured || frHintMaximum({lthr}) !== null ? 0 : 1.4 * (seen ? F.seenError : F.entered / maximum);
+const at = [Math.log(200), 0, 0], v = [[4, 0, 0], [0, F.own ** 2 + wrong ** 2, 0], [0, 0, F.slope ** 2]];
+let last = null, ridden = null, count = 0;
+const pass = (time) => {
+if (last !== null) v[0][0] += F.change ** 2 * (1 - Math.exp(-(time - last) / day / F.settle));
+const idle = ridden === null ? 0 : (time - ridden) / day - F.idle;
+last = time;
+if (idle <= 0) return;
+const share = 1 - Math.exp(-idle / F.rest);
+at[0] -= F.loss * share;
+v[0][0] += (F.unsure * share) ** 2;
+};
+const learn = (row, value, error, odd) => {
+const gain = v.map((line) => line[0] * row[0] + line[1] * row[1] + line[2] * row[2]);
+const off = value - row[0] * at[0] - row[1] * at[1] - row[2] * at[2];
+let whole = row[0] * gain[0] + row[1] * gain[1] + row[2] * gain[2] + error;
+if (odd && off * off > F.odd ** 2 * whole) whole = off * off / F.odd ** 2;
+for (let i = 0; i < 3; i++) at[i] += gain[i] / whole * off;
+for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) v[i][j] -= gain[i] * gain[j] / whole;
+};
+for (const {time, share, watts, proof} of known) {
+pass(time);
+if (proof === undefined) {
+const x = share - 0.9;
+learn([1, 1, x], watts, F.day ** 2 + (F.below * x) ** 2, count > 2);
+count++;
+} else learn([1, 0, 0], proof, F.proven ** 2, false);
+ridden = time;
 }
-function frRideThreshold(rides, {now, windowDays = 90, source = null, measured = false, ...reference} = {}) {
-const F = FR_RIDE_THRESHOLD, maximum = frHintMaximum(reference), known = maximum !== null && frHintMaximum({lthr: reference.lthr}) !== null;
-if (maximum === null || frRideThresholdNeeds(rides, {now, windowDays, source, ...reference})) return null;
-let w = 0, wx = 0, wxx = 1 / F.slope ** 2, wy = 0, wxy = 0;
-const hints = frThresholdHints(frThresholdRides(rides, {now, windowDays, source}), maximum);
-for (const [share, watts] of hints) {
-const x = share - 0.9, weight = 1 / (F.day ** 2 + (F.below * x) ** 2);
-w += weight; wx += weight * x; wxx += weight * x * x; wy += weight * watts; wxy += weight * x * watts;
+pass(now);
+return {value: at[0], error: Math.hypot(Math.sqrt(v[0][0]), F.proven)};
 }
-const span = w * wxx - wx * wx, value = Math.exp((wxx * wy - wx * wxy) / span);
-const wrong = measured || known ? 0 : 1.4 * (reference.seen ? F.seenError : F.entered / maximum), error = Math.hypot(F.spread, Math.sqrt(wxx / span), wrong);
-const at = (times) => 5 * Math.round(value * Math.exp(times * error) / 5);
-return {value: Math.round(value), low: at(-1.28), high: at(1.28), limits: [at(-F.wide), at(F.wide)], basis: known ? 'lthr' : 'max', rides: hints.length};
+function frRideThreshold(rides, {now, ...reference} = {}) {
+const F = FR_RIDE_THRESHOLD, maximum = frHintMaximum(reference);
+if (maximum === null) return null;
+const hints = frThresholdHints(frThresholdRides(rides, now), maximum);
+if (!hints.length || hints.at(-1).time < now - F.until * 86400000) return null;
+const {value, error} = frFollowThreshold(hints, {...reference, now, maximum});
+if (!(error <= F.vague)) return null;
+const edge = (times) => 5 * Math.round(Math.exp(value + times * error) / 5);
+return {value: Math.round(Math.exp(value)), low: edge(-1.28), high: edge(1.28), limits: [edge(-F.wide), edge(F.wide)], basis: frHintMaximum({lthr: reference.lthr}) ? 'lthr' : 'max',
+rides: hints.length, recent: hints.filter((x) => x.time > now - 90 * 86400000).length, last: hints.at(-1).time};
+}
+function frRideThresholdNeeds(rides, {now, ...reference} = {}) {
+const past = rides.filter(({time}) => time <= now), maximum = frHintMaximum(reference);
+const power = ({digest}) => (digest.mmp ?? []).some((x) => x[1] > 0), heart = ({digest}) => digest.hr > 0;
+const have = {rides: past.length, power: past.filter(power).length, heart: past.filter(heart).length, both: past.filter((x) => power(x) && heart(x)).length};
+if (!have.heart) return {code: 'belt', have};
+if (maximum === null) return {code: 'maximum', have};
+if (frRideThreshold(rides, {now, ...reference})) return null;
+const hints = frThresholdHints(frThresholdRides(rides, now), maximum), about = hints.length ? frFollowThreshold(hints, {...reference, now, maximum}).value : Math.log(200);
+let share = 0.7 + FR_RIDE_THRESHOLD.spare;
+while (share < 0.92 && frFollowThreshold([...hints, {time: now, share: share - FR_RIDE_THRESHOLD.spare, watts: about}], {...reference, now, maximum}).error > FR_RIDE_THRESHOLD.vague) share += 0.01;
+return {code: 'effort', beats: Math.ceil(share * maximum), old: hints.length > 0 && hints.at(-1).time < now - 90 * 86400000, have};
 }
 if (typeof module !== 'undefined' && module.exports) {
 module.exports = {frRideThreshold, frRideThresholdNeeds, FR_RIDE_THRESHOLD};
@@ -22550,10 +22626,11 @@ table:{head:[frLang('Dauer','Duration'),frLang('90 Tage','90 days'),...(better?[
 rows:curve.map(p=>[frChartDuration(p.seconds),frUiNumber(p.power)+' W',...(better?[record.has(p.seconds)?frUiNumber(record.get(p.seconds).power)+' W':'–']:[]),...(band.length>1?[range(model.get(p.seconds))]:[])])}
 };
 }
-const frTrendKnown=p=>Number.isFinite(p.ftp)&&['high','medium'].includes(p.grade);
+const frTrendSure=p=>Number.isFinite(p.ftp)&&['high','medium'].includes(p.grade),frTrendKnown=p=>frTrendSure(p)||!!p.byHeart;
+const frTrendPoint=p=>frTrendSure(p)||!p.byHeart?p:{...p,...p.byHeart,ftp:p.byHeart.value};
 function frTrendChartSpec(profile){
 const from=profile.trend.findIndex(frTrendKnown);
-const trend=profile.trend.slice(from).map(p=>({at:Date.parse(p.date),date:p.date,ftp:frTrendKnown(p)?p.ftp:null,low:frChartFinite(p.low),high:frChartFinite(p.high)}));
+const trend=profile.trend.slice(from).map(frTrendPoint).map(p=>({at:Date.parse(p.date),date:p.date,ftp:frTrendKnown(p)?p.ftp:null,low:frChartFinite(p.low),high:frChartFinite(p.high)}));
 const known=trend.filter(p=>p.ftp!==null),set=frChartFinite(frStatedProfile()?.ftp);
 const values=[...known.flatMap(p=>[p.ftp,p.low??p.ftp,p.high??p.ftp]),...(set?[set]:[])];
 const month=(iso,year)=>frUiDate(iso,{month:'short',...(year?{year:'2-digit'}:{})}),step=Math.max(1,Math.ceil((trend.length-1)/4));
@@ -22632,7 +22709,7 @@ const since=(points,value,unit)=>{
 const last=points.at(-1),first=points.find(p=>p.at>=last.at-366*864e5);
 return first===last?'':frUiDate(first.date,{month:'long',year:first.date.slice(0,4)===frUiToday().slice(0,4)?undefined:'numeric'})+': '+value(first)+unit;
 };
-const known=(profile?.trend||[]).filter(frTrendKnown);
+const known=(profile?.trend||[]).filter(frTrendKnown).map(frTrendPoint);
 if(known.length>1)list.push({kind:'ftp',name:'FTP',title:frLang('FTP im Verlauf','FTP over time'),spec:()=>frTrendChartSpec(profile),value:frUiNumber(known.at(-1).ftp)+' W',note:''});
 if(curve){
 const p=curve[frCurveStandout(curve)];
@@ -23027,7 +23104,7 @@ parts.length?frUiEl('p',{class:'muted',text:frUnitsKept(parts.join('. ')+'.')}):
 function frPaintInsights(profile=frInsightProfile){
 frInsightProfile=profile;
 if(document.body.dataset.workspace!=='history')return;
-const host=$('formInsights'),recent=!!frFormCourseView,all=profile&&recent&&profile.rides?frPerformanceInsights(profile):[];
+const host=$('formInsights'),recent=!!frFormCourseView,all=profile&&recent&&(profile.rides||profile.byHeart||profile.byHeartNeeds?.have?.rides)?frPerformanceInsights(profile):[];
 const ftp=profile?.ftp?.bound==='lower'&&profile.byHeart?null:all.find(x=>x.code in FR_FTP_VERDICTS||x.code==='ftp_edge'),findings=all.filter(x=>x!==ftp);
 if(recent&&!frCoachIndex)void frCoachWarm().then(()=>frPaintInsights());
 if(recent){frPaintFormWeeks();frAttemptsSoon();}
@@ -23308,19 +23385,20 @@ frUiEl('th',{scope:'row'},frUiEl('button',{type:'button',text:String(y.year),onc
 ...columns.map(s=>{const best=y.bests[s],text=best?frUiNumber(best.power):'–';return frUiEl('td',{},best?.power===top[s]?frUiEl('strong',{text}):text);})))))];
 }
 function frLevelChartSpec(history){
-const states=history.filter(x=>x.level!==null),first=states[0],last=states.at(-1),known=states.filter(x=>x.known);
-const values=states.flatMap(x=>[x.from,x.to??x.level]),fresh=known.filter((x,i)=>i===0||x.proven!==known[i-1].proven);
-const range=x=>x.to===null?frLang('vorsichtig geschätzt','cautious estimate'):frUiNumber(x.from)+' '+frLang('bis','to')+' '+frUiNumber(x.to)+' W'+(x.known?'':', '+frLang('angenommen','assumed'));
+const states=history.filter(x=>x.level!==null),first=states[0],last=states.at(-1),fresh=states.filter(x=>x.known).filter((x,i,all)=>i===0||x.proven!==all[i-1].proven);
+const set=frChartFinite(frStatedProfile()?.ftp),ranged=states.some(x=>x.to!==null),values=[...states.flatMap(x=>[x.from,x.to??x.level]),...(set?[set]:[])];
+const range=x=>x.to===null?frLang('vorsichtig geschätzt','cautious estimate'):frUiNumber(x.from)+' '+frLang('bis','to')+' '+frUiNumber(x.to)+' W'+(x.known?'':', '+(x.byHeart?frLang('geschätzt','estimated'):frLang('angenommen','assumed')));
 return {
 label:frLang('Geschätzte FTP über alle Jahre','Estimated FTP over all years'),
 x:{min:first.at,max:last.at,ticks:frYearTicks(first.at,last.at)},
 y:{ticks:frChartTicks(Math.max(0,Math.min(...values)-5),Math.max(...values)+5)},
 line:states.map(x=>[x.at,x.level]),
-band:known.length?states.map(x=>[x.at,x.from,x.to]):null,
+band:ranged?states.map(x=>[x.at,x.from,x.to??x.level]):null,
+rule:set,
 dots:fresh.map(x=>[x.at,x.level]),
 stops:states.map(x=>({x:x.at,y:x.level,title:frUiDate(x.date,{month:'long',year:'numeric'}),value:frUiNumber(x.level)+' W',note:range(x)})),
 rest:states.length-1,
-legend:[['line',known.length?frLang('Schätzung','Estimate'):frLang('Vorsichtige Schätzung','Cautious estimate')],known.length&&['band',frLang('Spanne','Range')],known.length&&['dot',frLang('Belegt','Proven')]].filter(Boolean),
+legend:[['line',ranged?frLang('Schätzung','Estimate'):frLang('Vorsichtige Schätzung','Cautious estimate')],ranged&&['band',frLang('Spanne','Range')],fresh.length&&['dot',frLang('Belegt','Proven')],set&&['rule',frLang('Eingestellt','Set')+' '+set+' W']].filter(Boolean),
 table:{head:[frLang('Stand','As of'),'FTP',frLang('Spanne','Range')],rows:states.toReversed().map(x=>[frUiDate(x.date,{day:'numeric',month:'short',year:'numeric'}),frUiNumber(x.level)+' W',range(x)])}
 };
 }
