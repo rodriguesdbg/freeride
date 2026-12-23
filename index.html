@@ -15038,7 +15038,9 @@ roundTo,floorTo,by,reason,
 const FR_ENGINE_LOAD=(()=>{
 'use strict';
 const B=typeof module!=='undefined'&&module.exports?require('./11-engine-1-base.js'):FR_ENGINE_BASE;
+const mostLoad=minutes=>(typeof module!=='undefined'&&module.exports?require('./11-engine-3-response.js'):FR_RESPONSE).most(minutes);
 const MAX_PERCENT=300;
+const HARDEST=1.5;
 const PEAK=10;
 const WORK_FRACTION=0.755;
 const SPRINT_SECONDS=20;
@@ -15228,10 +15230,11 @@ if(!input||!B.isDay(input.date)||!B.finite(input.minutes,0,1440))return null;
 const[entered=null]=Object.hasOwn(SPORTS,input.sport??'')?sports([input]):[];
 const sport=Object.hasOwn(SPORTS,input.sport??'')&&input.sport!=='ride'?'other':'cycling';
 const prescribed=input.workout?profileWorkout(input.workout):null;
+const most=mostLoad(input.minutes),broken=input.load>most;
 const ridden=B.finite(input.completion,0,1.5)?Math.min(1,input.completion)
 :prescribed&&prescribed.minutes>0?Math.min(1,input.minutes / prescribed.minutes):null;
 const completion=ridden!==null&&input.workout?.core?Math.min(1,ridden*prescribed.seconds / input.workout.core):ridden;
-let zoneSeconds=Array.isArray(input.zoneSeconds)&&input.zoneSeconds.length===7&&
+let zoneSeconds=!broken&&Array.isArray(input.zoneSeconds)&&input.zoneSeconds.length===7&&
 input.zoneSeconds.every(v=>B.finite(v,0,86400))?input.zoneSeconds.slice():null;
 let abilitySeconds=null;
 if(!zoneSeconds&&prescribed&&ridden!==null&&ridden>=0.6){
@@ -15239,12 +15242,12 @@ zoneSeconds=prescribed.zoneSeconds.map(v=>v*ridden);
 abilitySeconds=Object.fromEntries(Object.entries(prescribed.abilitySeconds).map(([k,v])=>[k,v*ridden]));
 }
 if(zoneSeconds&&!abilitySeconds)abilitySeconds=abilityFromZones(zoneSeconds);
-const measured=B.finite(input.load,0,2000);
-const effort=['easy','moderate','hard'].includes(input.effort)?input.effort:'unknown';
+const measured=B.finite(input.load,0,2000)&&!broken;
+const effort=['easy','moderate','hard'].includes(input.effort)?input.effort:broken?'hard':'unknown';
 const load=measured?input.load
 :prescribed&&ridden!==null&&sport==='cycling'?prescribed.load*ridden
-:entered?.load??estimatedLoad(input.minutes,effort);
-const intensity=B.finite(input.intensity,0,2)?input.intensity
+:entered?.load??(broken&&effort==='hard'?most / HARDEST:estimatedLoad(input.minutes,effort));
+const intensity=B.finite(input.intensity,0,2)&&!broken?input.intensity
 :input.minutes>0?Math.sqrt(load /(input.minutes / 60)/ 100):0;
 let demandClass;
 if(input.test||input.race)demandClass='high';
@@ -15279,6 +15282,7 @@ adherence:B.finite(input.adherence,0,1)?input.adherence:null,
 completion,
 test:!!input.test,
 race:!!input.race,
+outcome:input.outcome??null,
 feedback:['easy','moderate','hard','veryhard','failed'].includes(input.feedback)?input.feedback:null,
 };
 }
@@ -15294,9 +15298,111 @@ ABILITY_BANDS,ESTIMATED_RATE,SPORTS,LONG_SECONDS,
 zoneOf,timeLimit,profileBlocks,profileWorkout,classify,demandOf,estimatedLoad,sports,activity,
 });
 })();
+const FR_RESPONSE=(()=>{
+'use strict';
+const B=typeof module!=='undefined'&&module.exports?require('./11-engine-1-base.js'):FR_ENGINE_BASE;
+const BACK=Object.freeze({threshold:2,high:2,anaerobic:2,long:2});
+const KINDS=Object.freeze(Object.keys(BACK)),LONG=150;
+const WINDOW=365,HALF_LIFE=120;
+const TIRED=0.2;
+const PRIOR=5;
+const LEAST=Object.freeze({after:6,other:15});
+const GAIN=0.5,RANGE=Object.freeze([0.8,1.25]);
+const SURE=1.96;
+const LASTING=28;
+const ROW=Object.freeze({gap:2,most:3,usual:90,chance:0.25});
+const ILL=7;
+const HARD=Object.freeze(['threshold','high']);
+const SHORT=0.93,KEPT=0.97;
+function signOf({test,race,feedback,outcome,demandClass}){
+if(test||race)return null;
+if(['veryhard','failed'].includes(feedback)||outcome&&(outcome.felt==='hard'||outcome.changed==='easier'||outcome.held!==null&&outcome.held<SHORT))return 1;
+return HARD.includes(demandClass)&&(feedback||outcome?.ended==='full'&&outcome.held>=KEPT)?0:null;
+}
+function kindsOf(row){
+const kinds=[];
+if(row.sport==='other'||row.light)return kinds;
+if(row.ability==='anaerobic'&&!row.prescribed?.sprint)kinds.push('anaerobic');
+else if(HARD.includes(row.demandClass))kinds.push(row.demandClass);
+if(row.minutes>=LONG)kinds.push('long');
+return kinds;
+}
+function signsOf(rows,checkins,today){
+const signs=new Map(),ill=[];
+for(const[date,said]of Object.entries(checkins)){
+if(!B.isDay(date))continue;
+const day=B.dayNumber(date);
+if(day>today||day<=today-WINDOW)continue;
+if(said==='ill')ill.push(day);
+else if(['good','normal','tired'].includes(said))signs.set(day,said==='tired'?1:0);
+}
+for(const row of rows){
+const bad=signOf(row);
+if(bad||bad===0&&!signs.has(row.day))signs.set(row.day,bad);
+}
+for(const day of ill)for(let i=0;i<=ILL;i++)signs.delete(day+i);
+return signs;
+}
+function recoveryOf(rows,signs,today){
+const days=new Map();
+for(const row of rows){
+const day=days.get(row.day)??days.set(row.day,new Set()).get(row.day);
+for(const kind of kindsOf(row))day.add(kind);
+if(row.sport==='other'&&!row.light&&HARD.includes(row.demandClass))day.add('other');
+}
+const on=day=>days.get(day)??new Set(),sum=Object.fromEntries(['rest',...KINDS].map(kind=>[kind,{bad:0,all:0,reports:0}]));
+for(const[day,bad]of signs){
+const w=0.5**((today-day)/ HALF_LIFE),after=on(day-1).size?[]:KINDS.filter(kind=>on(day-BACK[kind]).has(kind));
+for(const kind of after.length?after:['rest']){
+sum[kind].bad +=w*bad;
+sum[kind].all +=w;
+sum[kind].reports++;
+}
+}
+const recovery={};
+for(const kind of KINDS){
+const {rest}=sum,{bad,all,reports}=sum[kind];
+const usual=(rest.bad+TIRED*PRIOR)/(rest.all+PRIOR),share=(bad+usual*PRIOR)/(all+PRIOR);
+const error=({bad,all})=>{ const p=(bad+1)/(all+2);return p*(1-p)/(all+2);},width=SURE*Math.sqrt(error({bad,all})+ error(rest));
+const known=reports>=LEAST.after&&rest.reports>=LEAST.other,at=d=>B.clamp(1+GAIN*d,...RANGE),low=at(share-usual-width),high=at(share-usual+width);
+recovery[kind]={value:at(share-usual),low:known?low:Math.min(low,0.99),high:known?high:Math.max(high,1.01),rides:rows.filter(row=>kindsOf(row).includes(kind)).length,reports,clear:known&&low>1};
+}
+return recovery;
+}
+function lasting(rows,signs,today){
+const now=recoveryOf(rows,signs,today),old=new Map([...signs].filter(([day])=>day<=today-LASTING)),before=Object.values(now).some(kind=>kind.clear)?recoveryOf(rows,old,today-LASTING):null;
+return Object.fromEntries(Object.entries(now).map(([kind,{clear,...rest}])=>[kind,{...rest,days:clear&&before[kind].clear?1:0}]));
+}
+function waitOf(signs,today){
+const list=[...signs].sort((a,b)=>a[0]- b[0]);
+let found=null;
+for(let i=0;i<list.length;){
+let end=i;
+while(list[i][1]&&list[end+1]?.[1]&&list[end+1][0]- list[end][0]<=ROW.gap+1)end++;
+const[last]=list[end],row=end-i+1,before=list.slice(0,i).filter(([day])=>day>last-ROW.usual);
+const usual=(B.sum(before.map(([,bad])=>bad))+ TIRED*PRIOR)/(before.length+PRIOR),least=1+Math.ceil(Math.log(ROW.chance)/ Math.log(usual)- 1e-9);
+const days=Math.min(ROW.most,row-least+1)- list.slice(end+1).filter(([,bad])=>!bad).length,until=last+days;
+if(list[i][1]&&row>=least&&days>0&&until>=today&&!(found?.until>until))found={since:list[i][0],last,until,signs:row};
+i=end+1;
+}
+return found&&{since:B.isoDay(found.since),last:B.isoDay(found.last),until:B.isoDay(found.until),signs:found.signs};
+}
+function of({activities=[],checkins={},today}){
+const now=B.dayNumber(today),rows=[];
+for(const row of activities){
+const day=row&&B.isDay(row.date)?B.dayNumber(row.date):null;
+if(day!==null&&day<=now&&day>now-WINDOW)rows.push({...row,day});
+}
+const signs=signsOf(rows,checkins&&typeof checkins==='object'?checkins:{},now);
+return {recovery:lasting(rows,signs,now),wait:waitOf(signs,now),trust:signs.size>=60?'high':signs.size>=25?'medium':signs.size?'low':'none'};
+}
+const most=minutes=>Math.max(30,minutes / 60*150*(45 / Math.max(minutes,20))**0.17);
+return Object.freeze({KINDS,BACK,LEAST,of,most});
+})();
 const FR_ENGINE_STATE=(()=>{
 'use strict';
 const B=typeof module!=='undefined'&&module.exports?require('./11-engine-1-base.js'):FR_ENGINE_BASE;
+const R=typeof module!=='undefined'&&module.exports?require('./11-engine-3-response.js'):FR_RESPONSE;
 const MODELS=Object.freeze([
 Object.freeze({id:'central',fitnessDays:42,fatigueDays:7}),
 Object.freeze({id:'quick',fitnessDays:35,fatigueDays:5}),
@@ -15531,7 +15637,7 @@ if(off)spans.push({cause:'break',start:active[back],days:backDays(off),off});
 const[span]=spans.map(s=>({...s,end:s.start+s.days-1})).sort(B.by(s=>-s.end));
 return span?{cause:span.cause,start:B.isoDay(span.start),until:B.isoDay(span.end),brief:spans.every(s=>s.off<=SHORT[s.cause]),share:Math.min(...spans.map(s=>backShare(s.cause,s.off)))}:null;
 }
-function readinessFrom({formRatio,bandLow,tolerance,checkin,recentStruggle,gapDays,quiet,hardYesterday,hardLast3,block,hardRun,camp=0,ease=0}){
+function readinessFrom({formRatio,bandLow,tolerance,checkin,recentStruggle,gapDays,quiet,wait,hardYesterday,hardLast3,block,hardRun,camp=0,ease=0}){
 const strained=limit('strained',tolerance,ease)- camp,overloaded=limit('overloaded',tolerance,ease)- camp;
 const drivers=[];
 let level=formRatio>=FORM.fresh?'fresh':formRatio>=strained?'ready':formRatio>=overloaded?'strained':'overloaded';
@@ -15560,7 +15666,8 @@ drivers.push('reportedGoodDespiteLoad');
 }
 }
 const bundled=block&&hardRun<HARD_RUN&&!endsBlock({level,drivers});
-const canHard=!quiet&&(bundled||(level==='fresh'||level==='ready')&&!hardYesterday&&hardLast3<2);
+if(wait&&checkin!=='tired'&&level!=='ill')drivers.splice(0,Infinity,...drivers.filter(d=>d!=='reportedGoodDespiteLoad'),'tiredRow');
+const canHard=!quiet&&!wait&&(bundled||(level==='fresh'||level==='ready')&&!hardYesterday&&hardLast3<2);
 if(bundled)return {level,canHard,uncertain,drivers,checkin:checkin??null};
 if(hardYesterday)drivers.push('hardYesterday');
 else if(hardLast3>=2)drivers.push('hardDaysClustered');
@@ -15664,10 +15771,10 @@ usual=Math.max(plain,halted?reached-step:reached);
 allowed.set(B.isoDay(monday),Math.min(wanted,usual+stepOf({step,known},usual)));
 even=evenOf(past,first,riding,{allowed,other:B.mean(lately)/ 7,availability:input.athlete?.availability});
 }
-const ease=easeOf(even);
+const ease=easeOf(even),{recovery,wait}=R.of({activities:rows,checkins,today:input.today});
 const readiness=readinessFrom({
 formRatio,bandLow:Math.min(...ratios),tolerance:tolerance.value,checkin,recentStruggle,
-gapDays:started?gapDays:0,quiet:!!quiet&&quiet.until>=input.today,hardYesterday:!!past.at(-1)?.key,hardLast3,block:!!input.block&&wearyDay<B.mondayOf(today),hardRun,camp:input.ease??0,ease,
+gapDays:started?gapDays:0,quiet:!!quiet&&quiet.until>=input.today,wait:!!wait,hardYesterday:!!past.at(-1)?.key,hardLast3,block:!!input.block&&wearyDay<B.mondayOf(today),hardRun,camp:input.ease??0,ease,
 });
 const abilities={};
 for(const ability of B.ABILITIES)abilities[ability]={minutes28:0,daysSince:null,sessions28:0};
@@ -15722,6 +15829,8 @@ longRides,
 tolerance,
 readiness,
 illness,
+recovery,
+wait,
 quiet,
 easedUntil:eased?.until??null,eased:eased?{until:eased.until,brief:eased.brief,share:eased.share}:null,
 weary:wearyDay>-Infinity?B.isoDay(wearyDay):null,waits:waitsFor(demanding,checkins,today),
@@ -16730,6 +16839,7 @@ if(context.nextKeyFixed)intensive.add(days[6].day+1);
 for(const r of races)intensive.add(r.day);
 const ill=load.readiness.level==='ill';
 const quietUntil=load.quiet?B.dayNumber(load.quiet.until):-Infinity;
+const waitUntil=load.wait?B.dayNumber(load.wait.until):-Infinity;
 const afterBreak=d=>load.quiet?.cause==='break'&&d.day<=quietUntil,firstBack=load.quiet?.cause==='break'&&B.dayNumber(load.quiet.start)===today;
 const drivers=load.readiness.drivers??[];
 const strainedToday=!ill&&!['fresh','ready'].includes(load.readiness.level)&&(!block||week.over||S.endsBlock(load.readiness));
@@ -16745,7 +16855,7 @@ while(hard(to+1))to++;
 return to-from+1;
 };
 const canKey=d=>{
-if(status.get(d.date)!=='open'||d.cap<MIN_KEY_CAP||ill||d.day<=quietUntil)return false;
+if(status.get(d.date)!=='open'||d.cap<MIN_KEY_CAP||ill||d.day<=quietUntil||d.day<=waitUntil)return false;
 if(d.day===today&&strainedToday)return false;
 if(d.other.same||tests.includes(d.day+1)||tests.includes(d.day+2))return false;
 if(afterCamp(d)||beforeCamp(d,1)||(camp||campDay(d.day))&&!campDay(d.day)?.key)return false;
@@ -17238,6 +17348,7 @@ savedIll:['Du hast dich krank gemeldet. Die geplante Einheit entfällt besser.',
 savedTooLong:['Die geplante Einheit ist länger als deine Zeit heute.','The planned session is longer than the time you have today.'],
 savedTooHard:['Für die geplante harte Einheit bist du heute zu ermüdet.','You are too tired today for the planned hard session.'],
 savedAboveLevel:['Zuletzt fiel dir {a} sehr schwer. Eine leichtere Einheit passt heute besser.','Your last {a} session was very hard. An easier one suits today better.'],
+savedAfterTired:['Nach mehreren müden Tagen wartet die harte Einheit noch etwas.','After several tired days the hard session waits a little longer.'],
 savedNearKey:['Direkt neben einem intensiven Tag passt die geplante harte Einheit heute nicht.','The planned hard session does not fit right next to another hard day.'],
 savedNearSport:['Neben deinem harten anderen Sport passt die geplante harte Einheit nicht.','The planned hard session does not fit right next to your other hard sport.'],
 savedBesideRide:['Für heute hast du schon eine Fahrt draußen eingetragen.','You have already entered an outdoor ride for today.'],
@@ -17253,6 +17364,7 @@ loadFarAboveUsual:['Die Belastung der letzten Tage liegt weit über deinem Durch
 recentStruggle:['Eine der letzten Einheiten war sehr hart oder wurde abgebrochen.','One of your last sessions was very hard or cut short.'],
 returningAfterBreak:['Du hattest eine längere Pause.','You had a longer break.'],
 reportedIll:['Du hast dich krank gemeldet.','You reported being ill.'],
+tiredRow:['Nach mehreren müden Tagen bleibt es noch locker.','After several tired days it stays easy for now.'],
 reportedTired:['Du hast dich müde gemeldet.','You reported feeling tired.'],
 reportedGoodDespiteLoad:['Du fühlst dich gut. Das zählt mehr als die berechnete Ermüdung.','You feel good. That counts for more than the calculated fatigue.'],
 hardYesterday:['Gestern war ein intensiver Tag.','Yesterday was a hard day.'],
@@ -17413,7 +17525,7 @@ const longDay=ridden.reduce((last,r)=>r.minutes>=long&&r.day>(last??-Infinity)?r
 let freeDay=today-1;
 while(rideDays.has(freeDay))freeDay--;
 let load={models:st.models.map(({used,...m})=>({...m,fitness:used})),tolerance:st.tolerance.value,readiness:st.readiness,even:st.even,lastKeyAge:st.key.daysSince,
-otherWeeks:st.other.weeks,otherDone:st.other.week,quiet:st.quiet,longRides:st.longRides,longDay,freeDay};
+otherWeeks:st.other.weeks,otherDone:st.other.week,quiet:st.quiet,wait:st.wait,longRides:st.longRides,longDay,freeDay};
 const expected=rows.slice();
 let from=input.today,reached=levels,placed=null;
 const count=Math.min(detailWeeks,season.weeks.length);
@@ -17494,7 +17606,7 @@ if(!d.minutes&&d.status!=='race')freeDay=B.dayNumber(d.date);
 const ratio=projected.at(-1)?.formRatio??st.formRatio;
 return {models,tolerance:load.tolerance,even:load.even,readiness:{level:ratio<S.limit('strained',load.tolerance,load.ease)-(C.on(camps,B.dayNumber(week.start)+ 7)?C.FORM:0)?'strained':'ready'},
 otherWeeks:[...load.otherWeeks,load.otherDone+B.sum(ahead.map(d=>d.other?d.other.load-d.other.riding.load:0))].slice(-S.OTHER_WEEKS),otherDone:0,
-lastKeyAge,longDay,freeDay,quiet:load.quiet,longRides:[...load.longRides,...ahead.map(d=>d.status!=='race'?d.minutes:races.find(r=>r.known&&B.isoDay(r.day)===d.date)?.minutes??0)]
+lastKeyAge,longDay,freeDay,quiet:load.quiet,wait:load.wait,longRides:[...load.longRides,...ahead.map(d=>d.status!=='race'?d.minutes:races.find(r=>r.known&&B.isoDay(r.day)===d.date)?.minutes??0)]
 .filter(Boolean).sort((a,b)=>b-a).slice(0,2)};
 }
 const besideSport=(on,day,block)=>on(day).some(o=>o.same)||!block&&(on(day+1).some(o=>o.before)||on(day-1).some(o=>o.after));
@@ -17514,6 +17626,7 @@ if(st.quiet&&st.quiet.until>=input.today)reasons.push(B.reason('savedAfterBreak'
 else if(key&&near)reasons.push(B.reason('savedNearKey'));
 else if(key&&besideSport(sports,today,block))reasons.push(B.reason('savedNearSport'));
 else if(tired)reasons.push(B.reason('savedTooHard'));
+else if(key&&st.wait)reasons.push(B.reason('savedAfterTired'));
 else if(key&&over)reasons.push(B.reason('blockOver'));
 else if(key&&C.after(camps,today))reasons.push(B.reason('easyAfterCamp'));
 else if(key&&P.tooHigh(entry,levels))reasons.push(B.reason('savedAboveLevel',{ability:entry.ability}));
@@ -18058,6 +18171,7 @@ if(campChanged({result,weeks,today}))return 'camp';
 if(blockOver({result,calendar,today,weeks,isKey}))return 'over';
 if(calendar.some(e=>e.date===today)&&['suggested','rest'].includes(result.today.status))return 'today';
 if(calendar.some(e=>e.date>today&&(isQuiet(result,e.date)&&isKey(e.key)||result.earlyTests?.includes(e.date)&&isCoachEntry(e,weeks))))return 'early';
+if(calendar.some(e=>e.date>today&&e.date<=result.state.wait?.until&&isKey(e.key)&&isCoachEntry(e,weeks)))return 'row';
 const end=lastDay(today),monday=mondayOf(today);
 const tight=calendar.filter(e=>e.date>today&&e.date<=end&&!fits(e.date,e.key,!isCoachEntry(e,weeks)));
 if(tight.length)return tight.every(e=>inTime(e.date,e.key,!isCoachEntry(e,weeks)))?'sport':'time';
@@ -18145,6 +18259,7 @@ away:['Dein Plan kann sich nach deinen freien Tagen richten.','Your plan can tak
 free:['Du hast wieder mehr Tage Zeit. Dein Plan kann sie nutzen.','You have more days available again. Your plan can use them.'],
 rested:['Zuletzt ist viel ausgefallen. Statt der leichten Woche kannst du normal weitertrainieren.','A lot was left out lately. Instead of the easier week you can go on training as usual.'],
 today:['Der Rest der Woche lässt sich daran anpassen.','The rest of the week can be adapted to this.'],
+row:['Nach mehreren müden Tagen wartet die nächste harte Einheit noch etwas.','After several tired days the next hard session waits a little longer.'],
 early:['Nach Krankheit oder Pause kommt eine geplante harte Einheit noch zu früh.','After illness or a break a planned hard session comes too early.'],
 time:['Eine geplante Einheit passt nicht mehr in deine Zeit.','A planned session no longer fits your time.'],
 sport:['Dein anderer Sport und eine geplante Einheit kommen sich in die Quere.','Your other sport and a planned session get in each other’s way.'],
@@ -18322,7 +18437,7 @@ id:String(ride.id),date:ride.date,minutes,load:ride.load??null,intensity:ride.in
 zoneSeconds:ride.zones??undefined,workoutId:ride.workoutId??undefined,workout:workout??undefined,
 adherence:ride.adherence??undefined,test:!!ride.test,
 race:events.some(e=>e.date===ride.date)&&minutes>=20,
-feedback:feedback?.[ride.id]?.value??(tough?'hard':undefined),
+feedback:feedback?.[ride.id]?.value??(tough?'hard':undefined),outcome:ride.outcome??undefined,
 };
 }
 function eventInput({minutes:entered,route,...event},demands){
@@ -19938,6 +20053,7 @@ this.read(this.pull?at:null);
 }
 rest(){this.paint();this.good();}
 }
+const FR_WHY_FELT='tiredRow';
 const FR_WHY_UNSURE=new Set(['estimateUncertain','testDue']);
 const FR_WHY_STATE=new Set(['loadAboveUsual','loadFarAboveUsual','recentStruggle','returningAfterBreak','reportedIll','reportedTired','reportedGoodDespiteLoad','hardYesterday','hardDaysClustered']);
 const FR_WHY_FEEL={good:['Gut','Good'],normal:['Normal','Normal'],tired:['Müde','Tired'],ill:['Krank','Ill']};
@@ -19959,6 +20075,7 @@ over:['Du hast Erholung gebraucht.','You needed some recovery.'],
 camp:['Dein Trainingslager hatte sich geändert.','Your training camp had changed.'],
 away:['Der Plan richtet sich nach deinen freien Tagen.','The plan takes your days off into account.'],
 today:['Der Rest der Woche richtet sich nach dem Tag damals.','The rest of the week follows how that day went.'],
+row:['Du warst mehrere Tage müde.','You were tired on several days.'],
 early:['Nach Krankheit oder Pause war es noch zu früh für eine harte Einheit.','After illness or a break it was too early for a hard session.'],
 time:['Deine Zeit hatte sich geändert.','Your time had changed.'],
 sport:['Dein anderer Sport lag zu nah daran.','Your other sport was too close to it.'],
@@ -19997,7 +20114,7 @@ const kind=frCoachPlan()?.weeks.find(x=>x.start===monday(date))?.kind;
 if(kind==='recovery'&&!codes.some(code=>FR_TODAY_WEEK.has(code)))said.push(frLang('Diese Woche ist bewusst leichter.','This week is lighter on purpose.'));
 return said;
 }
-function frWhyFacts(date,w,coach,state){
+function frWhyFacts(date,w,coach,state,tired){
 const today=frUiToday(),rows=[],row=(name,value,note)=>rows.push({name,value,note}),short=d=>frUiDate(d,{day:'numeric',month:'short'});
 const rides=frCachedRideDigests().filter(r=>!r.demo&&r.date<today).sort((a,b)=>a.created<b.created?-1:1),efforts=w&&!w.type?frUiEfforts(w):[];
 if(efforts.length&&FR_WAY_ABILITY[w.category]){
@@ -20011,7 +20128,7 @@ const ftp=frStatedProfile()?.ftp,aim=efforts.find(e=>e.share)?.share;
 if(aim&&ftp){const watts=Math.round(aim*ftp);row(frLang('Deine FTP','Your FTP'),ftp+' W',frLang('Daraus folgen '+watts+' W für die Intervalle.','That makes '+watts+' W for the intervals.'));}
 if(date===today&&coach?.form)row(frLang('Erholung','Recovery'),frTodayText(coach.form),state.join(' '));
 const felt=date===today&&frCoachCheckedIn(date);
-if(felt)row(frLang('Dein Gefühl','How you feel'),frLang(...FR_WHY_FEEL[felt]));
+if(felt||tired)row(frLang('Dein Gefühl','How you feel'),felt?frLang(...FR_WHY_FEEL[felt]):frLang('Zuletzt mehrmals müde','Tired on several days lately'),tired);
 if(!isBlocked(date)&&w&&!w.type&&w.duration/60>=.8*dayLimit(date))row(frLang('Deine Zeit','Your time'),frWeekHoursText(dayLimit(date)/60));
 const event=frCoachEvents().filter(e=>frEventMain(e)&&e.date>date&&frTodayDays(date,e.date)<=FR_WHY_EVENT).sort((a,b)=>a.date<b.date?-1:1)[0];
 if(event)row(frEventName(event),frEventLeft(event.date).replace(/\.$/,''));
@@ -20025,10 +20142,10 @@ return {less:others.find(same)??choices.findLast(x=>x.duration<=.75*w.duration)?
 }
 function frWhyOf(date){
 const now=date===frUiToday()?frTodayModel():null,coach=now?.coach??null,w=now?now.workout:frPlanWorkout(date),told=(coach?.codes??[]).map((code,i)=>({code,text:frTodayText(i?coach.detail[i-1]:coach.reason)})).filter(r=>r.text);
-const state=told.filter(r=>FR_WHY_STATE.has(r.code)).map(r=>r.text),unsure=told.filter(r=>FR_WHY_UNSURE.has(r.code)).map(r=>r.text);
+const state=told.filter(r=>FR_WHY_STATE.has(r.code)).map(r=>r.text),unsure=told.filter(r=>FR_WHY_UNSURE.has(r.code)).map(r=>r.text),tired=told.find(r=>r.code===FR_WHY_FELT)?.text;
 const method=w&&!w.type&&!Object.hasOwn(DATA.workouts,w.id)?frMethod(w):null,entry=frPlanEntry(date),own=entry&&entry.key===w?.id&&!frCoachDraft.isCoachEntry(entry,frCoachStore.weeks());
-const place=[...told.filter(r=>!FR_WHY_STATE.has(r.code)&&!FR_WHY_UNSURE.has(r.code)&&!FR_TODAY_PLAIN.has(r.code)).map(r=>r.text),...(own?[frLang('Du hast sie selbst für diesen Tag eingeplant.','You scheduled it for this day yourself.')]:[]),...frWhyPlace(date,w,coach)];
-return {date,w,today:!!now,purpose:w?frTodayPurpose(w):'',changed:frWhyChanged(date),develops:method?frLang(...method.known):'',place:place.join(' '),facts:frWhyFacts(date,w,coach,state),...frWhyInstead(date,w,coach),unsure:unsure.join(' ')};
+const place=[...told.filter(r=>r.code!==FR_WHY_FELT&&!FR_WHY_STATE.has(r.code)&&!FR_WHY_UNSURE.has(r.code)&&!FR_TODAY_PLAIN.has(r.code)).map(r=>r.text),...(own?[frLang('Du hast sie selbst für diesen Tag eingeplant.','You scheduled it for this day yourself.')]:[]),...frWhyPlace(date,w,coach)];
+return {date,w,today:!!now,purpose:w?frTodayPurpose(w):'',changed:frWhyChanged(date),develops:method?frLang(...method.known):'',place:place.join(' '),facts:frWhyFacts(date,w,coach,state,tired),...frWhyInstead(date,w,coach),unsure:unsure.join(' ')};
 }
 let frWhyShown=null;
 function frWhyPaint(){
