@@ -1152,20 +1152,20 @@ body[data-ride-mini] :is(#todayView .field-act,#todayLinks,.plan-day>:is(.primar
 .ride-row>.ic{width:20px;height:20px;color:var(--ink-2)}
 .curve-sheet{width:min(1080px,calc(100vw - 48px))}
 .curve-sheet .chart svg{height:clamp(220px,46dvh,460px)}
-.athlete{display:grid;grid-template:'say show' auto 'notes show' 1fr/minmax(0,1fr) minmax(0,1fr);gap:0 clamp(40px,6vw,96px);margin-top:clamp(40px,5vw,72px)}
+.athlete{--between:clamp(3px,.7vw,10px);display:grid;grid-template:'say show' auto 'notes show' 1fr/minmax(0,1fr) minmax(0,1fr);gap:0 clamp(40px,6vw,96px);margin-top:clamp(40px,5vw,72px)}
 .athlete-show{grid-area:show}
 .athlete h3{margin-top:var(--s1);font-size:var(--f4);letter-spacing:-.025em}
-.athlete-land{position:relative;height:clamp(132px,15vw,196px)}
-.athlete-land svg{display:block;width:100%;height:100%;overflow:visible}
-.athlete-land::after{content:"";position:absolute;inset:52% 0 auto;border-top:1px solid var(--ink-3)}
-.athlete-ground{fill:var(--t0)}
-.athlete-hill{fill:var(--ink);opacity:.32}
-.athlete-hill.sure{opacity:1}
-.athlete-land span{position:absolute;right:var(--s2);top:calc(52% + 9px);font-size:var(--f1);line-height:1.2;color:var(--ink-2)}
+.athlete-land{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--between);height:clamp(132px,15vw,196px)}
+.athlete-land>span{position:relative;border-bottom:1px solid var(--line)}
+.athlete-land svg{position:absolute;inset:0;width:100%;height:100%}
+.athlete-land::after{content:"";position:absolute;inset:52% 0 auto;border-top:1px solid var(--ink)}
+.athlete-ground{fill:var(--m);opacity:.3}
+.athlete-hill{fill:var(--m)}
+.athlete-land small{position:absolute;right:var(--s2);top:calc(52% + 9px);font-size:var(--f1);line-height:1.2;color:var(--ink-2)}
 .athlete i{display:inline-block;width:10px;height:10px;box-sizing:border-box;border-radius:50%;background:var(--ink);box-shadow:0 0 0 2.5px var(--bg)}
 .athlete i.guess{background:var(--bg);border:2.5px solid var(--ink)}
-.athlete-land i{position:absolute;z-index:1;margin:-5px 0 0 -5px}
-.athlete-values{display:grid;grid-template-columns:repeat(auto-fit,minmax(max(25%,4.3rem),1fr));gap:var(--s3) 0;margin:var(--s3) 0 0;padding:0;list-style:none;text-align:center}
+.athlete-land i{position:absolute;z-index:1;left:50%;margin:-5px 0 0 -5px}
+.athlete-values{display:grid;grid-template-columns:repeat(auto-fit,minmax(max((100% - 3*var(--between))/4 - 1px,4.3rem),1fr));gap:var(--s3) var(--between);margin:var(--s3) 0 0;padding:0;list-style:none;text-align:center}
 .athlete-values li{display:grid;gap:2px;align-content:start}
 .athlete-values li>span:first-child,.athlete-values small{font-size:var(--f2);color:var(--ink-2)}
 .athlete-values strong{font-size:var(--f3);font-weight:560;white-space:nowrap}
@@ -1596,7 +1596,7 @@ dialog:not(.ask):not([open]){opacity:1}
 .field-shape,.shape{opacity:1}
 }
 @media(forced-colors:active){
-.day-block,.week-block,.zone i,[data-tone]>i,i[data-tone],.season-posts i,.course-weeks i{forced-color-adjust:none}
+.day-block,.week-block,.zone i,[data-tone]>i,i[data-tone],.athlete-land svg,.season-posts i,.course-weeks i{forced-color-adjust:none}
 button.primary,.btn.primary,.seg [aria-pressed=true],.seg [aria-current],.chips [aria-pressed=true],.kinds button[aria-pressed=true]{border:2px solid ButtonText}
 .day[aria-pressed=true] .day-num{outline:2px solid Highlight}
 .sprint-hills path{fill:GrayText}.sprint-hills .now path{fill:CanvasText}
@@ -9086,7 +9086,7 @@ const of=(side,sign)=>Object.entries(phenotype?.sides??{}).filter(([name,x])=>x.
 return {strong:of('strong',1),weak:of('weak',-1)};
 }
 function frShapeTitle(phenotype,shape){
-const {strong:[up],weak}=frShapeSure(phenotype,shape),[down]=weak,tried=(name)=>!!phenotype.tried?.[name];
+const {strong:[up],weak}=frShapeSure(phenotype,shape),[down]=weak,tried=(name)=>!!phenotype?.tried?.[name];
 const capital=(text)=>text[0].toUpperCase()+ text.slice(1),[a,b]=[FR_SHAPE_WORDS[up],FR_SHAPE_WORDS[down]];
 if(up&&down)return tried(down)?[`Stark ${a[0]}, weniger ${b[0]}`,`Strong ${a[1]}, less so ${b[1]}`]:[`Stark ${a[0]}, ${b[0]} noch wenig gezeigt`,`Strong ${a[1]}, little shown yet ${b[1]}`];
 if(up)return[`Stark ${a[0]}`,`Strong ${a[1]}`];
@@ -15542,6 +15542,7 @@ for(const d of ahead){
 status.set(d.date,d.done?'done':raceOn(d.day)?'race':d.fixed.length?'fixed'
 :d.cap<MIN_EASY-5?'closed':'open');
 }
+const still=context.still??{minutes:Infinity,longest:Infinity};
 const gone=block||week.kind==='camp'?[]:days.filter(d=>d.day<today||d.done).flatMap(d=>(context.behind?.get(d.date)??[]).map(id=>({d,entry:index.byId.get(id)})));
 const doneLoad=Math.max(B.sum(days.map(d=>d.done?.load??0)),B.sum(gone.map(g=>g.entry.load))),doneMinutes=B.sum(days.map(d=>raceOn(d.day)?0:d.done?.minutes??0));
 const standing=key=>B.sum(ahead.map(d=>B.sum(d.fixed.map(f=>f[key]))+ d.other.riding[key])),fixedLoad=standing('load'),fixedMinutes=standing('minutes');
@@ -15577,7 +15578,7 @@ budget=carry;
 }
 const reached=budget<20;
 if(reached&&load.readiness.level!=='ill'&&!S.needsRest(load.readiness))budget=Math.max(budget,Math.floor(openLeft / 3)*20);
-const minutesLeft=Math.max(0,Math.min(week.minutesCap-doneMinutes-fixedMinutes,capLeft));
+const minutesLeft=Math.max(0,Math.min(week.minutesCap-doneMinutes-fixedMinutes,capLeft,still.minutes));
 const keys=week.keys.slice();
 const intensive=new Set(days.filter(d=>d.other.before&&d.other.after).map(d=>d.day)),sore=new Set(days.filter(d=>d.other.after).map(d=>d.day));
 let brisk=week.keys.includes('tempo');
@@ -15635,7 +15636,7 @@ return !beforeRace(d)&&!recovering(d);
 };
 const open=ahead.filter(d=>status.get(d.date)==='open'&&!(ill&&d.day<=today+1));
 const keyDays=open.filter(canKey);
-const keyLimit=Math.max(48,Math.min(95,week.minutesCap*0.42));
+const keyLimit=Math.min(still.minutes,Math.max(48,Math.min(95,week.minutesCap*0.42)));
 const mostLoad=block?Math.max(BLOCK.least,week.load / week.keys.length*BLOCK.one):Math.max(KEY_LOAD.least,week.load*KEY_LOAD.share),fits=w=>index.byId.get(w.id).load<=mostLoad&&(!context.feasible||context.feasible(P.fitting(index,index.byId.get(w.id),levels).workout));
 const placed=[],chosen=new Map(),vo2Done=[...recent].map(([id,ago])=>({entry:index.byId.get(id),day:today-ago})).filter(t=>t.entry?.ability==='vo2')
 .map(t=>({day:t.day,rows:t.entry.profile.rows}));
@@ -15661,7 +15662,7 @@ return chosen.get(id);
 };
 const longWish=!week.long.lacking||mode!=='build'||longDone?0:Math.max(0,...longCandidates(open,new Set()).map(d=>
 Z.longRide({habit,room:longRoom(d,minutesLeft,budget),endurance:enduranceWeek,aim:week.long}).minutes));
-function longRoom(d,time,left){ return Math.max(0,Math.min(d.cap,time,(left+(reached?0:week.load*LONG_SLACK))/ Z.EASY_RATE));}
+function longRoom(d,time,left){ return Math.max(0,Math.min(d.cap,time,still.longest,(left+(reached?0:week.load*LONG_SLACK))/ Z.EASY_RATE));}
 const briskWorkout=(minutes,d)=>{
 const most=minutes*Z.EASY_RATE*1.25;
 const least=athlete.experience==='new'?Math.min(minutes,BRISK_RIDE[1])*Z.EASY_RATE*BRISK_LEAST:0;
@@ -15729,7 +15730,7 @@ return list.filter(d=>d.cap>=most*0.8).sort(B.by(d=>-d.cap,d=>used.has(d.day+1)?
 }
 function fill(sessions,free,long,used){
 const entries=new Map();
-let otherCap=block?Math.max(BLOCK.easy,habit*BLOCK.share):Math.max(75,habit*0.9),withEasy=Z.stretch(habit,week.long.week);
+let otherCap=Math.min(still.longest,block?Math.max(BLOCK.easy,habit*BLOCK.share):Math.max(75,habit*0.9)),withEasy=Z.stretch(habit,week.long.week);
 let loadLeft=budget,timeLeft=minutesLeft,over=spare;
 for(const p of sessions){
 entries.set(p.d.day,{role:'key',ability:p.ability,minutes:p.entry.minutes,load:p.entry.load,entry:p.entry,rank:p.rank});
@@ -16367,7 +16368,7 @@ const lastKey=rows.filter(r=>r.sport!=='other'&&isKey(r)).sort(B.by(r=>r.date)).
 let load={models:st.models.map(({used,...m})=>({...m,fitness:used})),tolerance:st.tolerance.value,readiness:st.readiness,even:st.even,lastKeyAge:st.key.daysSince,lastLead:L.leadOf(lastKey?.asks),
 otherWeeks:st.other.weeks,otherDone:st.other.week,quiet:st.quiet,wait:st.wait,recovery:st.recovery,slowDay,longRides:st.longRides,longDay,freeDay};
 const expected=rows.slice();
-let from=input.today,reached=levels,placed=null;
+let from=input.today,reached=levels,placed=null,still=null;
 const count=Math.min(detailWeeks,season.weeks.length);
 const saved=input.test?.saved??null,horizon=count?B.addDays(season.weeks[count-1].start,6):'';
 const test=input.test&&athlete.maxHard>0&&B.finite(input.test.minutes,1,360)&&!(saved>horizon)?input.test:null;
@@ -16389,9 +16390,11 @@ const following=buildDay(start+7),nextFixed=following.fixed.some(f=>f.key)||foll
 const even=load.even&&S.evenly(load.even,season.weeks[i].load / 7,start+7-B.dayNumber(from));
 load.quiet=season.weeks[i].quiet??load.quiet;
 load.ease=Math.max(S.easeOf(load.even),S.easeOf(even));
-const week=W.planWeek({today:from,week:season.weeks[i],days,load,athlete,levels:reached,index,recent,fast,
+const context={today:from,week:season.weeks[i],days,load,athlete,levels:reached,index,recent,fast,
 existing:input.keepCalendar?new Map():calendar,behind:i?new Map():behind,races:season.races,camps:season.camps,nextKeyFixed:nextFixed,feasible,
-meant:i?null:index.byId.get(review?.id)?.minutes??null});
+meant:i?null:index.byId.get(review?.id)?.minutes??null};
+if(!i)still=stillMeant(context,{input,rows,calendar,athlete,options});
+const week=W.planWeek({...context,still:i?null:still});
 if(placed)for(const d of week.days)if(d.date===placed.date&&d.status==='fixed')Object.assign(d,{status:'planned',role:'test',workoutId:placed.id,reasons:[B.reason('testPlanned')]});
 details.push(week);
 load=carry({...load,even},week,from,st,season);
@@ -16409,11 +16412,34 @@ from=B.isoDay(next);
 if(i+1<detailWeeks)reached=P.levels({activities:expected,today:from,experience:athlete.experience,hints:athlete.levelHints,five:input.evidence?.five,one:input.evidence?.one});
 }
 const early=(input.fixed??[]).filter(f=>f?.test&&f.key&&B.isDay(f.date)&&f.date>=input.today&&tooSoon(f.date,st)).map(f=>f.date);
-const still=!input.evidence?.still?null:A.answer(input.evidence.still,{state:st,athlete,season,trial:seasonOf,weeks:details.filter((w,i)=>w.kind==='build'&&!season.weeks[i].block&&w.start>=input.today)
+const stands=!input.evidence?.still?null:A.answer(input.evidence.still,{state:st,athlete,season,trial:seasonOf,weeks:details.filter((w,i)=>w.kind==='build'&&!season.weeks[i].block&&w.start>=input.today)
 .map(w=>({minutes:w.totals.plannedMinutes,hard:w.days.filter(d=>d.workoutId&&index.byId.has(d.workoutId)?isKey(index.byId.get(d.workoutId).profile):d.key).length}))});
-const plan={schema:B.SCHEMA,date:input.today,athlete,state:st,levels,slowDay,season,weeks:details,still,test:placed,earlyTests:early};
+const plan={schema:B.SCHEMA,date:input.today,athlete,state:st,levels,slowDay,season,weeks:details,still:stands,fell:!!still,test:placed,earlyTests:early};
 plan.today=decide(plan,{review,index,levels,cap:buildDay(today).cap,input});
 return plan;
+}
+const SHORTER=10;
+function stillMeant(context,{input,rows,calendar,athlete,options}){
+const {days,week,index,behind,feasible}=context,today=B.dayNumber(context.today),since=input.since?B.dayNumber(input.since):-Infinity;
+if(input.since===null||week.block||week.kind==='camp')return null;
+const over=days.filter(d=>(d.day<today||d.done)&&d.day>=since),left=days.filter(d=>d.day>=today&&!d.done),open=left.filter(d=>!d.fixed.length);
+const usual=d=>athlete.availability[B.weekdayOf(d.day)]??0,more=B.sum(open.map(d=>Math.max(0,d.cap-usual(d))));
+const minutesOf=ids=>B.sum((ids??[]).map(id=>index.byId.get(id)?.minutes??0));
+const had=d=>minutesOf(behind.get(d.date)),rode=d=>d.done?.minutes??0;
+const limit=(list,planned)=>({minutes:Math.max(0,B.sum(list.map(d=>Math.min(d.cap,planned(d))- rode(d))))+ more,longest:Math.max(0,...list.map(d=>Math.min(d.cap,planned(d))))+ more});
+if(behind.size||left.some(d=>calendar.has(d.date))){
+const planned=d=>minutesOf(calendar.get(d.date));
+return over.some(d=>had(d)- rode(d)>=SHORTER)||open.some(d=>planned(d)- d.cap>=SHORTER)?limit(open,planned):null;
+}
+const short=d=>rows.some(r=>r.date===d.date&&r.completion!==null&&r.completion<Z.COUNTS_FROM);
+const less=d=>d.fullCap>0&&usual(d)-(input.days?.[d.date]?.cap??Infinity)>=SHORTER;
+const last=[...over,...open.filter(d=>d.day===today)].findLast(d=>less(d)||(d.done?short(d):d.day<today&&d.fullCap>=W.MIN_EASY&&!d.other.trains));
+if(!last)return null;
+const {cap,...info}=input.days?.[last.date]??{},whole={...input.days,[last.date]:info};
+const then=plan({...input,today:last.date,activities:input.activities.filter(r=>!(r?.date>=last.date)),days:whole,todayCap:null,checkins:Object.fromEntries(Object.entries(input.checkins??{}).filter(([date])=>date<last.date)),
+calendar:[],behind:[],test:null},{index,feasible,options,detailWeeks:1});
+const planned=d=>then.weeks[0].days.find(x=>x.date===d.date)?.minutes??0,now=last.day===today&&!last.done;
+return then.fell||planned(last)-(now?last.cap:rode(last))>=SHORTER?limit(days.filter(d=>!d.fixed.length&&(d.day>last.day||now&&d===last)),planned):null;
 }
 const PASSING=3;
 function withPassing(st,{input,athlete,today,rows}){
@@ -17320,7 +17346,7 @@ return {...event,...(minutes?{minutes}:{}),...(weak?{weak}:{})};
 }
 const TEST='TEST-FTP20';
 const REACH=Object.freeze([-400,300]);
-function build(source,{replan=false,keep=()=>false,placed=()=>false,test:wish='keep'}={}){
+function build(source,{replan=false,fresh=false,keep=()=>false,placed=()=>false,test:wish='keep'}={}){
 const {today,plan,calendar=[],custom={},rides=[],events=[],checkins={},weeks={},tests=new Map(),
 maximal=()=>false,workout=()=>null,cadence=true,ftp=null,demands=()=>null,evidence=null,accepted=weeks,locks=new Set()}=source;
 const days={},first=rides.reduce((least,r)=>r&&!r.demo&&r.date&&!(least<=r.date)?r.date:least,null);
@@ -17359,7 +17385,7 @@ const behind=[...past.filter(e=>e.date>=monday).map(e=>({date:e.date,id:e.key}))
 .filter(({date,id})=>date>=today&&workout(id)&&calendar.some(e=>e?.date===date&&e.key!==id))];
 const due=replan&&wish==='new'&&!ahead&&evidence?.testDue&&tests.has(TEST);
 return {
-today,athlete:{...athlete(plan),cadence,ftp},days,checkins,events:events.map(e=>eventInput(e,demands(e))),calendar:saved,fixed,commitments:weeks,keepCalendar:!replan,evidence,skipped,behind,
+today,athlete:{...athlete(plan),cadence,ftp},days,checkins,events:events.map(e=>eventInput(e,demands(e))),calendar:saved,fixed,commitments:weeks,keepCalendar:!replan,evidence,skipped,behind,since:fresh?null:plan.recentOn??'',
 test:wish!=='none'&&moving||(due?{id:TEST,minutes:tests.get(TEST).duration / 60,saved:null}:null),
 activities:rides.filter(counts).map(r=>rideActivity(r,{feedback:plan.feedback,custom,events,workout})),
 };
@@ -18072,7 +18098,7 @@ const last=plusDays(monday,FR_COACH_PLAN_WEEKS.most*7-1);
 until=extra.until>=date?extra.until<last?extra.until:last:frCoachUsualEnd(date);
 const source=frCoachSource(date,{extra,weeks:{...Object.fromEntries(Object.entries(weeks).filter(([start])=>start<monday)),...(weeks[monday]?.kind==='recovery'?{[monday]:weeks[monday]}:weeks[monday]?.block?{[monday]:{block:weeks[monday].block}}:{})}});
 const length=frCoachWeeks(date,until),near=quick?Math.min(length,FR_COACH_PLAN_WEEKS.usual):length;
-result=FR_ENGINE.plan(frCoachInput.build(source,{replan:true,keep:(entry)=>keepOwn&&own(entry),test,placed:(entry)=>!own(entry)}),
+result=FR_ENGINE.plan(frCoachInput.build(source,{replan:true,fresh:true,keep:(entry)=>keepOwn&&own(entry),test,placed:(entry)=>!own(entry)}),
 {index:frCoachIndex,feasible:frCoachFeasible(),detailWeeks:near,seasonWeeks:length});
 if(near<length)return {result:frCoachDraft.within(result,until),quick};
 list=frCoachDraft.changes({result,calendar:DATA.days,today:date,until});
@@ -22350,7 +22376,7 @@ for(const time of $('rideYears').querySelectorAll('.ride-year-time'))frUiText(ti
 });
 $('rideYearsAll').onclick=()=>{$('rideYears').classList.toggle('all');frPaintRideYears();frRidesAt($('historyList').querySelector('h3')?.dataset.month);};
 $('rideSearch').oninput=()=>frRidesFind();
-const FR_SHAPE_COLUMNS=Object.freeze([[5,'p5s'],[60,'p60s'],[300,'p300s'],[1200,'p1200s']]);
+const FR_SHAPE_COLUMNS=Object.freeze([[5,'p5s',7],[60,'p60s',7],[300,'p300s',6],[1200,'p1200s',5]]);
 const FR_SHAPE_LEVEL=52,FR_SHAPE_REACH=44;
 const frShapePlace=i=>(i+.5)/FR_SHAPE_COLUMNS.length;
 function frShapeRidge(leans){
@@ -22363,34 +22389,35 @@ for(let k=0;k<=24;k++){const t=k/24;line.push([x0+t*wide,y0*(1+2*t)*(1-t)**2+ste
 return {nodes,line:[...line,[1,nodes.at(-1)[1]]]};
 }
 const frShapeTop=y=>FR_SHAPE_LEVEL-FR_SHAPE_REACH*y;
-function frShapePaths(line){
-const point=([x,y])=>(1000*x).toFixed(1)+' '+frShapeTop(y).toFixed(2),area=(list,foot)=>'M'+(1000*list[0][0]).toFixed(1)+' '+foot+'L'+list.map(point).join('L')+'L'+(1000*list.at(-1)[0]).toFixed(1)+' '+foot+'Z';
-const hills=[];
-line.forEach((p,i)=>{
-if(!(p[1]>.004))return;
-if(i&&line[i-1][1]>.004)hills.at(-1).push(p);
-else hills.push([...i?[[line[i-1][0],0]]:[],p]);
-if(!(line[i+1]?.[1]>.004)&&line[i+1])hills.at(-1).push([line[i+1][0],0]);
-});
-return {ground:area(line.map(([x,y])=>[x,Math.min(0,y)]),100),hills:hills.map(list=>({from:list[0][0],to:list.at(-1)[0],d:area(list,FR_SHAPE_LEVEL)}))};
+function frShapeColumn(line,i){
+const wide=1/FR_SHAPE_COLUMNS.length,part=line.filter(([x])=>x>=i*wide-1e-9&&x<=(i+1)*wide+1e-9),area=(height,foot)=>{
+const points=part.map(([x,y])=>(100*(x/wide-i)).toFixed(2)+' '+frShapeTop(height(y)).toFixed(2));
+return 'M0 '+foot+'L'+points.join('L')+'L100 '+foot+'Z';
+};
+return {ground:area(y=>Math.min(0,y),100),hill:part.some(([,y])=>y>.004)?area(y=>Math.max(0,y),FR_SHAPE_LEVEL):null};
 }
 function frPaintShape(profile){
 const host=$('formShape'),{values,shape}=profile?frAthleteNow():{},compared=shape&&FR_SHAPE_COLUMNS.map(([seconds])=>shape.find(p=>p.seconds===seconds)??{seconds,lean:0,known:true});
 host.hidden=!compared?.slice(0,-1).some(p=>p.known);
 if(host.hidden)return host.replaceChildren();
-const {nodes,line}=frShapeRidge(compared.map(p=>p.lean)),{ground,hills}=frShapePaths(line),{strong}=frShapeSure(profile.phenotype,shape),sure=strong.map(name=>FR_SHAPE.seconds[FR_SHAPE_NAMES[name]]);
+const {nodes,line}=frShapeRidge(compared.map(p=>p.lean));
 const watts=value=>frUiNumber(value)+'\u00a0W',ridden=frLang('gefahren','ridden'),guessed=frLang('geschätzt','estimated');
 const columns=compared.map(({seconds,usual,known},i)=>{
 const x=values[FR_SHAPE_COLUMNS[i][1]],step=seconds>60?5:10;
 return {i,known,kind:x.from==='measured'?ridden:guessed,name:seconds===5?'Sprint':frChartDuration(seconds),watts:known?watts(x.value):'–',
 note:!known?frLang('offen','open'):usual?frLang('üblich ','usual ')+frUiNumber(step*Math.round(usual/step)):values.ftp.value===null?'':'FTP '+frUiNumber(values.ftp.value)};
 });
-const svg=frUiSvg('svg',{viewBox:'0 0 1000 100',preserveAspectRatio:'none'}),land=frUiEl('div',{class:'athlete-land','aria-hidden':'true'},svg,frUiEl('span',{text:frLang('üblich','usual')}));
-svg.append(frUiSvg('path',{class:'athlete-ground',d:ground}),...hills.map(({from,to,d})=>frUiSvg('path',{class:'athlete-hill'+(columns.some(({i})=>sure.includes(compared[i].seconds)&&frShapePlace(i)>=from&&frShapePlace(i)<=to)?' sure':''),d})));
-if(columns.some(c=>!c.known)){const fade=`linear-gradient(90deg,${columns.map(c=>(c.known?'#000 ':'transparent ')+100*frShapePlace(c.i)+'%')})`;svg.style.maskImage=fade;svg.style.webkitMaskImage=fade;}
-for(const {i,kind} of columns.filter(c=>c.known)){const dot=frUiEl('i',{class:kind===guessed?'guess':''});dot.style.left=100*frShapePlace(i)+'%';dot.style.top=frShapeTop(nodes[i][1])+'%';land.append(dot);}
+const land=frUiEl('div',{class:'athlete-land','aria-hidden':'true'},...columns.map(({i,known,kind})=>{
+const column=frUiEl('span',{data:{tone:FR_SHAPE_COLUMNS[i][2]}});
+if(!known)return column;
+const {ground,hill}=frShapeColumn(line,i),svg=frUiSvg('svg',{viewBox:'0 0 100 100',preserveAspectRatio:'none'}),dot=frUiEl('i',{class:kind===guessed?'guess':''});
+svg.append(frUiSvg('path',{class:'athlete-ground',d:ground}),...hill?[frUiSvg('path',{class:'athlete-hill',d:hill})]:[]);
+dot.style.top=frShapeTop(nodes[i][1])+'%';
+column.append(svg,dot);
+return column;
+}),frUiEl('small',{text:frLang('üblich','usual')}));
 const shown=columns.filter(c=>c.known),kinds=[ridden,guessed].filter(kind=>shown.some(c=>c.kind===kind)),one=kinds.length>1?'':kinds[0]===ridden?frLang('Alles selbst gefahren. ','All of it ridden. '):frLang('Aus deinen Fahrten geschätzt. ','Estimated from your rides. ');
-host.replaceChildren(frUiEl('div',{class:'athlete-say'},frUiEl('p',{class:'eyebrow',text:frLang('Athletenprofil','Rider profile')}),frUiEl('h3',{text:frLang(...frShapeTitle(profile.phenotype,shape))})),
+host.replaceChildren(frUiEl('div',{class:'athlete-say'},frUiEl('p',{class:'eyebrow',text:frLang('Athletenprofil','Rider profile')}),frUiEl('h3',{text:frLang(...frShapeTitle(frCachedPerformanceProfile()?.phenotype,shape))})),
 frUiEl('div',{class:'athlete-show'},land,frUiEl('ul',{class:'athlete-values'},...columns.map(c=>frUiEl('li',{},frUiEl('span',{text:c.name}),frUiEl('strong',{class:'num',text:c.watts}),frUiEl('small',{class:'num',text:c.note}),c.known&&frUiEl('span',{class:'sr',text:c.kind}))))),
 frUiEl('p',{class:'athlete-notes'},...one?[]:kinds.map(kind=>frUiEl('span',{'aria-hidden':'true'},frUiEl('i',{class:kind===guessed?'guess':''}),kind)),frUiEl('span',{text:one+frLang('Üblich ist, was Fahrer mit deinen 20\u00a0Minuten im Mittel schaffen.','Usual is the average of riders with your 20\u00a0minutes.')})));
 }
