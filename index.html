@@ -99,6 +99,64 @@ document.addEventListener('click',function(e){
 <link rel="apple-touch-icon" href="logo-180.png">
 <link rel="icon" href="logo.svg" type="image/svg+xml">
 <link rel="icon" href="logo-192.png" type="image/png">
+<script id="frPersonSpace">
+// Wer fährt? Die erste Person liegt dort, wo FreeRide schon immer speichert. Jede weitere hat eine eigene Datenbank (04-db-connection.js)
+// und eigene Schlüssel in localStorage: Diese Hülle setzt sie davor, bevor das erste Skript etwas liest. Der Rest der App merkt nichts
+// davon. Eine Seite bleibt bei ihrer Person, bis sie neu lädt. Greift die Hülle nicht, öffnet sich nur die erste, und lost sagt es.
+function frPersonSpace(scope){
+ var real=null,known=null,id='',lost='',listed=function(who){return known.list.some(function(x){return x.id===who;});};
+ try{
+  real=scope.localStorage;
+  known=JSON.parse(real.getItem('person-list'));
+  var here=scope.sessionStorage.getItem('person-here');
+  id=here!==null&&listed(here)?here:listed(known.now)?known.now:'';
+  if(id&&!/^[a-z0-9]{4,12}$/.test(id))id='';
+  scope.sessionStorage.setItem('person-here',id);
+ }catch(e){if(!known||!known.list)id='';}
+ if(!id)return {id:'',lost:'',store:real};
+ var before='person:'+id+':',own=function(key){return typeof key==='string'&&key.indexOf(before)===0;};
+ var keys=function(){return Object.keys(real).filter(own).map(function(key){return key.slice(before.length);});};
+ var ways={
+  getItem:function(key){return real.getItem(before+key);},
+  setItem:function(key,value){real.setItem(before+key,value);},
+  removeItem:function(key){real.removeItem(before+key);},
+  clear:function(){keys().forEach(ways.removeItem);},
+  key:function(at){var key=keys()[at];return key===undefined?null:key;}
+ };
+ Object.defineProperty(ways,'length',{get:function(){return keys().length;}});
+ try{
+  var own_=new Proxy(Object.create(ways),{
+   get:function(at,key){if(key in at)return at[key];var value=typeof key==='string'?ways.getItem(key):null;return value===null?undefined:value;},
+   set:function(at,key,value){ways.setItem(key,value);return true;},
+   deleteProperty:function(at,key){ways.removeItem(key);return true;},
+   ownKeys:keys,
+   getOwnPropertyDescriptor:function(at,key){var value=typeof key==='string'?ways.getItem(key):null;return value===null?undefined:{value:value,writable:true,enumerable:true,configurable:true};}
+  });
+  Object.defineProperty(scope,'localStorage',{value:own_,configurable:true});
+  // Erst glauben, wenn ein Eintrag wirklich im eigenen Fach liegt.
+  scope.localStorage.setItem('person-here',id);
+  if(scope.localStorage!==own_||real.getItem(before+'person-here')!==id)throw Error('localStorage');
+ }catch(e){
+  lost=id;
+  try{scope.sessionStorage.setItem('person-here','');Object.defineProperty(scope,'localStorage',{value:real,configurable:true});}catch(e2){}
+  return {id:'',lost:lost,store:real};
+ }
+ // Andere Fenster: Was eine andere Person ändert, geht diese nichts an.
+ scope.addEventListener('storage',function(event){
+  if(event.frOwn||event.key===null||event.key==='person-list')return;
+  event.stopImmediatePropagation();
+  if(!own(event.key))return;
+  var told=new StorageEvent('storage',{key:event.key.slice(before.length),oldValue:event.oldValue,newValue:event.newValue,url:event.url});
+  told.frOwn=true;
+  Object.defineProperty(told,'storageArea',{value:scope.localStorage});
+  scope.dispatchEvent(told);
+ },true);
+ var Channel=scope.BroadcastChannel;
+ if(Channel)scope.BroadcastChannel=function(name){return new Channel(name+':'+id);};
+ return {id:id,lost:'',store:real};
+}
+var frPerson=frPersonSpace(window);
+</script>
 <script>(function(){var t;try{t=localStorage.getItem('freeride-theme')}catch(e){}if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';document.documentElement.dataset.theme=t})()</script>
 <style>/*! Instrument Sans, variable weight at normal width, Latin subset. SIL Open Font License 1.1,
 Copyright 2022 The Instrument Sans Project Authors (github.com/Instrument/instrument-sans). */
@@ -288,7 +346,10 @@ input,textarea{padding-inline:10px}
 .app-nav button:hover:not(:disabled){background:none;opacity:1}
 .app-nav [aria-current]{opacity:1;font-weight:560}
 .app-nav [aria-description]::after{content:'';width:6px;height:6px;margin:0 -10px 0 -4px;border-radius:50%;background:var(--ink);translate:0 -.35em}
-#openSettings{justify-self:end;margin-right:-11px}
+.app-own{justify-self:end;display:flex;align-items:center;margin-right:-11px}
+.person{display:grid;place-content:center;width:calc(var(--f1)*2.15);height:calc(var(--f1)*2.15);border:1.5px solid currentColor;border-radius:50%;font-size:var(--f1);font-weight:560;line-height:1;letter-spacing:0}
+#personOpen{padding:0;width:44px;min-height:44px;background:none;color:inherit;place-content:center}
+#personOpen:not([hidden]){display:grid}
 #openSettings g{transition:transform .32s var(--ease);transform-origin:11px 7px}
 #openSettings g+g{transform-origin:11px 15px}
 #openSettings :is(circle,.gap){transition:opacity .2s}
@@ -931,9 +992,12 @@ label.meter-row{grid-template-columns:1fr minmax(0,1fr);align-items:center}
 .ride{min-height:100dvh;height:100dvh;overflow:hidden;display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr);user-select:none;-webkit-user-select:none}
 .ride[data-phase=running],.ride[data-phase=running] .ride-act{transition:background-color .8s}
 .ride-top{grid-area:1/1;z-index:2;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);column-gap:var(--s2);align-items:center;min-height:calc(var(--bar) + var(--safe-t));padding:var(--safe-t) max(var(--gutter),env(safe-area-inset-right,0px)) 0 max(var(--gutter),env(safe-area-inset-left,0px))}
-.ride-top>:last-child{justify-self:end;color:inherit;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ride-own{grid-column:3;justify-self:end;display:flex;gap:6px;max-width:100%}
+.ride-own button{color:inherit;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#ridePerson{flex:0 1 auto;min-width:0}#ridePerson:not([hidden]){display:block}#ridePerson~#rideDevices{flex:none;max-width:100%}
+.ride:is([data-phase=starting],[data-phase=running],[data-phase=paused],[data-phase=stopping]) #ridePerson{display:none}
 .ride-top .icon{justify-self:start;margin-left:-11px}
-#rideBack,#rideMin,#rideFloat{grid-column:1;grid-row:1}:is(#rideBack,#rideMin):not([hidden])~#rideFloat{margin-left:37px}#rideDevices{grid-column:3}
+#rideBack,#rideMin,#rideFloat{grid-column:1;grid-row:1}:is(#rideBack,#rideMin):not([hidden])~#rideFloat{margin-left:37px}
 #rideClock{grid-column:2;grid-row:1;font-size:1.0625rem;font-weight:500;text-align:center}
 @media(max-width:599px){.ride-top{grid-template-columns:auto auto minmax(0,1fr)}}
 .ride-plan{grid-area:2/1;align-self:start;padding-top:clamp(10px,3vh,40px)}
@@ -1328,7 +1392,7 @@ mask:var(--two) center/contain no-repeat;-webkit-mask:var(--two) center/contain 
 .insights{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:0 clamp(40px,6vw,96px);margin-top:clamp(28px,3.5vw,48px)}
 .ride-meters{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2) var(--s3)}
 .ride-meters input{max-width:24em}
-.ride-remove{justify-self:start}
+.ride-last{justify-self:start}
 #removedDialog .rides{grid-template-columns:minmax(0,1fr)}
 #removedDialog .ride-row:is(div){grid-template-columns:clamp(48px,18vw,76px) minmax(0,1fr) auto}
 #removedNow{justify-self:start}
@@ -1698,6 +1762,11 @@ h3+.zone-of{margin-top:var(--s3)}
 .settings-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--s6) clamp(40px,8vw,128px);align-items:start}
 .settings-cols h2{font-size:var(--f3);font-weight:500;letter-spacing:-.01em;color:var(--ink-2);margin:0 0 var(--s3)}
 .settings-cols .list+h2{margin-top:var(--s7)}
+.person-row{grid-template-columns:auto minmax(0,1fr) auto}
+.person-row>:nth-child(n){grid-column:auto;grid-row:1}
+.person-row[aria-pressed=true] .person{background:var(--ink);border-color:var(--ink);color:var(--raised)}
+.people-form{display:grid;gap:var(--s4)}
+.people-act{display:flex;flex-wrap:wrap;gap:var(--s3);margin-top:var(--s4)}
 label.list-row,label.list-row:has(>input){display:grid;gap:2px var(--s4);font-size:var(--f3);min-height:60px;cursor:pointer}
 .list>details>summary{min-height:60px}
 .list>details>summary>:first-child{margin-right:auto;min-width:0;hyphens:auto}
@@ -1901,7 +1970,8 @@ input[type=checkbox]:checked::before{background:HighlightText}
 <button id="navHistory" class="nav-link" data-workspace-link="history" type="button">Form</button>
 <button id="navDevices" class="nav-link" data-workspace-link="transfer" type="button" data-t="Geräte|Devices">Geräte</button>
 </nav>
-<button id="openSettings" class="icon" type="button" data-label="Einstellungen|Settings"><svg class="ic" viewBox="0 0 22 22" aria-hidden="true"><g><path d="M3 7h9M17 7h2"/><path class="gap" d="M12 7h5"/><circle cx="14.5" cy="7" r="2.5"/></g><g><path d="M3 15h2M10 15h9"/><path class="gap" d="M5 15h5"/><circle cx="7.5" cy="15" r="2.5"/></g></svg></button>
+<div class="app-own"><button id="personOpen" type="button" hidden><span class="person" aria-hidden="true"></span></button>
+<button id="openSettings" class="icon" type="button" data-label="Einstellungen|Settings"><svg class="ic" viewBox="0 0 22 22" aria-hidden="true"><g><path d="M3 7h9M17 7h2"/><path class="gap" d="M12 7h5"/><circle cx="14.5" cy="7" r="2.5"/></g><g><path d="M3 15h2M10 15h9"/><path class="gap" d="M5 15h5"/><circle cx="7.5" cy="15" r="2.5"/></g></svg></button></div>
 </header>
 <div id="rideStopWarning" role="alert"></div>
 <div class="toasts"><p id="stateStatus" class="toast" role="status"></p><p id="status" class="toast global-status" role="status"></p><div id="toast" class="toast" role="status"></div><div id="deviceHint" class="toast hint" role="status"></div></div>
@@ -1937,7 +2007,7 @@ input[type=checkbox]:checked::before{background:HighlightText}
 <div id="workoutMore" aria-hidden="true"></div>
 </section>
 <section id="rideView" class="ride field" data-view="live" data-tone="0" data-phase="idle" aria-labelledby="rideTitle">
-<header class="ride-top"><button id="rideBack" class="icon" type="button" data-label="Zurück|Back"></button><button id="rideMin" class="icon" type="button" data-label="Fahrt verkleinern|Make the ride small" hidden></button><button id="rideFloat" class="icon" type="button" data-label="Als kleines Fenster über Film oder Browser|As a small window over a film or browser" hidden></button><p id="rideClock" class="num"></p><button id="rideDevices" class="quiet" type="button" aria-haspopup="dialog"></button></header>
+<header class="ride-top"><button id="rideBack" class="icon" type="button" data-label="Zurück|Back"></button><button id="rideMin" class="icon" type="button" data-label="Fahrt verkleinern|Make the ride small" hidden></button><button id="rideFloat" class="icon" type="button" data-label="Als kleines Fenster über Film oder Browser|As a small window over a film or browser" hidden></button><p id="rideClock" class="num"></p><div class="ride-own"><button id="ridePerson" class="quiet" type="button" aria-haspopup="dialog" hidden></button><button id="rideDevices" class="quiet" type="button" aria-haspopup="dialog"></button></div></header>
 <div class="ride-plan field-copy">
 <p id="rideNote" class="field-date"></p><h1 id="rideTitle" tabindex="-1"></h1><p id="rideShape" class="field-shape"></p>
 </div>
@@ -1979,7 +2049,7 @@ input[type=checkbox]:checked::before{background:HighlightText}
 <div id="feedbackPanel" hidden><h2 data-t="Wie war es?|How did it feel?"></h2><div id="feedbackChoice" class="chips" role="group"></div><p id="feedbackMessage" class="muted" role="status"></p><div id="feedbackNote"></div></div></div>
 <div class="result-act"><button id="rideResultDone" class="primary" type="button" data-t="Fertig|Done"></button>
 <div class="result-files"><button id="rideShare" type="button" data-t="Teilen|Share"></button><button id="rideHand" type="button" hidden></button></div>
-<button id="rideResultRemove" class="quiet" type="button" data-t="Fahrt löschen|Delete ride"></button></div>
+<button id="rideResultGive" class="quiet" type="button" data-t="Das war jemand anderes|Somebody else rode this" hidden></button><button id="rideResultRemove" class="quiet" type="button" data-t="Fahrt löschen|Delete ride"></button></div>
 <div id="rideResultDetail" class="ride-detail"></div>
 </div>
 </section>
@@ -2084,6 +2154,7 @@ input[type=checkbox]:checked::before{background:HighlightText}
 <h2 data-t="Du|You"></h2>
 <div class="list">
 <button id="openProfile" class="list-row" type="button"><strong data-t="Profil und Zonen|Profile and zones"></strong><span class="value num" id="settingsFtp"></span></button>
+<button id="peopleRow" class="list-row" type="button"><strong data-t="Wer fährt|Who is riding"></strong><span class="value" id="peopleNow"></span></button>
 </div>
 <h2 data-t="App|App"></h2>
 <div class="list">
@@ -2259,6 +2330,9 @@ input[type=checkbox]:checked::before{background:HighlightText}
 </div></details></div>
 <div id="planPreview" class="coach-preview sheet-main"></div></div>
 <div class="sheet-foot"><p id="plannerStatus" class="muted" role="status"></p><button id="applyPlan" class="primary" type="button" disabled><span data-t="Plan übernehmen|Apply plan"></span><span id="planUntil"></span></button><button id="firstNext" class="primary" type="button" hidden></button><div class="links"><button id="firstBack" class="quiet" type="button" hidden data-t="Zurück|Back"></button><button id="clearOpen" class="quiet" type="button" data-t="Einheiten löschen|Delete sessions" hidden></button><button id="saveAvailability" class="quiet" type="button" data-t="Ohne Plan speichern|Save without planning" hidden></button></div></div></dialog>
+<dialog id="peopleDialog" class="sheet" aria-labelledby="peopleTitle">
+<div class="dialogHead"><h2 autofocus tabindex="-1" id="peopleTitle"></h2><button type="button" data-close="peopleDialog" data-label="Schließen|Close">×</button></div>
+<div id="peopleBody" class="sheet-scroll"></div></dialog>
 <dialog id="goalDialog" class="sheet" aria-labelledby="goalTitle">
 <div class="dialogHead"><h2 autofocus tabindex="-1" id="goalTitle"></h2><button type="button" data-close="goalDialog" data-label="Schließen|Close">×</button></div>
 <div id="goalBody" class="sheet-scroll"></div></dialog>
@@ -2730,7 +2804,7 @@ f.tests=frLastTests(e,{now:t})
 f.road=frRoadAir(e,{now:t,mass:frRouteMass(n?.weight,n?.kit),offset:f.sources?.offset})
 const c=t-180*864e5
 const u=frPlaceRides(e.filter(e=>!e.demo&&Date.parse(e.created)>=c-550*864e5),{now:t,profile:n})
-const p=u.filter(e=>Date.parse(e.created)>=c).map(e=>({id:e.id,date:e.date,created:e.created,seconds:e.seconds,ftp:e.ftp,load:e.load,np:e.np,power:e.power,intensity:e.intensity,zones:e.zones,workoutId:e.workoutId,planned:e.planned,test:e.test,coverage:e.coverage,adherence:e.adherence,hr:e.hr,kj:e.kj,...e.adapted?{adapted:e.adapted}:null,...e.outcome?{outcome:e.outcome}:null,...e.assumed?{assumed:true}:null,...e.by?{by:e.by}:null}))
+const p=u.filter(e=>Date.parse(e.created)>=c).map(e=>({id:e.id,date:e.date,created:e.created,seconds:e.seconds,ftp:e.ftp,load:e.load,np:e.np,power:e.power,intensity:e.intensity,zones:e.zones,workoutId:e.workoutId,planned:e.planned,test:e.test,coverage:e.coverage,adherence:e.adherence,hr:e.hr,kj:e.kj,...e.adapted?{adapted:e.adapted}:null,...e.outcome?{outcome:e.outcome}:null,...!e.workoutId&&e.efforts?{efforts:e.efforts.map(([e,t,r])=>[e,t,r])}:null,...e.assumed?{assumed:true}:null,...e.by?{by:e.by}:null}))
 const w=FR_CADENCE.habit(e,{now:t,turned:d,fast:e=>l.has(e)})
 return{profile:f,register:{asOf:f.asOf,rides:p,start:frHistoryStart.suggest(e,f,r),cadence:w},rides:e.length}}const frCorePlan=({laps:e,...t},r)=>({...t,part:r.adapted?.part??e?.[r.rows.at(-1)?.lap]??null})
 const FR_CORE={workouts:e=>[...new Set(e.map(e=>e.workoutId).filter(Boolean))],profile:frCoreProfile,learn:(e,{name:t,...r})=>frCoreLearn(FR_CORE_MODELS.find(e=>e.name===t),e,r),async debrief(e,{id:t,profile:r,unset:n,weight:o,plan:s},a){const i=await a(t)
@@ -4809,6 +4883,7 @@ A[e]=Math.min(10,A[e]+.5)}return{hours:y,recent:a(e.sum(f.slice(0,4))/4),availab
 </script>
 <script>frBoot.hold('frApp',typeof frBestEfforts==='function')</script>
 <script id="frApp">'use strict';frBoot.begun=true;
+const frBuild='5c5eb0a63bf4';
 function frDrawOpen(...a){return frLater(()=>frDrawOpen(...a))}
 function frGalleryBack(...a){return frLater(()=>frGalleryBack(...a))}
 function frGalleryPick(...a){return frLater(()=>frGalleryPick(...a))}
@@ -6950,7 +7025,7 @@ r++}catch(e){console.warn("Fahrt wartet weiter auf den Verlauf",e)
 if(e?.silent){frReviveDb()
 break}frUnparkErrors.set(t.slice(FR_PARKED.length),e)}}if(r)for(const e of frArchive.listeners)e()
 return r};
-const frDbName="girona-studio-v4",frDbVersion=4
+const frDbFirst="girona-studio-v4",frDbName=frDbFirst+(frPerson.id&&"-"+frPerson.id),frDbVersion=4
 let frDbIncompatible=false,frDbUpdateWaiting=false
 let frDbNotice
 function frSetDbNotice(e,r){if(!frDbNotice&&!e)return
@@ -7133,6 +7208,22 @@ function stateSettings(){return Object.fromEntries(stateKeys.map(e=>[e,$(e).type
 if(s.type==="checkbox"){if(typeof r==="boolean")s.checked=r}else if(typeof r==="number"&&Number.isFinite(r))s.value=Math.max(+s.min,Math.min(+s.max,r))}try{localStorage.setItem("freeride-ftp",$("ftp").value)
 localStorage.setItem("freeride-settings-v1",JSON.stringify(stateSettings()))}catch{}}for(let e of stateKeys)$(e).addEventListener("change",()=>{try{localStorage.setItem("freeride-settings-v1",JSON.stringify(stateSettings()))}catch{}})
 try{applySettings(JSON.parse(localStorage.getItem("freeride-settings-v1")||"{}"))}catch{}function validCustom(e){return e&&typeof e.id==="string"&&/^[A-Za-z0-9_-]{1,100}$/.test(e.id)&&!e.id.startsWith("TEST-")&&typeof e.name==="string"&&typeof e.category==="string"&&typeof e.intensity==="number"&&Number.isFinite(e.intensity)&&typeof e.tss==="number"&&Number.isFinite(e.tss)&&Array.isArray(e.blocks)&&e.blocks.length>0&&e.blocks.length<1e3&&e.blocks.every(e=>Array.isArray(e)&&e.length===3&&Number.isFinite(e[0])&&e[0]>0&&e[0]<=16200&&e.slice(1).every(e=>typeof e==="number"&&Number.isFinite(e)&&e>=0&&e<=FR_SHAPE_PEAK))&&e.duration===e.blocks.reduce((e,t)=>e+t[0],0)&&e.duration<=16200};
+const FR_PEOPLE_MOST=8,FR_PERSON_MOST=20
+const frPersonName=e=>String(e??"").replace(/\p{Cc}/gu," ").replace(/\s+/g," ").trim().slice(0,FR_PERSON_MOST).trim()
+const frPersonSame=(e,n)=>e.toLocaleLowerCase()===n.toLocaleLowerCase()
+function frPeopleRead(e){let n
+try{n=typeof e==="string"?JSON.parse(e):e}catch{return null}if(!Array.isArray(n?.list))return null
+const r=[],t=new Set
+for(const{id:e,name:o}of n.list.filter(e=>e&&typeof e==="object")){if(typeof e!=="string"||!/^([a-z0-9]{4,12})?$/.test(e)||t.has(e))continue
+t.add(e)
+r.push({id:e,name:frPersonName(o)||"?"})}r.sort((e,n)=>!!e.id-!!n.id)
+if(r.length<2||r[0].id)return null
+return{now:t.has(n.now)?n.now:"",list:r}}function frPersonProblem(e,n,r=null){const t=frPersonName(n)
+if(!t)return"empty"
+return e?.list.some(e=>e.id!==r&&frPersonSame(e.name,t))?"same":null}function frPeopleAdd(e,{id:n,name:r,first:t}){const o=e?.list??[{id:"",name:frPersonName(t)}]
+return{now:n,list:[...o,{id:n,name:frPersonName(r)}]}}const frPeopleCall=(e,n,r)=>({...e,list:e.list.map(e=>e.id===n?{...e,name:frPersonName(r)}:e)})
+function frPeopleWithout(e,n){const r=e.list.filter(e=>e.id!==n||!n)
+return r.length<2?null:{now:e.now===n?"":e.now,list:r}};
 const FR_FUEL_USUAL=Object.freeze({drink:15,eat:30})
 const FR_FUEL_LIMITS=Object.freeze({every:[5,60],first:[5,180]})
 const frFuelFirst=(t,e)=>t==="eat"?Math.max(45,e):e
@@ -7753,6 +7844,34 @@ document.dispatchEvent(new CustomEvent("freeride:meters"))}function frMeterCall(
 frMetersWrite({...s,[frMeterKey(e)]:r})}frRegisterStatePart({id:"meter",groups:[["","Namen der Leistungsmesser","Names of power meters"]],read(){const e=frStoredJson(FR_METERS_KEY)
 return e&&frMetersFrom(e)},clean:(e,r)=>frMeterClean(r),apply(e){try{frMetersWrite(e)}catch{throw frTransferCore.fail("storage")}}})
 window.addEventListener("storage",e=>{if(!e.key||e.key===FR_METERS_KEY)document.dispatchEvent(new CustomEvent("freeride:meters"))});
+const FR_PEOPLE_KEY="person-list",FR_PERSON_HERE="person-here",FR_PEOPLE_COPY="fr:people"
+const frPeople=()=>{try{return frPeopleRead(frPerson.store.getItem(FR_PEOPLE_KEY))}catch{return null}}
+const frPersonNow=()=>frPeople()?.list.find(e=>e.id===frPerson.id)??null
+const frPersonDb=e=>frDbFirst+(e&&"-"+e)
+function frOthersHere(){return(frPeople()?.list??[]).filter(e=>e.id!==frPerson.id).map(({id:e,name:r})=>({name:r,db:frPersonDb(e)}))}async function frPersonStore(e,r,n){const t=e=>new Promise((t,o)=>{const s=e.transaction(["checkpoint"],r),i=n(s.objectStore("checkpoint"))
+s.oncomplete=()=>t(i?.result)
+s.onabort=()=>o(s.error??Error("checkpoint"))})
+if(e===frPerson.id)return t(await dbPromise)
+const o=indexedDB.open(frPersonDb(e),frDbVersion)
+let s=false
+const i=await frInTime(new Promise((e,r)=>{o.onupgradeneeded=()=>o.transaction.abort()
+o.onerror=()=>r(o.error)
+o.onsuccess=()=>{if(s)o.result.close()
+else e(o.result)}}),4e3).catch(e=>{s=true
+throw e})
+try{return await t(i)}finally{i.close()}}function frPeopleWrite(e){if(e)frPerson.store.setItem(FR_PEOPLE_KEY,JSON.stringify(e))
+else frPerson.store.removeItem(FR_PEOPLE_KEY)
+return frPersonStore("","readwrite",r=>e?r.put(e,FR_PEOPLE_COPY):r.delete(FR_PEOPLE_COPY))}function frPersonGo(e){const r=frPeople()
+if(r)frPerson.store.setItem(FR_PEOPLE_KEY,JSON.stringify({...r,now:e}))
+sessionStorage.setItem(FR_PERSON_HERE,e)
+history.replaceState(null,"",location.pathname+"#heute")
+location.reload()}const frPersonLetter=e=>[...e][0].toLocaleUpperCase()
+function frPaintPerson(){const e=frPersonNow(),r=$("personOpen")
+r.hidden=$("ridePerson").hidden=!e
+if(!e)return
+frUiText($("ridePerson"),e.name)
+frUiText(r.firstChild,frPersonLetter(e.name))
+for(const n of[r,$("ridePerson")])n.setAttribute("aria-label",frLang("Hier fährt "+e.name+". Wechseln","Riding here: "+e.name+". Switch"))}window.addEventListener("storage",e=>{if(e.key===FR_PEOPLE_KEY)frPaintPerson()});
 const P_NAMES=["Regeneration","Grundlage","Tempo","Schwelle","VO₂max","Anaerob","Sprint"]
 const H_NAMES=["Sehr locker","Locker","Moderat","Hart","Sehr hart"]
 const T_NAMES=["Locker","Mittel","Hart"]
@@ -8915,30 +9034,30 @@ const p=30
 const y=.85
 const g=Object.freeze({recovery:0,easy:1,moderate:2,threshold:3,high:3})
 const k=new WeakMap
-function O(e){const t=.97,n=70,s=n/(1-t)
-return e>1?n/(e-t):s*Math.exp((1-e)*11.5)}const{ROW:w}=t
+function w(e){const t=.97,n=70,s=n/(1-t)
+return e>1?n/(e-t):s*Math.exp((1-e)*11.5)}const{ROW:O}=t
 const j=e=>(e[1]+e[2])/2
-function z(e){const t=t=>!!e[t]&&j(e[t])>=a,n=n=>t(n)&&e[n][0]<=w.effort,s=[]
+function z(e){const t=t=>!!e[t]&&j(e[t])>=a,n=n=>t(n)&&e[n][0]<=O.effort,s=[]
 for(let r=0;r<e.length;r++){if(!t(r))continue
 let o=r,a=0,i=0,c=0
-if(n(r)&&!t(r-1))while(e[o+1]?.[0]<=w.pause&&!t(o+1)&&n(o+2)&&!t(o+3))o+=2
+if(n(r)&&!t(r-1))while(e[o+1]?.[0]<=O.pause&&!t(o+1)&&n(o+2)&&!t(o+3))o+=2
 for(let t=r;t<=o;t++){a+=e[t][0]
 i+=e[t][0]*j(e[t])**2
 c=Math.max(c,j(e[t]))}s.push({seconds:a,share:Math.sqrt(i/a),top:c,row:o>r})
 r=o}return s}const S=Object.freeze({threshold:[.08,.4,.85],high:[.25,.8,2.1],anaerobic:[.2,.7,1.7],long:[90,150,240],legs:[5,15,30]})
 const M=70
-const E=Object.freeze(["anaerobic","high","threshold"])
-const A=(e,t)=>e>=1.25&&!t?"anaerobic":e>=1.055?"high":e>=.84?"threshold":null
+const A=Object.freeze(["anaerobic","high","threshold"])
+const E=(e,t)=>e>=1.25&&!t?"anaerobic":e>=1.055?"high":e>=.84?"threshold":null
 const I=e=>Object.fromEntries(Object.entries(S).map(([t,n])=>[t,n.filter(n=>(e[t]??0)>=n).length]))
-function N({efforts:e,minutes:t,legs:n=0}){const s={long:t,legs:n}
-for(const{seconds:t,share:n,top:r=n,row:o=false}of e){const e=A(r,o)
-if(e)s[e]=(s[e]??0)+t/O(Math.min(n,_[6]))}return I(s)}const _=Object.freeze({3:.98,4:1.12,5:1.35,6:1.7})
-const v=e=>Object.entries(_).map(([t,n])=>({seconds:e[t],share:n}))
-const R=e=>e?E.reduce((t,n)=>e[n]>(t?e[t]:0)?n:t,null):null
+function v({efforts:e,minutes:t,legs:n=0}){const s={long:t,legs:n}
+for(const{seconds:t,share:n,top:r=n,row:o=false}of e){const e=E(r,o)
+if(e)s[e]=(s[e]??0)+t/w(Math.min(n,N[6]))}return I(s)}const N=Object.freeze({3:.98,4:1.12,5:1.35,6:1.7})
+const _=e=>Object.entries(N).map(([t,n])=>({seconds:e[t],share:n}))
+const R=e=>e?A.reduce((t,n)=>e[n]>(t?e[t]:0)?n:t,null):null
 function T(e){const t=[]
 let n=null,s=0,r=null
 for(const o of e){if(j(o)<a){s+=o[0]
-continue}if(n&&s<=w.pause&&(!s||o[0]<=w.effort))n.parts+=s?1:0
+continue}if(n&&s<=O.pause&&(!s||o[0]<=O.effort))n.parts+=s?1:0
 else{if(n)r=Math.min(r??s,s)
 t.push(n={each:0,work:0,parts:1})}n.each+=o[0]
 n.work+=o[0]*j(o)
@@ -8946,35 +9065,37 @@ s=0}const[o]=t
 if(!o||t.some(e=>e.each!==o.each||e.parts!==o.parts||Math.abs(e.work-o.work)>.005*o.work))return null
 return{count:t.length,each:o.each,share:o.work/o.each,rest:r,parts:o.parts,rows:o.parts>1}}function x({blocks:e,turn:t=null},n=1){const s=T(e)
 return s&&{...s,share:s.share*n,turn:t,scale:n}}const L=Object.freeze([["tempo",.76,480,.05],["sweetspot",.88,360,.15],["threshold",.95,240,.3],["vo2",1.05,60,.6],["anaerobic",1.25,20,.35]])
-function C(n,s){if(!Array.isArray(n))return null
+const C=Object.freeze({tempo:"moderate",sweetspot:"moderate",threshold:"threshold",vo2:"high",anaerobic:"high"})
+const F=({ability:t},n)=>t==="sweetspot"&&e.sum(n.map(([e,t])=>t>=L[1][1]?e:0))>=1080?"threshold":C[t]
+function D(n,s){if(!Array.isArray(n))return null
 const r={},o=([e,t])=>{const[n,,s]=L.findLast(([,e])=>t>=e)??[]
 return n&&e>=s?n:null}
 for(const t of n){const[n,s]=t,a=o(t)
 if(!e.finite(n,1,86400)||!e.finite(s,0,5))continue
-if(n>3*O(s))return null
-if(a)r[a]=(r[a]??0)+n/O(s)}const a=L.filter(([e,,,t])=>r[e]>=t).map(([e])=>[e,r[e]])
+if(n>3*w(s))return null
+if(a)r[a]=(r[a]??0)+n/w(s)}const a=L.filter(([e,,,t])=>r[e]>=t).map(([e])=>[e,r[e]])
 const[i]=a.sort((e,t)=>t[1]-e[1])[0]??[]
-return i?{ability:i,margin:t.margin(F(n.filter(e=>o(e)===i))),minutes:s}:null}function F(t){const n=[]
+return i?{ability:i,margin:t.margin(B(n.filter(e=>o(e)===i))),minutes:s}:null}function B(t){const n=[]
 let s=null
 for(const[r,o,a=null]of t){if(!e.finite(r,1,86400)||!e.finite(o,0,5))continue
 if(!n.length&&a>0)n.push([a,.5,.5])
 else if(n.length)n.push([Math.max(1,a!==null&&s!==null?a-s:r),.5,.5])
 n.push([r,o,o])
-s=a===null?null:a+r}return n}function D(t){for(let n=0;n<e.ZONE_LIMITS.length;n++)if(t<=e.ZONE_LIMITS[n])return n
-return e.ZONE_LIMITS.length}const B=e=>Math.min(s,Math.round(e*100))
-function G(n){if(!Array.isArray(n)||!n.length)return null
+s=a===null?null:a+r}return n}function G(t){for(let n=0;n<e.ZONE_LIMITS.length;n++)if(t<=e.ZONE_LIMITS[n])return n
+return e.ZONE_LIMITS.length}const q=e=>Math.min(s,Math.round(e*100))
+function Y(n){if(!Array.isArray(n)||!n.length)return null
 const r=new Float64Array(s+1)
 const i=new Float64Array(30)
 let l=0,u=0,d=0,m=0,h=0,b=0,p=0,y=0
 const g=[]
-let k=null,O=0,w=0,j=Infinity
+let k=null,w=0,O=0,j=Infinity
 for(const t of n){if(!Array.isArray(t)||t.length!==3)return null
 const[n,s,c]=t
 if(!Number.isInteger(n)||n<=0||n>36e3||!e.finite(s,0,o)||!e.finite(c,0,o))return null
 const f=e=>s+(c-s)*e/n,z=Math.min(n,30)
 for(let e=0;e<z;e++){const t=f(e)
 u+=t
-r[B(t)]++
+r[q(t)]++
 if(b===30)h-=i[p]
 else b++
 i[p]=t
@@ -8986,35 +9107,35 @@ u+=a*t
 m+=t
 const l=a-14.5*o,b=t*(t*t-1)/12
 d+=t*l**4+6*l*l*o*o*b+o**4*b*(3*t*t-7)/20
-for(let t=z;t<n;){const a=B(f(t))
+for(let t=z;t<n;){const a=q(f(t))
 let i=o?e.clamp(Math.ceil(((a+(o>0?.5:-.5))/100-s)/o),t+1,n):n
-while(i<n&&B(f(i))===a)i++
-while(i>t+1&&B(f(i-1))!==a)i--
+while(i<n&&q(f(i))===a)i++
+while(i>t+1&&q(f(i-1))!==a)i--
 r[a]+=i-t
 t=i}h=0
 for(let e=0;e<30;e++)h+=i[(p+e)%30]=f(n-30+e)}const S=(s+c)/2,M=Math.max(s,c)
 y=Math.max(y,M)
-if(S>=a){if(!k){if(g.length){w+=O
-j=Math.min(j,O)}g.push(k={seconds:0,work:0,peak:0})
-O=0}k.seconds+=n
+if(S>=a){if(!k){if(g.length){O+=w
+j=Math.min(j,w)}g.push(k={seconds:0,work:0,peak:0})
+w=0}k.seconds+=n
 k.work+=S*n
 k.peak=Math.max(k.peak,M)}else{k=null
-O+=n}l+=n}if(l>86400)return null
+w+=n}l+=n}if(l>86400)return null
 const S=m?(d/m)**.25:u/l
 const M=[0,0,0,0,0,0,0]
-for(let e=0;e<=s;e++)if(r[e])M[D(e)]+=r[e]
-const E={}
+for(let e=0;e<=s;e++)if(r[e])M[G(e)]+=r[e]
+const A={}
 for(const[e,[t,n]]of Object.entries(f)){let s=0
 for(let e=t;e<=n;e++)s+=r[e]
-E[e]=s}const A=e.sum(g.map(e=>e.seconds))
+A[e]=s}const E=e.sum(g.map(e=>e.seconds))
 const I=z(n)
-const _={seconds:l,minutes:l/60,intensity:S,mean:u/l,peak:y,load:l/3600*S*S*100,zoneSeconds:M,abilitySeconds:E,efforts:g.map(e=>({seconds:e.seconds,fraction:e.work/e.seconds,peak:e.peak})),workSeconds:A,breakSeconds:w,longestEffort:g.reduce((e,t)=>Math.max(e,t.seconds),0),workFraction:A?e.sum(g.map(e=>e.work))/A:0,margin:t.margin(n),rows:e.sum(I.map(e=>e.row?e.seconds:0))>A/2}
-_.brief=g.length>0&&_.longestEffort<=c.each&&A<=c.all&&j>=c.rest
-_.demandClass=_.brief?Y(_):q(_)
-_.demand=W(_.demandClass,l)
-_.asks=N({efforts:I,minutes:l/60})
-if(_.brief)_.asks.anaerobic=Math.min(1,_.asks.anaerobic)
-return _}function q({zoneSeconds:e,abilitySeconds:t,intensity:n,seconds:s}){const r=e[4]+e[5]+e[6]
+const N={seconds:l,minutes:l/60,intensity:S,mean:u/l,peak:y,load:l/3600*S*S*100,zoneSeconds:M,abilitySeconds:A,efforts:g.map(e=>({seconds:e.seconds,fraction:e.work/e.seconds,peak:e.peak})),workSeconds:E,breakSeconds:O,longestEffort:g.reduce((e,t)=>Math.max(e,t.seconds),0),workFraction:E?e.sum(g.map(e=>e.work))/E:0,margin:t.margin(n),rows:e.sum(I.map(e=>e.row?e.seconds:0))>E/2}
+N.brief=g.length>0&&N.longestEffort<=c.each&&E<=c.all&&j>=c.rest
+N.demandClass=N.brief?K(N):W(N)
+N.demand=Z(N.demandClass,l)
+N.asks=v({efforts:I,minutes:l/60})
+if(N.brief)N.asks.anaerobic=Math.min(1,N.asks.anaerobic)
+return N}function W({zoneSeconds:e,abilitySeconds:t,intensity:n,seconds:s}){const r=e[4]+e[5]+e[6]
 const o=e[5]+e[6]
 const{threshold:a,sweetspot:i,tempo:c}=t
 if(r>=240||o>=45)return"high"
@@ -9022,46 +9143,47 @@ if(o>=20)return"moderate"
 if(a>=600||a+i>=1080||a>=300&&r>=120)return"threshold"
 if(c+i+a>=900||s>=l)return"moderate"
 if(n<=.56&&s<=4500)return"recovery"
-return"easy"}function Y(e){const t=q({...e,zoneSeconds:e.zoneSeconds.map((e,t)=>t>4?0:e)})
-return["recovery","easy"].includes(t)?"moderate":t}function W(e,t){const n=g[e]??1
-return t>=4*3600?Math.max(n,3):t>=l?Math.max(n,2):n}function K(t){if(!t||typeof t!=="object"||t.type)return null
+return"easy"}function K(e){const t=W({...e,zoneSeconds:e.zoneSeconds.map((e,t)=>t>4?0:e)})
+return["recovery","easy"].includes(t)?"moderate":t}function Z(e,t){const n=g[e]??1
+return t>=4*3600?Math.max(n,3):t>=l?Math.max(n,2):n}function P(t){if(!t||typeof t!=="object"||t.type)return null
 const n=k.get(t)
 if(n&&n.blocks===t.blocks)return n.profile
-const s=G(t.blocks)
+const s=Y(t.blocks)
 if(s){s.ability=e.CATEGORY_ABILITY[t.category]??null
-const n=t.felt&&G(t.felt)
+const n=t.felt&&Y(t.felt)
 s.asked=s.margin
-if(n)Object.assign(s,{margin:n.margin,demandClass:n.demandClass,demand:W(n.demandClass,s.seconds)})
+if(n)Object.assign(s,{margin:n.margin,demandClass:n.demandClass,demand:Z(n.demandClass,s.seconds)})
 const r=e.sum(t.blocks.map((e,n)=>t.cadence?.[n]?.[1]<=M&&j(e)>=a?e[0]:0))/60
 s.asks={...(n??s).asks,long:s.asks.long,legs:I({legs:r}).legs}
 s.sprint=s.ability==="anaerobic"&&(t.category==="Sprint"||s.longestEffort<i)
 Object.freeze(s)}k.set(t,{blocks:t.blocks,profile:s})
-return s}function Z(e,t="unknown"){return e*(u[t]??u.unknown)}function P(t,n=0){return(Array.isArray(t)?t:[]).filter(t=>e.finite(t?.minutes,1,1440)).map(e=>{const t=Object.hasOwn(m,e.sport)?e.sport:"other",{rate:n,share:s,light:r=false,...o}=m[t],a=e.effort==="hard"&&(t!=="ride"||e.minutes>=p)
-return{kind:t,minutes:e.minutes,effort:e.effort,load:e.minutes*(n[e.effort]??u.unknown),share:s,ride:t==="ride",whole:t==="ride"&&e.minutes>=b,light:r,same:a&&o.same,before:a&&o.before,after:a&&o.after}}).filter(e=>!e.ride||n<e.minutes*h)}function H(t){if(!t||!e.isDay(t.date)||!e.finite(t.minutes,0,1440))return null
-const[s=null]=Object.hasOwn(m,t.sport??"")?P([t]):[]
+return s}function H(e,t="unknown"){return e*(u[t]??u.unknown)}function J(t,n=0){return(Array.isArray(t)?t:[]).filter(t=>e.finite(t?.minutes,1,1440)).map(e=>{const t=Object.hasOwn(m,e.sport)?e.sport:"other",{rate:n,share:s,light:r=false,...o}=m[t],a=e.effort==="hard"&&(t!=="ride"||e.minutes>=p)
+return{kind:t,minutes:e.minutes,effort:e.effort,load:e.minutes*(n[e.effort]??u.unknown),share:s,ride:t==="ride",whole:t==="ride"&&e.minutes>=b,light:r,same:a&&o.same,before:a&&o.before,after:a&&o.after}}).filter(e=>!e.ride||n<e.minutes*h)}function Q(t){if(!t||!e.isDay(t.date)||!e.finite(t.minutes,0,1440))return null
+const[s=null]=Object.hasOwn(m,t.sport??"")?J([t]):[]
 const o=Object.hasOwn(m,t.sport??"")&&t.sport!=="ride"?"other":"cycling"
-const a=t.workout?K(t.workout):null
+const a=t.workout?P(t.workout):null
 const i=n(t.minutes),f=t.load>i
 const u=e.finite(t.completion,0,1.5)?Math.min(1,t.completion):a&&a.minutes>0?Math.min(1,t.minutes/a.minutes):null
 const d=u!==null&&t.workout?.core?Math.min(1,u*a.seconds/t.workout.core):u
 let h=!f&&Array.isArray(t.zoneSeconds)&&t.zoneSeconds.length===7&&t.zoneSeconds.every(t=>e.finite(t,0,86400))?t.zoneSeconds.slice():null
 let b=null
 if(!h&&a&&u!==null&&u>=.6){h=a.zoneSeconds.map(e=>e*u)
-b=Object.fromEntries(Object.entries(a.abilitySeconds).map(([e,t])=>[e,t*u]))}if(h&&!b)b=J(h)
+b=Object.fromEntries(Object.entries(a.abilitySeconds).map(([e,t])=>[e,t*u]))}if(h&&!b)b=U(h)
 const p=e.finite(t.load,0,2e3)&&!f
-const g=["easy","moderate","hard"].includes(t.effort)?t.effort:f?"hard":"unknown"
-const k=p?t.load:a&&u!==null&&o==="cycling"?a.load*u:s?.load??(f&&g==="hard"?i/r:Z(t.minutes,g))
-const O=e.finite(t.intensity,0,2)&&!f?t.intensity:t.minutes>0?Math.sqrt(k/(t.minutes/60)/100):0
-let w
-if(t.test||t.race)w="high"
-else if(h){const e={zoneSeconds:h,abilitySeconds:b,intensity:O,seconds:t.minutes*60}
+const k=["easy","moderate","hard"].includes(t.effort)?t.effort:f?"hard":"unknown"
+const w=p?t.load:a&&u!==null&&o==="cycling"?a.load*u:s?.load??(f&&k==="hard"?i/r:H(t.minutes,k))
+const O=e.finite(t.intensity,0,2)&&!f?t.intensity:t.minutes>0?Math.sqrt(w/(t.minutes/60)/100):0
+let j
+const z=!t.workout&&!t.workoutId&&!t.test&&o==="cycling"&&!f&&Array.isArray(t.efforts),S=z?D(t.efforts,t.minutes):null
+if(t.test||t.race)j="high"
+else if(h&&!z){const e={zoneSeconds:h,abilitySeconds:b,intensity:O,seconds:t.minutes*60}
 const n=a?.brief&&h[5]+h[6]<=a.workSeconds+c.more*a.efforts.length
-w=n?Y(e):q(e)}else if(s)w=s.light?"recovery":s.after?"threshold":g==="easy"||g==="unknown"?"easy":"moderate"
-else w=O>=.88&&t.minutes>=30?"threshold":O>=.78&&t.minutes>=40?"moderate":t.minutes>=l/60?"moderate":O<=.56&&t.minutes<=75?"recovery":"easy"
-if(a&&o==="cycling"&&u>=.6&&k>=y*u*a.load&&a.demand>=W(w,t.minutes*60))w=a.demandClass
-const j=a&&o==="cycling"&&u>=.6?a.asks:h?N({efforts:v(h),minutes:t.minutes}):N({efforts:[],minutes:o==="cycling"?t.minutes:0})
-const z=!t.workout&&!t.workoutId&&!t.test&&o==="cycling"&&!f?C(t.efforts,t.minutes):null
-return{id:typeof t.id==="string"?t.id:null,date:t.date,minutes:t.minutes,sport:o,share:s?.share??1,light:!!s?.light,load:k,loadKnown:p,steady:e.finite(t.steady,.5,1)?t.steady:1,intensity:O,zoneSeconds:h,abilitySeconds:b,demandClass:w,demand:W(w,t.minutes*60),asks:j,ability:t.workout?e.CATEGORY_ABILITY[t.workout.category]??null:z?.ability??null,free:z,workoutId:t.workout?.id??null,prescribed:a?{margin:a.margin,minutes:a.minutes,sprint:a.sprint,shape:T(t.workout.felt??t.workout.blocks),real:x(t.workout,t.scale),asked:Number.isFinite(a.asked)?a.asked-Math.log(t.scale??1):null,...t.moved<1?{today:a.margin===null?null:a.margin-Math.log(t.moved)}:{}}:null,adherence:e.finite(t.adherence,0,1)?t.adherence:null,completion:d,test:!!t.test,race:!!t.race,outcome:t.outcome??null,feedback:["easy","moderate","hard","veryhard","failed"].includes(t.feedback)?t.feedback:null}}function J(e){return{recovery:e[0],endurance:e[1],tempo:e[2]*.8,sweetspot:e[2]*.2+e[3]*.25,threshold:e[3]*.75,vo2:e[4],anaerobic:e[5]+e[6]}}return Object.freeze({ABILITY_BANDS:f,ESTIMATED_RATE:u,SPORTS:m,LONG_SECONDS:l,zoneOf:D,timeLimit:O,shapeOf:T,realOf:x,freeOf:C,asksOf:N,leadOf:R,HARD_KINDS:E,profileBlocks:G,profileWorkout:K,classify:q,demandOf:W,estimatedLoad:Z,sports:P,activity:H})})();
+j=n?K(e):W(e)}else if(s)j=s.light?"recovery":s.after?"threshold":k==="easy"||k==="unknown"?"easy":"moderate"
+else j=O>=.88&&t.minutes>=30?"threshold":O>=.78&&t.minutes>=40?"moderate":t.minutes>=l/60?"moderate":O<=.56&&t.minutes<=75?"recovery":"easy"
+if(S&&g[F(S,t.efforts)]>g[j])j=F(S,t.efforts)
+if(a&&o==="cycling"&&u>=.6&&w>=y*u*a.load&&a.demand>=Z(j,t.minutes*60))j=a.demandClass
+const M=a&&o==="cycling"&&u>=.6?a.asks:z?v({efforts:t.efforts.map(([e,t])=>({seconds:e,share:t})),minutes:t.minutes}):h?v({efforts:_(h),minutes:t.minutes}):v({efforts:[],minutes:o==="cycling"?t.minutes:0})
+return{id:typeof t.id==="string"?t.id:null,date:t.date,minutes:t.minutes,sport:o,share:s?.share??1,light:!!s?.light,load:w,loadKnown:p,steady:e.finite(t.steady,.5,1)?t.steady:1,intensity:O,zoneSeconds:h,abilitySeconds:b,demandClass:j,demand:Z(j,t.minutes*60),asks:M,ability:t.workout?e.CATEGORY_ABILITY[t.workout.category]??null:S?.ability??null,free:S,workoutId:t.workout?.id??null,prescribed:a?{margin:a.margin,minutes:a.minutes,sprint:a.sprint,shape:T(t.workout.felt??t.workout.blocks),real:x(t.workout,t.scale),asked:Number.isFinite(a.asked)?a.asked-Math.log(t.scale??1):null,...t.moved<1?{today:a.margin===null?null:a.margin-Math.log(t.moved)}:{}}:null,adherence:e.finite(t.adherence,0,1)?t.adherence:null,completion:d,test:!!t.test,race:!!t.race,outcome:t.outcome??null,feedback:["easy","moderate","hard","veryhard","failed"].includes(t.feedback)?t.feedback:null}}function U(e){return{recovery:e[0],endurance:e[1],tempo:e[2]*.8,sweetspot:e[2]*.2+e[3]*.25,threshold:e[3]*.75,vo2:e[4],anaerobic:e[5]+e[6]}}return Object.freeze({ABILITY_BANDS:f,ESTIMATED_RATE:u,SPORTS:m,LONG_SECONDS:l,zoneOf:G,timeLimit:w,shapeOf:T,realOf:x,freeOf:D,asksOf:v,leadOf:R,HARD_KINDS:A,profileBlocks:Y,profileWorkout:P,classify:W,demandOf:Z,estimatedLoad:H,sports:J,activity:Q})})();
 const FR_RESPONSE=(()=>{"use strict"
 const e=typeof module!=="undefined"&&module.exports?require("./11-engine-1-base.js"):FR_ENGINE_BASE
 const t=Object.freeze({threshold:2,high:2,anaerobic:2,long:2})
@@ -9431,254 +9553,257 @@ const FR_ENGINE_PROGRESSION=(()=>{"use strict"
 const e=typeof module!=="undefined"&&module.exports
 const t=e?require("./11-engine-1-base.js"):FR_ENGINE_BASE
 const n=e?require("./11-engine-2-load.js"):FR_ENGINE_LOAD
-const s=e?require("./11-engine-2-effort.js"):FR_ENGINE_EFFORT
-const o=e?require("./01-workout-extend.js"):FR_EXTEND
-const i=e?require("./01-workout-build.js"):FR_BUILD
-const a=e?require("./11-engine-4-ability.js"):FR_ENGINE_ABILITY
+const o=e?require("./11-engine-2-effort.js"):FR_ENGINE_EFFORT
+const s=e?require("./01-workout-extend.js"):FR_EXTEND
+const a=e?require("./01-workout-build.js"):FR_BUILD
+const i=e?require("./11-engine-4-ability.js"):FR_ENGINE_ABILITY
 const l=Object.freeze({tempo:[.26,.08],sweetspot:[.18,.02],threshold:[.11,0],overunder:[.14,0],vo2:[.09,0],anaerobic:[.26,.02],endurance:[40,240],durability:[.26,.08],recovery:[20,75]})
 const r=Object.freeze(["endurance","recovery"])
 const c=Object.freeze([...r,"durability"])
 const u=Object.freeze({new:1.5,trained:3.5,advanced:5.5})
 const d=12,f=-5
 const h=.4
-const m=.25
-const b=.5
-const y=.8
-const p=Object.freeze({failed:.04,eased:.02,back:.5})
-const v=.9
-const w=Object.freeze({seconds:900,short:.6,breaks:.75,loose:.9})
-const M=Object.freeze({tempo:[36,82],sweetspot:[28,70],threshold:[27,50],overunder:[27,50],vo2:[15,27],anaerobic:[6,8]})
-const g=(e,n,s)=>{const[o,i]=M[e]??[Infinity,Infinity]
-return s/60>o+(i-o)*(t.clamp(n,1,10)-1)/9+.01}
-const k=Object.freeze({free:1.35,cost:1.5,back:.8})
-const I=Object.freeze({less:.5,near:2})
-const O=(e,t,n=D(e.ability,e.free.margin,e.free.minutes))=>n>=t.level-I.near
-const x=1.3
-const j=Object.freeze({fraction:1.4,loose:12})
-const z=Object.freeze({after:14,idle:5e-5,row:7,minutes:.05})
-const E=Object.freeze({easy:.8,moderate:.4,hard:.1,none:.2})
-const S=Object.freeze({share:.3,by:Object.freeze({tempo:"sweetspot",sweetspot:"threshold",overunder:"threshold",threshold:"overunder",anaerobic:"vo2"})})
-function D(e,n,s){const o=l[e]
-if(!o)return null
-if(r.includes(e))return s>0?t.clamp(1+9*Math.log(s/o[0])/Math.log(o[1]/o[0]),.5,d):.5
-return n===null?.5:t.clamp(1+9*(o[0]-n)/(o[0]-o[1]),f,d)}const N=(e,t)=>9*t/(l[e][0]-l[e][1])
-const F=e=>r.includes(e)?.5:f
-const T=Object.freeze({tempo:["each","count","share","rest"],sweetspot:["each","count","share","rest"],threshold:["each","count","share","rest"],overunder:["each","count","share","rest"],vo2:["count","each","share","rest"],anaerobic:["count","share","each","rest"]})
-const L=Object.freeze(["rest","count","each","share"])
-const _=Object.freeze({changes:[0,0,.35,.7,.9],later:.07,days:35,light:1})
-function R(e,t){if(!e||!t||e.rows!==t.rows)return null
+const m=Object.freeze({to:7.5,new:4.5,share:.25,most:.05})
+const b=.25
+const y=.5
+const p=.8
+const v=Object.freeze({failed:.04,eased:.02,back:.5})
+const w=.9
+const M=Object.freeze({seconds:900,short:.6,breaks:.75,loose:.9})
+const g=Object.freeze({tempo:[36,82],sweetspot:[28,70],threshold:[27,50],overunder:[27,50],vo2:[15,27],anaerobic:[6,8]})
+const k=(e,n,o)=>{const[s,a]=g[e]??[Infinity,Infinity]
+return o/60>s+(a-s)*(t.clamp(n,1,10)-1)/9+.01}
+const I=Object.freeze({free:1.35,cost:1.5,back:.8})
+const O=Object.freeze({less:.5,near:2})
+const x=(e,t,n=F(e.ability,e.free.margin,e.free.minutes))=>n>=t.level-O.near
+const j=1.3
+const z=Object.freeze({fraction:1.4,loose:12})
+const E=Object.freeze({after:14,idle:5e-5,row:7,minutes:.05})
+const S=Object.freeze({easy:.8,moderate:.4,hard:.1,none:.2})
+const D=Object.freeze({share:.3,by:Object.freeze({tempo:"sweetspot",sweetspot:"threshold",overunder:"threshold",threshold:"overunder",anaerobic:"vo2"})})
+function F(e,n,o){const s=l[e]
+if(!s)return null
+if(r.includes(e))return o>0?t.clamp(1+9*Math.log(o/s[0])/Math.log(s[1]/s[0]),.5,d):.5
+return n===null?.5:t.clamp(1+9*(s[0]-n)/(s[0]-s[1]),f,d)}const N=(e,t)=>9*t/(l[e][0]-l[e][1])
+const T=e=>r.includes(e)?.5:f
+const L=Object.freeze({tempo:["each","count","share","rest"],sweetspot:["each","count","share","rest"],threshold:["each","count","share","rest"],overunder:["each","count","share","rest"],vo2:["count","each","share","rest"],anaerobic:["count","share","each","rest"]})
+const _=Object.freeze(["rest","count","each","share"])
+const R=Object.freeze({changes:[0,0,.35,.7,.9],later:.07,days:35,light:1})
+function A(e,t){if(!e||!t||e.rows!==t.rows)return null
 const n={count:0,each:0,share:.006,rest:14}
-return Object.keys(n).filter(s=>e[s]!==null&&t[s]!==null&&Math.abs(e[s]-t[s])>n[s]).map(n=>[n,e[n],t[n]])}function A(e,t){const n=R(e,t),[s,o,i]=n?.length===1?n[0]:[]
-return s&&(s==="rest"?i<o:i>o)?{key:s,from:o,to:i}:null}const B=1.4,q=6,G=1.3
-const W=(e,t)=>!!e&&!!t&&e.rows===t.rows&&(e.rows||Math.max(e.each,t.each)<B*Math.min(e.each,t.each))
-function P(e,t,n,s){const o=R(e,t)
-const i=e&&t?t.count*t.each/(e.count*e.each):1
-return(!o?0:_.changes[o.length]+(o.length===1?_.later*n.indexOf(o[0][0]):0))+k.cost*Math.max(0,Math.log2(i/k.free))+(s?0:k.back*Math.max(0,-Math.log2(i*k.free)))}const K=(e,t,n)=>!!e&&n<e.level+_.light&&t.count*t.each<.8*e.count*e.each&&Math.abs(t.each-e.each)<.2*e.each
-const Y=Object.freeze({share:.5,least:.92})
-const H=(e,t)=>e>0&&t>e?Math.max(Y.least,1-Y.share*(1-e/t)):1
-const X=e=>e!=="anaerobic"&&!r.includes(e)
-const C=Object.freeze({missed:.9,held:.95,fade:-.06,done:.85})
-const U=(e,t)=>e!==null&&e!==undefined&&e<t
-function V({outcome:e,feedback:t,ability:n}){if(!e||c.includes(n))return null
-const{done:s,held:o,fade:i,changed:a,ended:l,felt:r}=e,u=["easy","moderate"].includes(t)
-if(U(o,C.missed)&&!u)return"missed"
-if(a==="easier"||l==="early"&&!u||l==="stopped"&&r==="hard")return"eased"
-return!u&&s>=C.done&&(U(o,C.held)||i!==null&&i<=C.fade)?"uneven":null}const J=Object.freeze({full:90,gone:180,kinds:Object.freeze(["tempo","sweetspot","threshold","overunder"])})
-function Q(e,n,s){if(!e?.quiet||!n.length&&(e.full||!(e.apart>0)))return e
-let o=0,i=0,l=0,r=0,u=Infinity
-for(const e of n){const n=e&&t.isDay(e.date)?t.dayNumber(s)-t.dayNumber(e.date):-1
-if(n<0||n>=J.gone)continue
-const{ability:a,feedback:d,outcome:f,prescribed:h}=e,m=Math.min(1,f?.held??1),b=d==="failed"
-const y=Math.min(1,(J.gone-n)/(J.gone-J.full)),p=h&&!c.includes(a)&&(b||d==="veryhard"||V(e))
-const v=Number.isFinite(h?.asked)&&Number.isFinite(f?.held)&&m>0&&!b&&e.completion>=C.done&&!U(f.done,C.done)
-if(e.test||p&&!v)o=Math.max(o,y)
-else if(p)i=Math.max(i,y*(h.asked-Math.log(m)))
-if(p&&J.kinds.includes(a))r=Math.max(r,y)
+return Object.keys(n).filter(o=>e[o]!==null&&t[o]!==null&&Math.abs(e[o]-t[o])>n[o]).map(n=>[n,e[n],t[n]])}function B(e,t){const n=A(e,t),[o,s,a]=n?.length===1?n[0]:[]
+return o&&(o==="rest"?a<s:a>s)?{key:o,from:s,to:a}:null}const q=1.4,G=6,W=1.3
+const P=(e,t)=>!!e&&!!t&&e.rows===t.rows&&(e.rows||Math.max(e.each,t.each)<q*Math.min(e.each,t.each))
+function K(e,t,n,o){const s=A(e,t)
+const a=e&&t?t.count*t.each/(e.count*e.each):1
+return(!s?0:R.changes[s.length]+(s.length===1?R.later*n.indexOf(s[0][0]):0))+I.cost*Math.max(0,Math.log2(a/I.free))+(o?0:I.back*Math.max(0,-Math.log2(a*I.free)))}const Y=(e,t,n)=>!!e&&n<e.level+R.light&&t.count*t.each<.8*e.count*e.each&&Math.abs(t.each-e.each)<.2*e.each
+const H=Object.freeze({share:.5,least:.92})
+const X=(e,t)=>e>0&&t>e?Math.max(H.least,1-H.share*(1-e/t)):1
+const C=e=>e!=="anaerobic"&&!r.includes(e)
+const U=Object.freeze({missed:.9,held:.95,fade:-.06,done:.85})
+const V=(e,t)=>e!==null&&e!==undefined&&e<t
+function J({outcome:e,feedback:t,ability:n}){if(!e||c.includes(n))return null
+const{done:o,held:s,fade:a,changed:i,ended:l,felt:r}=e,u=["easy","moderate"].includes(t)
+if(V(s,U.missed)&&!u)return"missed"
+if(i==="easier"||l==="early"&&!u||l==="stopped"&&r==="hard")return"eased"
+return!u&&o>=U.done&&(V(s,U.held)||a!==null&&a<=U.fade)?"uneven":null}const Q=Object.freeze({full:90,gone:180,kinds:Object.freeze(["tempo","sweetspot","threshold","overunder"])})
+function Z(e,n,o){if(!e?.quiet||!n.length&&(e.full||!(e.apart>0)))return e
+let s=0,a=0,l=0,r=0,u=Infinity
+for(const e of n){const n=e&&t.isDay(e.date)?t.dayNumber(o)-t.dayNumber(e.date):-1
+if(n<0||n>=Q.gone)continue
+const{ability:i,feedback:d,outcome:f,prescribed:h}=e,m=Math.min(1,f?.held??1),b=d==="failed"
+const y=Math.min(1,(Q.gone-n)/(Q.gone-Q.full)),p=h&&!c.includes(i)&&(b||d==="veryhard"||J(e))
+const v=Number.isFinite(h?.asked)&&Number.isFinite(f?.held)&&m>0&&!b&&e.completion>=U.done&&!V(f.done,U.done)
+if(e.test||p&&!v)s=Math.max(s,y)
+else if(p)a=Math.max(a,y*(h.asked-Math.log(m)))
+if(p&&Q.kinds.includes(i))r=Math.max(r,y)
 else if(p)l=Math.max(l,y)
-if(n<J.full&&J.kinds.includes(a)&&Number.isFinite(h?.asked)&&e.completion>=C.done&&!U(f?.done,C.done)&&(f||!b&&!(e.adherence<.7))&&m>0)u=Math.min(u,h.asked-Math.log(m))}return a.heard(e,{share:o,shown:i,short:l,long:r,room:u})}const Z=Object.freeze({days:70,least:2})
-function $(e){const t=t=>e.filter(e=>e.rows===t).slice(-Z.least),n=e=>e.length>=Z.least&&e.every(e=>!e.well),s=e=>e.length>0&&e.every(e=>e.well)
-return n(t(true))&&s(t(false))?"plain":n(t(false))&&s(t(true))?"rows":null}const ee=3
-function te(e){const t=ne(e,true),n=e.activities?.some(e=>e?.prescribed?.today!==undefined)?ne(e,false):null
-for(const[e,s]of Object.entries(t))s.moved=n&&s.since?Math.max(0,n[e].level-s.level):0
-return t}function ne({activities:e=[],today:n,experience:s="trained",hints:o={},own:i=null},a){const l=t.dayNumber(n),f=u[s]??u.trained
-const m={}
-for(const e of t.ABILITIES){const n=t.finite(o[e],.5,d)?Math.max(f,o[e]):f
-m[e]={level:n,sessions:0,lastDay:null,outcome:null,struggles:0,held:0,again:0,since:false,last:null,short:0,away:0,shapes:{},trail:[],tried:[],suits:null,recent:null,next:null,from:null}}const b=f*.6,v=[...new Set(e.filter(e=>e&&t.isDay(e.date)).map(e=>t.dayNumber(e.date)))].filter(e=>e<=l).sort((e,t)=>e-t)
-const w=(e,n)=>t.sum([...v.filter(t=>t>e&&t<n),n].map((t,n,s)=>t-(n?s[n-1]:e)-1).filter(e=>e>=z.row))
-const M=(e,t,n)=>{if(e.lastDay===null)return
-const s=w(e.lastDay,t),o=t-e.lastDay-z.after,i=e.level,a=r.includes(n)
-const l=a?s*z.minutes:0,c=a?Math.max(0,o+s)*z.minutes:N(n,Math.max(0,o)*z.idle)
-e.level=Math.max(Math.min(e.level,b),e.level-c)
-e.away=Math.min(l,i-e.level)}
-const g=e.filter(e=>e&&e.ability&&(e.prescribed?!e.prescribed.sprint:e.free)&&t.isDay(e.date)).map(e=>({...e,day:t.dayNumber(e.date)})).filter(e=>e.day<=l&&e.day>=l-180).sort(t.by(e=>e.day,e=>e.id??""))
-for(const e of g){const n=m[e.ability]
+if(n<Q.full&&Q.kinds.includes(i)&&Number.isFinite(h?.asked)&&e.completion>=U.done&&!V(f?.done,U.done)&&(f||!b&&!(e.adherence<.7))&&m>0)u=Math.min(u,h.asked-Math.log(m))}return i.heard(e,{share:s,shown:a,short:l,long:r,room:u})}const $=Object.freeze({days:70,least:2})
+function ee(e){const t=t=>e.filter(e=>e.rows===t).slice(-$.least),n=e=>e.length>=$.least&&e.every(e=>!e.well),o=e=>e.length>0&&e.every(e=>e.well)
+return n(t(true))&&o(t(false))?"plain":n(t(false))&&o(t(true))?"rows":null}const te=3
+function ne(e){const t=oe(e,true),n=e.activities?.some(e=>e?.prescribed?.today!==undefined)?oe(e,false):null
+for(const[e,o]of Object.entries(t))o.moved=n&&o.since?Math.max(0,n[e].level-o.level):0
+return t}function oe({activities:e=[],today:n,experience:o="trained",hints:s={},own:a=null},i){const l=t.dayNumber(n),f=u[o]??u.trained
+const b={}
+for(const e of t.ABILITIES){const n=t.finite(s[e],.5,d)?Math.max(f,s[e]):f
+b[e]={level:n,sessions:0,lastDay:null,outcome:null,struggles:0,held:0,again:0,since:false,last:null,short:0,away:0,shapes:{},trail:[],tried:[],suits:null,recent:null,next:null,from:null,ahead:o==="new"?m.new:m.to}}const y=f*.6,w=[...new Set(e.filter(e=>e&&t.isDay(e.date)).map(e=>t.dayNumber(e.date)))].filter(e=>e<=l).sort((e,t)=>e-t)
+const M=(e,n)=>t.sum([...w.filter(t=>t>e&&t<n),n].map((t,n,o)=>t-(n?o[n-1]:e)-1).filter(e=>e>=E.row))
+const g=(e,t,n)=>{if(e.lastDay===null)return
+const o=M(e.lastDay,t),s=t-e.lastDay-E.after,a=e.level,i=r.includes(n)
+const l=i?o*E.minutes:0,c=i?Math.max(0,s+o)*E.minutes:N(n,Math.max(0,s)*E.idle)
+e.level=Math.max(Math.min(e.level,y),e.level-c)
+e.away=Math.min(l,a-e.level)}
+const k=e.filter(e=>e&&e.ability&&(e.prescribed?!e.prescribed.sprint:e.free)&&t.isDay(e.date)).map(e=>({...e,day:t.dayNumber(e.date)})).filter(e=>e.day<=l&&e.day>=l-180).sort(t.by(e=>e.day,e=>e.id??""))
+for(const e of k){const n=b[e.ability]
 if(!n)continue
-if(e.free){const s=D(e.ability,e.free.margin,e.free.minutes)
-M(n,e.day,e.ability)
-if(!O(e,n,s))continue
-n.level=Math.min(d,n.level+t.clamp(s-I.less-n.level,0,h))
+if(e.free){const o=F(e.ability,e.free.margin,e.free.minutes)
+g(n,e.day,e.ability)
+if(!x(e,n,o))continue
+n.level=Math.min(d,n.level+t.clamp(o-O.less-n.level,0,h))
 n.sessions++
 n.lastDay=e.day
-continue}const{held:s,short:o,next:i}=n,l=F(e.ability)
+continue}const{held:o,short:s,next:a}=n,l=T(e.ability)
 n.held=0
 n.next=null
-const u=a&&e.prescribed.today!==undefined&&X(e.ability),f=V(e)
-const b=D(e.ability,u?e.prescribed.today:e.prescribed.margin,e.prescribed.minutes)
+const u=i&&e.prescribed.today!==undefined&&C(e.ability),f=J(e)
+const m=F(e.ability,u?e.prescribed.today:e.prescribed.margin,e.prescribed.minutes)
 n.since=u
 n.recent=e.prescribed.real
-const v=e.prescribed.shape,w=v?.rows?"rows":"plain",g=()=>{if(v&&b>=n.level-_.light&&!K(n.shapes[w],v,b))n.trail.push(n.shapes[w]={...v,day:e.day,level:b})}
-const k=t=>{if(v)n.tried.push({rows:v.rows,well:t,day:e.day})}
-const x=(t,s=(r.includes(e.ability)?y:N(e.ability,p[t])))=>{n.from=n.level
-n.next=Math.max(l,b-s)
-n.level=Math.max(l,Math.min(n.level,Math.max(b,n.level)-s))}
-n.short=f&&!e.lowered&&U(e.outcome.held,C.held)?o+1:0
-M(n,e.day,e.ability)
-const j=e.completion!==null&&e.completion<.85,z=Math.min(j?e.completion:1,!c.includes(e.ability)&&U(e.outcome?.done,C.done)?e.outcome.done:1)
-const S=e.adherence!==null&&e.adherence<.7&&!c.includes(e.ability)
-if(e.feedback==="failed"||j&&!f&&!r.includes(e.ability)){if(e.feedback==="failed"||e.feedback==="veryhard"){x("failed")
+const y=e.prescribed.shape,w=y?.rows?"rows":"plain",M=()=>{if(y&&m>=n.level-R.light&&!Y(n.shapes[w],y,m))n.trail.push(n.shapes[w]={...y,day:e.day,level:m})}
+const k=t=>{if(y)n.tried.push({rows:y.rows,well:t,day:e.day})}
+const I=(t,o=(r.includes(e.ability)?p:N(e.ability,v[t])))=>{n.from=n.level
+n.next=Math.max(l,m-o)
+n.level=Math.max(l,Math.min(n.level,Math.max(m,n.level)-o))}
+n.short=f&&!e.lowered&&V(e.outcome.held,U.held)?s+1:0
+g(n,e.day,e.ability)
+const j=e.completion!==null&&e.completion<.85,z=Math.min(j?e.completion:1,!c.includes(e.ability)&&V(e.outcome?.done,U.done)?e.outcome.done:1)
+const E=e.adherence!==null&&e.adherence<.7&&!c.includes(e.ability)
+if(e.feedback==="failed"||j&&!f&&!r.includes(e.ability)){if(e.feedback==="failed"||e.feedback==="veryhard"){I("failed")
 n.outcome="failed"
 n.struggles++
-k(false)}else{Object.assign(n,{held:s,short:o,next:i})
-continue}}else if(f==="missed"){if(n.short<=ee)x("failed",n.outcome==="failed"?y:undefined)
+k(false)}else{Object.assign(n,{held:o,short:s,next:a})
+continue}}else if(f==="missed"){if(n.short<=te)I("failed",n.outcome==="failed"?p:undefined)
 n.outcome="failed"
 n.struggles++
-k(false)}else if(e.feedback==="veryhard"||S){if(n.short<=ee||e.feedback==="veryhard")n.level=Math.max(l,Math.min(n.level,Math.max(b-.1,n.level-y)))
-n.next=b
+k(false)}else if(e.feedback==="veryhard"||E){if(n.short<=te||e.feedback==="veryhard")n.level=Math.max(l,Math.min(n.level,Math.max(m-.1,n.level-p)))
+n.next=m
 n.outcome="strained"
 n.struggles++
-k(false)}else if(f){if(f==="eased")x("eased")
-else n.next=b,n.level=Math.max(l,Math.min(n.level,Math.max(b-h*(n.again===1?2:1),n.level-y)))
+k(false)}else if(f){if(f==="eased")I("eased")
+else n.next=m,n.level=Math.max(l,Math.min(n.level,Math.max(m-h*(n.again===1?2:1),n.level-p)))
 n.outcome=f
-n.last=b
+n.last=m
 n.again++
 n.struggles=0
 n.sessions++
 n.lastDay=e.day
-g()
+M()
 k(false)
-continue}else{const t=b*z+E[e.feedback??"none"]
-if(e.feedback!=="hard"&&z===1&&t<=n.level+.1)n.held=s+(t>=n.level-h?1:0)
+continue}else{const t=m*z+S[e.feedback??"none"]
+if(e.feedback!=="hard"&&z===1&&t<=n.level+.1)n.held=o+(t>=n.level-h?1:0)
 if(t>n.level)n.level+=n.sessions?Math.min(1.2,t-n.level):t-n.level
-if(n.from!==null&&z===1)n.level=Math.max(n.level,n.level+p.back*(n.from-n.level))
+if(n.from!==null&&z===1)n.level=Math.max(n.level,n.level+v.back*(n.from-n.level))
 if(n.from-n.level<h)n.from=null
 n.outcome=e.feedback==="hard"?"hard":"controlled"
 n.struggles=0
 k(true)}n.level=t.clamp(n.level,l,d)
-n.last=b
+n.last=m
 n.again=0
 n.sessions++
 n.lastDay=e.day
-g()}for(const[e,t]of Object.entries(m)){M(t,l,e)
-for(const[e,n]of Object.entries(t.shapes))if(l-n.day>_.days)delete t.shapes[e]
-t.suits=$(t.tried.filter(e=>l-e.day<=Z.days))
+M()}for(const[e,t]of Object.entries(b)){g(t,l,e)
+for(const[e,n]of Object.entries(t.shapes))if(l-n.day>R.days)delete t.shapes[e]
+t.suits=ee(t.tried.filter(e=>l-e.day<=$.days))
 delete t.tried
-t.trail=t.trail.filter(e=>l-e.day<=_.days).slice(-q)}const k=Object.fromEntries(Object.entries(m).map(([e,t])=>[e,{...t}]))
-for(const[e,t]of Object.entries(S.by)){const n=k[e].lastDay===null||l-k[e].lastDay>z.after&&k[t].lastDay>k[e].lastDay
-if(k[t].sessions&&n)m[e].level=Math.max(k[e].level,f+S.share*(k[t].level-f))}for(const[e,t]of Object.entries(m)){t.daysSince=t.lastDay===null?null:l-t.lastDay
+t.trail=t.trail.filter(e=>l-e.day<=R.days).slice(-G)}const I=Object.fromEntries(Object.entries(b).map(([e,t])=>[e,{...t}]))
+for(const[e,t]of Object.entries(D.by)){const n=I[e].lastDay===null||l-I[e].lastDay>E.after&&I[t].lastDay>I[e].lastDay
+if(I[t].sessions&&n)b[e].level=Math.max(I[e].level,f+D.share*(I[t].level-f))}for(const[e,t]of Object.entries(b)){t.daysSince=t.lastDay===null?null:l-t.lastDay
 delete t.lastDay
-t.own=i
-if(i?.down&&!r.includes(e))t.away=N(e,i.down)}return m}function se(e,t="build",n=null){const s=oe(e,t,n)
-return Math.min(s,e.next??s)}function oe(e,n,s){const o=e.level
-if(n==="return")return o-Math.max(0,1.5-(e.away??0))
-if(n==="keep")return e.last>=o-_.light?Math.min(o,e.last):o
-if(n==="block")return o-(s==="vo2"?b:0)
-if(ae(e))return o
-if(e.outcome==="uneven")return Math.min(d,o+h)
-return Math.min(d,o+h+m*t.clamp((e.held??0)-1,0,3))}const ie=Object.freeze([...t.KEY_ABILITIES,"durability"])
-const ae=e=>["failed","strained","eased"].includes(e?.outcome)
-function le(e,t){const n=t[e.ability]
-return ie.includes(e.ability)&&ae(n)&&e.level>Math.min(n.level,n.next??n.level)+.5}const re=.6,ce=1
-const ue=e=>(e?.moved??0)>=re
-const de=(e,n)=>t.KEY_ABILITIES.includes(e.ability)&&ue(n[e.ability])&&e.level>n[e.ability].level+h+ce
-const fe=e=>e?.outcome==="uneven"&&e.again<2
-const he=e=>(e?.short??0)>=ee
-function me(e,t,s){const i=o.extend(e.workout,t),a=i&&n.profileWorkout(i)
-const l=e.ability==="durability"&&a?e.level+N(e.ability,e.profile.margin-a.margin):e.level
-return a&&{...e,id:s,workout:i,profile:a,level:l,minutes:a.minutes,load:a.load,easyMinutes:t,...e.usual?{usual:e.usual+a.load-e.load}:{}}}function be(e,t,s){const i=o.fit(e.workout,t),a=i&&n.profileWorkout(i)
-return a&&{...e,id:s,workout:i,profile:a,load:a.load,usual:e.load,fitted:t}}const ye=Object.freeze(["tempo","sweetspot","threshold","overunder","vo2","anaerobic","durability"])
-const pe=(e,t)=>e.ability==="durability"?Math.min(1,a.easy(t)):a.interval(t,e.workout.blocks)
-function ve(e,t,n){const s=e.byId.get(o.baseId(t.id)),i=e.byId.get(o.fitId(s.id,pe(s,n?.[t.ability]?.own)))??s
-return t.easyMinutes?e.byId.get(o.id(i.id,t.easyMinutes))??t:i}const we=(e,t,n)=>ye.includes(t?.ability)&&n?.[t.ability]?.own?{...t,...ve(e,t,n)}:t
-const Me=new WeakMap
-function ge(e,t){const n=t?.vo2.own
+t.own=a
+if(a?.down&&!r.includes(e))t.away=N(e,a.down)}return b}function se(e,t="build",n=null){const o=ae(e,t,n)
+return Math.min(o,e.next??o)}function ae(e,n,o){const s=e.level
+if(n==="return")return s-Math.max(0,1.5-(e.away??0))
+if(n==="keep")return e.last>=s-R.light?Math.min(s,e.last):s
+if(n==="block")return s-(o==="vo2"?y:0)
+if(re(e))return s
+if(e.outcome==="uneven")return Math.min(d,s+h)
+return Math.min(d,s+Math.max(n==="build"?ie(e,o):h,h+b*t.clamp((e.held??0)-1,0,3)))}function ie(e,t){const{level:n,outcome:o,from:s,ahead:a}=e
+if(o!=="controlled"||s!==null||!a||fe(e)||!l[t]||c.includes(t))return h
+return Math.max(h,Math.min(h+m.share*(a-n),N(t,m.most)))}const le=Object.freeze([...t.KEY_ABILITIES,"durability"])
+const re=e=>["failed","strained","eased"].includes(e?.outcome)
+function ce(e,t){const n=t[e.ability]
+return le.includes(e.ability)&&re(n)&&e.level>Math.min(n.level,n.next??n.level)+.5}const ue=.6,de=1
+const fe=e=>(e?.moved??0)>=ue
+const he=(e,n)=>t.KEY_ABILITIES.includes(e.ability)&&fe(n[e.ability])&&e.level>n[e.ability].level+h+de
+const me=e=>e?.outcome==="uneven"&&e.again<2
+const be=e=>(e?.short??0)>=te
+function ye(e,t,o){const a=s.extend(e.workout,t),i=a&&n.profileWorkout(a)
+const l=e.ability==="durability"&&i?e.level+N(e.ability,e.profile.margin-i.margin):e.level
+return i&&{...e,id:o,workout:a,profile:i,level:l,minutes:i.minutes,load:i.load,easyMinutes:t,...e.usual?{usual:e.usual+i.load-e.load}:{}}}function pe(e,t,o){const a=s.fit(e.workout,t),i=a&&n.profileWorkout(a)
+return i&&{...e,id:o,workout:a,profile:i,load:i.load,usual:e.load,fitted:t}}const ve=Object.freeze(["tempo","sweetspot","threshold","overunder","vo2","anaerobic","durability"])
+const we=(e,t)=>e.ability==="durability"?Math.min(1,i.easy(t)):i.interval(t,e.workout.blocks)
+function Me(e,t,n){const o=e.byId.get(s.baseId(t.id)),a=e.byId.get(s.fitId(o.id,we(o,n?.[t.ability]?.own)))??o
+return t.easyMinutes?e.byId.get(s.id(a.id,t.easyMinutes))??t:a}const ge=(e,t,n)=>ve.includes(t?.ability)&&n?.[t.ability]?.own?{...t,...Me(e,t,n)}:t
+const ke=new WeakMap
+function Ie(e,t){const n=t?.vo2.own
 if(!n)return()=>true
-if(!Me.has(n))Me.set(n,new Map)
-const s=Me.get(n)
-return o=>{if(!s.has(o.id))s.set(o.id,a.within(n,we(e,e.byId.get(o.id),t)?.workout.blocks??o.blocks))
-return s.get(o.id)}}const ke=e=>e?.fitted??100
-function Ie(e,t,n){if(!ye.includes(t?.ability))return t
-const s=ve(e,t,n)
-return Math.abs(ke(s)-ke(t))>o.STEP?s:t}const Oe=(e,{workSeconds:t,breakSeconds:n,workFraction:s})=>e==="vo2"?w.short*Math.max(0,1-t/w.seconds)+w.loose*Math.max(0,n/t-w.breaks):e==="anaerobic"?j.loose*Math.max(0,j.fraction-s):undefined
-function xe(e){const t=e&&n.profileWorkout(e)
-return t?.ability?{id:e.id,workout:e,profile:t,ability:t.ability,minutes:t.minutes,load:t.load,turn:e.turn==="high"&&t.brief?"sprint":e.turn??null,level:D(t.ability,t.margin,t.minutes),loose:Oe(t.ability,t)}:null}const je=Object.freeze({tempo:"T",sweetspot:"S",threshold:"H",overunder:"O",vo2:"VR",anaerobic:"A"})
-const ze=new Map
-function Ee(e){if(!ze.has(e))ze.set(e,[...je[e]??""].flatMap(t=>i.offer(t).map(({id:t,minutes:o,spec:a,brief:l})=>{const r=i.blocksOf(a),c=n.shapeOf(r),u=c.count*c.each
-return{id:t,ability:e,minutes:o,level:D(e,s.margin(r),o),shape:c,brief:l,made:true,workSeconds:u,workFraction:c.share,loose:Oe(e,{workSeconds:u,workFraction:c.share,breakSeconds:c.rows?(c.count-1)*c.rest+c.count*(c.parts-1)*15:(c.count-1)*(c.rest??0)})}})).filter(t=>t.level>f&&t.level<d&&!g(e,t.level,t.workSeconds)).sort(t.by(e=>e.minutes,e=>e.level,e=>e.id)))
-return ze.get(e)}const Se=new WeakMap,De=new WeakMap
-function Ne(e){if(e.made)return e.shape
-if(!Se.has(e.workout))Se.set(e.workout,n.shapeOf(e.workout.felt??e.workout.blocks))
-return Se.get(e.workout)}function Fe(e){if(!De.has(e.workout))De.set(e.workout,n.realOf(e.workout))
-return De.get(e.workout)}const Te=(e,t)=>e.byId.get(i.slowly(t.ability,Ne(t)))??null
-function Le(e){const n=Object.fromEntries(t.ABILITIES.map(e=>[e,[]])),s=Object.fromEntries(t.ABILITIES.map(e=>[e,[]]))
-const a=new o.Library([],me,be,e=>xe(i.make(e))),l=new Set
+if(!ke.has(n))ke.set(n,new Map)
+const o=ke.get(n)
+return s=>{if(!o.has(s.id))o.set(s.id,i.within(n,ge(e,e.byId.get(s.id),t)?.workout.blocks??s.blocks))
+return o.get(s.id)}}const Oe=e=>e?.fitted??100
+function xe(e,t,n){if(!ve.includes(t?.ability))return t
+const o=Me(e,t,n)
+return Math.abs(Oe(o)-Oe(t))>s.STEP?o:t}const je=(e,{workSeconds:t,breakSeconds:n,workFraction:o})=>e==="vo2"?M.short*Math.max(0,1-t/M.seconds)+M.loose*Math.max(0,n/t-M.breaks):e==="anaerobic"?z.loose*Math.max(0,z.fraction-o):undefined
+function ze(e){const t=e&&n.profileWorkout(e)
+return t?.ability?{id:e.id,workout:e,profile:t,ability:t.ability,minutes:t.minutes,load:t.load,turn:e.turn==="high"&&t.brief?"sprint":e.turn??null,level:F(t.ability,t.margin,t.minutes),loose:je(t.ability,t)}:null}const Ee=Object.freeze({tempo:"T",sweetspot:"S",threshold:"H",overunder:"O",vo2:"VR",anaerobic:"A"})
+const Se=new Map
+function De(e){if(!Se.has(e))Se.set(e,[...Ee[e]??""].flatMap(t=>a.offer(t).map(({id:t,minutes:s,spec:i,brief:l})=>{const r=a.blocksOf(i),c=n.shapeOf(r),u=c.count*c.each
+return{id:t,ability:e,minutes:s,level:F(e,o.margin(r),s),shape:c,brief:l,made:true,workSeconds:u,workFraction:c.share,loose:je(e,{workSeconds:u,workFraction:c.share,breakSeconds:c.rows?(c.count-1)*c.rest+c.count*(c.parts-1)*15:(c.count-1)*(c.rest??0)})}})).filter(t=>t.level>f&&t.level<d&&!k(e,t.level,t.workSeconds)).sort(t.by(e=>e.minutes,e=>e.level,e=>e.id)))
+return Se.get(e)}const Fe=new WeakMap,Ne=new WeakMap
+function Te(e){if(e.made)return e.shape
+if(!Fe.has(e.workout))Fe.set(e.workout,n.shapeOf(e.workout.felt??e.workout.blocks))
+return Fe.get(e.workout)}function Le(e){if(!Ne.has(e.workout))Ne.set(e.workout,n.realOf(e.workout))
+return Ne.get(e.workout)}const _e=(e,t)=>e.byId.get(a.slowly(t.ability,Te(t)))??null
+function Re(e){const n=Object.fromEntries(t.ABILITIES.map(e=>[e,[]])),o=Object.fromEntries(t.ABILITIES.map(e=>[e,[]]))
+const i=new s.Library([],ye,pe,e=>ze(a.make(e))),l=new Set
 for(const t of e){if(!t||typeof t.id!=="string"||l.has(t.id))continue
 l.add(t.id)
-const e=xe(t),o=e?.profile
+const e=ze(t),s=e?.profile
 if(!e)continue
-if(e.turn==="high")e.fast=Math.max(...t.blocks.map((e,n)=>t.cadence?.[n]?.[0]>=_e?e[0]:0))
-a.set(t.id,e)
-if(t.plan!==false&&!o.sprint&&(e.level<d||r.includes(o.ability))&&!g(o.ability,e.level,o.workSeconds))(e.turn?s:n)[o.ability].push(e)}for(const e of[...Object.values(n),...Object.values(s)])e.sort(t.by(e=>e.minutes,e=>e.level,e=>e.id))
-return{abilities:n,turns:s,byId:a}}const _e=100
-const Re=(e,t,n)=>n?e.turns[t].filter(e=>e.turn===n):e.abilities[t]??[]
-const Ae=Object.freeze({each:30,cost:.06})
-const Be=6,qe=Object.freeze({breaks:.6,count:.12,from:8})
-const Ge=.2,We=.3,Pe=.05,Ke=120
-const Ye=.2
-const He=Object.freeze({usual:1.6,strict:8})
-function Xe(e,{ability:t,minutes:n,target:s,level:o=s,recent:i=new Map,feasible:a=null,turn:l=null,rows:r=null,after:c=null,order:u=null,again:d=false,strict:f=false,dense:h=false,sprint:m=false,own:b=true,beside:y=[]}){let p=null,w=Infinity
-const M=f?He.strict:He.usual
-const g=h&&t==="anaerobic",k=m&&t==="anaerobic",I=h?L:u??T[t]??[]
-const O=l=>{if(l.level>Math.max(s,o)+v)return
-if(l.made&&t==="anaerobic"&&(g?l.shape.count<Be:l.shape.rest<=Ke))return
-const u=l.level-s
-if((u>0?u*M:-u)>=w+Ge+Ye)return
-const h=c||r!==null||g||k||y.length?Ne(l):null,m=h&&c?.[h.rows?"rows":"plain"]
-const b=d&&m&&!R(m,h).length?undefined:i.get(l.id)
-const O=(u>0?u*M:-u)+(b!==undefined?Math.max(0,.9-b*.03):0)+(r!==null&&(l.made?h.rows:l.profile.rows)!==r?x:0)+(y.some(e=>W(e,h))?G:0)+.25*(1-l.minutes/n)+(g?qe.breaks*(h?.rest>Ke||!h)+qe.count*Math.max(0,qe.from-(h?.count??0)):l.loose??0)+(m?P(m,h,I,f)-(d&&b===undefined&&!R(m,h).length?Ge:0):0)+(k?Ae.cost*Math.max(0,(h?.each??Ae.each)-Ae.each):0)+(l.brief?We:0)+(l.made?Pe:0)-(l.workout?.classic?Ye:0)
-if(O<w-1e-9&&(!a||a(l.made?e.byId.get(l.id).workout:l.workout)))[p,w]=[l,O]}
-for(const s of[Re(e,t,l),l||!b?[]:Ee(t)])for(const e of s){if(e.minutes>n+1e-9)break
-O(e)}return p?{...p.made?e.byId.get(p.id):p,gap:p.level-s}:null}const Ce=Object.freeze({work:.6,most:.8,off:.03})
-function Ue(e,t){const n=Xe(e,t)
+if(e.turn==="high")e.fast=Math.max(...t.blocks.map((e,n)=>t.cadence?.[n]?.[0]>=Ae?e[0]:0))
+i.set(t.id,e)
+if(t.plan!==false&&!s.sprint&&(e.level<d||r.includes(s.ability))&&!k(s.ability,e.level,s.workSeconds))(e.turn?o:n)[s.ability].push(e)}for(const e of[...Object.values(n),...Object.values(o)])e.sort(t.by(e=>e.minutes,e=>e.level,e=>e.id))
+return{abilities:n,turns:o,byId:i}}const Ae=100
+const Be=(e,t,n)=>n?e.turns[t].filter(e=>e.turn===n):e.abilities[t]??[]
+const qe=Object.freeze({each:30,cost:.06})
+const Ge=6,We=Object.freeze({breaks:.6,count:.12,from:8})
+const Pe=.2,Ke=.3,Ye=.05,He=120
+const Xe=.2
+const Ce=Object.freeze({usual:1.6,strict:8})
+function Ue(e,{ability:t,minutes:n,target:o,level:s=o,recent:a=new Map,feasible:i=null,turn:l=null,rows:r=null,after:c=null,order:u=null,again:d=false,strict:f=false,dense:h=false,sprint:m=false,own:b=true,beside:y=[]}){let p=null,v=Infinity
+const M=f?Ce.strict:Ce.usual
+const g=h&&t==="anaerobic",k=m&&t==="anaerobic",I=h?_:u??L[t]??[]
+const O=l=>{if(l.level>Math.max(o,s)+w)return
+if(l.made&&t==="anaerobic"&&(g?l.shape.count<Ge:l.shape.rest<=He))return
+const u=l.level-o
+if((u>0?u*M:-u)>=v+Pe+Xe)return
+const h=c||r!==null||g||k||y.length?Te(l):null,m=h&&c?.[h.rows?"rows":"plain"]
+const b=d&&m&&!A(m,h).length?undefined:a.get(l.id)
+const O=(u>0?u*M:-u)+(b!==undefined?Math.max(0,.9-b*.03):0)+(r!==null&&(l.made?h.rows:l.profile.rows)!==r?j:0)+(y.some(e=>P(e,h))?W:0)+.25*(1-l.minutes/n)+(g?We.breaks*(h?.rest>He||!h)+We.count*Math.max(0,We.from-(h?.count??0)):l.loose??0)+(m?K(m,h,I,f)-(d&&b===undefined&&!A(m,h).length?Pe:0):0)+(k?qe.cost*Math.max(0,(h?.each??qe.each)-qe.each):0)+(l.brief?Ke:0)+(l.made?Ye:0)-(l.workout?.classic?Xe:0)
+if(O<v-1e-9&&(!i||i(l.made?e.byId.get(l.id).workout:l.workout)))[p,v]=[l,O]}
+for(const o of[Be(e,t,l),l||!b?[]:De(t)])for(const e of o){if(e.minutes>n+1e-9)break
+O(e)}return p?{...p.made?e.byId.get(p.id):p,gap:p.level-o}:null}const Ve=Object.freeze({work:.6,most:.8,off:.03})
+function Je(e,t){const n=Ue(e,t)
 if(!n)return null
-const{workSeconds:s,workFraction:o}=n.profile
-let i=null,a=Infinity
-for(const l of[e.abilities[t.ability],Ee(t.ability)])for(const r of l){if(r.minutes>n.minutes+1e-9)break
-const{workSeconds:l,workFraction:c}=r.profile??r,u=l/s,d=Math.abs(c/o-1),f=t.recent?.get(r.id)
-if(r.made&&t.ability==="anaerobic"&&!t.dense&&r.shape.rest<=Ke)continue
-if(u>Ce.most||d>Ce.off||r.level>n.level||(n.profile.rows??false)!==(r.profile?.rows??r.shape.rows))continue
-const h=Math.abs(u-Ce.work)*4+d*20+(f!==undefined?Math.max(0,.9-f*.03):0)+(r.brief?We:0)+(r.made?Pe:0)
-if(h<a-1e-9&&(!t.feasible||t.feasible(r.made?e.byId.get(r.id).workout:r.workout)))[i,a]=[r,h]}return i?{...i.made?e.byId.get(i.id):i,gap:0}:n}const Ve=10
-function Je(e,{minutes:n,most:s=n,least:i=0,target:a,level:l=a,recent:r=new Map}){let c=null,u=Infinity
-for(const d of e.abilities.durability){if(d.minutes>s+1e-9)break
-const f=Math.min(o.LIMIT.max,t.floorTo(s-d.minutes,o.LIMIT.step)),h=f>=o.LIMIT.min?e.byId.get(o.id(d.id,f)):d
-if(h.level>Math.max(a,l)+v)continue
-const m=h.level-a,b=r.get(d.id)
-const y=(m>0?m*He.usual:-m)+(b!==undefined?Math.max(0,.9-b*.03):0)+Math.abs(n-h.minutes)/Ve
-if(h.minutes>=i&&y<u-1e-9)[c,u]=[{...h,gap:m},y]}return c}const Qe=Object.freeze({recovery:.45,endurance:.63,most:.7,pull:6,own:15})
-function Ze(e,t,n,s,o){const i=e!=="endurance"||!!s,l=i?1:a.easy(t),r=i?1:o
-return{aim:(Qe[e]??Qe.endurance)*l*r,most:n*Math.min(1,l),pull:l===1&&r===1?Qe.pull:Qe.own}}function $e(e,{ability:t,minutes:n,wanted:s=n,recent:o=new Map,maxIntensity:i=Qe.most,turn:a=null,fast:l=null,least:r=0,own:c=null,pace:u=1}){const{aim:d,most:f,pull:h}=Ze(t,c,i,a,u)
+const{workSeconds:o,workFraction:s}=n.profile
+let a=null,i=Infinity
+for(const l of[e.abilities[t.ability],De(t.ability)])for(const r of l){if(r.minutes>n.minutes+1e-9)break
+const{workSeconds:l,workFraction:c}=r.profile??r,u=l/o,d=Math.abs(c/s-1),f=t.recent?.get(r.id)
+if(r.made&&t.ability==="anaerobic"&&!t.dense&&r.shape.rest<=He)continue
+if(u>Ve.most||d>Ve.off||r.level>n.level||(n.profile.rows??false)!==(r.profile?.rows??r.shape.rows))continue
+const h=Math.abs(u-Ve.work)*4+d*20+(f!==undefined?Math.max(0,.9-f*.03):0)+(r.brief?Ke:0)+(r.made?Ye:0)
+if(h<i-1e-9&&(!t.feasible||t.feasible(r.made?e.byId.get(r.id).workout:r.workout)))[a,i]=[r,h]}return a?{...a.made?e.byId.get(a.id):a,gap:0}:n}const Qe=10
+function Ze(e,{minutes:n,most:o=n,least:a=0,target:i,level:l=i,recent:r=new Map}){let c=null,u=Infinity
+for(const d of e.abilities.durability){if(d.minutes>o+1e-9)break
+const f=Math.min(s.LIMIT.max,t.floorTo(o-d.minutes,s.LIMIT.step)),h=f>=s.LIMIT.min?e.byId.get(s.id(d.id,f)):d
+if(h.level>Math.max(i,l)+w)continue
+const m=h.level-i,b=r.get(d.id)
+const y=(m>0?m*Ce.usual:-m)+(b!==undefined?Math.max(0,.9-b*.03):0)+Math.abs(n-h.minutes)/Qe
+if(h.minutes>=a&&y<u-1e-9)[c,u]=[{...h,gap:m},y]}return c}const $e=Object.freeze({recovery:.45,endurance:.63,most:.7,pull:6,own:15})
+function et(e,t,n,o,s){const a=e!=="endurance"||!!o,l=a?1:i.easy(t),r=a?1:s
+return{aim:($e[e]??$e.endurance)*l*r,most:n*Math.min(1,l),pull:l===1&&r===1?$e.pull:$e.own}}function tt(e,{ability:t,minutes:n,wanted:o=n,recent:s=new Map,maxIntensity:a=$e.most,turn:i=null,fast:l=null,least:r=0,own:c=null,pace:u=1}){const{aim:d,most:f,pull:h}=et(t,c,a,i,u)
 let m=null,b=Infinity
-for(const i of Re(e,t,a)){if(i.minutes>n+1e-9)break
-if(i.profile.intensity>f||i.minutes<r||l&&i.fast>l)continue
-const e=o.get(i.id)
-const t=Math.abs(i.minutes-s)/5+(i.fast&&l?2*Math.log2(l/i.fast):0)+(e!==undefined?Math.max(0,.9-e*.05):0)+Math.abs(i.profile.intensity-d)*h
-if(t<b-1e-9)[m,b]=[i,t]}return t==="endurance"&&!a&&Math.min(n,s)>=et?tt(e,{minutes:Math.min(n,s),recent:o,aim:d,most:f,pull:h})??m:m}const et=260
-function tt(e,{minutes:n,recent:s,aim:i,most:a,pull:l}){let r=null,c=Infinity
-for(const u of e.abilities.endurance){if(!o.steady(u.workout)||u.profile.intensity>a)continue
-const e=t.floorTo(n-u.minutes,o.LIMIT.step),d=s.get(u.id)
-if(e>o.LIMIT.max)continue
-const f=(n-u.minutes-e)/5+(d!==undefined?Math.max(0,.9-d*.05):0)+Math.abs(u.profile.intensity-i)*l
-if(f<c-1e-9)[r,c]=[o.id(u.id,e),f]}return e.byId.get(r)??null}return Object.freeze({SCALE:l,PRIOR:u,STEP:h,MAX_STEP:v,AIM:Qe,levelFor:D,levelsIn:N,levels:te,heard:Q,fitting:we,able:ge,refit:Ie,targetLevel:se,struggled:ae,practised:O,tooHigh:le,movedBy:H,moved:ue,jumps:de,short:he,onceMore:fe,shapeIn:Ne,alike:W,realIn:Fe,slowly:Te,changesOf:R,stepOf:A,buildIndex:Le,selectKey:Xe,selectLess:Ue,selectFirm:Je,selectEasy:$e})})();
+for(const a of Be(e,t,i)){if(a.minutes>n+1e-9)break
+if(a.profile.intensity>f||a.minutes<r||l&&a.fast>l)continue
+const e=s.get(a.id)
+const t=Math.abs(a.minutes-o)/5+(a.fast&&l?2*Math.log2(l/a.fast):0)+(e!==undefined?Math.max(0,.9-e*.05):0)+Math.abs(a.profile.intensity-d)*h
+if(t<b-1e-9)[m,b]=[a,t]}return t==="endurance"&&!i&&Math.min(n,o)>=nt?ot(e,{minutes:Math.min(n,o),recent:s,aim:d,most:f,pull:h})??m:m}const nt=260
+function ot(e,{minutes:n,recent:o,aim:a,most:i,pull:l}){let r=null,c=Infinity
+for(const u of e.abilities.endurance){if(!s.steady(u.workout)||u.profile.intensity>i)continue
+const e=t.floorTo(n-u.minutes,s.LIMIT.step),d=o.get(u.id)
+if(e>s.LIMIT.max)continue
+const f=(n-u.minutes-e)/5+(d!==undefined?Math.max(0,.9-d*.05):0)+Math.abs(u.profile.intensity-a)*l
+if(f<c-1e-9)[r,c]=[s.id(u.id,e),f]}return e.byId.get(r)??null}return Object.freeze({SCALE:l,PRIOR:u,STEP:h,MAX_STEP:w,stepFrom:ie,AIM:$e,levelFor:F,levelsIn:N,levels:ne,heard:Z,fitting:ge,able:Ie,refit:xe,targetLevel:se,struggled:re,practised:x,tooHigh:ce,movedBy:X,moved:fe,jumps:he,short:be,onceMore:me,shapeIn:Te,alike:P,realIn:Le,slowly:_e,changesOf:A,stepOf:B,buildIndex:Re,selectKey:Ue,selectLess:Je,selectFirm:Ze,selectEasy:tt})})();
 const FR_ENGINE_AWAY=(()=>{"use strict"
 const t=typeof module!=="undefined"&&module.exports
 const n=t?require("./11-engine-1-base.js"):FR_ENGINE_BASE
@@ -10144,9 +10269,9 @@ const K=100
 const q=1.5
 const Y=4
 const D=.1
-const G=Object.freeze({key:.25,hard:.2,easy:.1,long:.25})
-const B=Object.freeze(["loadAboveUsual","loadFarAboveUsual","reportedTired"])
-const F=Object.freeze([.87,.97])
+const F=Object.freeze({key:.25,hard:.2,easy:.1,long:.25})
+const G=Object.freeze(["loadAboveUsual","loadFarAboveUsual","reportedTired"])
+const B=Object.freeze([.87,.97])
 const C=Object.freeze([40,75])
 const H=4
 const P=2
@@ -10188,7 +10313,7 @@ if(n.suits&&y&&n.suits==="rows"===y.rows)return[y.rows?"suitsRows":"suitsPlain"]
 const m=u>0&&y&&l?.turn===y.turn&&s.stepOf(l,y)
 if(m)return[m.key==="each"&&y.rows?"stepRow":ue[m.key]]
 if(l?.scale>1)return[]
-return u>0&&d>n.level+.15&&d<=n.level+s.STEP+s.MAX_STEP?["levelUp"]:[]}const ue=Object.freeze({count:"stepCount",each:"stepEach",rest:"stepRest",share:"stepShare"})
+return u>0&&d>n.level+.15&&d<=n.level+s.stepFrom(n,t)+s.MAX_STEP?["levelUp"]:[]}const ue=Object.freeze({count:"stepCount",each:"stepEach",rest:"stepRest",share:"stepShare"})
 const fe=.01,me=.02,pe=-.015
 function he(e,t,n,a=1){const{id:o,ability:r,turn:l,fitted:d,minutes:c,profile:y}=e,u=r==="endurance"||r==="durability"
 const f=!d&&r==="endurance"&&!l&&(i.easy(t)!==1||a>1)?s.selectEasy(n,{ability:r,minutes:c+5,wanted:c}):null
@@ -10212,22 +10337,22 @@ const Le=e=>!!Te(e.day-1)
 const ze=e.camps??[],Ke=i.kind==="camp"
 const qe=e=>l.on(ze,e)?l.dayOf(l.on(ze,e),e,ce.experience):null
 const Ye=e=>!!l.after(ze,e.day),De=(e,t=2)=>ze.some(n=>n.start>e.day&&n.start-e.day<=t)
-const Ge=e=>Ne.some(t=>t.day<e.day&&e.day-t.day<=t.rest)
-const Be=new Map
-for(const e of Re){Be.set(e.date,e.done?"done":Te(e.day)?"race":e.fixed.length?"fixed":e.cap<u-5?"closed":"open")}const Fe=e.still??{minutes:Infinity,longest:Infinity}
+const Fe=e=>Ne.some(t=>t.day<e.day&&e.day-t.day<=t.rest)
+const Ge=new Map
+for(const e of Re){Ge.set(e.date,e.done?"done":Te(e.day)?"race":e.fixed.length?"fixed":e.cap<u-5?"closed":"open")}const Be=e.still??{minutes:Infinity,longest:Infinity}
 const Ce=Me||i.kind==="camp"?[]:Z.filter(e=>e.day<me||e.done).flatMap(t=>(e.behind?.get(t.date)??[]).map(e=>({d:t,entry:fe.byId.get(e)})))
 const He=Math.max(t.sum(Z.map(e=>e.done?.takes??0)),t.sum(Ce.map(({entry:e})=>ge({entry:e,load:e.load,minutes:e.minutes,key:["high","threshold"].includes(e.profile.demandClass)},ue.endurance.own)))),Pe=t.sum(Z.map(e=>Te(e.day)?0:e.done?.minutes??0))
 const Ue=e=>t.sum(Re.map(n=>t.sum(n.fixed.map(t=>t[e]))+n.other.riding[e])),We=Ue("load"),Xe=Ue("minutes")
-const Je=t.sum(Re.filter(e=>Be.get(e.date)==="open").map(e=>e.cap))
+const Je=t.sum(Re.filter(e=>Ge.get(e.date)==="open").map(e=>e.cap))
 const Qe=Math.max(0,te.otherDone+t.sum(Re.map(e=>e.other.load-e.other.riding.load))-t.mean(te.otherWeeks))
 const Ve=t.sum(Ne.filter(e=>!e.main&&e.day<=Z[6].day&&Re.some(t=>t.day===e.day&&!t.done)).map(e=>e.load))
-const Ze=!i.committed||Me||Ke?0:t.sum(Re.filter(e=>Be.get(e.date)==="open"||Be.get(e.date)==="closed").flatMap(e=>(ve.get(e.date)??[]).map(e=>fe.byId.get(e)).map(t=>!t||t.minutes<=e.cap+.5?0:Math.max(0,t.load-(e.cap<u?0:e.cap*Ee)))))
+const Ze=!i.committed||Me||Ke?0:t.sum(Re.filter(e=>Ge.get(e.date)==="open"||Ge.get(e.date)==="closed").flatMap(e=>(ve.get(e.date)??[]).map(e=>fe.byId.get(e)).map(t=>!t||t.minutes<=e.cap+.5?0:Math.max(0,t.load-(e.cap<u?0:e.cap*Ee)))))
 const $e=Math.min(i.load,(i.whole??i.load)-Ze)
 let et=Math.max(0,$e-He-We-Ve-Qe*I)
 const tt=(e,n)=>t.clamp(e-r.KEY_LOAD,0,n)
 let nt=i.spare??0
 for(const e of Z)for(const t of e.done?[e.done.key?e.done.takes:0]:Re.includes(e)?e.fixed.map(e=>e.key?e.load:0):[]){et+=tt(t,nt)
-nt-=tt(t,nt)}const at=Re.filter(e=>Be.get(e.date)==="open").length
+nt-=tt(t,nt)}const at=Re.filter(e=>Ge.get(e.date)==="open").length
 const st=Z.filter(e=>e.fullCap>=o.RIDE).length
 const it=Math.max(1,Math.min(st,7-(ce.experience==="new"?2:1)))
 const ot=r.habitOf(te.longRides,ce.experience)
@@ -10237,12 +10362,12 @@ const dt=r.longRide({habit:ot,endurance:lt,aim:i.long,room:Math.max(...Z.map(e=>
 const ct=e=>e.done?{...e.done,abilities:e.done.abilities??[]}:e.fixed.length?{minutes:t.sum(e.fixed.map(e=>e.minutes)),key:e.fixed.some(e=>e.key),abilities:e.fixed.map(e=>e.ability)}:null
 const yt=({minutes:e,key:t,abilities:n})=>e>=Math.max(t?K:r.LONG.least,Math.min(dt*T,t?Infinity:Math.max(ot*_,dt*j)))||n.includes("durability")
 const ut=Z.filter(e=>Te(e.day)?.long||ct(e)&&yt(ct(e))).map(e=>e.day),ft=ut.length>0
-const mt=ft||Me||pe!=="build"||!at?0:Ee*r.longRide({habit:ot,endurance:lt,aim:i.long,room:Math.max(...Re.filter(e=>Be.get(e.date)==="open").map(e=>e.cap))}).minutes
+const mt=ft||Me||pe!=="build"||!at?0:Ee*r.longRide({habit:ot,endurance:lt,aim:i.long,room:Math.max(...Re.filter(e=>Ge.get(e.date)==="open").map(e=>e.cap))}).minutes
 const pt=at*rt*N+(mt?Math.max(rt*(q-1),mt-rt):0)
 if(et>pt&&!Ke){if(et>pt*1.1)Oe.push(t.reason("noCatchUp"))
 et=pt}const ht=et<20
 if(ht&&te.readiness.level!=="ill"&&!n.needsRest(te.readiness))et=Math.max(et,Math.floor(at/3)*20)
-const gt=Math.max(0,Math.min(i.minutesCap-Pe-Xe,Je,Fe.minutes))
+const gt=Math.max(0,Math.min(i.minutesCap-Pe-Xe,Je,Be.minutes))
 const bt=i.keys.slice()
 const Mt=new Set(Z.filter(e=>e.other.before&&e.other.after).map(e=>e.day)),kt=new Set(Z.filter(e=>e.other.after).map(e=>e.day))
 let wt=i.keys.includes("tempo")
@@ -10269,26 +10394,26 @@ const Nt=te.quiet?.start?(t.dayNumber(te.quiet.start)+St)/2:St
 const Tt=e=>e.day<=St&&(te.quiet?.cause==="break"||e.day>Nt),_t=te.quiet?.cause==="break"&&t.dayNumber(te.quiet.start)===me
 const jt=te.readiness.drivers??[]
 const Lt=!Ot&&!["fresh","ready"].includes(te.readiness.level)&&(!Me||i.over||n.endsBlock(te.readiness))
-const zt=Lt&&jt.includes("recentStruggle")&&!jt.some(e=>B.includes(e))
+const zt=Lt&&jt.includes("recentStruggle")&&!jt.some(e=>G.includes(e))
 const Kt=Lt&&!zt,qt=Kt&&te.readiness.level==="overloaded"
 const Yt=Math.min(qt?ae:ne,Math.max(u,e.meant??Infinity))
 const Dt=Z.filter(e=>e.fixed.some(e=>e.test&&e.key)).map(e=>e.day)
-const Gt=te.lastKeyAge===null||te.lastKeyAge===undefined?null:me-te.lastKeyAge
-const Bt=(e,t)=>{const n=e=>Mt.has(e)||kt.has(e)||t.includes(e)
+const Ft=te.lastKeyAge===null||te.lastKeyAge===undefined?null:me-te.lastKeyAge
+const Gt=(e,t)=>{const n=e=>Mt.has(e)||kt.has(e)||t.includes(e)
 let a=e,s=e
 while(n(a-1))a--
 while(n(s+1))s++
 return s-a+1}
-const Ft=e=>{if(Be.get(e.date)!=="open"||e.cap<y||Ot||e.day<=St||e.day<=Rt)return false
+const Bt=e=>{if(Ge.get(e.date)!=="open"||e.cap<y||Ot||e.day<=St||e.day<=Rt)return false
 if(e.day===me&&Lt)return false
 if(e.other.same||Dt.includes(e.day+1)||Dt.includes(e.day+2))return false
 if(Ye(e)||De(e,1)||(Ke||qe(e.day))&&!qe(e.day)?.key)return false
-if(Me?Bt(e.day,[])>n.HARD_RUN:Mt.has(e.day-1)||kt.has(e.day-1)||Mt.has(e.day+1)||Et.size&&At.has(e.day-2))return false
-if(i.rest&&Gt!==null&&e.day-Gt<=i.rest)return false
-return!je(e)&&!Ge(e)}
-const Ct=Re.filter(e=>Be.get(e.date)==="open"&&!(Ot&&e.day<=me+1))
-const Ht=Ct.filter(Ft)
-const Pt=Math.min(Fe.minutes,Math.max(48,Math.min(95,i.minutesCap*.42)))
+if(Me?Gt(e.day,[])>n.HARD_RUN:Mt.has(e.day-1)||kt.has(e.day-1)||Mt.has(e.day+1)||Et.size&&At.has(e.day-2))return false
+if(i.rest&&Ft!==null&&e.day-Ft<=i.rest)return false
+return!je(e)&&!Fe(e)}
+const Ct=Re.filter(e=>Ge.get(e.date)==="open"&&!(Ot&&e.day<=me+1))
+const Ht=Ct.filter(Bt)
+const Pt=Math.min(Be.minutes,Math.max(48,Math.min(95,i.minutesCap*.42)))
 const Ut=s.able(fe,ue),Wt=Me?Math.max(E.least,i.load/i.keys.length*E.one):Math.max(h.least,i.load*h.share),Xt=e=>fe.byId.get(e.id).load<=Wt&&Ut(e)
 const Jt=[],Qt=new Map,Vt=[...xe].map(([e,t])=>({entry:fe.byId.get(e),day:me-t})).filter(e=>e.entry?.ability==="vo2").map(e=>({day:e.day,rows:e.entry.profile.rows}))
 const Zt=(e,n,a)=>{const i=a.map(e=>s.shapeIn(e.entry)).filter(Boolean),o=a.filter(e=>e.d.day<n).sort(t.by(e=>e.d.day)).map(e=>s.shapeIn(e.entry)).filter(Boolean)
@@ -10301,7 +10426,7 @@ const tn=(e,n)=>{const a=Math.min(n.cap,Pt),i=[...en.filter(t=>t.entry.ability==
 if(!Qt.has(o)){const r=ue[e],l=e!=="vo2"?null:(Me||r.suits==="rows"||!i.some(e=>e.entry.profile.rows))&&ee([...Vt,...i.map(e=>({day:e.d.day,rows:e.entry.profile.rows}))].filter(e=>e.day<n.day),ce,Me,r.suits)
 Qt.set(o,s.fitting(fe,(["taper","recovery"].includes(pe)?s.selectLess:s.selectKey)(fe,{ability:e,minutes:t.floorTo(a,5)+.5,target:s.targetLevel(r,Me?"block":Ie&&pe==="build"?"keep":pe,e),level:r.level,recent:i.length?new Map([...xe,...i.map(e=>[c.baseId(e.entry.id),-m])]):xe,feasible:Xt,rows:l,after:Me?null:Zt(e,n.day,i),again:s.onceMore(r),strict:s.struggled(r),dense:f.includes(we),sprint:we==="sprint",own:!Me||l,beside:Me?[]:i.map(e=>s.shapeIn(e.entry)).filter(e=>e&&!(e.rows&&r.suits==="rows"))}),ue))}return Qt.get(o)}
 const nn=!i.long.lacking||pe!=="build"||ft?0:Math.max(0,...wn(Ct,new Set).map(e=>r.longRide({habit:ot,room:an(e,gt,et),endurance:lt,aim:i.long}).minutes))
-function an(e,t,n){return Math.max(0,Math.min(e.cap,t,Fe.longest,(n+(ht?0:i.load*D))/Ee))}const sn=(e,t)=>{const n=e*Ee*1.25
+function an(e,t,n){return Math.max(0,Math.min(e.cap,t,Be.longest,(n+(ht?0:i.load*D))/Ee))}const sn=(e,t)=>{const n=e*Ee*1.25
 const a=ce.experience==="new"?Math.min(e,C[1])*Ee*U:0
 const i=s.selectKey(fe,{ability:"tempo",minutes:Math.min(t.cap,e,C[1])+.5,target:s.targetLevel(ue.tempo,pe),level:ue.tempo.level,recent:xe,feasible:e=>fe.byId.get(e.id).load<=n&&fe.byId.get(e.id).load>=a&&Ut(e)})
 return i&&i.gap>=-H?s.fitting(fe,i,ue):null}
@@ -10314,12 +10439,12 @@ const yn=e=>!cn?0:ve.get(e.date)?.length?w.saved:-w.saved
 const un=new Set([...ut,...t.finite(te.longDay)?[te.longDay]:[]])
 const fn=(e,t)=>Math.min(w.days,...t.map(t=>Math.abs(t-e)))
 const mn=e=>x.kinds.includes(e),pn=Z.filter(e=>mn(e.lead)).map(e=>e.day)
-if(mn(te.lastLead)&&Gt!==null)pn.push(Gt)
+if(mn(te.lastLead)&&Ft!==null)pn.push(Ft)
 let hn=null
 const gn=()=>{const e=Mn(Jt)
 if(!hn||e.score>hn.score+1e-9)hn=e}
 const bn=e=>{if(e===bt.length)return gn()
-for(const t of Ht){if(Me?Jt.some(e=>e&&e.d.day>=t.day)||Bt(t.day,Jt.filter(Boolean).map(e=>e.d.day))>n.HARD_RUN:Jt.some(e=>e&&Math.abs(e.d.day-t.day)<=1))continue
+for(const t of Ht){if(Me?Jt.some(e=>e&&e.d.day>=t.day)||Gt(t.day,Jt.filter(Boolean).map(e=>e.d.day))>n.HARD_RUN:Jt.some(e=>e&&Math.abs(e.d.day-t.day)<=1))continue
 const a=tn(bt[e],t)
 if(!a)continue
 if(Et.size&&(le(a,Et)&&(Mt.has(t.day+2)||Jt.some(e=>e?.d.day===t.day+2))||Jt.some(e=>e?.d.day===t.day-2&&le(e.entry,Et))))continue
@@ -10344,7 +10469,7 @@ return s.fitting(fe,s.selectFirm(fe,{minutes:t,most:Math.min(e.cap,t+R.over)+.5,
 const a=e.filter(e=>e.cap>=75&&e.day>St&&!(e.day===me&&Lt)&&r.longDay(e.day,Ne)&&!Ye(e)&&!De(e)&&!qe(e.day)?.light)
 const s=Math.max(...a.map(e=>e.cap))
 return a.filter(e=>e.cap>=s*.8).sort(t.by(e=>-e.cap,e=>n.has(e.day+1)?1:0,e=>-e.day)).slice(0,2)}function In(e,n,a,s){const o=new Map
-let d=Math.min(Fe.longest,Me?Math.max(E.easy,ot*E.share):Math.max(75,ot*.9)),y=r.stretch(ot,i.long.week)
+let d=Math.min(Be.longest,Me?Math.max(E.easy,ot*E.share):Math.max(75,ot*.9)),y=r.stretch(ot,i.long.week)
 let f=et,m=gt,p=nt
 for(const t of e){o.set(t.d.day,{role:"key",ability:t.ability,minutes:t.entry.minutes,load:t.entry.load,entry:t.entry,rank:t.rank})
 const e=t.entry.usual??t.entry.load
@@ -10364,12 +10489,12 @@ o.set(n.day,{role:!a&&g>=r.LONG.least?"long":"endurance",ability:"endurance",min
 f-=g*Ee
 m-=g}n=n.filter(e=>!qe(e.day))}const h=pe==="recovery"&&i.load<M,k=h?g:Ee
 const I=()=>Math.max(0,Math.min(m,f/k))
-const x=Z.filter(e=>e.day<me&&!e.done||Be.get(e.date)==="closed").length
+const x=Z.filter(e=>e.day<me&&!e.done||Ge.get(e.date)==="closed").length
 const v=Math.max(0,(ce.experience==="new"?2:1)-x)
 const A=n
 let O=Math.min(Ke?1:7,v,Math.max(0,A.length-(a?1:0)))
 const S=new Set
-const R=Z.filter(e=>!e.done&&(e.day<me||Be.get(e.date)==="closed")).map(e=>e.day),N=A.filter(e=>e!==a)
+const R=Z.filter(e=>!e.done&&(e.day<me||Ge.get(e.date)==="closed")).map(e=>e.day),N=A.filter(e=>e!==a)
 const T=e=>{const t=[...R,...S],n=e.day-1-Math.max(te.freeDay??-Infinity,...t.filter(t=>t<e.day))
 return Math.min(e.cap,w.most)+yn(e)-(s.has(e.day-1)||Mt.has(e.day-1)?w.afterKey:0)-(a?.day===e.day-1||un.has(e.day-1)?w.afterLong:0)-w.rest*fn(e.day,t)+w.over*Math.max(0,n-w.row)-(e.day===me&&Kt?200:0)-(_e(e)===2?200:0)+(e.day===me&&_t?400:0)}
 while(O-- >0&&N.length)S.add(N.sort(t.by(T,e=>e.day)).shift().day)
@@ -10401,14 +10526,14 @@ o.set(e.day,{role:i?"recovery":"endurance",ability:i?"recovery":"endurance",minu
 f-=s*(i?g:Ee)
 m-=s}const q=e.slice()
 if(pe==="build"&&!Me&&!Ke&&!wt&&o.get(a?.day)?.ability!=="durability"&&ce.maxHard>0&&i.keys.length<=P&&te.tolerance>=W){const e=e=>[e.day-1,e.day+1].filter(e=>s.has(e)||Mt.has(e)).length
-const r=n.filter(e=>o.get(e.day)?.role==="endurance"&&o.get(e.day).minutes>=C[0]&&e.day>St&&!Ye(e)&&!De(e)&&!(a&&e.cap>a.cap)&&!(e.day===me&&Lt)&&!e.other.same&&!(_e(e)<=3)&&!Ge(e)).sort(t.by(e,e=>-o.get(e.day).minutes,e=>e.day))[0]
+const r=n.filter(e=>o.get(e.day)?.role==="endurance"&&o.get(e.day).minutes>=C[0]&&e.day>St&&!Ye(e)&&!De(e)&&!(a&&e.cap>a.cap)&&!(e.day===me&&Lt)&&!e.other.same&&!(_e(e)<=3)&&!Fe(e)).sort(t.by(e,e=>-o.get(e.day).minutes,e=>e.day))[0]
 const l=r&&o.get(r.day),d=l&&sn(l.minutes,r)
 if(d&&!(i.spare&&(d.usual??d.load)-l.load>p+Math.max(0,f))){o.set(r.day,{role:"tempo",ability:"tempo",minutes:d.minutes,load:d.load,entry:d})
 q.push({d:r,entry:d})
 const e=d.usual??d.load,n=t.clamp(e-d.minutes*Ee,0,p)
 p-=n
 f+=Math.max(0,l.load-e+n)
-m+=l.minutes-d.minutes}}const Y=t.clamp((te.tolerance-F[0])/(F[1]-F[0]),0,1)
+m+=l.minutes-d.minutes}}const Y=t.clamp((te.tolerance-B[0])/(B[1]-B[0]),0,1)
 if(pe==="build"&&Y&&!Ke){for(const e of q.sort(t.by(e=>e.entry.minutes-e.d.cap,e=>e.d.day))){const n=Math.min(e.d.cap-e.entry.minutes,y-e.entry.minutes,I(),Me?E.after:c.LIMIT.max)*Y
 const a=o.get(e.d.day),s=t=>o.get(e.d.day+1)?.role!=="long"||vn(o,e.d.day+1,t*r.EASY_RATE)>=rn
 let i=t.floorTo(n,c.LIMIT.step)
@@ -10418,9 +10543,9 @@ a.easy=i
 a.minutes+=i
 a.load+=i*r.EASY_RATE
 f-=i*r.EASY_RATE
-m-=i}}const G=a&&o.get(a.day)
-if(pe==="build"&&Y&&!Me&&!Ke&&G?.role==="long"&&!G.entry&&I()>=c.LIMIT.min){const e=Math.min(an(a,Infinity,Infinity),r.stretch(ot,i.long.week),r.LONG.any),n=t.floorTo(Math.min(e-G.minutes,I()*Y),5)
-if(n>0)Object.assign(G,{minutes:G.minutes+n,load:G.load+n*Ee}),f-=n*Ee,m-=n}return{entries:o,unspent:f,sessions:e}}function xn(e,n){return(n?.load??0)+t.sum(e.fixed.map(e=>e.load))+(e.done?.load??Te(e.day)?.load??0)+e.other.load}function vn(e,t,a){let{fitness:s,fatigue:i}=te.models[0]
+m-=i}}const F=a&&o.get(a.day)
+if(pe==="build"&&Y&&!Me&&!Ke&&F?.role==="long"&&!F.entry&&I()>=c.LIMIT.min){const e=Math.min(an(a,Infinity,Infinity),r.stretch(ot,i.long.week),r.LONG.any),n=t.floorTo(Math.min(e-F.minutes,I()*Y),5)
+if(n>0)Object.assign(F,{minutes:F.minutes+n,load:F.load+n*Ee}),f-=n*Ee,m-=n}return{entries:o,unspent:f,sessions:e}}function xn(e,n){return(n?.load??0)+t.sum(e.fixed.map(e=>e.load))+(e.done?.load??Te(e.day)?.load??0)+e.other.load}function vn(e,t,a){let{fitness:s,fatigue:i}=te.models[0]
 for(const n of Re)if(n.day<t){const o=xn(n,e.get(n.day))+(n.day===t-1?a:0)
 s+=(o-s)*oe
 i+=(o-i)*ie}return n.ratio(s,i)}function En(e,s){let o=0
@@ -10440,8 +10565,8 @@ const l=n.ratio(c,y)
 if(!Me&&!Ke&&l<rn-.12)o-=1.5*(rn-.12-l)
 const f=ve.get(a.date)
 if(f?.length&&i){const e=f.map(e=>fe.byId.get(e)?.ability)
-if(i.role==="key")o+=e.includes(i.ability)?G.key:e.some(e=>t.KEY_ABILITIES.includes(e))?G.hard:0
-if(i.role!=="key"&&e.some(e=>e&&!t.KEY_ABILITIES.includes(e)&&e!=="tempo"))o+=i.role==="long"&&a===dn?G.long:G.easy}u=i}if(!Me){const e=[...pn,...s.filter(e=>e&&mn(a.leadOf(e.entry.profile.asks))).map(e=>e.d.day)].sort((e,t)=>e-t)
+if(i.role==="key")o+=e.includes(i.ability)?F.key:e.some(e=>t.KEY_ABILITIES.includes(e))?F.hard:0
+if(i.role!=="key"&&e.some(e=>e&&!t.KEY_ABILITIES.includes(e)&&e!=="tempo"))o+=i.role==="long"&&a===dn?F.long:F.easy}u=i}if(!Me){const e=[...pn,...s.filter(e=>e&&mn(a.leadOf(e.entry.profile.asks))).map(e=>e.d.day)].sort((e,t)=>e-t)
 e.forEach((t,n)=>{if(n&&t-e[n-1]<=x.days)o-=x.cost})}for(let e=0;e<s.length;e++)if(!s[e])o-=.15*(k[e]??k.at(-1))
 if(pe==="build"&&!Me&&!Ke&&et>150&&!ft&&![...e.entries.values()].some(e=>e.role==="long"))o-=S.includes(ke)?.3:.12
 if(nn>=r.LONG.least)o-=(i.keys.length-bt.length+e.sessions.length>1?Y:.6)*t.clamp(1-([...e.entries.values()].find(e=>e.role==="long")?.minutes??0)/nn,0,1)
@@ -10453,7 +10578,7 @@ const y=$({...i,aim:we},ce),u=e=>pe==="build"&&!Me&&!Ke&&ce.cadence!==false&&y.e
 const f=new Set(Z.flatMap(e=>e.done?.ids??[]))
 const m=(e,t)=>f.has(c.baseId(e.id))||n.sessions.some(n=>n.d!==t&&c.baseId(n.entry.id)===c.baseId(e.id))
 const h=e=>{const t=n.entries.get(e.day)
-if(!t||Be.get(e.date)!=="open")return null
+if(!t||Ge.get(e.date)!=="open")return null
 const a=(ve.get(e.date)??[]).map(e=>s.refit(fe,fe.byId.get(e),ue)).filter(t=>t&&(t.turn!=="sprint"||u(e))).map(t=>t.easyMinutes&&t.minutes>e.cap?fe.byId.get(c.core(t.id)):t).filter(t=>t.minutes<=e.cap)
 if(t.role==="key"||t.role==="tempo")return a.find(n=>n.ability===t.ability&&Math.abs(n.level-t.entry.level)<=.8&&!m(n,e))??null
 const o=t.role==="long"?Math.max(t.minutes,Math.min(t.minutes+15,r.stretch(ot,i.long.week))):t.minutes+15
@@ -10477,7 +10602,7 @@ if(c&&c.minutes<=e.cap&&Xt(c.workout))return{...s.fitting(fe,c,ue),gap:a.gap}
 const u=n.sessions.filter(n=>n.d!==e&&n.ability===t.ability).map(e=>s.shapeIn(e.entry)).filter(Boolean)
 const f=s.selectKey(fe,{ability:t.ability,turn:l,minutes:Math.min(e.cap,Pt),target:a.level,level:a.level,recent:d,feasible:Xt,beside:u})
 return f&&!u.some(e=>s.alike(e,s.shapeIn(f)))&&f.gap>=-V.less&&f.gap<=V.more&&f.minutes>=a.minutes-V.shorter?s.fitting(fe,f,ue):null}
-const A=e=>n.entries.get(e.day+1)?.role==="key"?1:0,O=e=>Re.filter(a=>Be.get(a.date)==="open"&&n.entries.get(a.day)?.role==="endurance"&&t.finite(n.entries.get(a.day).minutes,X.least,X.most)&&!(a.day===me&&Lt)&&w(a.day,true,e)).sort(t.by(A,e=>e.day))
+const A=e=>n.entries.get(e.day+1)?.role==="key"?1:0,O=e=>Re.filter(a=>Ge.get(a.date)==="open"&&n.entries.get(a.day)?.role==="endurance"&&t.finite(n.entries.get(a.day).minutes,X.least,X.most)&&!(a.day===me&&Lt)&&w(a.day,true,e)).sort(t.by(A,e=>e.day))
 const S=O(X.every),[R=null]=y.first==="sprint"&&S.length&&S.every(A)?O(X.every-1):S
 const N=[...n.sessions.map(e=>({d:e.d,entry:h(e.d)??e.entry})),...Re.filter(e=>e.fixed[0]?.key).map(e=>({d:e,entry:fe.byId.get(e.fixed[0].id)}))]
 const T=(e,n)=>{const a=Me?null:[...en,...N].filter(t=>t.entry?.ability===e.ability&&t.d.day<n.day).sort(t.by(e=>e.d.day)).at(-1),[i,o]=[a&&s.shapeIn(a.entry),s.shapeIn(e)]
@@ -10485,7 +10610,7 @@ return!i||!o||s.alike(i,o)?[]:[o.rows?"otherRows":i.rows||o.each>i.each?"otherLo
 const _=(e,t)=>[...ye(e,e.ability,ue[e.ability],{mode:pe,block:Me,camp:Ke,keep:Ie,recent:$t(e.ability,t.day,N)}),...T(e,t)]
 const j=(e,n)=>[...n.fixed[0].key?_(e,n):e.ability==="durability"?["longFirm"]:je(n)?["openers"]:Le(n)?["easyAfterRace"]:Ye(n)?["easyAfterCamp"]:n.day<=St?[te.quiet.cause==="illness"?"easyAfterIllness":"easyAfterBreak"]:[],...he(e,ue.endurance.own,fe,Ae),...e.easyMinutes?["easyAdded"]:[]].map(n=>t.reason(n,{ability:e.ability}))
 for(const e of Z){if(e.day<me){o.push({date:e.date,status:e.done?"done":"past",role:null,minutes:e.done?.minutes??0,load:e.done?.load??0,key:!!e.done?.key,lead:e.lead??null,workoutId:null,reasons:[]})
-continue}const l=Be.get(e.date),y=n.entries.get(e.day),u=Se.get(e.date)
+continue}const l=Ge.get(e.date),y=n.entries.get(e.day),u=Se.get(e.date)
 if(l==="done"||l==="fixed"||l==="race"){const n=e.fixed.every(e=>e.outdoor)
 if(l==="fixed"&&n)u.push(t.reason("outdoorRide"))
 const a=l==="fixed"&&e.fixed.length===1?fe.byId.get(e.fixed[0].id):null
@@ -11133,63 +11258,64 @@ const frCoachInput=(()=>{"use strict"
 const e=typeof module!=="undefined"&&module.exports
 const t=e?require("./11-engine-1-base.js"):FR_ENGINE_BASE
 const n=e?require("./11-engine-2-load.js"):FR_ENGINE_LOAD
-const d=e?require("./11-engine-4-ability.js"):FR_ENGINE_ABILITY
-const a=e?require("./01-workout-extend.js"):FR_EXTEND
+const a=e?require("./11-engine-4-ability.js"):FR_ENGINE_ABILITY
+const d=e?require("./01-workout-extend.js"):FR_EXTEND
 const o=e?require("./04-ride-change.js"):frRideChange
 const s=e?require("./06-sports.js"):frSports
 const i=e?require("./11-engine-5-plateau.js"):FR_ENGINE_PLATEAU
 const r=Object.freeze(["rest","blocked","vacation"])
 const u=Object.freeze(["threshold","high"])
-function l(e){return{experience:e.experience,goal:e.goal==="next"?"balanced":e.goal,weeklyMinutes:(Number(e.hours)||0)*60,availability:Array.from({length:7},(t,n)=>Math.round((Number(e.availability?.[n])||0)*60)),maxHard:e.hard,recentWeeklyHours:Number(e.recent)||0,recentLong:(Number(e.longest)||0)*60,knownHours:Number(e.known)||0,blocks:e.blocks===true,lead:e.lead===true}}function c(e,t){const n=e.adapted?t(e.workoutId):null
+function c(e){return{experience:e.experience,goal:e.goal==="next"?"balanced":e.goal,weeklyMinutes:(Number(e.hours)||0)*60,availability:Array.from({length:7},(t,n)=>Math.round((Number(e.availability?.[n])||0)*60)),maxHard:e.hard,recentWeeklyHours:Number(e.recent)||0,recentLong:(Number(e.longest)||0)*60,knownHours:Number(e.known)||0,blocks:e.blocks===true,lead:e.lead===true}}function l(e,t){const n=e.adapted?t(e.workoutId):null
 if(!n)return null
-const d=o.asked(e.adapted),s=n.felt&&d.map(([e,...t])=>[e,...t.map(e=>a.unfit(n,e))])
-return{...n,blocks:d,felt:s,cadence:undefined,core:undefined}}const f=300
+const a=o.asked(e.adapted),s=n.felt&&a.map(([e,...t])=>[e,...t.map(e=>d.unfit(n,e))])
+return{...n,blocks:a,felt:s,cadence:undefined,core:undefined}}const f=300
 const p=e=>!!e&&!e.demo&&!!e.date&&e.seconds>=f
-function m(e,{feedback:t,custom:n,events:d,workout:a=()=>null}){const s=e.seconds/60,i=c(e,e=>n[e]??a(e))??n[e.workoutId]
-const r=!!e.adapted&&o.tough(e.adapted)
-return{id:String(e.id),date:e.date,minutes:s,load:e.load??null,intensity:e.intensity??undefined,steady:e.power>0&&e.np>0?e.power/e.np:undefined,zoneSeconds:e.zones??undefined,workoutId:e.workoutId??undefined,workout:i??undefined,adherence:e.adherence??undefined,test:!!e.test,race:d.some(t=>t.date===e.date)&&s>=20,feedback:t?.[e.id]?.value??(r?"hard":undefined),outcome:e.outcome??undefined,ftp:e.ftp??undefined,efforts:!e.workoutId&&e.ftp>0?(e.efforts??[]).map(([t,n,d])=>[n,d/e.ftp,t]):undefined}}function k({minutes:e,route:n,...a},o,{own:s=null,ftp:i=null}={}){const r=o?Math.max(5,t.roundTo(o.minutes,5)):e
-const u=o?.gaps.find(e=>e.unit==="W"&&e.sure&&["vo2","threshold"].includes(e.ability)&&!(d.can(s,e.minutes*60)*i>=e.need))?.ability
-return{...a,...r?{minutes:r}:{},...u?{weak:u}:{}}}const y="TEST-FTP20",b=1200
+function m(e,{feedback:t,custom:n,events:a,ftp:d,workout:s=()=>null}){const i=Math.max(e.ftp??0,d??0)
+const r=e.seconds/60,u=l(e,e=>n[e]??s(e))??n[e.workoutId]
+const c=!!e.adapted&&o.tough(e.adapted)
+return{id:String(e.id),date:e.date,minutes:r,load:e.load??null,intensity:e.intensity??undefined,steady:e.power>0&&e.np>0?e.power/e.np:undefined,zoneSeconds:e.zones??undefined,workoutId:e.workoutId??undefined,workout:u??undefined,adherence:e.adherence??undefined,test:!!e.test,race:a.some(t=>t.date===e.date)&&r>=20,feedback:t?.[e.id]?.value??(c?"hard":undefined),outcome:e.outcome??undefined,ftp:e.ftp??undefined,efforts:!e.workoutId&&i>0&&e.efforts?e.efforts.map(([e,t,n])=>[t,n/i,e]):undefined}}function k({minutes:e,route:n,...d},o,{own:s=null,ftp:i=null}={}){const r=o?Math.max(5,t.roundTo(o.minutes,5)):e
+const u=o?.gaps.find(e=>e.unit==="W"&&e.sure&&["vo2","threshold"].includes(e.ability)&&!(a.can(s,e.minutes*60)*i>=e.need))?.ability
+return{...d,...r?{minutes:r}:{},...u?{weak:u}:{}}}const y="TEST-FTP20",b=1200
 const h=Object.freeze([-400,300])
-function w(e,{replan:d=false,fresh:a=false,keep:o=()=>false,placed:i=()=>false,test:c="keep"}={}){const{today:f,plan:b,calendar:w=[],custom:g={},rides:v=[],events:N=[],checkins:O={},weeks:j={},tests:E=new Map,maximal:I=()=>false,workout:x=()=>null,cadence:D=true,ftp:S=null,demands:_=()=>null,evidence:q=null,accepted:F=j,locks:T=new Set}=e
-const z={},A=v.reduce((e,t)=>t&&!t.demo&&t.date&&!(e<=t.date)?t.date:e,null)
-for(const[e,n]of Object.entries(s.days(b,...h.map(e=>t.addDays(f,e)),O,A))){if(!n)continue
+function w(e,{replan:a=false,fresh:d=false,keep:o=()=>false,placed:i=()=>false,test:l="keep"}={}){const{today:f,plan:b,calendar:w=[],custom:g={},rides:v=[],events:N=[],checkins:O={},weeks:j={},tests:E=new Map,maximal:I=()=>false,workout:x=()=>null,cadence:D=true,ftp:S=null,demands:_=()=>null,evidence:q=null,accepted:F=j,locks:M=new Set}=e
+const T={},z=v.reduce((e,t)=>t&&!t.demo&&t.date&&!(e<=t.date)?t.date:e,null)
+for(const[e,n]of Object.entries(s.days(b,...h.map(e=>t.addDays(f,e)),O,z))){if(!n)continue
 const t={}
 if(r.includes(n.kind))t.blocked=true
 if(n.kind==="camp")t.camp=true
 if(Number.isFinite(n.cap))t.cap=n.cap
 if(n.other?.length)t.other=n.other.map(e=>({sport:s.kind(e.sport),minutes:e.minutes,effort:e.effort}))
-if(Object.keys(t).length)z[e]=t}const M=d?null:w.find(e=>e?.date===f&&e.key!==j[t.isoDay(t.mondayOf(t.dayNumber(f)))]?.ids?.[t.weekdayOf(t.dayNumber(f))])
-const R=(x(M?.key)?.duration??0)/60
-if(R>(Number(b.availability?.[t.weekdayOf(t.dayNumber(f))])||0)*60&&!z[f]?.blocked&&z[f]?.cap===undefined)z[f]={...z[f],cap:Math.ceil(R)}
-for(const e of T)if((d?e>=f:e>f)&&!w.some(t=>t?.date===e))z[e]={...z[e],cap:0,...z[e]?.blocked||z[e]?.cap<30?{}:{held:true}}
+if(Object.keys(t).length)T[e]=t}const A=a?null:w.find(e=>e?.date===f&&e.key!==j[t.isoDay(t.mondayOf(t.dayNumber(f)))]?.ids?.[t.weekdayOf(t.dayNumber(f))])
+const R=(x(A?.key)?.duration??0)/60
+if(R>(Number(b.availability?.[t.weekdayOf(t.dayNumber(f))])||0)*60&&!T[f]?.blocked&&T[f]?.cap===undefined)T[f]={...T[f],cap:Math.ceil(R)}
+for(const e of M)if((a?e>=f:e>f)&&!w.some(t=>t?.date===e))T[e]={...T[e],cap:0,...T[e]?.blocked||T[e]?.cap<30?{}:{held:true}}
 const P=[],C=[]
 const G=(e,t,n)=>C.push({date:e.date,id:e.key,minutes:t/60,load:n?.load,key:u.includes(n?.demandClass)})
 let L=null,W=false
 for(const e of w){if(!e||e.date<f)continue
-const t=E.get(e.key),a=g[e.key],s=x(e.key)
-if(t&&d&&!L&&i(e)&&!T.has(e.date))L={id:e.key,minutes:t.duration/60,saved:e.date}
+const t=E.get(e.key),d=g[e.key],s=x(e.key)
+if(t&&a&&!L&&i(e)&&!M.has(e.date))L={id:e.key,minutes:t.duration/60,saved:e.date}
 else if(t){C.push({date:e.date,id:e.key,minutes:t.duration/60,key:I(e.key),test:true})
-W||=I(e.key)}else if(a)G(e,a.duration,n.profileBlocks(a.blocks))
+W||=I(e.key)}else if(d)G(e,d.duration,n.profileBlocks(d.blocks))
 else if(!s)C.push({date:e.date,id:e.key,key:false})
-else if(d&&(T.has(e.date)||o(e)))G(e,s.duration,n.profileWorkout(s))
+else if(a&&(M.has(e.date)||o(e)))G(e,s.duration,n.profileWorkout(s))
 else P.push({date:e.date,id:e.key})}const B=w.filter(e=>e&&e.date<f&&x(e.key)&&F[t.isoDay(t.mondayOf(t.dayNumber(e.date)))]?.ids?.[t.weekdayOf(t.dayNumber(e.date))]===e.key)
 const H=B.filter(e=>e.date>=(b.recentOn??"")).map(e=>e.date),U=t.isoDay(t.mondayOf(t.dayNumber(f)))
 const X=[...B.filter(e=>e.date>=U).map(e=>({date:e.date,id:e.key})),...(F[U]?.ids??[]).map((e,n)=>({date:t.addDays(U,n),id:e})).filter(({date:e,id:t})=>e>=f&&x(t)&&w.some(n=>n?.date===e&&n.key!==t))]
-const Y=d&&c==="new"&&!W&&q?.testDue&&E.has(y)
-return{today:f,athlete:{...l(b),cadence:D,ftp:S},days:z,checkins:O,events:N.map(e=>k(e,_(e),{own:q?.own,ftp:S})),calendar:P,fixed:C,commitments:j,keepCalendar:!d,evidence:q,skipped:H,behind:X,since:a?null:b.recentOn??"",test:c!=="none"&&L||(Y?{id:y,minutes:E.get(y).duration/60,saved:null}:null),activities:v.filter(p).map(e=>m(e,{feedback:b.feedback,custom:g,events:N,workout:x}))}}function g(e){const{scores:t={}}=e.phenotype??{}
+const Y=a&&l==="new"&&!W&&q?.testDue&&E.has(y)
+return{today:f,athlete:{...c(b),cadence:D,ftp:S},days:T,checkins:O,events:N.map(e=>k(e,_(e),{own:q?.own,ftp:S})),calendar:P,fixed:C,commitments:j,keepCalendar:!a,evidence:q,skipped:H,behind:X,since:d?null:b.recentOn??"",test:l!=="none"&&L||(Y?{id:y,minutes:E.get(y).duration/60,saved:null}:null),activities:v.filter(p).map(e=>m(e,{feedback:b.feedback,custom:g,events:N,ftp:S,workout:x}))}}function g(e){const{scores:t={}}=e.phenotype??{}
 const n=["vo2","anaerobic"].filter(e=>t[e]<=-1).sort((e,n)=>t[e]-t[n])
-return[...n,...t.vo2>=1?["threshold"]:[]]}function v(e,a,o,s=()=>null){if(!e?.asOf)return null
+return[...n,...t.vo2>=1?["threshold"]:[]]}function v(e,d,o,s=()=>null){if(!e?.asOf)return null
 const r=t.dayNumber(o),u=e=>r-t.dayNumber(String(e).slice(0,10))
 if(u(e.asOf)>14)return null
-const l=a.filter(e=>e&&!e.demo&&e.date&&u(e.date)>=0&&u(e.date)<56)
+const c=d.filter(e=>e&&!e.demo&&e.date&&u(e.date)>=0&&u(e.date)<56)
 const f=e.efforts??e.curve??[],p=f.filter(e=>e.maximal&&e.seconds>=180&&u(e.date)>=0)
 const m=[...p,...Object.values(e.tests??{})].some(e=>e.seconds>=600&&u(e.date)>=0&&u(e.date)<56)
 const k=e.cp?.value&&e.cp.grade!=="low"&&e.wPrime?.value!=null?{cp:e.cp.value,wPrime:e.wPrime.value}:null
-const{test:y}=e.ability??{},h=new Map(a.filter(e=>e?.workoutId&&!e.test).map(e=>[String(e.id),e]))
+const{test:y}=e.ability??{},h=new Map(d.filter(e=>e?.workoutId&&!e.test).map(e=>[String(e.id),e]))
 const w=e=>{const t=h.get(String(e))
-return!!t&&(n.profileWorkout(c(t,s)??s(t.workoutId))?.longestEffort??0)}
-return{limiter:g(e),own:d.of(e.ability,e.inputs?.ftp,k,w),still:m?i.find(e,a,o):null,testDue:l.filter(e=>u(e.date)<42).length>=8&&!m&&(!e.ability||!!y?.helps.includes(b))}}return Object.freeze({athlete:l,build:w,evidence:v,counts:p})})();
+return!!t&&(n.profileWorkout(l(t,s)??s(t.workoutId))?.longestEffort??0)}
+return{limiter:g(e),own:a.of(e.ability,e.inputs?.ftp,k,w),still:m?i.find(e,d,o):null,testDue:c.filter(e=>u(e.date)<42).length>=8&&!m&&(!e.ability||!!y?.helps.includes(b))}}return Object.freeze({athlete:c,build:w,evidence:v,counts:p})})();
 const frCoachRhythm=(()=>{"use strict"
 const e=typeof module!=="undefined"&&module.exports?require("./11-engine-1-base.js"):FR_ENGINE_BASE
 const t=4
@@ -11326,7 +11452,7 @@ return r.map(e=>i.has(e.id)?{...e,...i.get(e.id)}:e)}const frStatedLthr=()=>ride
 const frStatedProfile=()=>riderProfile&&{...riderProfile,lthr:frStatedLthr(),...frProfileUnset()?{ftp:null}:null}
 function frStoreProfileCaches({profile:e,register:r,rides:t}){if(!t&&!frCachedPerformanceProfile())return e
 try{localStorage.setItem(FR_PROFILE_CACHE_KEY,JSON.stringify(e))
-localStorage.setItem(FR_REGISTER_CACHE_KEY,JSON.stringify(r))}catch{}document.dispatchEvent(new CustomEvent("freeride:rides"))
+localStorage.setItem(FR_REGISTER_CACHE_KEY,JSON.stringify({...r,by:frBuild}))}catch{}document.dispatchEvent(new CustomEvent("freeride:rides"))
 return e}function frCachedPerformanceProfile(){try{const e=JSON.parse(localStorage.getItem(FR_PROFILE_CACHE_KEY)||"null")
 return e?.version===FR_PROFILE_VERSION?e:null}catch{return null}}const frCachedRegister=()=>{try{return JSON.parse(localStorage.getItem(FR_REGISTER_CACHE_KEY)||"null")}catch{return null}}
 function frCachedRideDigests(){const e=frCachedRegister()
@@ -11380,7 +11506,7 @@ frPaintDebrief()})().catch(e=>console.warn("Ride debrief failed",e))}const frSho
 showHistory=async function(...e){const r=await frShowHistoryForDerived(...e)
 frRefreshProfileSoon()
 return r}
-void frArchive.ready.then(()=>{if(frCachedPerformanceProfile()?.asOf.slice(0,10)!==(new Date).toISOString().slice(0,10))frRefreshProfileSoon()});
+void frArchive.ready.then(()=>{if(frCachedRegister()?.by!==frBuild||frCachedPerformanceProfile()?.asOf.slice(0,10)!==(new Date).toISOString().slice(0,10))frRefreshProfileSoon()});
 const FR_CADENCE_KEY="freeride-cadence-v1"
 const frCleanCadence=e=>Object.fromEntries(Object.entries(e&&typeof e==="object"?e:{}).filter(([e,n])=>/^[\w-]{1,100}$/.test(e)&&typeof n==="boolean").slice(-2e3))
 let frCadenceChoice={}
@@ -11988,13 +12114,14 @@ function frTodayCoach(){try{return typeof frCoachToday==="function"?frCoachToday
 const t=DATA.days.find(n=>n.date===e),a=t?byId.get(t.key):null,r=!!t&&!a
 const o=!t&&n?.status==="suggested"&&n.workoutId?byId.get(n.workoutId):null
 const i=DATA.days.filter(n=>n.date>e&&byId.has(n.key)).sort((e,n)=>e.date.localeCompare(n.date))[0]||null
-const d=frUiDayRide(e),l=frUiDayDone(e),f=!l&&!!a&&d?.free===false
-const s=!!a&&!l&&!!d?.free&&d.total>=1800&&n?.status==="done"
-const u=s||l&&(d.race||a||d.total>=3600)?null:frEventOn(e)
-const c=(isBlocked(e)||n?.status==="rest")&&!a
-const y=a&&!l&&!f&&!s&&!frCalendarReloadRequired&&["suggested","rest"].includes(n?.status),h=y?byId.get(n.workoutId)??null:null
-const k=n?.form?.level==="ill",p=u?"event":l||s?"done":y?h?"instead":"pause":a?"planned":r?"unknown":c?"rest":o?"suggested":"open"
-return{today:e,kind:p,ill:k,event:u,begun:f,planned:a,beside:s,ending:frPlanEnding(),ride:!u&&(l||s)?d:null,workout:u?null:y?h:a||o||null,selection:a?e:o?.id??null,coach:n,next:i,overLimit:!!a&&!l&&!u&&!k&&(isBlocked(e)||a.duration/60>dayLimit(e))}}function frTodayReason(e){if(frCalendarReloadRequired)return frCalendarReloadMessage()
+const d=frUiDayRide(e),l=frUiDayDone(e),s=!l&&!!a&&d?.free===false
+const f=!!a&&!l&&!!d?.free&&d.total>=1800&&n?.status==="done"
+const u=f||l&&(d.race||a||d.total>=3600)?null:frEventOn(e)
+const c=n?.status==="rest"&&n.codes?.[0]==="restDay"&&dayLimit(e)>0&&!isBlocked(e)&&!frPlanAny()&&!frPlanEnding()
+const y=(isBlocked(e)||n?.status==="rest"&&!c)&&!a
+const h=a&&!l&&!s&&!f&&!frCalendarReloadRequired&&["suggested","rest"].includes(n?.status),k=h?byId.get(n.workoutId)??null:null
+const p=n?.form?.level==="ill",g=u?"event":l||f?"done":h?k?"instead":"pause":a?"planned":r?"unknown":y?"rest":o?"suggested":"open"
+return{today:e,kind:g,idle:c,ill:p,event:u,begun:s,planned:a,beside:f,ending:frPlanEnding(),ride:!u&&(l||f)?d:null,workout:u?null:h?k:a||o||null,selection:a?e:o?.id??null,coach:n,next:i,overLimit:!!a&&!l&&!u&&!p&&(isBlocked(e)||a.duration/60>dayLimit(e))}}function frTodayReason(e){if(frCalendarReloadRequired)return frCalendarReloadMessage()
 if(e.kind==="done")return[e.ride.race?frLang("Dein Event ist geschafft. Erhole dich gut.","Your event is done. Recover well."):frTodayResult(e.ride.head)||frLang("Für heute bist du fertig.","You are done for today."),!(e.ride.race&&e.coach?.adapt)&&frTodayNext(e.next)||(e.ending&&!e.ending.over?frLang("Das war die letzte Einheit in deinem Plan.","That was the last session of your plan."):"")].filter(Boolean).join(" ")
 if(e.kind==="unknown")return frPlanUnknownText()
 if(e.kind==="event")return[frLang("Heute ist dein Event. Viel Erfolg!","Your event is today. Good luck!"),frTodayAdapt(e.coach)].filter(Boolean).join(" ")
@@ -12003,7 +12130,7 @@ return n<600?frLang("Heute schon begonnen, aber nicht zu Ende gefahren. Du kanns
 if(e.overLimit&&e.planned&&isBlocked(e.today))return frLang("Heute hast du keine Zeit zum Fahren.","You have no time to ride today.")
 if(e.overLimit)return frLang("Diese Einheit ist länger als deine Zeit heute.","This session is longer than the time you have today.")
 const n=e.ending?.over&&e.ending.days<=FR_PLAN_ENDING.told?frLang("Dein Plan ist zu Ende.","Your plan has ended."):""
-if(e.coach?.reason&&(e.workout?e.coach.status!=="done":e.coach.status!=="planned")){if(e.kind==="planned"||e.kind==="suggested")return n?frTodayText(e.coach.reason)+" "+n:frTodayWhy(e.workout,e.coach)
+if(e.coach?.reason&&!e.idle&&(e.workout?e.coach.status!=="done":e.coach.status!=="planned")){if(e.kind==="planned"||e.kind==="suggested")return n?frTodayText(e.coach.reason)+" "+n:frTodayWhy(e.workout,e.coach)
 const t=e.kind==="rest"&&!e.ill&&!n&&frTodayMissed(e.coach)
 if(t)return[t,frTodayNext(e.next)].filter(Boolean).join(" ")
 const a=[e.kind==="rest"?frTodayRest(e.coach,e.next):frTodayText(e.coach.reason),!e.ill&&(frTodayAdapt(e.coach)||(e.kind==="rest"?n||frTodayNext(e.next):""))].filter(Boolean).join(" ")
@@ -12024,11 +12151,11 @@ const i=e.ill?[]:frDaySports(e.today),d=["rest","pause","open"].includes(e.kind)
 frUiText($("todayTitle"),d.length?d.map(frSportName).join(frLang(" und "," and ")):o[e.kind]||frUiTitle(e.workout))
 frUiText($("todayShape"),t?[frRideName(t),frRidePattern(t).replaceAll(" "," ")].filter(Boolean).join(" "):e.kind==="pause"?frLang("statt ","instead of ")+r:d.length?frUiDuration(d.reduce((e,n)=>e+n.minutes*60,0)):a?frRouteKm(frRouteLand(a).length,0):e.workout?frUiShape(e.workout):"")
 frTodayHill??=new FrHill($("todayHill"),{radius:15})
-const f=t?frRideShape(t):e.kind==="event"?frEventPicture(e.event):e.workout
-frTodayHill.show(f,f?e.kind==="done"?1:0:null)
+const s=t?frRideShape(t):e.kind==="event"?frEventPicture(e.event):e.workout
+frTodayHill.show(s,s?e.kind==="done"?1:0:null)
 if(t)void frRideLine(t).then(e=>e&&frPaintToday())
-const s=$("todayGo")
-s.disabled=locked()||frCalendarReloadRequired
+const f=$("todayGo")
+f.disabled=locked()||frCalendarReloadRequired
 frUiText($("todayGoLabel"),e.kind==="done"?frLang("Fahrt ansehen","View ride"):a?frEventCard(e.event)?frLang("Fahrplan ansehen","View timetable"):frLang("Strecke ansehen","View route"):["rest","event"].includes(e.kind)?frLang("Plan ansehen","View plan"):e.kind==="pause"?frLang("Heute ausfallen lassen","Skip today"):e.kind==="unknown"?frLang("Neu laden","Reload"):e.workout?frLang("Losfahren","Ride"):frLang("Einheit wählen","Choose a session"))
 frUiText($("todayGoTime"),t?frUiDuration(e.ride.total):e.workout?frUiMinutes(e.workout):"")
 frUiText($("todayReason"),frUiWhole(frTodayReason(e)))
@@ -13404,6 +13531,7 @@ frPaintFeedback()
 frPaintDebrief()
 $("rideResult").toggleAttribute("data-short",!demo&&e.duration<Math.min(FR_RIDE_SHORT,.95*(workout.duration||FR_RIDE_SHORT)))
 $("rideResultRemove").hidden=demo
+$("rideResultGive").hidden=demo||!frOthersHere().length
 frPaintResultDetail(a)
 $("rideShare").disabled=!rows.length}async function frPaintResultDetail(e){const t=e=>Float64Array.from(rows,t=>Number.isFinite(t[e])?t[e]:NaN)
 const r=Object.fromEntries(["elapsed","power","hr","cadence","target","cadenceFrom","cadenceTo"].map(e=>[e,t(e)]))
@@ -13754,7 +13882,7 @@ if(!e)return false
 $("todayField").dataset.tone=document.body.dataset.tone=3
 frUiThemeColor()
 $("todayView").dataset.kind="welcome"
-frUiText($("todayDate"),frLang("Willkommen","Welcome"))
+frUiText($("todayDate"),frLang("Willkommen","Welcome")+(frPersonNow()?", "+frPersonNow().name:""))
 frUiText($("todayTitle"),t?frLang("Deine Fahrten","Your rides"):frLang("Fang an,","Start"))
 frUiText($("todayShape"),t?frLang(t===1?"eine ist da":t.toLocaleString("de-DE")+" sind da",t.toLocaleString("en-GB")+(t===1?" is here":" are here")):frLang("wo du stehst","where you are"))
 frTodayHill??=new FrHill($("todayHill"),{radius:15})
@@ -13820,6 +13948,8 @@ for(const e of $("themeChoice").children)e.onclick=()=>{try{if(e.dataset.themeCh
 else localStorage.setItem("freeride-theme",e.dataset.themeChoice)}catch{}frApplyTheme()}
 function frPaintLabels(e=document){for(const t of e.querySelectorAll("[data-t]"))frUiText(t,frLang(...t.dataset.t.split("|")))
 for(const t of e.querySelectorAll("[data-label]"))t.setAttribute("aria-label",frLang(...t.dataset.label.split("|")))}function frPaintSettings(){frPaintFuel()
+frPaintPerson()
+frUiText($("peopleNow"),frPersonNow()?.name??frLang("Nur du","Just you"))
 frUiText($("settingsFtp"),riderProfile?frProfileUnset()?frLang("Einrichten","Set up"):riderProfile.ftp+" W FTP":"")
 frPaintRideSettings()}function frPaintRideSettings(){const e=frCoachPrefs,t=(t,r,a,i)=>t?[frLang(a,i)+(e.own?" "+r+" min":"")]:[]
 frUiText($("soundNow"),[frTonesOn()&&frLang("Töne","Tones"),e.voice&&frLang("Ansagen","Spoken cues")].filter(Boolean).join(", ")||frLang("Aus","Off"))
@@ -13907,6 +14037,7 @@ frUiReady=true
 document.documentElement.lang=$("languageSelect").value=frLanguage
 frPaintLabels()
 frApplyTheme()
+frPaintPerson()
 setWorkspace("today")
 frRouteView="today"
 frRememberRoute("today",true)
@@ -15203,7 +15334,7 @@ throw e})}async function frNearClaim(e=false){while(frNear.claiming)await frNear
 if(frNear.claim||!navigator.locks?.request)return true
 return frNear.claiming=new Promise(r=>{const t=e=>{frNear.claiming=null
 r(e)}
-navigator.locks.request("freeride-direkt",e?{steal:true}:{ifAvailable:true},e=>{if(!e)return t(false)
+navigator.locks.request("freeride-direkt"+(frPerson.id&&":"+frPerson.id),e?{steal:true}:{ifAvailable:true},e=>{if(!e)return t(false)
 return new Promise(e=>{frNear.claim=e
 t(true)})}).catch(()=>{frNear.claim=null
 frNearClose()
@@ -15291,12 +15422,14 @@ if(!(t?.size>=0&&t.size<=FR_NEAR_MOST))return frNearDrop(e)
 e.resting=t.rest===true
 if(t.size)e.coming={head:t,parts:[],got:0}
 else frNearNext(e,t,null)}function frNearNext(e,r,t){e.hearing=e.hearing.then(async()=>{while(frNearRiding()&&!e.closed)await new Promise(e=>setTimeout(e,2e3))
-if(!e.closed)await frNearHeard(e,r,t)}).catch(()=>frNearDrop(e))}function frNearGreet(e){if(e.greeted||frNearRiding())return
-e.greeted=(async()=>{const{record:r}=await frTransferLocal(),t=await frNearRides(),a=t.map(e=>e.id).concat(Object.keys(frRemovedRides()))
+if(!e.closed)await frNearHeard(e,r,t)}).catch(()=>frNearDrop(e))}function frNearRefuse(e,r){if(r?.code==="person"&&!e.closed){e.error=r
+frNearTell("error",e)}frNearDrop(e)}function frNearGreet(e){if(e.greeted||frNearRiding())return
+e.greeted=(async()=>{await frKeepApart({print:e.print})
+const{record:r}=await frTransferLocal(),t=await frNearRides(),a=t.map(e=>e.id).concat(Object.keys(frRemovedRides()))
 e.device=r.device
 e.self=frNear.record.print
 await frNearSend(e,{t:"hello"},new Blob([JSON.stringify({v:1,device:r.device,name:frDeviceName(),browser:frBrowserName(),key:r.keys[0],munge:frNear.munge,live:true,rides:DeviceManager.available(),clock:r.clock,have:a,marks:Object.fromEntries(t.filter(e=>e.imported).map(e=>[e.id,frNearMark(e)]))})]))})()
-e.greeted.catch(()=>frNearDrop(e))}const frNearRides=async()=>(await frArchive.heads()).filter(e=>e.finished&&!e.demo).sort((e,r)=>r.created.localeCompare(e.created))
+e.greeted.catch(r=>frNearRefuse(e,r))}const frNearRides=async()=>(await frArchive.heads()).filter(e=>e.finished&&!e.demo).sort((e,r)=>r.created.localeCompare(e.created))
 const frNearMark=e=>{const{count:r,bits:t}=e.bits===undefined?frRideFill.mark(e):e
 return[r,t]}
 const frNearMarks=e=>e&&typeof e==="object"?new Map(Object.entries(e).filter(([,e])=>Array.isArray(e)&&e.every(e=>Number.isSafeInteger(e)&&e>=0))):null
@@ -15307,7 +15440,7 @@ const frNearClock=e=>Object.fromEntries(Object.entries(e&&typeof e==="object"?e:
 const frNearIds=e=>(Array.isArray(e)?e:[]).filter(e=>typeof e==="string"&&e.length<=150)
 async function frNearHeard(e,r,t){if(r.t==="hello"&&!e.theirs){const r=JSON.parse(await t.text())
 if(!/^[\w-]{4,64}$/.test(r.device)||!e.print)return frNearDrop(e)
-frNearGreet(e)
+try{await frKeepApart({device:r.device,keys:[r.key]})}catch(r){return frNearRefuse(e,r)}frNearGreet(e)
 await e.greeted
 e.theirs={device:r.device,name:FR_NEAR_NAMES.includes(r.name)?r.name:"",munge:r.munge===true,clock:frNearClock(r.clock),have:new Set(frNearIds(r.have)),marks:frNearMarks(r.marks)}
 const a=e=>e.mine?frNear.record.print:e.print
@@ -16014,7 +16147,8 @@ frMeetTidy()
 frPaintTransfer()})
 frNear.listeners.add((e,r)=>{if(e==="live")return
 const t=frMeetOpenNow(),n=r.news
-if(t){if(e==="found"&&r!==frMeet.link&&["show","scan","wait","error"].includes(frMeet.mode))frMeetJoined(r)
+if(t){if(e==="error"&&r.error.code==="person")return frMeetFail(r.error)
+if(e==="found"&&r!==frMeet.link&&["show","scan","wait","error"].includes(frMeet.mode))frMeetJoined(r)
 if(e==="lost"){const e=frNearLink(r.print)
 if(r===frMeet.link&&e){frMeet.link=e
 frPaintMeet()}}if(r===frMeet.link&&frMeet.mode==="done"){if(n)frMeet.news={...n}
@@ -16248,13 +16382,15 @@ const frFolderFileName=(e,r)=>["FreeRide",frDeviceName(),e.slice(0,4),r].filter(
 function frUpdateFolder(e){return frTransferDb.tx(["checkpoint"],"readwrite",r=>{const n=r("checkpoint"),t=n.get(FR_FOLDER)
 t.onsuccess=()=>{if(t.result){e(t.result)
 n.put(t.result,FR_FOLDER)
-frFolder.record=t.result}}})}async function frConnectFolder(){let e
-try{e=await window.showDirectoryPicker({id:"freeride",mode:"readwrite",startIn:"documents"})}catch(e){if(e.name!=="AbortError")frFolder.note=frTransferMessage(e)
+frFolder.record=t.result}}})}async function frConnectFolder(){let e,r
+try{e=await window.showDirectoryPicker({id:"freeride",mode:"readwrite",startIn:"documents"})
+r=await frFolderOwner(e)}catch(e){if(e.name!=="AbortError")frFolder.note=frTransferMessage(e)
 frPaintTransfer()
-return}const r={handle:e,name:e.name,seen:{},written:{},stale:[],edits:0,at:null,paused:false}
-await frTransferDb.put(FR_FOLDER,r)
+return}if(r){frFolder.note=frLang("Diesen Ordner nutzt schon "+r+". Wähle für dich einen eigenen.",r+" already uses this folder. Choose one of your own.")
+return frPaintTransfer()}const n={handle:e,name:e.name,seen:{},written:{},stale:[],edits:0,at:null,paused:false}
+await frTransferDb.put(FR_FOLDER,n)
 frAskPersistence()
-frFolder.record=r
+frFolder.record=n
 await frFolder.running
 await frSyncFolder()}async function frDisconnectFolder(){await frFolder.running
 await frTransferDb.tx(["checkpoint"],"readwrite",e=>{e("checkpoint").delete(FR_FOLDER)})
@@ -16281,7 +16417,7 @@ if(r.same)await frNoteSameState(r)
 else{const e=await frCommitTransfer(t,{auto:true})
 n.push([t.name||frLang("anderem Gerät","another device"),e])
 if(e.failed){o=frUiQuote(s.name)+": "+frRides(e.failed)+frLang(" nicht lesbar"," could not be read")
-continue}}if(e.picked)i.push(frMissingThere(r.same?r:await frPreviewTransfer(t,undefined,true)))}r[s.name]=c}catch(t){if(t.code==="format")r[s.name]=c
+continue}}if(e.picked)i.push(frMissingThere(r.same?r:await frPreviewTransfer(t,undefined,true)))}r[s.name]=c}catch(t){if(["format","person"].includes(t.code))r[s.name]=c
 else if(["busy","interrupted"].includes(t.code))return{seen:{...e.seen,...r},applied:n,note:o,stopped:true}
 else o=frUiQuote(s.name)+": "+frTransferMessage(t)}}if(a.length){if(!frFolderIdle())return{seen:r,applied:n,note:o,stopped:true}
 const t=e.picked?a:a.slice(0,FR_FOLDER_RIDES)
@@ -16544,7 +16680,8 @@ try{if(!frLinkPossible())throw frTransferCore.fail("stranger")
 const{record:e}=await frTransferLocal(),r=new File([await frLinkRead(n,e.keys||[])],"Link.freeride")
 frLinked.add(r)
 frAcceptFiles([r])}catch(e){if(rideControlsNeeded())return say(frLang("Öffne den Link nach der Fahrt noch einmal.","Open the link again after the ride."))
-await frShowTransferError(e,e.code==="stranger"?frLinkBase()+FR_LINK+n:"")}}function frLinkStart(){const e=frLinkWaiting
+const r=e.code==="stranger"&&await frLinkOwner(n).catch(()=>"")
+await frShowTransferError(r?Object.assign(frTransferCore.fail("person"),{person:r}):e,e.code==="stranger"&&!r?frLinkBase()+FR_LINK+n:"")}}function frLinkStart(){const e=frLinkWaiting
 frLinkWaiting=""
 if(e)void frTakeLink(FR_LINK+e)}addEventListener("hashchange",()=>{const e=frLinkFind(location.hash)
 if(!e)return
@@ -16559,6 +16696,36 @@ const t=frEl("button",{type:"button",className:r?"btn":"btn primary",id:"linkCop
 frLinkCopied=e
 $("linkCopy").textContent=n()}catch{prompt(frLang("Link zum Kopieren","Link to copy"),e)}}},n())
 return[frEl("h1",{id:"transferTitle",tabIndex:-1},r?frLang("In Bluefy öffnen","Open in Bluefy"):frLang("Woanders öffnen","Open elsewhere")),frEl("p",{role:"alert"},r?frLang("Dieser Browser kennt dein anderes Gerät noch nicht. Fährst du in Bluefy, gehört der Link dorthin.","This browser does not know your other device yet. If you ride in Bluefy, the link belongs there."):frLang("Dieser Browser kennt dein anderes Gerät noch nicht. Kopiere den Link und öffne ihn in dem Browser, in dem du FreeRide benutzt.","This browser does not know your other device yet. Copy the link and open it in the browser where you use FreeRide.")),frEl("div",{className:"transfer-actions transfer-first transfer-forward"},r?frEl("a",{className:"btn primary",id:"linkForward",href:"bluefy://open?url="+encodeURIComponent(e)},frLang("In Bluefy öffnen","Open in Bluefy")):null,t),frEl("p",{className:"muted"},(r?frLang("Öffnet sich Bluefy nicht, kopiere den Link und tippe dort unter „Geräte“, „Abgleich“ auf „Einfügen“. ","If Bluefy does not open, copy the link and tap Paste there under Devices, Sync. "):"")+frLang("Soll auch dieser Browser mitmachen, tippe auf dem anderen Gerät unter „Geräte“ einmal auf „Alles senden“.","To include this browser as well, tap Send all once on the other device."))]};
+const frOtherBook=e=>frInTime(Promise.resolve(indexedDB.databases?.()).then(r=>r&&!r.some(({name:r})=>r===e)?{}:frReadBook(e)))
+const frReadBook=e=>new Promise((r,n)=>{const t=indexedDB.open(e),s={}
+let o=false
+t.onupgradeneeded=()=>{o=true
+t.transaction.abort()}
+t.onerror=()=>o?r(s):n(t.error)
+t.onsuccess=()=>{const e=t.result.transaction("checkpoint"),o=e=>()=>{t.result.close()
+e()}
+for(const[r,n]of Object.entries({sync:FR_SYNC,near:FR_NEAR,folder:FR_FOLDER})){const t=e.objectStore("checkpoint").get(n)
+t.onsuccess=()=>{s[r]=t.result}}e.oncomplete=o(()=>r(s))
+e.onabort=o(()=>n(e.error))}})
+const frOtherBooks=()=>Promise.all(frOthersHere().map(async({name:e,db:r})=>({name:e,...await frOtherBook(r)})))
+async function frOwnerElsewhere({device:e="",print:r="",keys:n=[]}){if(!frOthersHere().length)return""
+const t=({sync:n,near:t})=>!!e&&(n?.device===e||Object.hasOwn(n?.peers||{},e))||!!r&&Object.hasOwn(t?.peers||{},r)
+const s=({sync:e})=>n.some(r=>e?.keys?.includes(r))
+const o=await frOtherBook(frDbName),a=await frOtherBooks()
+if(t(o))return""
+return(a.find(t)??(s(o)?null:a.find(s)))?.name??""}async function frKeepApart(e){const r=await frOwnerElsewhere(e)
+if(r)throw Object.assign(frTransferCore.fail("person"),{person:r})}async function frLinkOwner(e){for(const{name:r,sync:n}of await frOtherBooks())try{await frLinkRead(e,n?.keys||[])
+return r}catch{}return""}async function frFolderOwner(e){for(const{name:r,folder:n}of await frOtherBooks())if(n?.handle&&await e.isSameEntry(n.handle))return r
+return""}async function frRideParcel(e){const r=await frTransferDb.ride(e)
+if(!r?.finished)return null
+const n={...frCleanSession(r),ftp:null,upload:null},{values:t}=frReadState(),{workoutId:s}=n
+const o=["note/"+e,"name/"+e,"plan/feedback/"+e,"plan/custom/"+s,...s?.startsWith("ROUTE-")?["route/"+s.slice(6)]:[]]
+return{ride:n,values:Object.fromEntries(o.filter(e=>Object.hasOwn(t,e)).map(e=>[e,t[e]]))}}async function frTakeParcel({ride:e,values:r}){const{values:n}=await frTransferLocal(),t=frCleanSession({...e,ftp:n["profile/ftp"]??null}),s=Object.create(null)
+if((await frTransferDb.rideIds()).includes(t.id)&&!frRemovedRides()[t.id])return false
+for(const[e,t]of Object.entries(r)){const r=frCleanStateItem(e,t)
+if(r!==undefined&&r!==frTransferCore.GONE&&!Object.hasOwn(n,e))s[e]=r}const{added:o,failed:a}=await frCommitTransfer({...frImportSource(),state:{clock:{},items:{},values:s,dropped:0},read:async()=>t,rides:[{id:t.id,created:t.created,seconds:t.rows.at(-1).elapsed,finished:true,demo:t.demo}]})
+if(a)throw frTransferCore.fail("storage")
+return o>0};
 function frBrowserName({userAgent:e,bluetooth:r}=navigator){if(typeof r?.setScreenDimEnabled==="function"||/Bluefy/.test(e))return"Bluefy"
 if(/OPR\/|OPiOS|OPT\/|SamsungBrowser|DuckDuckGo|Ddg\/|GSA\/|Vivaldi|YaBrowser/.test(e))return""
 return/Edg(e|iOS|A)?\//.test(e)?"Edge":/FxiOS|Firefox\//.test(e)?"Firefox":/CriOS|Chrome\//.test(e)?"Chrome":/Version\/.*Safari\//.test(e)?"Safari":""}const frNewDeviceId=()=>Array.from(crypto.getRandomValues(new Uint8Array(12)),e=>e.toString(16).padStart(2,"0")).join("")
@@ -16655,7 +16822,8 @@ let a
 try{a=JSON.parse(await e.text())}catch{throw t}const{sessions:n,values:s}=frReadLegacyBackup(a),f="json-"+frTransferCore.digest(a.sessions.length+e.name+e.size)
 const{ledger:i}=frTransferCore.stamp(frTransferCore.newLedger(f),s,0)
 r={legacy:true,made:null,device:f,name:"",state:{clock:i.clock,items:i.items,values:s,dropped:0},rides:n.map(e=>({id:e.id,created:e.created,seconds:e.rows?.at(-1)?.elapsed||0,finished:!!e.finished,demo:!!e.demo,session:e})),read:async e=>e.session}}return r}const frHeldKey=e=>["profile/ftp","profile/heart","profile/lab","profile/powerZones","profile/hrZones","settings/maxPower"].includes(e)
-async function frPreviewTransfer(e,r,t=false){const a=await frTransferLocal()
+async function frPreviewTransfer(e,r,t=false){if(!e.imported)await frKeepApart(e)
+const a=await frTransferLocal()
 let{record:n}=a
 if((e.state.clock[n.device]||0)>(n.clock[n.device]||0)){const e=frNewDeviceId()
 await frUpdateSync(r=>{r.device=e})
@@ -16825,7 +16993,8 @@ await frAfterTransfer()
 return true})};
 const frTransferView={pack:null,link:null,forward:"",alone:0,packing:null,round:0,progress:0,source:null,plan:null,onlyHere:0,queue:[],bulk:null,picks:Object.create(null),pasting:false,result:null,error:"",busy:"",undo:null,record:null,rides:null}
 const frTransferErrors={format:["Diese Datei kann FreeRide nicht lesen.","FreeRide cannot read this file."],activity:["Diese Datei enthält keine Trainingsaufzeichnung.","This file contains no recorded activity."],sport:["Diese Aufzeichnung nennt keine klare Sportart.","This activity does not name a clear sport."],light:["Spaziergänge und Ähnliches belasten kaum und zählen in FreeRide nicht.","Walks and the like are hardly any load and do not count in FreeRide."],old:["Dieser Sport ist länger als ein Jahr her und ändert an deinem Plan nichts mehr.","This was more than a year ago and no longer changes your plan."],short:["Diese Aufzeichnung ist zu kurz. Eine Fahrt braucht mindestens 30 Messpunkte, etwa eine halbe Minute.","This recording is too short. A ride needs at least 30 samples, about half a minute."],clock:["Das Datum dieser Aufzeichnung kann nicht stimmen. Die Uhr des Geräts war wohl falsch gestellt.","The date of this recording cannot be right. The clock of the device was probably set wrong."],brief:["Diese Aufzeichnung ist zu kurz. Andere Sportarten zählen ab fünf Minuten.","This recording is too short. Other sports count from five minutes."],workout:["Dieses Workout kann FreeRide nicht lesen.","FreeRide cannot read this workout."],range:["Dieses Workout überschreitet 1000 % FTP, 4 Stunden oder 500 Abschnitte.","This workout exceeds 1000% FTP, 4 hours or 500 sections."],newer:["Die Datei stammt aus einer neueren FreeRide-Version. Lade FreeRide auf diesem Gerät neu und versuche es noch einmal.","This file was made by a newer FreeRide version. Reload FreeRide on this device and try again."],truncated:["Die Datei ist unvollständig. Warte, bis sie fertig geladen ist, oder sende sie noch einmal.","The file is incomplete. Wait until it has finished downloading, or send it again."],damaged:["Die Datei ist beschädigt. Hier wurde nichts ersetzt.","The file is damaged. Nothing was replaced here."],size:["Die Datei ist zu groß.","The file is too large."],folder:["Der Ordner ist zu groß. Wähle den Ordner, in dem nur deine Fahrten liegen.","The folder is too large. Choose the one that only holds your rides."],storage:["Der Browser konnte die Daten nicht vollständig speichern. Prüfe den freien Speicherplatz.","The browser could not save all data. Check the free storage space."],clipboard:["Kopieren hat nicht geklappt. Nutze „Senden“.","Copying did not work. Use Send."],paste:["Der Browser hat das Einfügen nicht erlaubt. Tippe noch einmal auf „Einfügen“ und bestätige.","The browser did not allow pasting. Tap Paste again and confirm."],nothing:["Hier ist nichts angekommen. Warte einen Moment und tippe noch einmal auf „Einfügen“, oder halte das Feld gedrückt. Sonst nutze „Senden“ auf dem anderen Gerät.","Nothing has arrived here. Wait a moment and tap Paste again, or press and hold the field. Otherwise use Send on the other device."],foreign:["In der Zwischenablage liegt etwas anderes, kein FreeRide-Stand. Tippe auf dem anderen Gerät noch einmal auf „Kopieren“ und dann hier auf „Einfügen“. Sonst nutze dort „Senden“.","The clipboard holds something else, not FreeRide data. Tap Copy on the other device again, then Paste here. Otherwise use Send there."],cut:["Der Link ist unterwegs gekürzt worden. Sende ihn noch einmal, am besten per AirDrop.","The link was cut short on its way. Send it again, ideally with AirDrop."],busy:["Nach der Fahrt wieder verfügbar.","Available again after the ride."],interrupted:["Unterbrochen, weil eine Fahrt begonnen hat.","Interrupted because a ride started."],recovery:["Sichere zuerst die unterbrochene Fahrt unter „Fahren“.","Save the interrupted ride under Ride first."],reload:["Die Planung wurde in einem anderen Tab geändert. Lade die Seite neu.","Planning changed in another tab. Reload this page."],lost:["Im Browser fehlen Teile von Plan oder Profil. Lade die Seite neu, dann holt FreeRide sie zurück.","Parts of your plan or profile are missing in the browser. Reload the page and FreeRide brings them back."],offline:["Dieses Gerät ist gerade in keinem WLAN.","This device is not on a Wi-Fi network right now."],other:["Dieser Code gilt für ein anderes Gerät. Tippe dort auf „Neues Gerät“ und halte die Kamera noch einmal darauf.","This code is meant for another device. Tap New device there and point the camera at it again."],self:["Das ist der Code dieses Geräts.","This is the code of this very device."],late:["Keine Verbindung. Sind beide Geräte im selben WLAN? Sonst tippe auf einem Gerät auf „Ohne WLAN“ und lies die Codes mit dem anderen.","No connection. Are both devices on the same Wi-Fi? Otherwise tap Without Wi-Fi on one device and read the codes with the other."],closed:["Die Verbindung ist abgebrochen.","The connection was lost."],nobody:["Hier wartet niemand auf diesen Code. Öffne den Link in dem Browser, in dem „Verbinden“ noch offen ist.","Nobody is waiting for this code here. Open the link in the browser where Connect is still open."],blocked:["Der Browser gibt die Kamera nicht frei. Erlaube sie für diese Seite oder zeige hier den Code und lies ihn mit dem anderen Gerät.","The browser does not allow the camera. Allow it for this page, or show the code here and read it with the other device."],unread:["Diese Codes gehören zu einem Gerät, das hier noch unbekannt ist. Lies zuerst den Code, der dort unter „Verbinden“ steht.","These codes belong to a device not known here yet. First read the code shown there under Connect."]}
-function frTransferMessage(e){if(e?.name==="QuotaExceededError")return frLang(...frTransferErrors.storage)
+function frTransferMessage(e){if(e?.code==="person")return frLang("Das gehört zu "+e.person+". Wechsle zu "+e.person+" und versuche es dort noch einmal.","This belongs to "+e.person+". Switch to "+e.person+" and try again there.")
+if(e?.name==="QuotaExceededError")return frLang(...frTransferErrors.storage)
 return frTransferErrors[e?.code]?frLang(...frTransferErrors[e.code]):e?.message||String(e)}const frCount=(e,r,n,t,a)=>e.toLocaleString(frLang("de-DE","en-GB"))+" "+(e===1?frLang(r,t):frLang(n,a))
 const frRides=e=>frCount(e,"Fahrt","Fahrten","ride","rides")
 function frFileSize(e){const r=e/1048576
@@ -17010,7 +17179,7 @@ return[...e.added.length?[frRides(e.added.length)+frLang(" neu"," new")+(r.impor
 function frPreviewPanel(){const e=frTransferView,{plan:r,source:n}=e
 if(!r)return null
 const t=e.queue.length?frLang("Danach folgt noch: ","Up next: ")+e.queue.map(e=>e.imported?frLang("Import aus Dateien","Import from files"):e.name||frLang("anderes Gerät","another device")).join(", "):""
-return frEl("div",{id:"transferPanel",tabIndex:-1,className:"transfer-panel",role:"group","aria-labelledby":"transferPreviewTitle"},e.result?frEl("p",{role:"status"},e.result.text):null,frEl("h3",{id:"transferPreviewTitle"},frSourceTitle(n)),frEl("ul",{},frPlanLines(r).map(e=>frEl("li",{},e))),n.sports?.added.length?frEl("label",{className:"transfer-sports"},frEl("input",{type:"checkbox",id:"transferSports",checked:n.sports.wanted,onchange:e=>void frChooseSports(e.target.checked)}),frLang("Anderen Sport mit übernehmen","Take over other sports too")):null,...[frSportsNote(n),frKnownNote(r),frGoneNote(r),...frImportNotes(r)].filter(Boolean).map(e=>frEl("p",{className:"muted"},e)),frUnreadNote(r)?frEl("p",{className:"muted"},frUnreadNote(r)):null,frOlderNote(r)?frEl("p",{className:"muted"},frOlderNote(r)):null,frConflictPanel(r),t?frEl("p",{className:"muted"},t):null,frEl("div",{className:"controls"},frEl("button",{type:"button",className:"primary btn",id:"transferAccept",onclick:()=>void frAcceptTransfer("merge")},frLang("Übernehmen","Apply")),frEl("button",{type:"button",className:"btn quiet",onclick:()=>{Object.assign(e,{source:null,plan:null,queue:[]})
+return frEl("div",{id:"transferPanel",tabIndex:-1,className:"transfer-panel",role:"group","aria-labelledby":"transferPreviewTitle"},e.result?frEl("p",{role:"status"},e.result.text):null,frEl("h3",{id:"transferPreviewTitle"},frSourceTitle(n)),frEl("ul",{},frPlanLines(r).map(e=>frEl("li",{},e))),n.sports?.added.length?frEl("label",{className:"transfer-sports"},frEl("input",{type:"checkbox",id:"transferSports",checked:n.sports.wanted,onchange:e=>void frChooseSports(e.target.checked)}),frLang("Anderen Sport mit übernehmen","Take over other sports too")):null,...[frSportsNote(n),frKnownNote(r),frGoneNote(r),...frImportNotes(r)].filter(Boolean).map(e=>frEl("p",{className:"muted"},e)),frUnreadNote(r)?frEl("p",{className:"muted"},frUnreadNote(r)):null,frOlderNote(r)?frEl("p",{className:"muted"},frOlderNote(r)):null,frConflictPanel(r),t?frEl("p",{className:"muted"},t):null,frEl("div",{className:"controls"},frEl("button",{type:"button",className:"primary btn",id:"transferAccept",onclick:()=>void frAcceptTransfer("merge")},frPersonNow()?frLang("Für "+frPersonNow().name+" übernehmen","Apply for "+frPersonNow().name):frLang("Übernehmen","Apply")),frEl("button",{type:"button",className:"btn quiet",onclick:()=>{Object.assign(e,{source:null,plan:null,queue:[]})
 frPaintTransfer()
 $("transferReceive").focus()
 if(!e.pack)void frPrepareTransfer()}},frLang("Abbrechen","Cancel"))),frCanReplace(r)?frReplaceOption(r.onlyHere.length):null)}async function frChooseSports(e){const r=frTransferView,{source:n}=r
@@ -18360,7 +18529,7 @@ const c=frAttemptsReady.filter(t=>frCategoryOf(t.workoutId)===e),u=!c.some(e=>l(
 const y=u?null:d.filter(r=>r.ability===t&&r.prescribed&&byId.get(r.workoutId)?.category===e).sort((e,t)=>e.date<t.date?-1:1).at(-1)
 if(!y&&!u)return null
 const h=FR_ENGINE_PROGRESSION.levels({activities:d,today:r,experience:o.experience,own:FR_ENGINE_ABILITY.today(s?.own,FR_ENGINE.state(n,{index:frCoachIndex}).latest)}),g=h[t]
-const p={target:FR_ENGINE_PROGRESSION.targetLevel(g),level:g.level,strict:FR_ENGINE_PROGRESSION.struggled(g),recent:f},w=y?y.prescribed.minutes:Math.max(60,...d.filter(e=>l(e.date)<=42).map(e=>e.minutes||0))
+const p={target:FR_ENGINE_PROGRESSION.targetLevel(g,"build",t),level:g.level,strict:FR_ENGINE_PROGRESSION.struggled(g),recent:f},w=y?y.prescribed.minutes:Math.max(60,...d.filter(e=>l(e.date)<=42).map(e=>e.minutes||0))
 const R=t==="durability"?FR_ENGINE_PROGRESSION.selectFirm(frCoachIndex,{...p,minutes:w+(y?10:0),most:w+15}):FR_ENGINE_PROGRESSION.selectKey(frCoachIndex,{...p,ability:t,minutes:Math.max(...o.availability,y?.prescribed.minutes??0),feasible:FR_ENGINE_PROGRESSION.able(frCoachIndex,h)})
 const W=R&&byId.get(FR_ENGINE_PROGRESSION.fitting(frCoachIndex,R,h).id)
 if(W?.category!==e)return null
@@ -19261,10 +19430,10 @@ d.push(n?o:"",frUiEl("div",{class:"ride-detail"}),n?"":o)
 if(!r.coverage)d.push(frUiEl("p",{class:"muted",text:frLang("Diese Fahrt hat keine Leistungsmessung.","This ride has no power data.")}))
 else if(r.coverage<.995)d.push(frUiEl("p",{class:"muted",text:frLang("Leistung wurde in ","Power was recorded for ")+Math.round(r.coverage*100)+frLang(" % der Zeit gemessen. Lücken werden nicht aufgefüllt."," % of the time. Gaps are not filled.")}))
 d.push(frRideMeters(e))
-d.push(frUiEl("button",{type:"button",class:"quiet ride-remove",text:frLang("Fahrt löschen","Delete ride"),onclick:async()=>{const r=frRideBeside(e,-1)??frRideBeside(e,1)
+d.push(frUiEl("div",{class:"links ride-last"},!e.demo&&!!frOthersHere().length&&frUiEl("button",{type:"button",class:"quiet",text:frLang("Das war jemand anderes","Somebody else rode this"),onclick:()=>frGiveOpen(e.id,()=>$("rideDialog").close())}),frUiEl("button",{type:"button",class:"quiet ride-remove",text:frLang("Fahrt löschen","Delete ride"),onclick:async()=>{const r=frRideBeside(e,-1)??frRideBeside(e,1)
 if(!await frRideRemove(e.id))return
 $("rideDialog").close()
-if(r&&frRideFits())frRideOpen(r)}}))
+if(r&&frRideFits())frRideOpen(r)}})))
 $("rideSheetBody").replaceChildren(...d)
 const s=e.route&&(frRouteRidden(e.route)?.seconds==null?frRoutePart(e.route.id).whole:e.route.id),a=s&&frRouteById(s)
 $("rideSheetFoot").replaceChildren(frUiEl("div",{class:"links"},frUiEl("button",{type:"button",text:frLang("Teilen","Share"),onclick:()=>frShareRide(e)}),frNameFree(e)&&frUiEl("button",{type:"button",id:"rideCall",text:frLang("Benennen","Name it"),onclick:()=>frRideCall(e)}),frRideOutside(e)?.hills&&!e.demo&&frUiEl("button",{type:"button",id:"rideRoute",text:frLang("Als Strecke","As a route"),onclick:()=>void frRideAsRoute(e)}),a&&frUiEl("button",{type:"button",text:s===e.route.id&&e.route.seconds?frLang("Erneut fahren","Ride again"):frLang("Zur Strecke","Open the route"),onclick:()=>{$("rideDialog").close()
@@ -20621,6 +20790,92 @@ if(f)t(f,u+61,32,500,{from:l+n+260,color:a})
 t(frStepPower(o),u+62,50,600,{track:-.01,to:s})
 u+=r}u+=o/2})}})}async function frTakeSteps(t){await frPictureFont()
 await frSharePicture(frStepsPicture(t),frUiLabel(t))};
+const FR_PERSON_TAKES=["freeride-language","freeride-theme","freeride-tones","freeride-fullscreen","freeride-trainer-loaded","freeride-trainer-road","freeride-trainer-lag","freeride-wheel-mm"]
+const FR_PEOPLE_GONE="person-gone"
+const frPersonMay=()=>frDbCanYield()&&!frTransferHooks.busy()
+const frPersonBusy=()=>frUiSay(frLang("Das geht erst, wenn hier nichts mehr läuft.","That works once nothing is running here any more."))
+let frPeopleStep="list"
+let frGiveNow=null
+function frPeopleOpen(){frPeopleStep=frPeople()?"list":"add"
+frPaintPeople()
+if(!$("peopleDialog").open)$("peopleDialog").showModal()}function frPersonSwitch(e){if(e===frPerson.id)return $("peopleDialog").close()
+if(!frPersonMay())return frPersonBusy()
+frPersonGo(e)}async function frPersonAdd(e,r){if(!frPersonMay())return frPersonBusy()
+const n=frPerson.store,t=Array.from(crypto.getRandomValues(new Uint8Array(6)),e=>(e%36).toString(36)).join("")
+try{const o=JSON.parse(localStorage.getItem("freeride-known-devices")||"{}")
+for(const e of FR_PERSON_TAKES){const r=localStorage.getItem(e)
+if(r!==null)n.setItem("person:"+t+":"+e,r)}if(o.trainer)n.setItem("person:"+t+":freeride-known-devices",JSON.stringify({trainer:o.trainer}))
+await frPeopleWrite(frPeopleAdd(frPeople(),{id:t,name:e,first:r}))}catch{return frUiSay(frLang("Nicht gespeichert. Der Browser hat keinen Platz mehr.","Not saved. The browser has no space left."))}frPersonGo(t)}async function frPersonRemove(){if(!frPersonMay())return frPersonBusy()
+const e=frPerson.id,r=frPerson.store,n=r.getItem(FR_PEOPLE_KEY),t=frPeopleGone()
+try{r.setItem(FR_PEOPLE_GONE,JSON.stringify([...t.filter(r=>r!==e),e]))
+await frPeopleWrite(frPeopleWithout(frPeople(),e))}catch{r.setItem(FR_PEOPLE_KEY,n)
+r.setItem(FR_PEOPLE_GONE,JSON.stringify(t))
+return frUiSay(frLang("Das hat nicht geklappt. "+frPersonNow().name+" ist noch da.","That did not work. "+frPersonNow().name+" is still here."))}frPersonGo("")}const frPeopleGone=()=>{try{return JSON.parse(frPerson.store.getItem(FR_PEOPLE_GONE)||"[]").filter(e=>/^[a-z0-9]{4,12}$/.test(e))}catch{return[]}}
+function frPersonLeave(){if(!frPerson.id||frPersonNow()||!frPeopleGone().includes(frPerson.id))return
+if(frPersonMay())frPersonGo("")
+else setTimeout(frPersonLeave,2e3)}window.addEventListener("storage",e=>{if(e.key===FR_PEOPLE_KEY)frPersonLeave()})
+async function frPeopleBack(){const e=frPeople(),r=frPeopleRead(await frPersonStore("","readonly",e=>e.get(FR_PEOPLE_COPY))),n=frPeopleGone()
+const t=[...e?.list??[],...(r?.list??[]).filter(r=>!n.includes(r.id)&&!e?.list.some(e=>e.id===r.id))],o=frPeopleRead({now:e?.now??"",list:t})
+if(o&&[e,r].some(e=>JSON.stringify(e?.list)!==JSON.stringify(o.list)))await frPeopleWrite(o)
+frPaintPerson()
+return!!o&&!e}async function frPeopleSweep(){const e=frPerson.store,r=frPeople(),n=frPeopleGone().filter(e=>e!==frPerson.id&&!r?.list.some(r=>r.id===e))
+for(const r of n){for(const n of Object.keys(e))if(n.startsWith("person:"+r+":"))e.removeItem(n)
+await frInTime(new Promise((e,n)=>{const t=indexedDB.deleteDatabase(frPersonDb(r))
+t.onsuccess=e
+t.onerror=()=>n(t.error)}),8e3)}if(e.getItem(FR_PEOPLE_GONE)!==null)e.removeItem(FR_PEOPLE_GONE)}const FR_POST="fr:post:"
+function frGiveOpen(e,r){if(!frPersonMay())return frPersonBusy()
+frGiveNow={id:e,done:r}
+frPeopleStep="give"
+frPaintPeople()
+$("peopleDialog").showModal()}async function frGive({id:e,name:r}){const{id:n,done:t}=frGiveNow,o=frPersonNow().name
+try{const r=await frRideParcel(n)
+if(!r)return frUiSay(frLang("Diese Fahrt wurde nicht beendet und lässt sich nicht weitergeben.","This ride was not finished and cannot be passed on."))
+await frPersonStore(e,"readwrite",e=>e.put({from:o,parcel:r},FR_POST+n))}catch{return frUiSay(frLang("Das hat nicht geklappt. Öffne FreeRide einmal als "+r+" und versuch es dann noch einmal.","That did not work. Open FreeRide once as "+r+" and try again."))}const i=()=>frPersonStore(e,"readwrite",e=>e.delete(FR_POST+n))
+if(!frRemovedSet(n,frUiToday())){await i()
+return frUiSay(frLang("Nicht gespeichert. Der Browser hat keinen Platz mehr.","Not saved. The browser has no space left."))}$("peopleDialog").close()
+t?.()
+frUiSay(frLang("Die Fahrt gehört jetzt "+r+".","The ride now belongs to "+r+"."),{label:frLang("Rückgängig","Undo"),run:async()=>{try{if(!await frPersonStore(e,"readonly",e=>e.get(FR_POST+n)))return frUiSay(frLang(r+" hat die Fahrt schon übernommen.",r+" has already taken the ride."))
+await i()
+frRideBack(n)}catch{frUiSay(frLang("Das hat nicht geklappt.","That did not work."))}}})}async function frPostTake(){const e=new Set
+let r=0
+for(const n of await frPersonStore(frPerson.id,"readonly",e=>e.getAllKeys(IDBKeyRange.bound(FR_POST,FR_POST+"￿")))){const t=await frPersonStore(frPerson.id,"readonly",e=>e.get(n))
+try{await frTakeParcel(t.parcel)}catch(e){if(!["busy","interrupted","recovery"].includes(e?.code))continue
+setTimeout(()=>void frPostTake().catch(()=>{}),2e4)
+break}await frPersonStore(frPerson.id,"readwrite",e=>e.delete(n))
+e.add(t.from)
+r++}if(r)frUiSay(frLang((r>1?r+" Fahrten":"Eine Fahrt")+" von "+[...e].join(", ")+(r>1?" sind":" ist")+" jetzt hier.",(r>1?r+" rides":"A ride")+" from "+[...e].join(", ")+(r>1?" are":" is")+" here now."))}function frPersonField(e,r,n=""){return frUiEl("label",{},frUiEl("span",{text:e}),frUiEl("input",{id:r,type:"text",value:n,maxlength:String(FR_PERSON_MOST),autocomplete:"off",autocapitalize:"words",enterkeyhint:"done"}))}const FR_PERSON_WRONG={empty:["Der Name fehlt noch.","The name is missing."],same:["So heißt hier schon jemand.","Somebody here has that name already."]}
+function frPaintPeople(){const e=frPeople(),r=frPersonNow(),n=$("peopleBody"),t=e?frPeopleStep:"add"
+const o=e=>()=>{frPeopleStep=e
+frPaintPeople()
+n.querySelector("input,button")?.focus()},i=frUiEl("p",{class:"muted",role:"status"})
+const a=(e,r,n="")=>frUiEl("button",{type:"button",class:n,text:e,onclick:r}),s=e&&a(frLang("Zurück","Back"),o("list"))
+const f=(e,r)=>frUiEl("form",{class:"people-form",onsubmit:e=>{e.preventDefault()
+r()}},...e)
+const l=(e,r)=>{frUiText(i,frLang(...FR_PERSON_WRONG[e]))
+$(r).focus()}
+frUiText($("peopleTitle"),t==="give"?frLang("Wer ist gefahren?","Who rode?"):t==="remove"?frLang(r.name+" löschen?","Delete "+r.name+"?"):t==="name"?frLang("Name ändern","Change name"):t==="add"?frLang("Noch jemand fährt mit","Somebody else rides too"):frLang("Wer fährt?","Who is riding?"))
+if(t==="add")return n.replaceChildren(frUiEl("p",{class:"muted",text:e?frLang("Mit eigenen Fahrten, eigenem Plan und eigenen Werten.","With their own rides, plan and values."):frLang("Jede Person hat hier eigene Fahrten, einen eigenen Plan und eigene Werte. Deine bleiben, wie sie sind.","Everyone has their own rides, plan and values here. Yours stay as they are.")}),f([!e&&frPersonField(frLang("Du heißt","Your name"),"personFirst"),frPersonField(e?frLang("Name","Name"):frLang("Und die andere Person","And the other person"),"personNew"),i,frUiEl("div",{class:"people-act"},frUiEl("button",{type:"submit",class:"primary",text:frLang("Anlegen und wechseln","Add and switch")}),s)],()=>{const r=e?null:$("personFirst").value,n=$("personNew").value,t=e??{list:[{id:"",name:frPersonName(r)}]}
+if(!e&&frPersonProblem(null,r))return l("empty","personFirst")
+const o=frPersonProblem(t,n)
+if(o)return l(o,"personNew")
+void frPersonAdd(n,r)}))
+if(t==="name")return n.replaceChildren(f([frPersonField(frLang("Name","Name"),"personName",r.name),i,frUiEl("div",{class:"people-act"},frUiEl("button",{type:"submit",class:"primary",text:frLang("Speichern","Save")}),s)],()=>{const n=$("personName").value,t=frPersonProblem(e,n,r.id)
+if(t)return l(t,"personName")
+void frPeopleWrite(frPeopleCall(e,r.id,n)).catch(()=>{})
+frPaintPerson()
+o("list")()}))
+if(t==="remove")return n.replaceChildren(frUiEl("p",{text:frLang("Alle Fahrten, der Plan und die Werte von "+r.name+" verschwinden von diesem Gerät. Das lässt sich nicht rückgängig machen.","All rides, the plan and the values of "+r.name+" disappear from this device. This cannot be undone.")}),frUiEl("div",{class:"people-act"},a(frLang("Vorher als Datei sichern","Save as a file first"),()=>void frSendTransfer(true)),a(frLang("Endgültig löschen","Delete for good"),()=>void frPersonRemove(),"primary"),s))
+const d=(e,r)=>frUiEl("div",{class:"list",role:"group","aria-labelledby":"peopleTitle"},...e.map(e=>frUiEl("button",{type:"button",class:"list-row person-row","aria-pressed":t==="give"?null:String(e.id===frPerson.id),onclick:()=>r(e)},frUiEl("span",{class:"person",text:frPersonLetter(e.name)}),frUiEl("strong",{text:e.name}),t!=="give"&&e.id===frPerson.id&&frUiIcon("check"))))
+if(t==="give")return n.replaceChildren(d(e.list.filter(e=>e.id!==frPerson.id),e=>void frGive(e)),frUiEl("p",{class:"muted",text:frLang("Die Fahrt zieht um und zählt bei "+r.name+" nicht mehr.","The ride moves and no longer counts for "+r.name+".")}))
+n.replaceChildren(d(e.list,e=>frPersonSwitch(e.id)),frUiEl("div",{class:"links"},e.list.length<FR_PEOPLE_MOST&&a(frLang("Noch jemand","Somebody else"),o("add")),a(frLang("Name ändern","Change name"),o("name")),r.id&&a(frLang(r.name+" löschen","Delete "+r.name),o("remove"))),frUiEl("p",{class:"muted",text:frLang("Abgleich und Sicherung gelten für die Person, die gerade gewählt ist. Jede braucht dafür einen eigenen Ordner.","Syncing and backups count for the person who is chosen. Each needs a folder of their own for them.")}))}$("personOpen").onclick=$("peopleRow").onclick=$("ridePerson").onclick=frPeopleOpen
+$("rideResultGive").onclick=()=>{if(frStoredRide!==sessionId)return frUiSay(frLang("Die Fahrt wird noch gespeichert.","The ride is still being saved."))
+frGiveOpen(sessionId,$("rideResultDone").onclick)}
+$("peopleDialog").addEventListener("close",frPaintPerson)
+void(async()=>{if(frPerson.lost){const e=frPeople(),r=r=>e?.list.find(e=>e.id===r)?.name??"?"
+frUiSay(frLang(r(frPerson.lost)+" lässt sich in diesem Browser nicht öffnen. Hier fährt "+r("")+".",r(frPerson.lost)+" cannot be opened in this browser. Riding here: "+r("")+"."))}const e=await frPeopleBack()
+await frPeopleSweep()
+if(frPeople())await frPostTake()
+if(e&&!rideControlsNeeded()&&!document.querySelector("dialog[open]"))frPeopleOpen()})().catch(()=>{});
 const FR_STRAVA_UPLOAD="https://www.strava.com/upload/select"
 let frShare=null
 const frShareLabels=()=>({strava:"Strava",picture:frLang("Bild","Picture"),file:frLang("Datei","File")})
@@ -20772,6 +21027,7 @@ $("toast").classList.remove("show")
 demo=true
 render()
 goWorkspace("today")}if(frInSample()){document.body.toggleAttribute("data-sample",true)
+$("peopleRow").hidden=true
 const e=()=>frUiSay(frLang("Das geht nur außerhalb des Beispiels.","That only works outside the example."))
 window.open=()=>{e()
 return null}
