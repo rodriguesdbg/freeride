@@ -40,7 +40,7 @@ var frBoot={begun:false,done:false,later:false,whole:false,ended:false,alone:fal
    this.run("(function(module,require,exports){'use strict';"+['frKernels','frApp','frLater'].map(this.text).join('\n')+'\n})()');
   }else if(this.done&&!this.later){
    // Nur der letzte Teil stößt sich an einem fremden Namen: Er läuft eingeschlossen, seine Eingänge ersetzen die Platzhalter.
-   this.run("(function(){'use strict';Object.assign(window,{frAthleteOpen,frComputerOpen,frDrawOpen,frEditorOpen,frImportOpen,frPaintHelp,frPaintKnown,frPaintMethod,frPaintSeriesInfo,frPaintWhyRest,frPaintYearCourse,frPlannerOpen,frPublishRide,frReviewOpen,frRideRemove,frRideShare,frRouteFromFile,frSaveWorkout,frSendFile,frStartTransfer,frTermOpen,frWeekOpen,frWhatOpen,frWhyOpen,frWriteClipboard});"+this.text('frLater')+'\n})()');
+   this.run("(function(){'use strict';Object.assign(window,{frAthleteOpen,frComputerOpen,frDrawOpen,frEditorOpen,frImportOpen,frPaintHelp,frPaintKnown,frPaintMethod,frPaintSeriesInfo,frPaintWhyRest,frPaintYearCourse,frPlannerOpen,frPublishRide,frReviewOpen,frRideRemove,frRideShare,frRouteFromFile,frSaveWorkout,frSendFile,frShowRideDetail,frStartTransfer,frTermOpen,frWeekOpen,frWhatOpen,frWhyOpen,frWriteClipboard});"+this.text('frLater')+'\n})()');
   }
   if(!this.whole)return this.tell(false);
   this.ready();
@@ -759,6 +759,10 @@ details.transfer-ask{border-bottom:0}
 .sheet-field .shape{display:block}
 .sheet-field>:is(h2,p){position:relative;z-index:1}
 .sheet-close{position:absolute;z-index:3;right:10px;top:10px;color:inherit}
+.sheet-walk{position:absolute;z-index:3;right:58px;top:10px;display:flex}
+.sheet-walk button{color:inherit}
+.sheet-walk button:disabled{opacity:.35}
+.sheet-walk:not([hidden])~.field-date{padding-right:124px}
 .sheet-hill{position:absolute;inset:auto 0 0;height:50%;touch-action:pan-y;cursor:crosshair}
 .sheet-read{position:relative;z-index:1;margin-top:10px;font-size:var(--f2);font-weight:500;font-feature-settings:'tnum';min-height:1.45em}
 .sheet-scroll{overflow:auto;overscroll-behavior:contain;padding:var(--s5) var(--s5) var(--s4);display:grid;grid-auto-rows:max-content;gap:var(--s5);align-content:start}
@@ -991,6 +995,7 @@ body[data-workspace=live] .app-header{display:none}
 .ride[data-phase=running] .ride-act{grid-template-columns:minmax(0,1fr) auto;align-items:center}
 .ride:is([data-phase=paused],[data-phase=stopping]) :is(.ride-tune,.ride-shift){display:none}
 .ride .primary,.ride-controls #end{min-height:52px}
+#rideMessage,#frCoachStatus{max-width:none}
 .ride-tune .icon{width:48px;height:48px}
 .ride .field-shape,.ride h1{display:inline;font-size:2.25rem}.ride .field-shape{margin-left:.3em}
 .ride-plan{padding-top:0}
@@ -1280,10 +1285,10 @@ body[data-ride-mini] :is(#todayView .field-act,#todayLinks,#todayYear,.plan-day>
 .key.week::before{width:10px;height:12px;background:linear-gradient(0deg,var(--m2) 58%,var(--m5) 0)}
 .key.rule::before{background:repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 8px)}
 .chart>.links{margin-top:var(--s2)}
-:is(.chart,.zones) table{width:100%;border-collapse:collapse;margin-top:var(--s2);font-size:var(--f2);font-feature-settings:'tnum'}
-:is(.chart,.zones) :is(th,td){text-align:right;font-weight:440;padding:9px 0;border-top:1px solid var(--line)}
-:is(.chart,.zones) :is(th,td):first-child{text-align:left}
-:is(.chart,.zones) thead th{color:var(--ink-2);border-top:0;font-size:var(--f2)}
+:is(.chart,.course-tables) table{width:100%;border-collapse:collapse;margin-top:var(--s2);font-size:var(--f2);font-feature-settings:'tnum'}
+:is(.chart,.course-tables) :is(th,td){text-align:right;font-weight:440;padding:9px 0;border-top:1px solid var(--line)}
+:is(.chart,.course-tables) :is(th,td):first-child{text-align:left}
+:is(.chart,.course-tables) thead th{color:var(--ink-2);border-top:0;font-size:var(--f2)}
 #backup .value{font-weight:440;margin-left:var(--s2)}
 #backup .value:empty{display:none}
 #ridesRecent .links,#ridesRecent+.links{margin-top:var(--s3)}
@@ -1313,6 +1318,7 @@ body[data-ride-mini] :is(#todayView .field-act,#todayLinks,#todayYear,.plan-day>
 .load-column i{flex:0 0 0;min-height:0;background:var(--m)}
 .columns-mark{display:flex;align-items:flex-end;gap:2px;height:32px}
 .columns-mark .load-column{flex:1;min-height:1px}
+.archive-map .links{margin-top:var(--s4)}
 [aria-current]>.load-column::before{content:'';position:absolute;left:50%;top:-9px;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:var(--ink)}
 @media(hover:hover){.ride-months button:hover:not(:disabled) .load-column{opacity:.75}}
 .ride-letters .ride-months{grid-row:1;font-size:var(--f1);color:var(--ink-2);text-align:center}
@@ -1432,14 +1438,44 @@ h3+.moments{margin-top:var(--s3)}
 @media(max-width:640px){.sprint-hills.many small{display:none}}
 .interval{display:flex;align-items:baseline;gap:var(--s3)}
 .interval strong{min-width:1.4em}
-.ride-detail .chart .line{stroke-width:1.5}
-:is(.ride-detail,#reviewBody) .kinds{margin-bottom:var(--s4)}
-:is(.ride-detail,.curve-sheet,#reviewBody) .kinds button{min-height:44px}
+#reviewBody .kinds{margin-bottom:var(--s4)}
+:is(.curve-sheet,#reviewBody) .kinds button{min-height:44px}
+.course{scroll-margin-block:var(--s3)}
+.course-name{display:flex;align-items:center;justify-content:space-between;gap:var(--s3);min-height:40px}
+.course-read{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 var(--s3)}
+.course-read .num{font-size:var(--f4);font-weight:560;letter-spacing:-.04em}
+.course-read .muted{min-height:1.45em}
+.course-hint{margin-top:var(--s2);font-size:var(--f2)}
+@media(max-width:640px){.course-read .muted{flex-basis:100%}}
+.course-tracks{position:relative;margin-top:var(--s3);touch-action:pan-y;cursor:crosshair;border-radius:var(--r-s);user-select:none;-webkit-user-select:none}
+.course-tracks:focus{outline:none}
+.course-tracks:focus-visible{outline:2px solid var(--ink);outline-offset:6px}
+.course-track>p{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 var(--s2);font-size:var(--f2);white-space:nowrap}
+.course-track strong{font-size:var(--f3);font-weight:560;letter-spacing:-.02em}
+.course-track .key{margin-left:auto;align-items:baseline;font-feature-settings:'tnum'}
+.course-track .key::before{align-self:center}
+.course-track+.course-track{margin-top:var(--s3)}
+.course-tracks svg{height:56px;margin-top:var(--s1);cursor:inherit;border-radius:0}
+.course-track:first-child svg{height:clamp(130px,19vh,180px)}
+.course-tracks .course-axis{height:1.55em;margin-top:2px;font-size:var(--f1)}
+.course-track svg .line{stroke-width:1.5}
+.course-track svg .other{stroke-width:1.25;opacity:.75}
+.course-track svg .goal{fill:none;stroke:var(--ink);stroke-width:1.25;stroke-linejoin:round;opacity:.6}
+.course-track stop{stop-color:var(--m)}
+.key.goal::before{height:1.25px;opacity:.6}
+.course-mark{position:absolute;inset-block:0;background:var(--tap-on);border-radius:var(--r-s);pointer-events:none}
+.course-tables{display:grid;gap:var(--s5)}
+.intervals .list-row{margin-inline:calc(-1*var(--s2));padding-inline:var(--s2);width:calc(100% + 2*var(--s2))}
+.intervals .list-row[aria-pressed=true]{background:var(--tap);border-radius:var(--r-s)}
+.zone-of{font-size:var(--f2);margin-top:var(--s5)}
+h3+.zone-of{margin-top:var(--s3)}
+.zones .zone-names{font-size:var(--f2)}
+.zone-of+.zone-bar{margin-top:var(--s1)}
 .zone-bar{display:flex;gap:2px;height:8px;margin-block:var(--s4) var(--s3)}
 .zone-bar span{background:var(--m);min-width:2px}
 .zone-names{display:flex;flex-wrap:wrap;gap:var(--s1) var(--s4);font-feature-settings:'tnum'}
 .zone-names .key::before{width:10px;height:10px;background:var(--m)}
-.zone-names+.muted{margin-top:var(--s1)}
+.zone-names+.muted:not(.zone-of){margin-top:var(--s1)}
 #reviewDialog{height:min(94dvh,800px)}
 #reviewBody{flex:1}
 .review-bars{position:absolute;inset:auto var(--s5) 0;height:58%;display:flex;align-items:flex-end;gap:clamp(2px,.5vw,4px)}
@@ -1460,6 +1496,9 @@ h3+.moments{margin-top:var(--s3)}
 .review-bests thead th{color:var(--ink-2);border-top:0;font-size:var(--f2);height:32px}
 .review-bests :is(th,td):first-child{text-align:left}
 .review-bests strong{font-weight:560}
+#todayFeel{margin-top:var(--s4)}
+.ride-feel .chips{margin-top:var(--s3)}
+.ride-feel .chips+p:not(:empty){margin-top:var(--s2)}
 .what-sheet .sheet-field{height:auto;padding-bottom:var(--s3)}
 #whatIfPlan{width:100%;min-height:52px;padding-inline:26px;justify-content:space-between;font-size:var(--f3)}
 .what-sheet .field-date{font-size:var(--f3);letter-spacing:-.006em;line-height:1.45;margin-bottom:var(--s2)}
@@ -1597,7 +1636,10 @@ label.list-row:not(:has(>small))>:is(strong,input,.unit){grid-row:1}
 .sheet.wide .ride-detail[hidden]{display:none}
 .sheet.wide .ride-detail>*{grid-column:2;margin-bottom:var(--s5)}
 .sheet.wide .ride-detail>.sheet-main{grid-column:1;grid-row:1/-1}
-.sheet.wide .chart svg{height:clamp(240px,36vh,360px)}
+.sheet.wide .chart:not(.course) svg{height:clamp(240px,36vh,360px)}
+#rideDialog.wide>.sheet-field{height:clamp(190px,25dvh,260px)}
+#rideDialog.wide>.sheet-field .shape{display:inline;margin-left:.3em}#rideDialog.wide>.sheet-field .sheet-hill{height:46%}
+.sheet.wide .course-track svg{height:52px}.sheet.wide .course-track:first-child svg{height:clamp(140px,20vh,240px)}
 .sheet.wide .review-bars{inset-inline:var(--s6)}
 #reviewBody.sheet-scroll>.sheet-main>section:first-child>h3{margin-top:0}
 .plan-sheet.wide[data-first]{height:min(92dvh,820px)}
@@ -1695,7 +1737,7 @@ input[type=checkbox]:checked::before{background:HighlightText}
 <div class="field-act"><button id="todayGo" class="primary" type="button"><span id="todayGoLabel"></span><span id="todayGoTime" class="num"></span></button></div>
 </div>
 <div class="today-body page">
-<div class="today-why"><p><span id="todayReason"></span> <button id="todayWhy" class="inline" type="button" hidden></button></p><p id="todaySport" class="muted" hidden></p><div id="todayLinks" class="links"></div><div class="links app-update" hidden><button type="button" data-t="Neue Version laden|Load new version"></button><small class="muted app-update-note" data-t="Schließe zuerst die anderen Fenster von FreeRide.|Close the other FreeRide windows first." hidden></small></div></div>
+<div class="today-why"><p><span id="todayReason"></span> <button id="todayWhy" class="inline" type="button" hidden></button></p><div id="todayFeel" hidden></div><p id="todaySport" class="muted" hidden></p><div id="todayLinks" class="links"></div><div class="links app-update" hidden><button type="button" data-t="Neue Version laden|Load new version"></button><small class="muted app-update-note" data-t="Schließe zuerst die anderen Fenster von FreeRide.|Close the other FreeRide windows first." hidden></small></div></div>
 <div class="today-week"><div id="todayWeek"></div><div id="todayYear" class="repeats" hidden></div></div>
 </div>
 </section>
@@ -1822,7 +1864,7 @@ input[type=checkbox]:checked::before{background:HighlightText}
 <label><span data-t="Höchstens|At most"></span><input id="rampMax" type="number" inputmode="numeric" min="50" max="2200" value="600"></label></div></details></div>
 </section>
 <dialog id="rideDialog" class="sheet wide" aria-labelledby="rideSheetTitle">
-<div id="rideSheetField" class="field sheet-field" data-tone="0"><button id="rideSheetClose" type="button" class="icon sheet-close" data-label="Schließen|Close"></button><p id="rideSheetDate" class="field-date"></p><h2 autofocus tabindex="-1" id="rideSheetTitle"></h2><div id="rideSheetHill" class="sheet-hill" aria-hidden="true"></div></div>
+<div id="rideSheetField" class="field sheet-field" data-tone="0"><button id="rideSheetClose" type="button" class="icon sheet-close" data-label="Schließen|Close"></button><div id="rideWalk" class="sheet-walk" hidden><button id="rideOlder" type="button" class="icon" data-label="Fahrt davor|Previous ride"></button><button id="rideNewer" type="button" class="icon" data-label="Fahrt danach|Next ride"></button></div><p id="rideSheetDate" class="field-date" aria-live="polite"></p><h2 autofocus tabindex="-1" id="rideSheetTitle" aria-live="polite"></h2><div id="rideSheetHill" class="sheet-hill" aria-hidden="true"></div></div>
 <div id="rideSheetBody" class="sheet-scroll"></div>
 <div id="rideSheetFoot" class="sheet-foot"></div></dialog>
 <dialog id="curveDialog" class="sheet curve-sheet" aria-labelledby="curveTitle">
@@ -4661,21 +4703,22 @@ return JSON.parse(text,(_,value)=>typeof value?.base64==='string'&&types[value.t
 ?new types[value.typed](Uint8Array.from(atob(value.base64),c=>c.charCodeAt(0)).buffer):value);
 }
 const FR_COURSE_KINDS=Object.freeze(['power','hr','cadence','altitude','speed']);
-const FR_COURSE_STEPS=Object.freeze([5,10,15,20,30,60,120,300,600]);
-function frRideCourse(series,{most=360,step:fixed=null}={}){
-const {elapsed}=series,seconds=elapsed.length?elapsed[elapsed.length-1]:0;
-const step=fixed??FR_COURSE_STEPS.find((s)=>seconds / s<=most)??Math.ceil(seconds / most / 600)*600;
-const count=Math.ceil(seconds / step),keys=[...FR_COURSE_KINDS,'target','cadenceFrom','cadenceTo'];
+const FR_COURSE_STEPS=Object.freeze([1,2,3,5,10,15,20,30,60,120,300,600]);
+function frRideCourse(series,{most=360,least=5,step:fixed=null,from:first=0,to=Infinity}={}){
+const {elapsed}=series,seconds=elapsed.length?elapsed[elapsed.length-1]:0,end=Math.min(seconds,to),span=Math.max(0,end-first);
+const step=fixed??FR_COURSE_STEPS.find((s)=>s>=least&&span / s<=most)??Math.ceil(span / most / 600)*600;
+const count=Math.ceil(span / step),keys=[...FR_COURSE_KINDS,'target','cadenceFrom','cadenceTo'];
 const sums=keys.map(()=>new Float64Array(count)),seen=keys.map(()=>new Uint32Array(count));
 for(let i=0;i<elapsed.length;i++){
-const at=Math.min(count-1,Math.floor(Math.max(0,elapsed[i]- 1)/ step));
+const at=Math.floor((Math.max(0,elapsed[i]- 1)- first)/ step);
+if(at<0||at>=count)continue;
 for(let k=0;k<keys.length;k++){
 const value=series[keys[k]]?.[i];
 if(Number.isFinite(value)&&(value>=0||keys[k]==='altitude')){ sums[k][at]+=value;seen[k][at]++;}
 }
 }
 const parts=Array.from({length:count},(_,at)=>{
-const from=at*step,length=Math.min(step,seconds-from);
+const from=first+at*step,length=Math.min(step,end-from);
 return {from,at:from+length / 2,...Object.fromEntries(keys.map((key,k)=>[key,seen[k][at]*2>=length?sums[k][at]/ seen[k][at]:null]))};
 });
 return {step,seconds,parts,kinds:FR_COURSE_KINDS.filter((key)=>parts.some((p)=>(['power','altitude'].includes(key)?p[key]!==null:p[key]>0)))};
@@ -6405,6 +6448,7 @@ function frRideShare(...a){return frLater(()=>frRideShare(...a))}
 function frRouteFromFile(...a){return frLater(()=>frRouteFromFile(...a))}
 function frSaveWorkout(...a){return frLater(()=>frSaveWorkout(...a))}
 function frSendFile(...a){return frLater(()=>frSendFile(...a))}
+function frShowRideDetail(...a){return frLater(()=>frShowRideDetail(...a))}
 function frStartTransfer(...a){return frLater(()=>frStartTransfer(...a))}
 function frTermOpen(...a){return frLater(()=>frTermOpen(...a))}
 function frWeekOpen(...a){return frLater(()=>frWeekOpen(...a))}
@@ -12204,7 +12248,6 @@ function dayLimit(k,availability=planExtra.availability){return Math.max(0,Math.
 function isBlocked(k,availability=planExtra.availability){return['rest','blocked','vacation'].includes(dayInfo(k).kind)||dayLimit(k,availability)===0}
 function kindLabel(k){return({rest:'Ruhetag',blocked:'Nicht verfügbar',vacation:'Urlaub',limited:'Wenig Zeit',camp:'Trainingslager'})[k]||''}
 function renderCalendar(){if(frUiReady){frPaintPlan();frPaintToday();}}
-function frEditPlanDetails(status){if(frCalendarCanWrite())return true;if(status)$(status).textContent=frCalendarReloadMessage();return false;}
 function openRange(a,b){
 if(rideControlsNeeded()||!frCalendarCanWrite())return;
 $('rangeStart').value=a<b?a:b;$('rangeEnd').value=a<b?b:a;$('rangeNote').textContent='';
@@ -12275,32 +12318,35 @@ reference.every((value,j)=>block[j]===value);
 });
 }
 function frDoseQuality(r,planned){let eligible=r.filter(x=>frNum(x.target,1,2200)&&frNum(x.power,0,3500)&&x.phase!=='warmup'&&x.phase!=='cooldown'),within=eligible.filter(x=>Math.abs(x.power-x.target)<=Math.max(10,x.target*.1)).length,ratio=eligible.length?within/eligible.length:null,coverage=planned?Math.min(1,r.filter(x=>frNum(x.power,0,3500)).length/planned):0;return {ratio,coverage,passed:coverage>=.95&&eligible.length>=60&&ratio>=.85};}
-function frSaveFeedback(v){
-if(!v||!sessionId||demo||!frEditPlanDetails('feedbackMessage'))return;
+const frLiveRide=()=>({id:sessionId,day:dayISO(new Date()),workout,rows,ftp:sessionFTP});
+function frSaveFeedback(v,ride=demo?null:frLiveRide()){
+if(!v||!ride?.id)return '';
+if(!frCalendarCanWrite())return frCalendarReloadMessage();
+const {workout,rows}=ride;
 planExtra.feedback||={};
-planExtra.feedback[sessionId]={value:v,date:dayISO(new Date()),workout:workout?.id};
+planExtra.feedback[ride.id]={value:v,date:dayISO(new Date()),workout:workout?.id||'FREE-RIDE'};
 const positive=v==='easy'||v==='moderate';
 const planned=byId.get(workout?.id),prescribed=planned?.core?byId.get(planned.base):planned,step=byId.get(prescribed?.origin||prescribed?.base)||prescribed;
 const whole=totalFor(prescribed||{blocks:[]}),done=planned?.core?rows.filter(r=>r.elapsed<=whole):rows;
 const series=workout?.series||step?.series;
 const confirmed=positive&&!!step?.series&&frSeriesPrescriptionMatches(workout,planned)&&
-frSeriesTargetsCoverPrescription(done,prescribed,sessionFTP)&&frDoseQuality(done,whole).passed;
+frSeriesTargetsCoverPrescription(done,prescribed,ride.ftp)&&frDoseQuality(done,whole).passed;
 if(confirmed){
 planExtra.seriesDone||={};
 planExtra.seriesDone[step.id]=true;
 }
 saveExtra();
 document.dispatchEvent(new CustomEvent('freeride:plan'));
-$('feedbackMessage').textContent=positive
+return positive
 ?confirmed
 ?frLang('Gemerkt. Diese Stufe der Reihe ist geschafft.','Noted. This step of the progression is done.')
 :series
 ?frLang('Gemerkt. Die Stufe bleibt offen, weil sie nicht vollständig nach Vorgabe gefahren wurde.',
 'Noted. The step stays open because it was not fully ridden as prescribed.')
 :frLang('Gemerkt.','Noted.')
-:v==='hard'
-?frLang('Gemerkt. Wiederhole diese Belastung, bevor du steigerst.','Noted. Repeat this load before you increase it.')
-:frLang('Gemerkt. Gib deinem Körper jetzt Erholung.','Noted. Give your body time to recover.');
+:ride.day<plusDays(dayISO(new Date()),-1)
+?frLang('Gemerkt.','Noted.')
+:frLang('Gemerkt. Was als Nächstes kommt, richtet sich danach.','Noted. What comes next takes it into account.');
 }
 $('jsonExport').onclick=()=>{let r=saved();if(r.length)dl('freeride-training.json',JSON.stringify({name:workout?.name,sources:publicSources(sessionSources),rows:r,analysis:analyze({rows:r,ftp:sessionFTP}),test:evaluateTest({testId:runTest,rows:r,demo,rampStopped,testRecovery})}),'application/json')};
 function frSeriesTargetsCoverPrescription(rows,prescribed,ftp){
@@ -18986,10 +19032,26 @@ else if(event.key===FR_COACH_KEY||event.key===FR_REGISTER_CACHE_KEY)frCoachRefre
 });
 }
 const FR_CHART_PAD={top:10,right:2,bottom:26,left:38},FR_CHART_DISC=8;
-function frChartTicks(low,high){
-const span=Math.max(1,high-low),step=[5,10,20,25,50,100,200,250,500,1000].find(s=>span/s<=4.5)??Math.ceil(span/4/500)*500;
+function frChartTicks(low,high,most=4.5){
+const span=Math.max(1,high-low),step=[5,10,20,25,50,100,200,250,500,1000].find(s=>span/s<=most)??Math.ceil(span/4/500)*500;
 const first=Math.floor(low/step)*step,ticks=[];
 for(let v=first;;v+=step){ticks.push(v);if(v>=high)return ticks;}
+}
+function frChartRoom(labels){
+const boxes=labels.map(node=>node.getBBox()),last=boxes.at(-1);
+let end=-Infinity;
+boxes.forEach((box,i)=>{if(box===last||box.x>end+6&&box.x+box.width<last.x-6)end=box.x+box.width;else labels[i].remove();});
+}
+function frDiscRest(ridge,at,y){
+const r=FR_CHART_DISC;
+let best=y-r;
+for(let dx=-r;dx<=r;dx++){
+const px=at+dx,i=ridge.findIndex(([x])=>x>=px);
+if(i<0||i===0&&px<ridge[0][0])continue;
+const[bx,by]=ridge[i],[ax,ay]=ridge[Math.max(0,i-1)];
+best=Math.min(best,(bx>ax?ay+(by-ay)*(px-ax)/(bx-ax):by)-Math.sqrt(r*r-dx*dx));
+}
+return +best.toFixed(1);
 }
 class FrChart{
 constructor(host,label){
@@ -19051,9 +19113,7 @@ for(const[a,b]of dots||[])nodes.push(frUiSvg('circle',{class:'dot',cx:this.x(a),
 this.disc=frUiSvg('circle',{class:'disc',r:FR_CHART_DISC});nodes.push(this.disc);
 this.svg.setAttribute('viewBox',`0 0 ${w} ${h}`);
 this.svg.replaceChildren(...nodes);
-const boxes=below.map(node=>node.getBBox()),last=boxes.at(-1);
-let end=-Infinity;
-boxes.forEach((box,i)=>{if(box===last||box.x>end+6&&box.x+box.width<last.x-6)end=box.x+box.width;else below[i].remove();});
+frChartRoom(below);
 this.place();
 }
 nearest(px){
@@ -19064,20 +19124,9 @@ return best;
 place(){
 const s=this.spec.stops[this.index];
 if(!s||!this.cursor)return;
-const at=this.x(s.x),top=this.ridge?this.rest(at):this.y(s.y);
+const at=this.x(s.x),top=this.ridge?frDiscRest(this.ridge,at,this.y(s.y)):this.y(s.y);
 this.cursor.setAttribute('d',`M${at} ${this.ridge?this.y(s.y):FR_CHART_PAD.top}V${this.y(this.spec.y.ticks[0])}`);
 this.disc.style.transform=`translate(${at}px,${top}px)`;
-}
-rest(at){
-const r=FR_CHART_DISC,ridge=this.ridge;
-let best=this.y(this.spec.stops[this.index].y)-r;
-for(let dx=-r;dx<=r;dx++){
-const px=at+dx,i=ridge.findIndex(([x])=>x>=px);
-if(i<0||i===0&&px<ridge[0][0])continue;
-const[bx,by]=ridge[i],[ax,ay]=ridge[Math.max(0,i-1)];
-best=Math.min(best,(bx>ax?ay+(by-ay)*(px-ax)/(bx-ax):by)-Math.sqrt(r*r-dx*dx));
-}
-return +best.toFixed(1);
 }
 go(index){
 const s=this.spec?.stops[index];
@@ -19534,6 +19583,7 @@ const picture=[field,hill];
 let source=null;
 const sheet={picture,
 from(nodes,open){frMove(()=>{open();source=nodes;},nodes,picture);},
+back(nodes){source=nodes;},
 close(){
 const back=source?.map(node=>frOnScreen(node)?node:null),leave=()=>dialog.close();
 if(dialog.open&&back?.some(Boolean))frMove(leave,picture,back);else leave();
@@ -19543,6 +19593,17 @@ dialog.addEventListener('cancel',event=>{event.preventDefault();sheet.close();})
 dialog.addEventListener('click',event=>{if(event.target===dialog)sheet.close();});
 frPullToClose(dialog,field);
 return sheet;
+}
+function frSwipe(handle,go){
+let from=null;
+handle.addEventListener('pointerdown',event=>{from=event.pointerType==='mouse'||event.target.closest('button')?null:event;});
+handle.addEventListener('pointercancel',()=>{from=null;});
+handle.addEventListener('pointerup',event=>{
+if(event.pointerId!==from?.pointerId)return;
+const x=event.clientX-from.clientX,y=event.clientY-from.clientY;
+from=null;
+if(Math.abs(x)>48&&Math.abs(x)>2*Math.abs(y))go(x<0?1:-1);
+});
 }
 function frPullToClose(dialog,handle){
 let pull=null;
@@ -19746,6 +19807,7 @@ frUiText($('todayGoTime'),rode?frUiDuration(m.ride.total):m.workout?frUiMinutes(
 frUiText($('todayReason'),frTodayReason(m).replace(/(\d+) × ([\d:]+) (min|s)\b/g,'$1\u00a0×\u00a0$2\u00a0$3'));
 $('todayWhy').hidden=!(m.workout?['planned','suggested','instead'].includes(m.kind)&&m.coach:['rest','pause'].includes(m.kind)&&m.coach?.form)||m.ill||m.begun||frCalendarReloadRequired;
 frUiText($('todayWhy'),m.workout?frLang('Warum heute?','Why today?'):frLang('Warum Pause?','Why rest?'));
+frTodayFeel(m.beside?null:rode);
 $('todaySport').hidden=!beside.length;
 frUiText($('todaySport'),beside.length?frLang('Außerdem: ','Also: ')+beside.map(a=>frSportText(a)).join(frLang(' und ',' and '))+'.':'');
 const link=(de,en,run)=>frUiEl('button',{type:'button',text:frLang(de,en),onclick:run});
@@ -19773,6 +19835,14 @@ if(m.kind!=='pause'&&!m.ill&&!m.beside&&(!m.workout||m.kind==='done'))links.push
 $('todayLinks').replaceChildren(...links);
 $('todayWeek').replaceChildren(frUiWeek(monday(m.today),{onpick:frPlanOpen}));
 frPaintYearLook(m.today);
+}
+let frTodayFelt=null;
+function frTodayFeel(ride){
+const host=$('todayFeel'),known=!!ride&&!!planExtra.feedback?.[ride.id],key=ride&&ride.id+frLanguage;
+if(key&&key===frTodayFelt&&known===!host.querySelector('.chips'))return;
+frTodayFelt=ride&&!known&&!frCalendarReloadRequired?key:null;
+const asked=frTodayFelt?frRideFeel(ride,()=>{asked.replaceChildren(asked.lastChild);host.replaceChildren(asked);host.hidden=false;frTodayFelt=key;}):null;
+host.replaceChildren(...asked?[asked]:[]);host.hidden=!asked;
 }
 function frTodaySelect(m){if(m.selection&&currentSelection()!==m.selection)pick(m.selection);}
 function frTodayPlanWeek(){frPlannerOpen();}
@@ -22163,15 +22233,18 @@ $('rideShare').hidden=$('ridePublish').hidden=$('rideResultRemove').hidden=demo;
 frPaintResultDetail(digest);
 for(const id of['rideShare','ridePublish','fit','tcx','csv','jsonExport'])$(id).disabled=!rows.length;
 }
-function frPaintResultDetail(digest){
+async function frPaintResultDetail(digest){
 const read=key=>Float64Array.from(rows,row=>Number.isFinite(row[key])?row[key]:NaN);
 const series=Object.fromEntries(['elapsed','power','hr','cadence','target','cadenceFrom','cadenceTo'].map(key=>[key,read(key)]));
-frShowRideDetail($('rideResultDetail'),{series,digest,threshold:sessionFTP?{watts:sessionFTP,from:'ride'}:null});
+await frShowRideDetail($('rideResultDetail'),{series,digest,threshold:sessionFTP?{watts:sessionFTP,from:'ride'}:null});
 frJoinIntervals($('rideDebrief'),$('rideResultDetail'));
 }
-function frPaintFeedback(){
-const chosen=planExtra.feedback?.[sessionId]?.value;
-$('feedbackChoice').replaceChildren(...FR_RPE.map(([value,de,en])=>frUiEl('button',{type:'button',text:frLang(de,en),'aria-pressed':String(chosen===value),onclick:()=>{frSaveFeedback(value);frPaintFeedback();}})));
+function frPaintFeedback(){frFeelChoice($('feedbackChoice'),sessionId,value=>{$('feedbackMessage').textContent=frSaveFeedback(value);});}
+const frFeltWord=id=>{const said=FR_RPE.find(([value])=>value===planExtra.feedback?.[id]?.value);return said?frLang(said[1],said[2]).toLowerCase():'';};
+function frFeelChoice(host,id,save){
+const mark=value=>{for(const b of host.children)b.setAttribute('aria-pressed',String(b.value===value));},kept=()=>planExtra.feedback?.[id]?.value;
+host.replaceChildren(...FR_RPE.map(([value,de,en])=>frUiEl('button',{type:'button',value,text:frLang(de,en),onclick:async()=>{mark(value);await save(value);mark(kept());}})));
+mark(kept());
 }
 $('rideBack').append(frUiIcon('back'));
 $('liveMinus').append(frUiIcon('minus'));$('livePlus').append(frUiIcon('plus'));
@@ -22399,11 +22472,12 @@ this.disc=frUiEl('span',{class:'course-disc','aria-hidden':'true'});
 this.land=frUiEl('div',{class:'course-land',role:'slider',tabindex:0,'aria-orientation':'horizontal','aria-valuemin':0},this.bars,this.svg,this.disc);
 this.months=frUiEl('div',{class:'course-months','aria-hidden':'true'});this.legend=frUiEl('p',{class:'chart-legend muted'});
 host.replaceChildren(this.land,this.months,this.legend);
-const pick=event=>{const box=this.land.getBoundingClientRect(),n=this.course.weeks.length;this.go(Math.max(0,Math.min(n-1,Math.floor((event.clientX-box.left)/box.width*n))));};
+const pick=event=>{if(!this.course)return;const box=this.land.getBoundingClientRect(),n=this.course.weeks.length;this.go(Math.max(0,Math.min(n-1,Math.floor((event.clientX-box.left)/box.width*n))));};
 this.land.addEventListener('pointermove',pick);this.land.addEventListener('pointerdown',pick);
 this.land.addEventListener('pointerleave',event=>{if(event.pointerType==='mouse')this.go(null);});
 this.land.addEventListener('blur',()=>this.go(null));
 this.land.addEventListener('keydown',event=>{
+if(!this.course)return;
 const last=this.course.weeks.length-1,now=this.at??this.course.now,to={ArrowLeft:now-1,ArrowDown:now-1,ArrowRight:now+1,ArrowUp:now+1,Home:0,End:last}[event.key];
 if(to===undefined)return;
 event.preventDefault();this.go(Math.max(0,Math.min(last,to)));
@@ -22434,6 +22508,7 @@ const parts=[r.rides&&frUiDuration(r.seconds)+frLang(' gefahren',' ridden')+load
 return[dates,w.fitness===null?null:'Fitness '+frUiNumber(Math.round(w.fitness)),(parts.length?parts.join('. '):w.ahead?frLang('Nichts geplant','Nothing planned'):frLang('Keine Fahrt','No rides'))+'.',w];
 }
 go(index){
+if(!this.course)return;
 this.at=index;
 const words=this.words(index??this.course.now);
 this.read(index===null?null:words);
@@ -22585,13 +22660,37 @@ const frRideSheetMotion=frPictureSheet($('rideDialog'),$('rideSheetField'),$('ri
 $('rideSheetClose').append(frUiIcon('close'));
 $('rideSheetClose').onclick=frRideSheetMotion.close;
 let frRideRead=Promise.resolve();
-function frRideOpen(s){
+function frRideOpen(s,top=0){
 if(!frArchiveViewAvailable())return;
 frRideSheet=s;frPaintRideSheet();
 if(!$('rideDialog').open)$('rideDialog').showModal();
-$('rideSheetBody').scrollTop=0;
+$('rideSheetBody').scrollTop=top;
 frRideRead=frRideDetail(s,frRideFindings(s).catch(()=>{})).catch(()=>{});
 }
+function frRideBeside(s,step){
+const at=list=>list?.findIndex(r=>r.s.id===s.id)??-1,list=document.body.dataset.workspace==='rides'&&at(frRidesHits)>=0?frRidesHits:frRidesKnown;
+return at(list)<0?null:list[at(list)-step]?.s??null;
+}
+let frRideTop=null;
+function frRideGo(step){
+const next=frRideBeside(frRideSheet,step),body=$('rideSheetBody');
+if(!next)return;
+const top=frRideTop??=body.scrollTop,held=$('rideWalk').contains(document.activeElement);
+frRideOpen(next,top);frRideWalked=true;
+if(held&&document.activeElement?.disabled!==false)$('rideSheetTitle').focus({preventScroll:true});
+void frRideRead.then(()=>{if(frRideSheet===next){body.scrollTop=top;frRideTop=null;}});
+for(const node of[$('rideSheetDate'),$('rideSheetTitle'),body])frSlide(node,step);
+frRideSheetMotion.back([null,frRidesRow(next.id)?.querySelector('.hill-mark')]);
+}
+for(const[id,icon,step]of[['rideOlder','back',-1],['rideNewer','chevron',1]]){$(id).append(frUiIcon(icon));$(id).onclick=()=>frRideGo(step);}
+$('rideDialog').addEventListener('keydown',event=>{
+const step={ArrowLeft:-1,ArrowRight:1}[event.key];
+if(!step||event.defaultPrevented||event.altKey||event.ctrlKey||event.metaKey||event.shiftKey||event.target.closest('[role=slider],input,select,textarea'))return;
+event.preventDefault();frRideGo(step);
+});
+frSwipe($('rideSheetField'),frRideGo);
+let frRideWalked=false;
+$('rideDialog').addEventListener('close',()=>{if(frRideWalked)frRidesRow(frRideSheet.id)?.focus({preventScroll:true});frRideWalked=false;frRideTop=null;});
 async function frRideDetail(s,findings=null){
 try{
 const[recorded,{threshold,placed}]=await Promise.all([frArchive.series(s.id,['elapsed','power','hr','cadence','target','cadenceFrom','cadenceTo',...frRideOutside(s)?['altitude','speed']:[]]),frRideContext(s)]);
@@ -22605,7 +22704,8 @@ facts.replaceChildren(...frRideFacts({...s.stats,tss:placed.load},s));
 if(placed.by==='heart')facts.after(frUiEl('p',{class:'muted',text:frHeartLoadNote(placed)}));
 }
 if(late)body.querySelector('.ride-detail').after(...body.querySelectorAll('.test-result,.ride-findings,.repeats'));
-frShowRideDetail(body.querySelector('.ride-detail'),{series,digest,threshold});
+await frShowRideDetail(body.querySelector('.ride-detail'),{series,digest,threshold});
+if(frRideSheet!==s)return;
 frJoinIntervals(body.querySelector('.ride-findings'),body.querySelector('.ride-detail'));
 if(!s.demo)frRepeatCompare(body.querySelector('.ride-detail'),s.id);
 frRideLineKeep(s,series);frRideSheetHill.show(frRideShape(s));
@@ -22620,13 +22720,28 @@ return[[frLang('Zeit','Time'),frUiDuration(a.duration)],[frLang('Leistung','Powe
 .filter(([,v])=>a.power!==null&&!frRideOutside(s)||v!=='–')
 .map(frFact);
 }
+const FR_FEEL_DAYS=21;
+function frRideFeel(s,then=null){
+const id=s.id,day=dayISO(new Date(s.created)),known=planExtra.feedback?.[id];
+if(s.demo||s.workoutId===FR_CHECK_ID||!known&&(day<plusDays(frUiToday(),-FR_FEEL_DAYS)||s.stats.duration<FR_RIDE_SHORT))return null;
+const choice=frUiEl('div',{class:'chips',role:'group'}),said=frUiEl('p',{class:'muted',role:'status'}),title=frLang('Wie war es?','How did it feel?');
+choice.setAttribute('aria-label',title);
+frFeelChoice(choice,id,async value=>{
+const kept=await frArchive.ride(id).catch(()=>null),w=byId.get(s.workoutId),blocks=kept?.adapted?.blocks;
+frUiText(said,frSaveFeedback(value,{id,day,workout:w&&blocks?{...w,blocks}:w,rows:kept?.rows??[],ftp:s.ftp}));
+then?.();
+});
+return frUiEl('section',{class:'ride-feel'},frUiEl('h3',{text:title}),choice,said);
+}
 function frPaintRideSheet(){
 const s=frRideSheet,a=s.stats,w=frRideWorkout(s),shape=frRidePattern(s),when=new Date(s.created);
 $('rideSheetField').dataset.tone=frRideToneOf(s,a);
-frUiText($('rideSheetDate'),frUiDate(dayISO(when),{weekday:'long',day:'numeric',month:'long',year:'numeric'})+(s.demo?' · Demo':''));
+frUiText($('rideSheetDate'),frUiDate(dayISO(when),matchMedia('(max-width:480px),(max-height:520px)').matches?{weekday:'short',day:'numeric',month:'short',year:'numeric'}:{weekday:'long',day:'numeric',month:'long',year:'numeric'})+(s.demo?' · Demo':''));
 $('rideSheetTitle').replaceChildren(frRideName(s),shape?frUiEl('span',{class:'shape',text:shape}):'');
 frRideSheetHill??=new FrHill($('rideSheetHill'),{radius:11});
 frRideSheetHill.show(frRideShape(s));
+$('rideOlder').disabled=!frRideBeside(s,-1);$('rideNewer').disabled=!frRideBeside(s,1);
+$('rideWalk').hidden=$('rideOlder').disabled&&$('rideNewer').disabled;
 const nodes=[frUiEl('dl',{class:'facts'},...frRideFacts(a,s))];
 if(s.testResult){
 nodes.push(frUiEl('div',{class:'test-result'}));
@@ -22635,7 +22750,8 @@ if(!s.demo&&(s.testResult.ftp||s.testResult.lthr))nodes.push(frUiEl('button',{ty
 nodes.push(frUiEl('div',{class:'ride-findings'}));
 if(!s.demo&&!s.testResult)nodes.push(frUiEl('div',{class:'repeats',hidden:true}));
 if(s.route){const host=frUiEl('div');nodes.push(host);frPaintRouteResult(host,s.route,s.id);}
-nodes.push(frUiEl('div',{class:'ride-detail'}));
+const feel=frRideFeel(s),open=feel&&!planExtra.feedback?.[s.id];
+nodes.push(open?feel:'',frUiEl('div',{class:'ride-detail'}),feel&&!open?feel:'');
 if(!a.coverage)nodes.push(frUiEl('p',{class:'muted',text:frLang('Diese Fahrt hat keine Leistungsmessung.','This ride has no power data.')}));
 else if(a.coverage<.995)nodes.push(frUiEl('p',{class:'muted',text:frLang('Leistung wurde in ','Power was recorded for ')+Math.round(a.coverage*100)+frLang(' % der Zeit gemessen. Lücken werden nicht aufgefüllt.',' % of the time. Gaps are not filled.')}));
 const labels={power:frLang('Leistung','Power'),cadence:frLang('Kadenz','Cadence'),hr:frLang('Puls','Heart rate'),speed:frLang('Tempo','Speed')};
@@ -22829,7 +22945,7 @@ function frRepeatSpec(list,kind,now,way=false){
 list=list.slice(-(way?FR_WAY_SHOWN:FR_REPEATS_SHOWN));
 const {unit,spare:least,read,name}=FR_REPEAT_KINDS[kind],known=list.map((a,i)=>({a,i,value:read(a)})).filter(x=>x.value),values=known.map(x=>x.value),most=Math.max(...values),spare=Math.max(least,most*.1-(most-Math.min(...values)))/2;
 const step=Math.ceil(list.length/3.5),long=list[0].date.slice(0,4)!==list.at(-1).date.slice(0,4),of=a=>a.of?frLang('je Intervall','per interval'):frLang('im Schnitt','on average');
-const facts=a=>way?[frWayShape(a),kind!=='power'&&a.power+' W',frRepeatPart(a)]:[of(a),kind==='hr'?a.power+' W':frRepeatPulse(a),frRepeatPart(a)];
+const facts=a=>way?[frWayShape(a),kind!=='power'&&a.power+' W',frRepeatPart(a)]:[of(a),kind==='hr'?a.power+' W':frRepeatPulse(a),frRepeatPart(a),frFeltWord(a.id)];
 return {label:kind==='time'&&!list.at(-1).of?frLang('Fahrzeit, jedes Mal','Ride time, every time'):frLang(...name),
 x:{min:-.3,max:list.length-.7,ticks:list.map((a,i)=>[i,frUiDate(a.date,long?{month:'short',year:'2-digit'}:{day:'numeric',month:'short'})]).filter((_,i)=>(list.length-1-i)%step===0)},
 y:{ticks:frChartTicks(Math.max(0,Math.min(...values)-spare),most+spare)},
@@ -22860,7 +22976,7 @@ function frRepeatRow(before,now,title,verdict){
 const last=before.at(-1),all=now?[...before,now]:before,open=()=>void(all.length>1?frRepeatsOpen(all,now,title):frOpenRideById(last.id)),mark=all.length>1&&frCurveMark(frRepeatSpec(all,'power',now));
 if(verdict)return frRepeatLine(mark,...frRepeatVerdict(verdict),all.length+frLang(' Mal',' times'),open,' judged');
 const day=frRepeatDay(last.date),gain=now&&now.power-last.power;
-const facts=now?[day+': '+last.power+' W',frRepeatPart(last)||frRepeatPulse(last)]:[frRepeatPart(last)||frRepeatPulse(last),frRepeatTimes(all.length)];
+const facts=now?[day+': '+last.power+' W',frRepeatPart(last)||frRepeatPulse(last)]:[frRepeatPart(last)||frRepeatPulse(last),frFeltWord(last.id),frRepeatTimes(all.length)];
 const text=facts.filter(Boolean).join(', '),front=words=>words[0].toUpperCase()+words.slice(1);
 return frRepeatLine(mark,now?front(frRepeatTimes(all.length)):frLang('Zuletzt am ','Last on ')+day,front(text),now?(gain>0?'+':gain<0?'−':'±')+Math.abs(gain)+' W':last.power+' W',open);
 }
@@ -22895,14 +23011,9 @@ return series.hr.some(v=>v>=25)?{day:frRepeatDay(last.date),series:{...series,hr
 });
 const frRepeatTitle=w=>frUiTitle(w)+(frUiShape(w)?' '+frUiShape(w):'');
 const frRepeatsOfRide=(host,id,title,verdict)=>frRepeatFill(host,all=>{const now=all.find(a=>a.id===id);return now&&{now,before:frEarlierAttempts(all,now),title};},{verdict});
-const FR_COURSE_NAMES={power:['Leistung','Power'],hr:['Puls','Heart rate'],cadence:['Kadenz','Cadence'],altitude:['Höhe','Altitude'],speed:['Tempo','Speed']};
-const FR_COURSE_UNITS={power:'W',hr:'bpm',cadence:'rpm',altitude:'m',speed:'km/h'};
-const FR_COURSE_ROWS=[60,120,300,600,1200,1800,3600];
-const FR_INTERVALS_OPEN=10;
 const frRideClock=seconds=>{const s=Math.round(seconds),h=Math.floor(s/3600),m=Math.floor(s/60)%60;return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(s%60).padStart(2,'0');};
 const frIntervalLength=seconds=>seconds<120&&seconds%60?seconds+' s':seconds%60?frRideClock(seconds)+' min':frUiDuration(seconds);
 const frIntervalTitle=p=>(p.count>1?p.count+' × ':'')+frIntervalLength(p.seconds);
-const frIntervalOf=({planned,pattern},x)=>frIntervalLength(pattern?.seconds??(planned?x:frEffortPattern([x])).seconds);
 async function frRideContext(s){
 const own=num(s.ftp,30,800),known=Number.isFinite(s.stats?.tss);
 if(own&&known)return {threshold:{watts:own,from:'ride'},placed:null};
@@ -22910,118 +23021,12 @@ const profile=frStatedProfile(),{watts,placed}=await frAskCore('context',{id:s.i
 return {threshold:own?{watts:own,from:'ride'}:watts?{watts,from:watts===(profile?.ftp??null)?'profile':'rides'}:null,placed:known?null:placed};
 }
 const frHeartLoadNote=placed=>frLang('Belastung aus dem Puls geschätzt, vermutlich ','Load estimated from heart rate, probably ')+placed.low+frLang(' bis ',' to ')+placed.high+'.';
-function frRideZones(kind,threshold){
-if(kind==='hr')return riderProfile&&!frProfileUnset()?hrZones(riderProfile).map((z,i,all)=>({...z,tone:frZoneTone('hr',all,i)})):[];
-if(kind!=='power'||!threshold)return[];
-const {watts}=threshold,own=riderProfile?.powerModel==='custom'&&!frProfileUnset(),scale=own?watts/riderProfile.ftp:1;
-const zones=(own?powerZones(riderProfile):powerZones({...riderProfile,powerModel:['power7','thresholds'].includes(riderProfile?.powerModel)?riderProfile.powerModel:'coggan6',ftp:watts})).map(z=>({...z,min:Math.round(z.min*scale)}));
-return zones.map((z,i)=>({...z,tone:frZoneTone('power',zones,i,watts)}));
-}
-function frShowRideDetail(host,{series,digest,threshold}){
-series=frSeriesHeart({...series,hr:series.hr.map(v=>v>=25?v:NaN)},digest?.doubt);
-const course=frRideCourse(series),powered=course.kinds.includes('power'),sprints=powered&&threshold?frRideSprints(series,threshold.watts):null;
-let intervals=powered?frRideIntervals(digest,series):null;
-const beside=(x,list)=>!list?.some(s=>x.start<s.start+s.seconds+2&&s.start<x.start+x.seconds+2);
-host.frFound={series,efforts:[...(sprints?.list??[]),...(intervals?.list??[]).filter(x=>beside(x,sprints?.list))].sort((a,b)=>a.start-b.start),peak:sprints?.planned?Math.max(...sprints.list.map(x=>x.peak)):null};
-if(sprints&&intervals?.list.every(x=>!beside(x,sprints.list)))intervals=null;
-host.frFound.effort=intervals?.pattern?.count>1?intervals.pattern.power:null;
-host.hidden=!course.kinds.length||course.seconds<60;
-if(host.hidden)return host.replaceChildren();
-const chartHost=frUiEl('div'),zones=frUiEl('section',{class:'zones'}),chart=new FrChart(chartHost,'');
-const place=interval=>{
-show('power');
-chart.go(chart.nearest(chart.x(interval.start+interval.seconds/2)));
-chartHost.scrollIntoView({block:'nearest',behavior:FR_STILL.matches?'auto':'smooth'});
-};
-const turned=!!byId.get(digest?.workoutId)?.turn&&course.kinds.includes('cadence')&&course.parts.some(p=>p.cadenceFrom!==null);
-let shown='',before=null,earlier=null;
-const draw=()=>chart.show(frCourseSpec(course,shown,intervals,frRideZones(shown,threshold),turned,before));
-const look=async()=>{
-const load=earlier;earlier=null;
-const last=await load?.();
-if(!last)return;
-before={day:last.day,parts:frRideCourse(last.series,{step:course.step}).parts};
-if(shown==='hr'&&host.isConnected)draw();
-};
-host.frCompare=load=>{earlier=load;if(shown==='hr')void look();};
-const show=kind=>{
-if(kind===shown)return;
-shown=kind;
-for(const button of kinds.children)button.setAttribute('aria-pressed',String(button.dataset.kind===kind));
-chart.spec=null;
-draw();
-if(kind==='hr')void look();
-frPaintZoneTime(zones,series[kind],frRideZones(kind,threshold),kind==='power'?threshold:null);
-};
-const kinds=frUiEl('div',{class:'kinds',role:'group','aria-label':frLang('Messgröße','Measure')},
-...course.kinds.map(kind=>frUiEl('button',{type:'button',data:{kind},onclick:()=>show(kind)},frLang(...FR_COURSE_NAMES[kind]))));
-host.frIntervals=intervals?frIntervalList(intervals,threshold,place):null;
-host.replaceChildren(...(sprints?[frSprintSection(sprints,series,digest?.quality?.issues?.includes('power_smoothed'))]:[]),...(intervals?[host.frIntervals]:[]),
-frUiEl('div',{class:'sheet-main'},frUiEl('section',{},frUiEl('h3',{text:frLang('Verlauf','Over the ride')}),kinds,chartHost),zones));
-show(turned?'cadence':course.kinds[0]);
-}
 function frJoinIntervals(findings,detail){
 const list=detail?.frIntervals,item=findings?.querySelector('[data-code^=intervals_]');
 if(!list||!item||!(findings.compareDocumentPosition(detail)&Node.DOCUMENT_POSITION_FOLLOWING))return;
 for(const said of list.querySelectorAll('h3,p.muted'))said.remove();
 if(list.dataset.goal&&!item.querySelector('h3 small'))item.querySelector('h3').append(frUiEl('small',{text:list.dataset.goal}));
 item.append(list);
-}
-function frIntervalList(intervals,threshold,place){
-const {planned,list,pattern}=intervals;
-const tone=x=>threshold?frUiTone((x.target&&Math.abs(x.power-x.target)<=x.target*.05?x.target:x.power)/threshold.watts):0,watts=x=>Math.round(x.power)+' W',goal=x=>frLang('Ziel ','Target ')+Math.round(x.target)+' W';
-const rows=frUiEl('div',{class:'rows'},...list.map((x,i)=>frUiEl('button',{type:'button',class:'list-row',data:{tone:tone(x)},onclick:()=>place(x)},
-frUiEl('i'),
-frUiEl('span',{class:'interval'},frUiEl('strong',{class:'num',text:pattern?i+1:frIntervalOf(intervals,x)}),
-frUiEl('small',{text:[!pattern?.target&&x.target&&goal(x),x.hr&&frLang('Puls im Schnitt ','Average heart rate ')+Math.round(x.hr)].filter(Boolean).join(' · ')})),
-frUiEl('span',{class:'num',text:watts(x)}))));
-const title=pattern?frIntervalTitle(pattern):frLang('Intervalle','Intervals');
-const words=[pattern&&(pattern.count>1?frLang('im Schnitt ','average ')+watts(pattern):watts(pattern)),pattern?.target&&goal(pattern),!planned&&frLang('aus der Leistung erkannt','recognised from power')].filter(Boolean).join(', ');
-const more=list.length>FR_INTERVALS_OPEN&&frUiEl('button',{type:'button','aria-expanded':'false',text:frLang('Alle ','Show all ')+list.length+frLang(' zeigen',''),onclick:()=>{rows.hidden=!rows.hidden;more.setAttribute('aria-expanded',String(!rows.hidden));}});
-rows.hidden=!!more;
-return frUiEl('section',{class:'intervals',data:{goal:pattern?.target?goal(pattern):''}},frUiEl('h3',{text:title}),frUiEl('p',{class:'muted',text:words&&words[0].toUpperCase()+words.slice(1)+'.'}),more&&frUiEl('div',{class:'links'},more),rows);
-}
-function frCourseSpec({parts,step,seconds,kinds},kind,intervals,zones,turned=false,before=null){
-const unit=FR_COURSE_UNITS[kind],line=parts.map(p=>[p.at,p[kind]]),known=parts.filter(p=>p[kind]!==null),values=known.map(p=>p[kind]);
-const last=kind==='hr'&&before?before.parts.filter(p=>p.at<seconds):null,then=last&&new Map(last.map(p=>[p.from,p.hr]));
-const target=last?last.map(p=>[p.at,p.hr]):kind==='power'&&parts.some(p=>p.target>0)?parts.map(p=>[p.at,p.target>0?p.target:null]):null;
-const goal=p=>p.cadenceFrom!==null&&p.cadenceTo!==null,band=turned&&kind==='cadence'?parts.map(p=>goal(p)?[p.at,p.cadenceFrom,p.cadenceTo]:[p.at,null,null]):null,asked=band?parts.filter(goal):[];
-const high=Math.max(...values,...(target||[]).map(([,v])=>v??0),...asked.map(p=>p.cadenceTo)),y=frChartTicks(kind==='power'?0:Math.max(0,Math.min(...values,...(last||[]).map(p=>p.hr??Infinity),...asked.map(p=>p.cadenceFrom))-3),high);
-const within=at=>intervals?.list.findIndex(x=>at>=x.start-1&&at<x.start-1+x.seconds)??-1;
-const note=p=>{
-if(band)return goal(p)?frLang('Ziel ','Target ')+Math.round(p.cadenceFrom)+frLang(' bis ',' to ')+Math.round(p.cadenceTo):'';
-const i=within(p.at);
-const old=then?.get(p.from)&&before.day+': '+Math.round(then.get(p.from));
-if(i>=0&&old)return frLang('Intervall ','Interval ')+(i+1)+', '+old;
-if(i>=0){const x=intervals.list[i];return frLang('Intervall ','Interval ')+(i+1)+': '+frIntervalOf(intervals,x)+', '+Math.round(x.power)+' W';}
-return[localizedText(zones[zoneIndex(zones,Math.round(p[kind]))]?.name??''),old].filter(Boolean).join(', ');
-};
-const every=[60,120,300,600,900,1200,1800,3600,7200,10800,21600].find(s=>seconds/s<=4.5)??43200,ticks=[];
-for(let at=0;at<=seconds;at+=every)ticks.push([at,seconds<5400?frUiNumber(at/60)+(at?' min':''):at?frUiNumber(at/3600,1)+' h':'0']);
-const rows=[],wide=(FR_COURSE_ROWS.find(s=>seconds/s<=20)??7200)/step,mean=(list,key)=>{const there=list.map(p=>p[key]).filter(v=>v!==null);return there.length*2>=list.length?Math.round(there.reduce((a,b)=>a+b,0)/there.length):null;};
-for(let i=0;i<parts.length;i+=wide){const some=parts.slice(i,i+wide);rows.push([frRideClock(some[0].from),...kinds.map(key=>mean(some,key)??'–')]);}
-return {label:frLang('Verlauf: ','Over the ride: ')+frLang(...FR_COURSE_NAMES[kind]),
-x:{min:0,max:seconds,ticks},y:{ticks:y},ground:kind==='power'&&known.length===parts.length,line,other:target,band,
-legend:last?[['line',frLang('Diese Fahrt','This ride')],['other',before.day]]:target?[['',frLang('Leistung','Power')],['other',frLang('Ziel','Target')]]:band&&[['line',frLang('Kadenz','Cadence')],['band',frLang('Ziel','Target')]],
-stops:known.map(p=>({x:p.at,y:p[kind],title:frRideClock(p.from),value:Math.round(p[kind])+' '+unit,note:note(p)})),rest:values.indexOf(Math.max(...values)),
-table:{head:[frLang('Ab','From'),...kinds.map(key=>frLang(...FR_COURSE_NAMES[key])+', '+FR_COURSE_UNITS[key])],rows}};
-}
-function frPaintZoneTime(host,values,zones,threshold){
-const seconds=zones.length?frZoneSeconds(values,zones.map(z=>z.min)):[],total=seconds.reduce((a,b)=>a+b,0);
-host.hidden=!total;
-if(!total)return host.replaceChildren();
-const all=zones.map((z,i)=>({...z,seconds:seconds[i],to:zones[i+1]?.min-1})),named=all.slice().sort((a,b)=>b.seconds-a.seconds).slice(0,3).filter(z=>z.seconds>=30);
-const unit=threshold?'W':'bpm',range=z=>!z.min?frLang('bis ','up to ')+z.to:Number.isFinite(z.to)?z.min+frLang(' bis ',' to ')+z.to:frLang('ab ','from ')+z.min;
-const table=frUiEl('table',{},frUiEl('thead',{},frUiEl('tr',{},...[frLang('Bereich','Zone'),unit,frLang('Zeit','Time'),frLang('Anteil','Share')].map(text=>frUiEl('th',{scope:'col',text})))),
-frUiEl('tbody',{},...all.map(z=>frUiEl('tr',{},frUiEl('th',{scope:'row',text:localizedText(z.name)}),frUiEl('td',{text:range(z)}),frUiEl('td',{text:frRideClock(z.seconds)}),frUiEl('td',{text:Math.round(z.seconds/total*100)+' %'})))));
-table.hidden=true;
-const more=frUiEl('button',{type:'button','aria-expanded':'false',text:frLang('Als Tabelle','As a table'),onclick:()=>{table.hidden=!table.hidden;more.setAttribute('aria-expanded',String(!table.hidden));}});
-const basis=threshold&&{ride:frLang('Bezogen auf FTP ','Based on FTP '),profile:frLang('Die Fahrt nennt keine FTP. Bereiche und Belastung beziehen sich auf deine FTP, ','The ride does not include an FTP. Zones and load are based on your FTP, '),
-rides:frLang('Die Fahrt nennt keine FTP. Bereiche und Belastung beziehen sich auf deine geschätzte FTP jener Zeit, ','The ride does not include an FTP. Zones and load are based on your estimated FTP of that time, ')}[threshold.from]+Math.round(threshold.watts)+' W.';
-host.replaceChildren(frUiEl('h3',{text:threshold?frLang('Zeit in Leistungsbereichen','Time in power zones'):frLang('Zeit in Pulsbereichen','Time in heart rate zones')}),
-frUiEl('div',{class:'zone-bar','aria-hidden':'true'},...all.filter(z=>z.seconds).map(z=>{const part=frUiEl('span',{data:{tone:z.tone}});part.style.flexGrow=z.seconds;return part;})),
-frUiEl('p',{class:'zone-names'},...all.filter(z=>named.includes(z)).map(z=>frUiEl('span',{class:'key',data:{tone:z.tone}},localizedText(z.name)+' '+frUiDuration(z.seconds)))),
-...(basis?[frUiEl('p',{class:'muted',text:basis})]:[]),frUiEl('div',{class:'links'},more),table);
 }
 const FR_SPRINT_MARGIN=3;
 const frUpperFirst=text=>text&&text[0].toUpperCase()+text.slice(1);
@@ -23095,6 +23100,12 @@ host.append(frRideRow(s));
 frRidesEnd.unobserve($('historyMore'));if(frRidesRest.length)frRidesEnd.observe($('historyMore'));
 }
 const frRidesEnd=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)&&frRidesRest.length)frRidesMore(20);},{rootMargin:'900px'});
+function frRidesRow(id){
+const rows=()=>[...document.querySelectorAll('[data-history-ride="'+CSS.escape(id)+'"]')],rest=document.body.dataset.workspace==='rides'?frRidesRest.findIndex(r=>r.s.id===id):-1;
+if(rest>=0)frRidesMore(rest+1);
+if(document.body.dataset.workspace==='rides'&&!rows().some(frOnScreen))rows().at(-1)?.scrollIntoView({block:'center'});
+return rows().find(frOnScreen)??null;
+}
 function frPaintRideList(list=null){
 const host=$('historyList'),shown=list?host.querySelectorAll('.ride-row').length:0;
 if(list)frRidesKnown=list.map(s=>({s,day:dayISO(new Date(s.created)),tone:frRideToneOf(s,s.stats),seconds:s.stats.duration||0}));
@@ -24311,6 +24322,19 @@ i=end;
 }
 wheel.forEach((s,i)=>{ if(s)s.tone=colours[i];});
 return wheel;
+}
+function frRideColours(series,{efforts=[],ftp,tone}){
+const wheel=frRideSpokes(series,{efforts,ftp,tone}),long=Math.max(1,Math.round(series.elapsed.at(-1)??0)),step=long / wheel.length;
+const between=wheel.map((s)=>(s&&s.effort===null?s.tone:null)),tones=new Uint8Array(long);
+let last=between.find((t)=>t!==null)??0;
+between.forEach((t,i)=>tones.fill(last=t??last,Math.floor(i*step),Math.ceil((i+1)*step)));
+efforts.forEach(({start,seconds,tone:own},id)=>{
+const ridden=own??wheel.find((s)=>s?.effort===id)?.tone;
+if(ridden!==undefined)tones.fill(ridden,Math.max(0,start-1),start-1+seconds);
+});
+const parts=[];
+tones.forEach((t,at)=>{ if(parts.at(-1)?.tone===t)parts.at(-1).to=at+1;else parts.push({from:at,to:at+1,tone:t});});
+return parts;
 }
 const frPlainText=text=>text.replaceAll('×','x').replaceAll('₂','2').replace(/[–—]/g,'-').replace(/(\d)\s+x\s+(?=\d)/g,'$1x').replace(/\s+/g,' ').trim();
 const frSessionName=(name,shape,time)=>/\d\s*[x×*]\s*\d/i.test(name)?name:name+' '+(shape&&!shape.endsWith('% FTP')?shape:time);
@@ -29192,6 +29216,320 @@ const year=span[0].slice(0,4),whole=frReviewIsYear(span);
 const[earlier,later]=whole?[frReviewYear(+year-1),frReviewYear(+year+1)]:[frReviewMonth(span[0],-1),frReviewMonth(span[0],1)];
 const several=digests.some(d=>d.date.slice(0,4)!==digests[0].date.slice(0,4));
 return[digests.some(d=>d.date<=earlier[1])&&link(earlier),digests.some(d=>d.date>=later[0])&&link(later),whole?several&&link(FR_REVIEW_ALL):link(frReviewYear(year),frLang('Jahr ','Year ')+year)].filter(Boolean);
+}
+const FR_COURSE_NAMES={power:['Leistung','Power'],hr:['Puls','Heart rate'],cadence:['Kadenz','Cadence'],altitude:['Höhe','Altitude'],speed:['Tempo','Speed']};
+const FR_COURSE_UNITS={power:['W','W'],hr:['bpm','bpm'],cadence:['U/min','rpm'],altitude:['m','m'],speed:['km/h','km/h']};
+const FR_COURSE_TICKS=[10,15,30,60,120,300,600,900,1200,1800,3600,7200,10800,21600];
+const FR_COURSE_ROWS=[60,120,300,600,1200,1800,3600];
+const FR_COURSE_NEAR={least:20,parts:160,mouse:14,time:320};
+const FR_INTERVALS_OPEN=10;
+const frIntervalOf=({planned,pattern},x)=>frIntervalLength(pattern?.seconds??(planned?x:frEffortPattern([x])).seconds);
+function frCourseScale(least,most){
+const room=Math.max(2,(most-least)*.06,(16-most+least)/2),low=least-room,high=most+room;
+const step=[5,10,20,25,50,100,200,250,500].find(s=>s>=(high-low)*.3)??1000,ticks=[];
+for(let v=Math.ceil(low/step)*step;v<=high;v+=step)ticks.push(v);
+return {ticks,low,high};
+}
+const frCourseGround=(most,gaps)=>{const ticks=frChartTicks(0,most,gaps);return {ticks,low:0,high:ticks.at(-1)};};
+const frCourseKnown=()=>{try{return localStorage.getItem('freeride-course')==='near';}catch{return false;}};
+const frCourseSays=(kind,value)=>(value===null||!Number.isFinite(value)?'–':frUiNumber(value,0))+' '+frLang(...FR_COURSE_UNITS[kind]);
+class FrCourse{
+constructor(host){
+this.host=host;this.tracks=[];this.width=0;this.index=0;this.part=null;this.fingers=new Map();
+this.id='course'+(FrCourse.count=(FrCourse.count??0)+1);
+this.name=frUiEl('h3');this.title=frUiEl('p',{class:'num'});this.note=frUiEl('p',{class:'muted'});
+this.back=frUiEl('button',{type:'button',text:frLang('Ganze Fahrt','Whole ride'),onclick:()=>this.near(null)});
+this.mark=frUiEl('i',{class:'course-mark',hidden:true});
+this.plots=frUiEl('div',{class:'course-tracks',role:'slider',tabindex:0,'aria-label':frLang('Verlauf der Fahrt','Course of the ride'),'aria-orientation':'horizontal'});
+this.axis=frUiSvg('svg',{class:'course-axis','aria-hidden':'true'});
+host.classList.add('chart','course');
+this.hint=frUiEl('p',{class:'muted course-hint'});
+host.replaceChildren(frUiEl('div',{class:'course-name'},this.name,frUiEl('div',{class:'links'},this.back)),frUiEl('div',{class:'course-read'},this.title,this.note),this.plots,this.hint);
+const plots=this.plots;
+plots.addEventListener('pointerdown',event=>this.down(event));
+plots.addEventListener('pointermove',event=>this.move(event));
+for(const end of['pointerup','pointercancel'])plots.addEventListener(end,event=>this.up(event,end==='pointerup'));
+plots.addEventListener('pointerleave',event=>{if(event.pointerType==='mouse'&&!this.drag&&document.activeElement!==plots)this.go(this.rest);});
+plots.addEventListener('touchmove',event=>{if(event.touches.length>1)event.preventDefault();},{passive:false});
+plots.addEventListener('keydown',event=>{
+const n=this.view.parts.length,to={ArrowLeft:this.index-1,ArrowDown:this.index-1,ArrowRight:this.index+1,ArrowUp:this.index+1,Home:0,End:n-1}[event.key],closer={'+':.5,'=':.5,'-':2}[event.key];
+if(to===undefined&&!closer||event.ctrlKey||event.metaKey)return;
+event.preventDefault();
+if(!closer)return this.go(to);
+const {from,to:end,parts}=this.view,span=(end-from)*closer,at=parts[this.index].at;
+this.bring(at-span/2,at+span/2);
+});
+new ResizeObserver(()=>requestAnimationFrame(()=>{if(this.view&&Math.round(this.axis.clientWidth)!==this.width)this.draw();})).observe(this.axis);
+}
+show({series,course,intervals,colours,zones,turned}){
+Object.assign(this,{series,course,intervals,colours,zones,turned,last:null,part:null});
+this.tracks=course.kinds.map((kind,i)=>{
+const value=frUiEl('strong',{class:'num'}),aside=frUiEl('span',{class:'key other muted',hidden:true}),svg=frUiSvg('svg',{'aria-hidden':'true'});
+return {kind,value,aside,svg,main:!i,node:frUiEl('div',{class:'course-track',data:{kind}},frUiEl('p',{},frUiEl('span',{class:'muted',text:frLang(...FR_COURSE_NAMES[kind])}),value,aside),svg)};
+});
+this.plots.replaceChildren(...this.tracks.map(t=>t.node),this.axis,this.mark);
+this.hint.hidden=frCourseKnown();
+frUiText(this.hint,matchMedia('(pointer:coarse)').matches?frLang('Mit zwei Fingern holst du eine Stelle heran.','Use two fingers to bring a part closer.'):frLang('Zieh mit der Maus über eine Stelle, um sie heranzuholen.','Drag across a part to bring it closer.'));
+this.whole=this.look(0,course.seconds);this.set(this.whole);
+}
+beside(last){
+this.last=last;this.whole=this.look(0,this.course.seconds);
+if(!this.moving)this.set(this.part?this.look(this.view.from,this.view.to):this.whole,true);
+}
+look(from,to){
+const {series,course,last,turned}=this,whole=!from&&to===course.seconds;
+const {parts,step}=whole?course:frRideCourse(series,{from,to,least:1,most:FR_COURSE_NEAR.parts}),then=last&&frRideCourse(last.series,{from,to,step}).parts;
+const scales={};
+for(const kind of course.kinds){
+const values=[...parts.map(p=>p[kind]),...kind==='power'?parts.map(p=>p.target):[],...kind==='hr'&&then?then.map(p=>p.hr):[],...kind==='cadence'&&turned?parts.flatMap(p=>[p.cadenceFrom,p.cadenceTo]):[]].filter(v=>v!==null);
+const most=values.length?Math.max(...values):1,least=values.length?Math.min(...values):0;
+scales[kind]=kind==='power'?frCourseGround(Math.max(most,whole?0:this.whole.scales.power.high),kind===course.kinds[0]?4.5:2.2):frCourseScale(least,most);
+}
+return {from,to,step,parts,then,scales};
+}
+set(view,keep=false){
+const read=keep?this.view?.parts[this.index]?.from:null;
+this.view=view;
+const main=this.course.kinds[0],best=view.parts.reduce((top,p,i)=>(p[main]??-Infinity)>(view.parts[top][main]??-Infinity)?i:top,0);
+this.rest=best;
+this.back.hidden=!this.part;
+frUiText(this.name,this.part?.name??(this.part?frIntervalLength(this.part.seconds):frLang('Verlauf','Over the ride')));
+this.plots.setAttribute('aria-valuemin',0);this.plots.setAttribute('aria-valuemax',view.parts.length-1);
+this.draw();
+const kept=read===null?-1:view.parts.findIndex(p=>p.from===read);
+this.go(kept<0?this.rest:kept);
+}
+near(part,{room=0}={}){
+const all=this.course.seconds,from=part?Math.max(0,part.start-1-room):0,to=part?Math.min(all,part.start-1+part.seconds+room):all;
+this.part=part&&{...part,said:this.mean(part)};
+this.changed?.(this.part);
+const goal=part?this.look(from,to):this.whole,start=this.view;
+cancelAnimationFrame(this.moving);this.moving=0;
+if(FR_STILL.matches||!this.width)return this.set(goal);
+const began=performance.now(),blend=(a,b,t)=>a+(b-a)*t;
+const step=now=>{
+const t=Math.min(1,(now-began)/FR_COURSE_NEAR.time),ease=1-(1-t)**3;
+if(t===1){this.moving=0;return this.set(part?this.look(from,to):this.whole);}
+const seen=this.look(blend(start.from,goal.from,ease),blend(start.to,goal.to,ease)-1e-6);
+for(const kind of this.course.kinds){const a=start.scales[kind],b=goal.scales[kind];seen.scales[kind]={ticks:b.ticks,low:blend(a.low,b.low,ease),high:blend(a.high,b.high,ease)};}
+this.view=seen;this.draw(true);
+this.moving=requestAnimationFrame(step);
+};
+this.moving=requestAnimationFrame(step);
+}
+bring(from,to,at=null){
+if(!frCourseKnown())try{localStorage.setItem('freeride-course','near');}catch{}
+const all=this.course.seconds,span=Math.min(all,Math.max(FR_COURSE_NEAR.least,to-from)),begin=Math.max(0,Math.min(all-span,Math.round((from+to-span)/2)));
+if(span>all*.97)return this.near(null);
+const part={start:begin+1,seconds:Math.round(span)};
+if(at===null)return this.near(part);
+cancelAnimationFrame(this.moving);this.moving=0;
+this.part={...part,said:this.mean(part)};this.changed?.(this.part);
+this.set(this.look(begin,begin+part.seconds));
+}
+mean({start,seconds,power}){
+const {elapsed}=this.series,words=[];
+for(const kind of this.course.kinds)if(kind!=='altitude'){
+let sum=0,n=0;
+elapsed.forEach((at,i)=>{const v=this.series[kind][i];if(at>=start&&at<start+seconds&&Number.isFinite(v)){sum+=v;n++;}});
+if(n)words.push(frCourseSays(kind,kind==='power'&&power?power:sum/n));
+}
+return frLang('Im Schnitt ','Average ')+words.join(', ');
+}
+draw(moving=false){
+const w=Math.round(this.axis.clientWidth),{left,right}=FR_CHART_PAD,{from,to,parts,then,scales}=this.view,n=v=>+v.toFixed(1);
+if(!w)return;
+this.width=w;
+const type=parseFloat(getComputedStyle(this.axis).fontSize);
+this.x=t=>n(left+(t-from)/(to-from||1)*(w-left-right));
+const path=(list,y,key)=>{let open=true;return list.map(p=>{if(p[key]===null){open=true;return '';}const d=(open?'M':'L')+this.x(p.at)+' '+y(p[key]);open=false;return d;}).join('');};
+const runs=(list,...keys)=>list.reduce((all,p)=>{if(keys.some(key=>p[key]===null))all.push([]);else all.at(-1).push(p);return all;},[[]]).filter(run=>run.length>1);
+for(const track of this.tracks){
+const {kind,svg}=track,h=Math.round(svg.clientHeight),{ticks,low,high}=scales[kind],top=track.main?FR_CHART_PAD.top:5;
+const y=track.y=v=>n(top+(1-(v-low)/(high-low||1))*(h-top-5)),nodes=[];
+track.ridge=null;track.floor=y(low);
+let said=Infinity;
+for(const v of ticks)if(v>=low&&v<=high){
+nodes.push(frUiSvg('path',{class:'grid',d:`M${left} ${y(v)}H${w-right}`}));
+if(moving||said-y(v)<type)continue;
+said=y(v);
+const label=frUiSvg('text',{x:left-10,y:y(v)+4,'text-anchor':'end'});label.textContent=frUiNumber(v);nodes.push(label);
+}
+if(kind==='power'||kind==='altitude'){
+const shapes=runs(parts,kind),fill=this.id+kind;
+if(kind==='power'){
+const at=t=>n(Math.max(0,Math.min(1,(t-from)/(to-from)))*1000)/1000,seen=this.colours.filter(c=>c.to>from&&c.from<to);
+const colour=frUiSvg('linearGradient',{id:fill,gradientUnits:'userSpaceOnUse',x1:left,x2:w-right,y1:0,y2:0});
+nodes.push(colour);
+colour.append(...seen.flatMap(c=>[c.from,c.to].map(t=>frUiSvg('stop',{offset:at(t),'data-tone':c.tone}))));
+if(track.main&&shapes.length===1)track.ridge=shapes[0].map(p=>[this.x(p.at),y(p.power)]);
+}
+nodes.push(frUiSvg('path',{class:'ground',...kind==='power'?{style:`fill:url(#${fill})`}:{},d:shapes.map(run=>`M${this.x(run[0].at)} ${y(low)}L`+run.map(p=>this.x(p.at)+' '+y(p[kind])).join('L')+`V${y(low)}Z`).join('')}));
+}
+if(kind==='cadence'&&this.turned)nodes.push(frUiSvg('path',{class:'band',d:runs(parts,'cadenceFrom','cadenceTo').map(run=>'M'+[...run.map(p=>[p.at,p.cadenceTo]),...run.map(p=>[p.at,p.cadenceFrom]).reverse()].map(([a,b])=>this.x(a)+' '+y(b)).join('L')+'Z').join('')}));
+if(kind==='hr'&&then)nodes.push(frUiSvg('path',{class:'other',d:path(then,y,'hr')}));
+if(kind!=='power')nodes.push(frUiSvg('path',{class:'line',d:path(parts,y,kind)}));
+else if(parts.some(p=>p.target>0))nodes.push(frUiSvg('path',{class:'goal',d:path(parts.map(p=>({at:p.at,target:p.target>0?p.target:null})),y,'target')}));
+track.cursor=frUiSvg('path',{class:'cursor'});track.disc=frUiSvg('circle',track.main?{class:'disc',r:FR_CHART_DISC}:{class:'dot',r:4});
+if(!moving)nodes.push(track.cursor,track.disc);
+svg.setAttribute('viewBox',`0 0 ${w} ${h}`);svg.replaceChildren(...nodes);
+}
+this.scale(w,type,moving);
+if(!moving)this.place();
+}
+scale(w,type,moving){
+const {from,to}=this.view,span=to-from,whole=!from&&to===this.course.seconds,every=FR_COURSE_TICKS.find(s=>span/s<=4.5)??43200,nodes=[];
+const words=at=>!whole?frRideClock(at):span<5400?frUiNumber(at/60)+(at?' min':''):at?frUiNumber(at/3600,1)+' h':'0';
+if(!moving)for(let at=Math.ceil(from/every)*every;at<=to;at+=every){
+const x=this.x(at),node=frUiSvg('text',{x,y:type+1,'text-anchor':x>w-24?'end':x<FR_CHART_PAD.left+24?'start':'middle'});
+node.textContent=words(at);nodes.push(node);
+}
+this.axis.setAttribute('viewBox',`0 0 ${w} ${Math.round(this.axis.clientHeight)}`);this.axis.replaceChildren(...nodes);
+if(nodes.length)frChartRoom(nodes);
+}
+place(){
+const p=this.view.parts[this.index];
+if(!p||this.moving||!this.width)return;
+const at=this.x(p.at);
+for(const {kind,cursor,disc,ridge,y,floor,main} of this.tracks){
+const there=p[kind]!==null,top=there?ridge?frDiscRest(ridge,at,y(p[kind])):y(p[kind]):floor;
+cursor.setAttribute('d',`M${at} ${main&&there?y(p[kind]):0}V${floor}`);
+disc.style.transform=`translate(${at}px,${top}px)`;disc.style.opacity=there?1:0;
+}
+}
+about(p){
+if(this.part)return this.part.said;
+const list=this.intervals?.list??[],i=list.findIndex(x=>p.at>=x.start-1&&p.at<x.start-1+x.seconds);
+if(i>=0)return frLang('Intervall ','Interval ')+(i+1)+': '+frIntervalOf(this.intervals,list[i])+', '+frCourseSays('power',list[i].power);
+return p.power===null||!this.zones.length?'':localizedText(this.zones[zoneIndex(this.zones,Math.round(p.power))]?.name??'');
+}
+go(index){
+const p=this.view?.parts[index=Math.max(0,Math.min((this.view?.parts.length??1)-1,index))];
+if(!p)return;
+this.index=index;
+const note=this.about(p),then=this.view.then?.[index]?.hr,said=[];
+frUiText(this.title,frRideClock(p.from));frUiText(this.note,note||'\u00a0');
+for(const {kind,value,aside} of this.tracks){
+frUiText(value,frCourseSays(kind,p[kind]));said.push(value.textContent);
+const words=kind==='power'?this.course.parts.some(x=>x.target>0)&&frLang('Ziel ','Target ')+(p.target>0?Math.round(p.target)+' W':'–')
+:kind==='hr'?this.last&&this.last.day+' '+(then?Math.round(then):'–')
+:kind==='cadence'&&this.turned&&frLang('Ziel ','Target ')+(p.cadenceFrom!==null&&p.cadenceTo!==null?Math.round(p.cadenceFrom)+frLang(' bis ',' to ')+Math.round(p.cadenceTo):'–');
+aside.hidden=!words;if(words){frUiText(aside,words);said.push(words);}
+aside.className='muted key '+(kind==='cadence'?'band':kind==='power'?'goal':'other');
+}
+this.plots.setAttribute('aria-valuenow',index);this.plots.setAttribute('aria-valuetext',[frRideClock(p.from),note,...said].filter(Boolean).join(', '));
+this.place();
+}
+time(clientX,view=this.view){
+const box=this.axis.getBoundingClientRect(),{left,right}=FR_CHART_PAD;
+return view.from+Math.max(0,Math.min(1,(clientX-box.left-left)/(box.width-left-right)))*(view.to-view.from);
+}
+down(event){
+if(event.pointerType==='touch'){
+this.fingers.set(event.pointerId,event.clientX);
+if(this.fingers.size===2){const[a,b]=[...this.fingers.values()];this.pinch={a:this.time(a),b:this.time(b)};return;}
+}else if(!event.button){this.drag={x:event.clientX,at:this.time(event.clientX)};this.plots.setPointerCapture(event.pointerId);}
+this.point(event);
+}
+point(event){if(!this.moving&&this.view)this.go(Math.floor((this.time(event.clientX)-this.view.from)/this.view.step));}
+move(event){
+if(this.fingers.has(event.pointerId))this.fingers.set(event.pointerId,event.clientX);
+if(this.pinch){this.pinched??=requestAnimationFrame(()=>{this.pinched=null;this.spread();});return;}
+this.point(event);
+if(!this.drag)return;
+const box=this.plots.getBoundingClientRect(),[a,b]=[this.drag.x,event.clientX].sort((p,q)=>p-q),from=Math.max(FR_CHART_PAD.left,a-box.left);
+this.mark.hidden=b-a<FR_COURSE_NEAR.mouse;
+this.mark.style.left=from+'px';this.mark.style.width=Math.max(0,Math.min(box.width-FR_CHART_PAD.right,b-box.left)-from)+'px';
+}
+spread(){
+const[p,q]=[...this.fingers.values()],box=this.axis.getBoundingClientRect(),{a,b}=this.pinch??{};
+if(q===undefined||a===undefined||Math.abs(q-p)<8||(q-p)*(b-a)<=0)return;
+const {left,right}=FR_CHART_PAD,per=(b-a)/(q-p),from=a-(p-box.left-left)*per;
+this.bring(from,from+(box.width-left-right)*per,true);
+}
+up(event,done){
+this.fingers.delete(event.pointerId);
+if(this.pinch&&this.fingers.size<2){if(!this.fingers.size)this.pinch=null;return;}
+const drag=this.drag;this.drag=null;this.mark.hidden=true;
+if(done&&drag&&Math.abs(event.clientX-drag.x)>=FR_COURSE_NEAR.mouse){const to=this.time(event.clientX);this.bring(Math.min(drag.at,to),Math.max(drag.at,to));}
+}
+}
+function frRideZones(kind,threshold){
+if(kind==='hr')return riderProfile&&!frProfileUnset()?hrZones(riderProfile).map((z,i,all)=>({...z,tone:frZoneTone('hr',all,i)})):[];
+if(kind!=='power'||!threshold)return[];
+const {watts}=threshold,own=riderProfile?.powerModel==='custom'&&!frProfileUnset(),scale=own?watts/riderProfile.ftp:1;
+const zones=(own?powerZones(riderProfile):powerZones({...riderProfile,powerModel:['power7','thresholds'].includes(riderProfile?.powerModel)?riderProfile.powerModel:'coggan6',ftp:watts})).map(z=>({...z,min:Math.round(z.min*scale)}));
+return zones.map((z,i)=>({...z,tone:frZoneTone('power',zones,i,watts)}));
+}
+function frShowRideDetail(host,{series,digest,threshold}){
+series=frSeriesHeart({...series,hr:series.hr.map(v=>v>=25?v:NaN)},digest?.doubt);
+const course=frRideCourse(series),turned=!!byId.get(digest?.workoutId)?.turn&&course.kinds.includes('cadence')&&course.parts.some(p=>p.cadenceFrom!==null);
+if(turned)course.kinds.sort((a,b)=>(b==='cadence')-(a==='cadence'));
+const powered=course.kinds.includes('power'),sprints=powered&&threshold?frRideSprints(series,threshold.watts):null;
+let intervals=powered?frRideIntervals(digest,series):null;
+const beside=(x,list)=>!list?.some(s=>x.start<s.start+s.seconds+2&&s.start<x.start+x.seconds+2);
+const tone=x=>threshold?frUiTone((x.target&&Math.abs(x.power-x.target)<=x.target*.05?x.target:x.power)/threshold.watts):0;
+const efforts=[...(sprints?.list??[]),...(intervals?.list??[]).filter(x=>beside(x,sprints?.list))].sort((a,b)=>a.start-b.start);
+host.frFound={series,efforts,peak:sprints?.planned?Math.max(...sprints.list.map(x=>x.peak)):null};
+if(sprints&&intervals?.list.every(x=>!beside(x,sprints.list)))intervals=null;
+host.frFound.effort=intervals?.pattern?.count>1?intervals.pattern.power:null;
+host.hidden=!course.kinds.length||course.seconds<60;
+if(host.hidden)return host.replaceChildren();
+const chartHost=frUiEl('section'),chart=new FrCourse(chartHost),zones=frUiEl('section',{class:'zones'}),powerZones=frRideZones('power',threshold);
+const colours=powered?threshold?frRideColours(series,{efforts:efforts.map(x=>x.power?{...x,tone:tone(x)}:x),ftp:threshold.watts,tone:frUiTone}):[{from:0,to:course.seconds,tone:0}]:[];
+const place=(x,i)=>{
+chart.near(chart.part?.id===i?null:{id:i,name:frLang('Intervall ','Interval ')+(i+1),start:x.start,seconds:x.seconds,power:x.power},{room:Math.max(10,Math.round(x.seconds*.12))});
+chartHost.scrollIntoView({block:'nearest',behavior:FR_STILL.matches?'auto':'smooth'});
+};
+const list=host.frIntervals=intervals?frIntervalList(intervals,tone,place):null;
+chart.changed=part=>list?.querySelectorAll('.rows button').forEach((row,i)=>row.setAttribute('aria-pressed',String(part?.id===i)));
+host.frCompare=course.kinds.includes('hr')?async load=>{const last=await load();if(last&&host.isConnected&&host.contains(chartHost))chart.beside(last);}:null;
+const tables=frUiEl('div',{class:'course-tables',hidden:true},frCourseTable(course));
+const more=frUiEl('button',{type:'button','aria-expanded':'false',text:frLang('Als Tabelle','As a table'),onclick:()=>{tables.hidden=!tables.hidden;more.setAttribute('aria-expanded',String(!tables.hidden));}});
+tables.append(...frPaintZoneTime(zones,series,course.kinds,threshold,powerZones));
+host.replaceChildren(...(sprints?[frSprintSection(sprints,series,digest?.quality?.issues?.includes('power_smoothed'))]:[]),...(list?[list]:[]),
+frUiEl('div',{class:'sheet-main'},chartHost,zones,frUiEl('div',{},frUiEl('div',{class:'links'},more),tables)));
+chart.show({series,course,intervals,colours,zones:powerZones,turned});
+}
+function frIntervalList(intervals,tone,place){
+const {planned,list,pattern}=intervals;
+const watts=x=>Math.round(x.power)+' W',goal=x=>frLang('Ziel ','Target ')+Math.round(x.target)+' W';
+const rows=frUiEl('div',{class:'rows'},...list.map((x,i)=>frUiEl('button',{type:'button',class:'list-row',data:{tone:tone(x)},'aria-pressed':'false',onclick:()=>place(x,i)},
+frUiEl('i'),
+frUiEl('span',{class:'interval'},frUiEl('strong',{class:'num',text:pattern?i+1:frIntervalOf(intervals,x)}),
+frUiEl('small',{text:[!pattern?.target&&x.target&&goal(x),x.hr&&frLang('Puls im Schnitt ','Average heart rate ')+Math.round(x.hr)].filter(Boolean).join(' · ')})),
+frUiEl('span',{class:'num',text:watts(x)}))));
+const title=pattern?frIntervalTitle(pattern):frLang('Intervalle','Intervals');
+const words=[pattern&&(pattern.count>1?frLang('im Schnitt ','average ')+watts(pattern):watts(pattern)),pattern?.target&&goal(pattern),!planned&&frLang('aus der Leistung erkannt','recognised from power')].filter(Boolean).join(', ');
+const more=list.length>FR_INTERVALS_OPEN&&frUiEl('button',{type:'button','aria-expanded':'false',text:frLang('Alle ','Show all ')+list.length+frLang(' zeigen',''),onclick:()=>{rows.hidden=!rows.hidden;more.setAttribute('aria-expanded',String(!rows.hidden));}});
+rows.hidden=!!more;
+return frUiEl('section',{class:'intervals',data:{goal:pattern?.target?goal(pattern):''}},frUiEl('h3',{text:title}),frUiEl('p',{class:'muted',text:words&&words[0].toUpperCase()+words.slice(1)+'.'}),more&&frUiEl('div',{class:'links'},more),rows);
+}
+function frCourseTable({parts,step,seconds,kinds}){
+const wide=(FR_COURSE_ROWS.find(s=>seconds/s<=20)??7200)/step,mean=(list,key)=>{const there=list.map(p=>p[key]).filter(v=>v!==null);return there.length*2>=list.length?Math.round(there.reduce((a,b)=>a+b,0)/there.length):null;},rows=[];
+for(let i=0;i<parts.length;i+=wide){const some=parts.slice(i,i+wide);rows.push([frRideClock(some[0].from),...kinds.map(key=>mean(some,key)??'–')]);}
+return frPlainTable([frLang('Ab','From'),...kinds.map(key=>frLang(...FR_COURSE_NAMES[key])+', '+frLang(...FR_COURSE_UNITS[key]))],rows);
+}
+const frPlainTable=(head,rows)=>frUiEl('table',{},frUiEl('thead',{},frUiEl('tr',{},...head.map(text=>frUiEl('th',{scope:'col',text})))),
+frUiEl('tbody',{},...rows.map(([first,...rest])=>frUiEl('tr',{},frUiEl('th',{scope:'row',text:first}),...rest.map(text=>frUiEl('td',{text}))))));
+function frPaintZoneTime(host,series,kinds,threshold,powerZones){
+const tables=[],bars=['power','hr'].filter(kind=>kinds.includes(kind)).flatMap(kind=>{
+const zones=kind==='power'?powerZones:frRideZones(kind),seconds=zones.length?frZoneSeconds(series[kind],zones.map(z=>z.min)):[],total=seconds.reduce((a,b)=>a+b,0);
+if(!total)return[];
+const all=zones.map((z,i)=>({...z,seconds:seconds[i],to:zones[i+1]?.min-1})),named=all.slice().sort((a,b)=>b.seconds-a.seconds).slice(0,2).filter(z=>z.seconds>=30);
+const range=z=>!z.min?frLang('bis ','up to ')+z.to:Number.isFinite(z.to)?z.min+frLang(' bis ',' to ')+z.to:frLang('ab ','from ')+z.min;
+tables.push(frPlainTable([kind==='power'?frLang('Leistung','Power'):frLang('Puls','Heart rate'),frLang(...FR_COURSE_UNITS[kind]),frLang('Zeit','Time'),frLang('Anteil','Share')],all.map(z=>[localizedText(z.name),range(z),frRideClock(z.seconds),Math.round(z.seconds/total*100)+' %'])));
+return[{kind,all,named}];
+});
+host.hidden=!bars.length;
+const basis=bars[0]?.kind==='power'&&threshold.from!=='ride'?{profile:frLang('Die Fahrt nennt keine FTP. Bereiche und Belastung beziehen sich auf deine FTP, ','The ride does not include an FTP. Zones and load are based on your FTP, '),
+rides:frLang('Die Fahrt nennt keine FTP. Bereiche und Belastung beziehen sich auf deine geschätzte FTP jener Zeit, ','The ride does not include an FTP. Zones and load are based on your estimated FTP of that time, ')}[threshold.from]:'';
+host.replaceChildren(frUiEl('h3',{text:bars.length>1?frLang('Zeit in Bereichen','Time in zones'):bars[0]?.kind==='hr'?frLang('Zeit in Pulsbereichen','Time in heart rate zones'):frLang('Zeit in Leistungsbereichen','Time in power zones')}),
+...bars.flatMap(({kind,all,named})=>[bars.length>1&&frUiEl('p',{class:'zone-of muted',text:frLang(...FR_COURSE_NAMES[kind])}),
+frUiEl('div',{class:'zone-bar','aria-hidden':'true'},...all.filter(z=>z.seconds).map(z=>{const part=frUiEl('span',{data:{tone:z.tone}});part.style.flexGrow=z.seconds;return part;})),
+frUiEl('p',{class:'zone-names num'},...all.filter(z=>named.includes(z)).map(z=>frUiEl('span',{class:'key',data:{tone:z.tone}},localizedText(z.name)+' '+frUiDuration(z.seconds)))),
+kind==='power'&&basis&&frUiEl('p',{class:'muted',text:basis+Math.round(threshold.watts)+' W.'})].filter(Boolean)));
+return tables;
 }
 const FR_WHAT_HOURS=[.5,30],FR_WHAT_BREAK=12,FR_WHAT_TARGET=12;
 const FR_WHAT_RIDERS=1685;
