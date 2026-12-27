@@ -635,7 +635,7 @@ button.plan-goal:hover:not(:disabled){background:none}
 #importContent h3{margin-bottom:var(--s3)}
 .import-note{margin-top:var(--s5)}
 .import-choose:has(+input){margin-bottom:var(--s4)}
-#importFetch{border-top:1px solid var(--line);margin-bottom:var(--s6)}
+#importFetch{border-top:1px solid var(--line)}
 .transfer-sports{display:flex;align-items:center;gap:var(--s3);min-height:44px;margin-bottom:var(--s2);color:var(--ink)}
 .transfer-sports input{margin-inline:0}
 #meetContent{display:grid;gap:var(--s4)}
@@ -858,6 +858,13 @@ details.transfer-ask{border-bottom:0}
 .search{width:50vw}.search input{background-position:9px center;padding:10px 4px 10px 36px}
 }
 @media(max-height:520px) and (orientation:landscape){.edit-sheet .sheet-field{height:auto}}
+#bikeNote:not(:empty),#bikeShare{margin-bottom:var(--s3)}
+#bikeShare{display:block;width:100%;height:4px;appearance:none;border:0;border-radius:2px;background:var(--line);overflow:hidden}
+#bikeShare::-webkit-progress-bar{background:var(--line)}
+#bikeShare::-webkit-progress-value{background:var(--ink)}
+#bikeBrowser:empty{display:none}
+#bikeSteps+p{margin-top:var(--s4)}
+#importBike{margin-bottom:var(--s6)}
 .ride{min-height:100dvh;height:100dvh;overflow:hidden;display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr);user-select:none;-webkit-user-select:none}
 .ride[data-phase=running],.ride[data-phase=running] .ride-act{transition:background-color .8s}
 .ride-top{grid-area:1/1;z-index:2;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);column-gap:var(--s2);align-items:center;min-height:calc(var(--bar) + var(--safe-t));padding:var(--safe-t) max(var(--gutter),env(safe-area-inset-right,0px)) 0 max(var(--gutter),env(safe-area-inset-left,0px))}
@@ -1938,6 +1945,12 @@ input[type=checkbox]:checked::before{background:HighlightText}
 <dialog id="pastDialog" aria-labelledby="pastTitle">
 <div class="dialogHead"><h2 autofocus tabindex="-1" id="pastTitle"></h2><button type="button" data-close="pastDialog" data-label="Schließen|Close">×</button></div>
 <div id="pastContent"></div></dialog>
+<dialog id="bikeDialog" class="sheet computer-sheet" aria-labelledby="bikeTitle">
+<div class="dialogHead"><h2 autofocus tabindex="-1" id="bikeTitle" data-t="Vom Radcomputer|From the bike computer"></h2><button type="button" data-close="bikeDialog" data-label="Schließen|Close">×</button></div>
+<div class="sheet-scroll"><p class="muted" data-t="Holt neue Fahrten über Bluetooth von einem Wahoo ELEMNT, BOLT, ROAM oder ACE. FreeRide liest nur, auf dem Gerät ändert sich nichts.|Gets new rides over Bluetooth from a Wahoo ELEMNT, BOLT, ROAM or ACE. FreeRide only reads, nothing changes on the device."></p>
+<p id="bikeBrowser"></p><div><ol id="bikeSteps" class="steps-to"></ol><p class="muted" data-t="In Erprobung: Wahoo bietet diesen Weg nicht an, und an einem echten Gerät ist er noch nicht geprüft.|Being tried out: Wahoo does not offer this way, and it has not been tested on a real device yet."></p></div></div>
+<div id="bikeFoot" class="sheet-foot"><p id="bikeNote" class="muted" role="status"></p><progress id="bikeShare" max="1" data-label="Fortschritt|Progress" hidden></progress><button id="bikeGo" class="primary" type="button"></button>
+<div class="links"><button id="bikeRide" type="button" data-t="Fahrt ansehen|View ride" hidden></button><button id="bikeOlder" type="button" hidden></button><button id="bikeReport" type="button" hidden></button></div></div></dialog>
 <section id="settingsView" class="page view" data-view="settings" aria-labelledby="settingsTitle">
 <div class="view-head"><h1 id="settingsTitle" tabindex="-1" data-t="Einstellungen|Settings"></h1></div>
 <div class="settings-cols">
@@ -23974,6 +23987,250 @@ frBoot.done=true;</script>
 <script>frBoot.ready()</script>
 <script>frBoot.hold('frLater',frBoot.begun)</script>
 <script id="frLater">'use strict';frBoot.later=true;
+const frWahoo=(()=>{
+const uuid=short=>'a026'+short+'-0a7d-4ab3-97fa-f1500f9feb8b';
+const FILES=uuid('e036'),ALIVE=uuid('e01c');
+const SERVICES=['ee','e0'].flatMap(row=>Array.from({length:256},(_,i)=>uuid(row+i.toString(16).padStart(2,'0'))));
+const PIECE=17,CHUNK=4096,MOST=50*1048576;
+const ASK_LIST=[1,2],ASK_FILE=[6,7],GOT_LIST=[4,5],GOT_INFO=8,GOT_END=9,GOT_CHUNK=[10,11];
+const text=value=>new TextEncoder().encode(value);
+const long=(at,i)=>(at[i]|at[i+1]<<8|at[i+2]<<16|at[i+3]<<24)>>>0;
+function pieces([more,last],id,body){
+const out=[];
+for(let at=0;at<body.length;at+=PIECE)out.push(Uint8Array.from([at+PIECE<body.length?more:last,id,out.length&255,...body.subarray(at,at+PIECE)]));
+return out;
+}
+const askList=(id,folder)=>pieces(ASK_LIST,id,Uint8Array.from([0,3,0,...text(folder),0,1]));
+const askFile=(id,path)=>pieces(ASK_FILE,id,Uint8Array.from([0,3,...text(path),0,0,0,0,0]));
+const meant=(at,id)=>at.length>1&&(at[0]===GOT_END?at[2]===id:at[1]===id);
+function reader(id){
+let kind=0,next=0,parts=[];
+return {push(at){
+if(!meant(at,id))return null;
+if(at[0]===GOT_END)return {kind:'end'};
+if(at[0]===GOT_INFO){
+const size=at.length>=11?long(at,7):0;
+return at[2]===1&&size?{kind:'info',size}:{kind:'none'};
+}
+const group=[GOT_LIST,GOT_CHUNK].find(pair=>pair.includes(at[0]));
+if(!group||at.length<3)return null;
+if(!parts.length)[kind,next]=[group[0],0];
+if(group[0]!==kind||at[2]!==next){parts=[];return {kind:'gap'};}
+next=next+1&255;
+parts.push(at.slice(3));
+if(at[0]===group[0])return null;
+const body=new Uint8Array(parts.reduce((sum,part)=>sum+part.length,0));
+let to=0;
+for(const part of parts){body.set(part,to);to+=part.length;}
+parts=[];
+if(kind===GOT_LIST[0])return {kind:'list',body};
+return body.length>4?{kind:'chunk',final:long(body,0)!==CHUNK,packed:body.slice(4)}:{kind:'gap'};
+}};
+}
+function listing(body){
+let start=3;
+while(start<body.length&&body[start])start++;
+if(body.length<start+3)return null;
+const count=body[start+1]|body[start+2]<<8;
+let close=null;
+for(const tail of['none','text',16,32])for(const pad of[0,1]){
+const read=entries(body,start+3,count,pad,tail);
+if(!read)continue;
+if(read.left===0)return read.list;
+close??=read;
+}
+return close?.list??null;
+}
+function entries(body,at,count,pad,tail){
+const list=[];
+for(let i=0;i<count;i++){
+const kind=body[at++],from=at;
+while(at<body.length&&body[at])at++;
+const name=new TextDecoder().decode(body.subarray(from,at));
+at+=1+pad;
+if(kind>3||!name||/[\u0000-\u001f\ufffd]/.test(name)||at+8>body.length)return null;
+const time=long(body,at),size=long(body,at+4);
+at+=8;
+if(kind===3){
+if(tail==='text'){while(at<body.length&&body[at])at++;at++;}
+else if(tail!=='none')at+=tail;
+if(at>body.length)return null;
+}
+if(time&&(time<1262304000||time>4102444800))return null;
+list.push({name,folder:kind===0,time,size});
+}
+return {list,left:body.length-at};
+}
+function startOf(name){
+const m=/^(\d{4})-(\d\d)-(\d\d)-(\d\d)(\d\d)(\d\d)\b/.exec(name),time=m?Date.UTC(m[1],m[2]-1,m[3],m[4],m[5],m[6]):NaN;
+return Number.isFinite(time)?time:null;
+}
+const rides=list=>list.filter(entry=>!entry.folder&&entry.size>0&&/\.fit$/i.test(entry.name)).map(entry=>({name:entry.name,size:entry.size,start:startOf(entry.name)??entry.time*1000}))
+.sort((a,b)=>b.start-a.start);
+const RECENT=28*86400000,SAME=150000;
+function sort(list,{seen={},starts=[],since=0}){
+const left=list.filter(ride=>!Object.hasOwn(seen,ride.name)&&!starts.some(start=>Math.abs(start-ride.start)<=SAME));
+return {fresh:left.filter(ride=>ride.start>=since),older:left.filter(ride=>ride.start<since),known:list.length-left.length};
+}
+const shape=(at,most=60)=>Array.from(at.subarray(0,most),byte=>byte>=48&&byte<58?'9':byte>=65&&byte<91||byte>=97&&byte<123?'a':byte>32&&byte<127?String.fromCharCode(byte):'·'+byte.toString(16).padStart(2,'0')).join('')+(at.length>most?' … '+at.length:'');
+return {FILES,ALIVE,SERVICES,MOST,RECENT,askList,askFile,meant,reader,listing,startOf,rides,sort,shape};
+})();
+const FR_BIKE_PAIR=60000;
+const FR_BIKE_ANSWER=10000;
+const FR_BIKE_AFTER=1500;
+const FR_BIKE_TRIES=3;
+const FR_BIKE_FOLDER='/sdcard/exports';
+const frBike={device:null,wide:false,log:[],began:0,close:null};
+const frBikeNote=text=>{if(frBike.log.length<400)frBike.log.push(((performance.now()-frBike.began)/1000).toFixed(1)+' s · '+text);};
+const frBikeReport=()=>['FreeRide · Radcomputer',navigator.userAgent,...frBike.log].join('\n');
+const frBikeFail=(code,told)=>Object.assign(Error(code),{code,told});
+const frBikeKind=uuid=>uuid.endsWith('-0a7d-4ab3-97fa-f1500f9feb8b')?uuid.slice(4,8):uuid.endsWith('-0000-1000-8000-00805f9b34fb')?uuid.slice(4,8):uuid;
+async function frBikeChoose(){
+if(!DeviceManager.available())throw frBikeFail('browser',frDeviceGuide().title);
+if(frBike.device)return frBike.device;
+const optionalServices=frWahoo.SERVICES,wide=frBike.wide,asked=performance.now();
+frBike.wide=false;
+try{return frBike.device=await navigator.bluetooth.requestDevice(wide?{acceptAllDevices:true,optionalServices}:{filters:[{namePrefix:'ELEMNT'}],optionalServices});}
+catch(error){
+frBikeNote('Auswahl: '+(error?.name||error));
+if(error?.name!=='NotFoundError')throw error;
+frBike.wide=!wide&&performance.now()-asked>3000;
+throw frBikeFail('none',frBike.wide?frLang('Kein Radcomputer gefunden. Öffne auf ihm im Menü die Seite zum Koppeln mit dem Telefon. Der nächste Tipp zeigt alle Bluetooth-Geräte.','No bike computer found. Open the page for pairing a phone in its menu. The next tap shows all Bluetooth devices.'):'');
+}
+}
+async function frBikeConnect(device){
+frBikeNote('Gerät: '+(device.name||'ohne Namen').replace(/[0-9A-F]{4,}/g,'####'));
+const torn=frLang('Ein Teil der Daten kam nicht an. Leg den Radcomputer näher heran.','Part of the data did not arrive. Put the bike computer closer.');
+const far=frLang('Der Radcomputer antwortet nicht. Ist er eingeschaltet, nah genug und in der App von Wahoo gerade nicht verbunden?','The bike computer does not answer. Is it switched on, close enough and not connected in the Wahoo app right now?');
+const server=await frWithin(frDial(device),FR_CONNECT_WAIT,far),services=await frWithin(server.getPrimaryServices(),FR_BIKE_PAIR,far);
+let files=null,alive=null;
+for(const service of services){
+const list=await frWithin(service.getCharacteristics(),FR_BIKE_PAIR,far).catch(()=>[]);
+frBikeNote('Dienst '+frBikeKind(service.uuid)+': '+list.map(one=>frBikeKind(one.uuid)+'('+Object.entries({r:'read',w:'write',o:'writeWithoutResponse',n:'notify',i:'indicate'}).map(([key,name])=>one.properties?.[name]?key:'').join('')+')').join(' '));
+files??=list.find(one=>one.uuid===frWahoo.FILES)??null;
+alive??=list.find(one=>one.uuid===frWahoo.ALIVE)??null;
+}
+if(!files){
+frBike.device=null;DeviceManager.disconnect(device);
+throw frBikeFail('other',frLang('Dieses Gerät gibt keine Fahrten über Bluetooth heraus.','This device does not hand out rides over Bluetooth.'));
+}
+const deaf=frLang('Verbunden, aber der Radcomputer gibt keine Auskunft. Bei ACE, BOLT 3 und ROAM 3 muss in der App von Wahoo beim Gerät unter Settings „Allow .FIT file access“ an sein.',
+'Connected, but the bike computer gives no answer. For ACE, BOLT 3 and ROAM 3, “Allow .FIT file access” has to be on in the settings of the device in the Wahoo app.');
+let queue=Promise.resolve(),hear=null,id=0,gone=false;
+const send=(to,bytes)=>{
+const run=queue.then(()=>{
+const quick=to.properties?.writeWithoutResponse&&typeof to.writeValueWithoutResponse==='function';
+return frWithin(quick?to.writeValueWithoutResponse(bytes):DeviceManager.write(to,bytes),FR_BIKE_ANSWER,far);
+});
+queue=run.catch(()=>{});
+return run;
+};
+const lost=()=>{gone=true;hear?.fail(frBikeFail('lost',frLang('Die Verbindung zum Radcomputer ist abgerissen.','The connection to the bike computer was lost.')));};
+device.addEventListener('gattserverdisconnected',lost);
+files.addEventListener('characteristicvaluechanged',event=>{
+const value=frAsView(event.target?.value??files.value);
+if(value)hear?.take(new Uint8Array(value.buffer.slice(value.byteOffset,value.byteOffset+value.byteLength)));
+});
+const listen=()=>frWithin(files.startNotifications(),FR_BIKE_PAIR,far);
+try{await listen();}
+catch(error){
+frBikeNote('Anmelden: '+(error?.name||'')+' '+(error?.message||''));
+if(gone)throw error;
+await frPauseFor(3000);
+await listen();
+}
+frBikeNote('Angemeldet');
+const timer=alive?setInterval(()=>{void send(alive,Uint8Array.of(0)).catch(()=>{});},10000):0;
+const close=()=>{
+clearInterval(timer);
+device.removeEventListener('gattserverdisconnected',lost);
+hear?.fail(frBikeFail('stopped'));
+DeviceManager.disconnect(device);
+if(frBike.close===close)frBike.close=null;
+};
+frBike.close=close;
+function ask(make,take){
+id=id%250+1;
+const own=id,read=frWahoo.reader(own);
+let first=true,strange=0;
+return new Promise((resolve,reject)=>{
+let wait=0;
+const done=(settle,value)=>{clearTimeout(wait);if(hear===mine)hear=null;settle(value);};
+const quiet=(ms,run)=>{clearTimeout(wait);wait=setTimeout(run,ms);};
+const silent=()=>done(reject,first?frBikeFail('deaf',deaf):frBikeFail('silent',far));
+const mine={fail:error=>done(reject,error),take(bytes){
+if(!frWahoo.meant(bytes,own)){if(strange++<3)frBikeNote('Fremde Nachricht: '+frWahoo.shape(bytes));return;}
+if(first){first=false;frBikeNote('Erste Antwort: '+frWahoo.shape(bytes));}
+quiet(FR_BIKE_ANSWER,silent);
+const event=read.push(bytes);
+if(!event)return;
+let result;
+try{result=take(event,quiet,value=>done(resolve,value));}catch(error){return done(reject,error);}
+if(result!==undefined)done(resolve,result);
+}};
+if(gone)return reject(frBikeFail('lost',far));
+hear=mine;
+quiet(FR_BIKE_ANSWER,silent);
+void(async()=>{for(const piece of make(own))await send(files,piece);})().catch(error=>done(reject,error));
+});
+}
+return {close,
+async list(folder){
+frBikeNote('Ordner '+folder);
+const body=await ask(own=>frWahoo.askList(own,folder),event=>{
+if(event.kind==='gap')throw frBikeFail('gap',torn);
+return event.kind==='list'?event.body:undefined;
+}),list=frWahoo.listing(body);
+frBikeNote(list?list.length+' Einträge, davon Ordner: '+list.filter(entry=>entry.folder).map(entry=>entry.name).join(', '):'Liste nicht lesbar: '+frWahoo.shape(body,160));
+return list;
+},
+async file(path,progress){
+const began=performance.now(),chunks=[];
+let size=0,got=0;
+await ask(own=>frWahoo.askFile(own,path),(event,quiet,finish)=>{
+if(event.kind==='none')throw frBikeFail('missing',frLang('Der Radcomputer hat eine Fahrt nicht herausgegeben.','The bike computer did not hand out a ride.'));
+if(event.kind==='gap')throw frBikeFail('gap',torn);
+if(event.kind==='info'){size=event.size;if(size>frWahoo.MOST)throw frBikeFail('size',frLang('Eine Datei auf dem Radcomputer ist zu groß.','A file on the bike computer is too large.'));}
+if(event.kind==='chunk'){
+chunks.push(event.packed);
+got+=4096;
+if(size)progress(Math.min(1,got/size));
+if(event.final||size&&got>=size)quiet(FR_BIKE_AFTER,()=>finish(true));
+}
+return event.kind==='end'?true:undefined;
+});
+const parts=[];
+for(const packed of chunks)parts.push(await frActivityFiles.unpack(new Blob([packed]),'gzip',65536));
+const blob=new Blob(parts);
+frBikeNote('Datei: '+blob.size+' von '+size+' Bytes in '+((performance.now()-began)/1000).toFixed(1)+' s');
+if(!blob.size||size&&blob.size!==size)throw frBikeFail('gap',torn);
+const head=new Uint8Array(await blob.slice(0,14).arrayBuffer());
+if(String.fromCharCode(...head.subarray(8,12))!=='.FIT'){
+frBikeNote('Keine FIT-Datei: '+frWahoo.shape(head));
+throw frBikeFail('damaged',frLang('Eine Fahrt ließ sich nicht lesen.','A ride could not be read.'));
+}
+return blob;
+}};
+}
+async function frBikeRides(link){
+const mute=error=>{if(!['silent','deaf'].includes(error.code))throw error;return null;};
+const look=async folder=>{const list=await link.list(folder).catch(mute),rides=frWahoo.rides(list||[]);return rides.length?{folder,rides}:null;};
+const there=await look(FR_BIKE_FOLDER);
+if(there)return there;
+for(const[base,quiet]of[['/sdcard'],['/sdcard/Documents',mute]])for(const {name,folder} of await link.list(base).catch(quiet)||[])if(folder&&/export|activit|ride/i.test(name)){
+const found=base+'/'+name!==FR_BIKE_FOLDER&&await look(base+'/'+name);
+if(found)return found;
+}
+return {folder:'',rides:[]};
+}
+async function frBikeFetch(link,folder,ride,progress){
+for(let attempt=1;;attempt++)try{return new File([await link.file(folder+'/'+ride.name,progress)],ride.name);}
+catch(error){
+frBikeNote('Versuch '+attempt+': '+(error.code||error.name)+' '+(error.told||error.message||''));
+if(attempt>=FR_BIKE_TRIES||!['gap','silent','deaf','damaged'].includes(error.code))throw error;
+await frPauseFor(FR_BIKE_AFTER);
+}
+}
 const frActivityFiles=(()=>{
 const fail=code=>Object.assign(Error(code),{code,transfer:true});
 const FIT_EPOCH=631065600;
@@ -26651,7 +26908,7 @@ clearTimeout(frFolder.timer);
 frFolder.timer=setTimeout(()=>void frSyncFolder(),delay);
 }
 async function frPauseFolder(){
-await frTransferDb.tx(['checkpoint'],'readwrite',s=>{s('checkpoint').delete(FR_PICKED);});
+await frTransferDb.tx(['checkpoint'],'readwrite',s=>{s('checkpoint').delete(FR_PICKED);s('checkpoint').delete(FR_BIKE_SEEN);});
 await frUpdateFolder(r=>{r.paused=true;r.seen={};});
 if(frFolder.record)Object.assign(frFolder,{note:frLang('Pausiert','Paused'),action:'resume'});
 }
@@ -26731,7 +26988,7 @@ link:['Konto bei Strava','Account at Strava','https://www.strava.com/account']},
 link:['Daten bei Garmin anfordern','Request data from Garmin','https://www.garmin.com/account/datamanagement/']},
 {name:'Wahoo',text:[
 ['Öffne die Fahrt in der App von Wahoo im Verlauf. Tippe oben rechts auf die drei Punkte, dann auf Teilen, und lade die FIT-Datei herunter. Auf dem iPhone sicherst du sie in „Dateien“ und wählst sie hier aus.',
-'Open the ride in the history of the Wahoo app. Tap the three dots at the top right, then share, and download the .fit activity. On an iPhone save it to Files and choose it here.']],open:[['Von selbst über Dropbox','By themselves with Dropbox'],()=>frFetchOpen('wahoo')]},
+'Open the ride in the history of the Wahoo app. Tap the three dots at the top right, then share, and download the .fit activity. On an iPhone save it to Files and choose it here.']],open:[[['Von selbst über Dropbox','By themselves with Dropbox'],()=>frFetchOpen('wahoo')],[['Direkt über Bluetooth','Directly over Bluetooth'],()=>frBikeOpen()]]},
 {name:'Zwift',text:[
 ['Am Mac liegen alle Fahrten unter Dokumente, Zwift, Activities, am PC unter AppData, Local, Zwift, Activities. Einzelne Fahrten gibt es auf zwift.com/feed beim Zahnrad.',
 'On a Mac all rides are in Documents, Zwift, Activities, on a PC in AppData, Local, Zwift, Activities. Single rides are on zwift.com/feed at the gear icon.']]},
@@ -26747,7 +27004,7 @@ const dialog=$('importDialog'),here={android:/^Android/.test(frDeviceName())};
 const way=({name,text,link,open})=>frUiEl('details',{},frUiEl('summary',{},frUiEl('span',{text:Array.isArray(name)?frLang(...name):name})),
 frUiEl('div',{},...text.filter(pair=>!pair[2]||here[pair[2]]).map(pair=>frUiEl('p',{text:frLang(pair[0],pair[1])})),
 link&&frUiEl('div',{class:'links'},frUiEl('a',{href:link[2],target:'_blank',rel:'noopener noreferrer',text:frLang(link[0],link[1])})),
-open&&frUiEl('div',{class:'links'},frUiEl('button',{type:'button',onclick:()=>{dialog.close();open[1]();},text:frLang(...open[0])}))));
+open&&frUiEl('div',{class:'links'},...open.map(([name,run])=>frUiEl('button',{type:'button',onclick:()=>{dialog.close();run();},text:frLang(...name)})))));
 const input=frUiEl('input',{type:'file',id:'importFile',multiple:true,hidden:true,onchange:event=>{
 const files=[...event.target.files];
 if(!files.length)return;
@@ -26759,6 +27016,8 @@ frUiEl('p',{class:'muted',text:frLang('Von draußen oder aus anderen Apps, einze
 frUiEl('button',{type:'button',class:'primary import-choose',id:'importChoose',onclick:()=>input.click()},frLang('Dateien wählen','Choose files')),input,
 frUiEl('button',{type:'button',class:'list-row telling',id:'importFetch',onclick:()=>{dialog.close();frFetchOpen();}},frUiEl('strong',{text:frLang('Neue Fahrten von selbst','New rides by themselves')}),
 frUiEl('small',{text:frLang('Einmal einrichten, für Wahoo und jede App, die ihre Dateien in einem Ordner ablegt.','Set up once, for Wahoo and any app that keeps its files in a folder.')})),
+frUiEl('button',{type:'button',class:'list-row telling',id:'importBike',onclick:()=>{dialog.close();frBikeOpen();}},frUiEl('strong',{text:frLang('Vom Radcomputer','From the bike computer')}),
+frUiEl('small',{text:frLang('Direkt über Bluetooth von einem Wahoo ELEMNT. In Erprobung.','Directly over Bluetooth from a Wahoo ELEMNT. Being tried out.')})),
 frUiEl('h3',{text:frLang('So kommst du an deine Fahrten','How to get your rides')}),
 frUiEl('div',{class:'list'},...FR_IMPORT_WAYS.map(way)),
 frUiEl('p',{class:'muted import-note',text:frLang('Was schon da ist, lässt FreeRide aus. Läufe und anderer Sport der letzten zwölf Monate kommen auf Wunsch mit, sie zählen für Ermüdung und Plan. Wo du warst, wird nicht gespeichert.',
@@ -28107,22 +28366,22 @@ void frResumeImport().catch(()=>{});
 frNearStart();
 await frStartFolder();
 }
-const FR_TWIN_GOAL=Object.freeze({step:5,share:[0.6,1.6],hours:10,most:20});
-function frTwinChance({watts,low,high},goal){
-const sd=(goal>watts?high-watts:watts-low)/ FR_TWIN.RANGE;
-return sd>0?FR_TWIN.above((goal-watts)/ sd):+(watts>=goal);
+const FR_TWIN_GOAL=Object.freeze({step:5,share:[0.6,1.6],hours:10,most:20,shown:0.04});
+function frTwinChance({watts,low,high},goal,today){
+const aim=goal*Math.exp(Math.min(FR_TWIN_GOAL.shown,Math.max(0,Math.log(goal / today)))),sd=(aim>watts?high-watts:watts-low)/ FR_TWIN.RANGE;
+return sd>0?FR_TWIN.above((aim-watts)/ sd):+(watts>=aim);
 }
-function frTwinGoal({goal,day,hours,usual},at){
-const on=(h)=>at(h).find((p)=>p.days===day),enough=(p)=>frTwinChance(p,goal)>=0.45,there=(h)=>enough(on(h)),half=(h)=>Math.round(h*2)/ 2;
+function frTwinGoal({goal,today,day,hours,usual},at){
+const on=(h)=>at(h).find((p)=>p.days===day),chance=(p)=>frTwinChance(p,goal,today),enough=(p)=>chance(p)>=0.45,there=(h)=>enough(on(h)),half=(h)=>Math.round(h*2)/ 2;
 const most=Math.max(hours,Math.min(FR_TWIN_GOAL.most,Math.max(FR_TWIN_GOAL.hours,half(2*usual)))),point=on(hours),now=there(hours);
-const result={chance:frTwinChance(point,goal),hours:null,day:at(hours).find((p)=>p.days>0&&enough(p))?.days??null,best:null};
-if(!there(most))return now?{...result,hours}:{...result,best:on(most).watts};
+const result={chance:chance(point),hours:null,day:at(hours).find((p)=>p.days>0&&enough(p))?.days??null,best:null};
+if(!there(most))return now?{...result,hours}:{...result,best:{hours:most,chance:chance(on(most))}};
 let low=0.5,high=there(low)?low:most;
 while(high-low>0.5){ const middle=half((low+high)/ 2);if(there(middle))high=middle;else low=middle;}
 return {...result,hours:now?Math.min(high,hours):high>hours?high:null};
 }
 function frTwinGoalWords({goal,over={de:'',en:''},today,hours,found,by,when=null}){
-const both=(say)=>({de:say(true),en:say(false)}),tens=Math.round(found.chance*10),hold=goal<=today,fewer=!hold&&found.hours&&found.hours<hours,w=(v)=>Math.round(v)+ '\u00a0W';
+const both=(say)=>({de:say(true),en:say(false)}),tenth=(chance)=>Math.round(chance*10),tens=tenth(found.chance),hold=goal<=today,fewer=!hold&&found.hours&&found.hours<hours,w=(v)=>Math.round(v)+ '\u00a0W',{best}=found,better=best?.hours>hours&&tenth(best.chance)>tens;
 const time=(de,h)=>String(h).replace('.',de?',':'.')+(de?h===1?' Stunde':' Stunden':h===1?' hour':' hours');
 const aim=(de)=>w(goal)+ over[de?'de':'en'],main=both((de)=>{
 if(tens<1)return de?`${aim(de)} ${by.de} sind so kaum zu erreichen.`:`${aim(de)} ${by.en} are hardly within reach like this.`;
@@ -28130,13 +28389,14 @@ if(tens>9)return de?`${aim(de)} ${hold?'hältst':'erreichst'} du so ${by.de} so 
 return de?`${aim(de)} ${hold?'hältst':'erreichst'} du so ${by.de} in etwa ${tens}\u00a0von\u00a010 Fällen.`:`Like this you ${hold?'hold':'reach'} ${aim(de)} ${by.en} in about ${tens}\u00a0of\u00a010 cases.`;
 });
 const more=both((de)=>{
-if(found.best!==null)return[when&&(de?`So weit bist du damit eher ${when.de}.`:`You are more likely to be there ${when.en}.`),
-Math.round(found.best)>Math.round(today)?de?`Mit mehr Stunden sind bis dahin etwa ${w(found.best)} zu erwarten.`:`With more hours about ${w(found.best)} can be expected by then.`:de?'Mehr Stunden ändern bis dahin wenig.':'More hours change little by then.'].filter(Boolean).join(' ');
+if(found.hours===null)return[better?de?`Mit ${time(de,best.hours)} pro Woche wären es etwa ${tenth(best.chance)}\u00a0von\u00a010.`:`With ${time(de,best.hours)} a week it would be about ${tenth(best.chance)}\u00a0of\u00a010.`:best?.hours>hours&&(de?'Mehr Stunden ändern bis dahin wenig.':'More hours change little by then.'),
+when&&(de?`Mit ${time(de,hours)} werden es erst ${when.de} 5\u00a0von\u00a010.`:`With ${time(de,hours)} it becomes 5\u00a0of\u00a010 only ${when.en}.`)].filter(Boolean).join(' ');
 if(found.hours>hours)return(de?`Mit ${time(de,found.hours)} pro Woche wären es etwa 5\u00a0von\u00a010`:`With ${time(de,found.hours)} a week it would be about 5\u00a0of\u00a010`)+(when?de?`, mit ${time(de,hours)} erst ${when.de}.`:`, with ${time(de,hours)} only ${when.en}.`:'.');
 if(fewer)return de?`Für 5\u00a0von\u00a010 genügen etwa ${time(de,found.hours)} pro Woche.`:`For 5\u00a0of\u00a010, about ${time(de,found.hours)} a week are enough.`;
 return '';
 });
-return {main,more,pick:found.hours>hours||fewer?both((de)=>time(de,found.hours)):null};
+const other=better?best.hours:found.hours>hours||fewer?found.hours:null;
+return {main,more,hours:other,pick:other?both((de)=>time(de,other)):null};
 }
 const FR_TWIN_LEAST_DAYS=42;
 function frTwinInput(digests,{now,today,profile=null,model=null,other=[]}){
@@ -30387,9 +30647,9 @@ const host=$('whatIfWeeks');
 host.setAttribute('aria-valuenow',hours);host.setAttribute('aria-valuetext',frWeekHoursText(hours)+frLang(' pro Woche. ',' per week. ')+$('whatIfText').textContent);
 }
 function frWhatGoal(day,by){
-const {known,hours,away,goal}=frWhat,found=frTwinGoal({goal,day,hours,usual:known.usual},h=>frWhatPoints(frTwinAhead(known,{hours:h,away})));
+const {known,hours,away,goal}=frWhat,found=frTwinGoal({goal,today:frWhat.today.watts,day,hours,usual:known.usual},h=>frWhatPoints(frTwinAhead(known,{hours:h,away})));
 const words=frTwinGoalWords({goal,over:frWhatOver(),today:frWhat.today.watts,hours,found,by,when:found.day>day?frWhatAbout(frWhatDate(found.day)):null});
-return {words,hours:found.hours};
+return {words,hours:words.hours};
 }
 function frWhatFields(){
 const {hours,away,known,typing}=frWhat,weeks=away?.weeks??0;
@@ -30418,7 +30678,9 @@ frLang('Wie viel Watt du heute schaffst, zeigen deine Fahrten noch nicht genau g
 rider.fitness>=5&&frLang('Auf Dauer doppelt so viel Training wie zuletzt brächte danach etwa '+number(far(2))+' %, gar keines kostete etwa '+number(far(0))+' %, über 5 Minuten wie über 3 Stunden.','By this, twice your recent training would bring about '+number(far(2))+' % in the long run, and none at all would cost about '+number(far(0))+' %, over 5 minutes as over 3 hours.'),
 frLang('So war es im Mittel in den Fahrten von '+number(FR_WHAT_RIDERS)+' anderen. Menschen antworten verschieden stark auf Training. Wer mehr gewinnt, ließ sich dort aber aus den früheren Fahrten nicht vorhersagen, deshalb zählt für dich das Übliche.','That was the average in the rides of '+number(FR_WHAT_RIDERS)+' others. People do answer differently to training, but their earlier rides did not tell who would gain more, so the usual counts for you.'),
 frLang('Es sind Beobachtungen, kein Versuch: Wer gesund und in Form ist, fährt auch mehr. Die wirkliche Wirkung ist eher kleiner.','These are observations, not an experiment: whoever is healthy and in form also rides more. The true effect is rather smaller.'),
-watts&&frWhat.goal&&frLang('Die Chance auf ein Ziel sagt, was möglich ist, nicht, was du an dem Tag wirklich fährst. Bei anderen lag das Gefahrene im Mittel etwa 5 % darunter, die Chance ist also eher zu hoch.','The chance of a target says what is possible, not what you will really ride that day. Others rode about 5 % less than that on average, so the chance is rather too high.'),
+watts&&frWhat.goal&&frLang('Andere sind im Mittel etwa '+number(100*FR_TWIN_GOAL.shown)+' % weniger gefahren, als möglich schien. ','On average, others rode about '+number(100*FR_TWIN_GOAL.shown)+' % less than seemed possible. ')+(frWhat.goal>frWhat.today.watts?
+frLang('Das ist bei einem Ziel über deinem heutigen Stand schon abgezogen. Die Chance sagt also, ob du es auch wirklich fährst.','For a target above your power today that is already taken off, so the chance says whether you will really ride it.'):
+frLang('Beim Halten ist das nicht abgezogen. Die Chance sagt hier, ob du es könntest, nicht, ob du es an dem Tag wirklich fährst.','For holding a level that is not taken off. Here the chance says whether you could, not whether you will really ride it that day.')),
 road&&frLang('Die Zeit auf deiner Strecke rechnet mit deinem Gewicht und ohne Wind.','The time on your route assumes your weight and no wind.'),
 frLang('Es gilt für ausgeruhte Tage und nur, wenn du so fährst.','It holds for rested days, and only if you ride like this.')+(kept.share>=.97?'':' '+(kept.weeks?frLang('Zuletzt hast du etwa '+Math.round(kept.share*100)+' % des Geplanten gefahren. Damit rechnet es weiter.','Lately you rode about '+Math.round(kept.share*100)+' % of what was planned. It goes on with that.'):
 frLang('Gerechnet ist mit '+Math.round(kept.share*100)+' % des Geplanten, weil selten alles klappt.','It counts on '+Math.round(kept.share*100)+' % of what is planned, because rarely everything works out.')))+' '+
@@ -30471,6 +30733,108 @@ const kinds=recent.filter(r=>r.s.stats.tss>0).length>=recent.length*.98?['time',
 host.replaceChildren(frRepeatLine(frCurveMark({ground:true,x:{min:0,max:365},line:frYearsLine(now,time.at),stops:[{x:time.at,y:now.by}],rest:0},frYearsLine(last)),frYearsApart('time',now.by,last.by,last.year),frLang('bis ','to ')+frYearsDay(time.at)+(older.length&&time.years.every(y=>y===now||y.by<now.by)?frLang(', mehr als in jedem Jahr davor',', more than in any year before'):''),FR_YEAR_KINDS.time.text(now.by),
 ()=>frTrendOpen(frLang('Jahr für Jahr','Year by year')+(frRidesKind?', '+frUiCategory(FR_RIDE_KINDS[frRidesKind]):''),kinds.map(kind=>({kind,name:frLang(...FR_YEAR_KINDS[kind].name),spec:()=>frYearsSpec(kind,course(kind))})))));
 }
+const FR_BIKE_SEEN='fr:sync:bike';
+let frBikeView={};
+function frPaintBike(){
+const {busy,note,share,error,older,ride,tried,done}=frBikeView,can=DeviceManager.available(),guide=can?null:frDeviceGuide();
+$('bikeSteps').hidden=$('bikeFoot').hidden=!can;
+frUiText($('bikeBrowser'),guide?guide.text:'');
+$('bikeSteps').replaceChildren(...[
+frLang('Schalte den Radcomputer ein und leg ihn neben dieses Gerät.','Switch the bike computer on and put it next to this device.'),
+matchMedia('(pointer:coarse)').matches?frLang('Schließ die App ELEMNT oder Wahoo ganz. Sonst hält sie die Verbindung vielleicht besetzt.','Close the ELEMNT or Wahoo app completely. Otherwise it may keep the connection busy.'):
+frLang('Schalte am Handy kurz Bluetooth aus. Sonst hält die App ELEMNT oder Wahoo die Verbindung vielleicht besetzt.','Turn off Bluetooth on your phone for a moment. Otherwise the ELEMNT or Wahoo app may keep the connection busy.'),
+frLang('Tippe auf „Verbinden“ und wähle deinen ELEMNT. Fragt ein Gerät nach der Kopplung, bestätige sie.','Tap Connect and choose your ELEMNT. If a device asks to pair, confirm it.')
+].map(text=>frUiEl('li',{},frUiEl('span',{text}))));
+frUiText($('bikeNote'),error||note||'');
+$('bikeNote').classList.toggle('transfer-error',!!error);
+$('bikeShare').hidden=share===undefined;
+if(share!==undefined)$('bikeShare').value=share;
+frUiText($('bikeGo'),busy?frLang('Abbrechen','Cancel'):error?frLang('Noch einmal','Try again'):done?frLang('Fertig','Done'):frLang('Verbinden','Connect'));
+$('bikeOlder').hidden=busy||!older?.length;
+frUiText($('bikeOlder'),older?.length?frLang('Auch ältere holen: ','Get older ones too: ')+older.length:'');
+$('bikeRide').hidden=busy||!ride;
+$('bikeReport').hidden=busy||!tried;
+frUiText($('bikeReport'),frLang('Bericht kopieren','Copy report'));
+}
+function frBikeOpen(){
+frBikeView={};
+frPaintBike();
+$('bikeDialog').showModal();$('bikeDialog').querySelector('.sheet-scroll').scrollTop=0;
+}
+const frBikeSay=change=>{Object.assign(frBikeView,change);frPaintBike();};
+function frBikeMessage(error){
+if(error.code==='stopped')return '';
+return error.told??(error.transfer?frTransferMessage(error):error.code?frLang('Das hat nicht geklappt.','That did not work.'):DeviceManager.error(error));
+}
+async function frBikeTake(mine,link,folder,rides){
+const files=[];
+let failed=null;
+for(const[i,ride]of rides.entries()){
+const paint=part=>{if(frBikeView===mine)frBikeSay({share:(i+part)/rides.length});};
+if(frBikeView===mine)frBikeSay({note:rides.length>1?frLang('Fahrt ','Ride ')+(i+1)+frLang(' von ',' of ')+rides.length:frLang('Fahrt wird geladen …','Loading the ride …')});
+paint(0);
+try{files.push(await frBikeFetch(link,folder,ride,paint));}
+catch(error){failed=error;if(!['missing','damaged'].includes(error.code))break;}
+}
+if(!files.length)return {added:0,ride:'',failed};
+if(frBikeView===mine)frBikeSay({share:undefined,note:frLang('Wird abgelegt …','Filing …')});
+const seen={},{added,ride}=await frReadFolderRides(files.map(file=>({name:file.name,getFile:async()=>file})),seen);
+const now=await frTransferDb.get('checkpoint',FR_BIKE_SEEN)||{since:Date.now()-frWahoo.RECENT,seen:{}};
+const filed=files.filter(({name})=>seen[name]===1);
+for(const {name} of filed)now.seen[name]=1;
+if(filed.length<files.length)failed??=frBikeFail('damaged',frLang('Eine Fahrt ließ sich nicht lesen.','A ride could not be read.'));
+await frTransferDb.put(FR_BIKE_SEEN,{...now,at:new Date().toISOString()});
+if(added&&frBikeView!==mine)frUiSay(frRides(added)+frLang(' vom Radcomputer übernommen.',' added from the bike computer.'));
+return {added,ride,failed};
+}
+async function frBikeRun(work){
+const mine=frBikeView;
+frBikeSay({busy:true,error:'',ride:'',done:false,share:undefined,note:frLang('Verbinden …','Connecting …')});
+let lock=null;
+try{lock=await navigator.wakeLock?.request('screen');}catch{}
+try{await work(mine);}
+catch(error){frBikeNote('Abbruch: '+(error.code||error.name)+' '+(error.told||error.message||''));if(frBikeView===mine)frBikeSay({error:frBikeMessage(error),note:''});console.warn('Radcomputer',error);}
+void lock?.release().catch(()=>{});
+if(frBikeView===mine)frBikeSay({busy:false,share:undefined});
+}
+function frBikeSum({added,ride,failed},known){
+if(failed&&failed.code!=='stopped')return {error:(added?frRides(added)+frLang(' übernommen, dann: ',' added, then: '):'')+frBikeMessage(failed),note:'',ride};
+return {done:true,ride,note:added?frRides(added)+frLang(' übernommen.',' added.'):known?frLang('Nichts Neues. Was auf dem Radcomputer liegt, kennt FreeRide schon.','Nothing new. FreeRide already knows what is on the bike computer.'):
+frLang('Nichts Neues aus den letzten vier Wochen.','Nothing new from the last four weeks.')};
+}
+$('bikeGo').onclick=async()=>{
+if(frBikeView.busy)return void $('bikeDialog').close();
+if(frBikeView.done)return void $('bikeDialog').close();
+let device;
+try{frBike.log=[];frBike.began=performance.now();device=await frBikeChoose();}
+catch(error){return frBikeSay({error:frBikeMessage(error),note:'',tried:error.code!=='none'});}
+if(!$('bikeDialog').open)return;
+void frBikeRun(async mine=>{
+mine.tried=true;
+frBike.close?.();
+const link=mine.link=await frBikeConnect(device);
+if(frBikeView!==mine)return link.close();
+frBikeSay({note:frLang('Fahrten werden gesucht …','Looking for rides …')});
+const {folder,rides}=await frBikeRides(link);
+if(!rides.length)return frBikeSay({note:'',error:frLang('Auf dem Radcomputer liegen keine Fahrten bereit. Bei ACE, BOLT 3 und ROAM 3 muss in der App von Wahoo beim Gerät unter Settings „Allow .FIT file access“ an sein.',
+'There are no rides ready on the bike computer. For ACE, BOLT 3 and ROAM 3, “Allow .FIT file access” has to be on in the settings of the device in the Wahoo app.')});
+const kept=await frTransferDb.get('checkpoint',FR_BIKE_SEEN)||{since:Date.now()-frWahoo.RECENT,seen:{}};
+await frTransferDb.put(FR_BIKE_SEEN,kept);
+const starts=(await frRideTimes()).map(ride=>Date.parse(ride.created)),{fresh,older,known}=frWahoo.sort(rides,{...kept,starts});
+frBikeNote(rides.length+' Fahrten, neu '+fresh.length+', älter '+older.length+', bekannt '+known);
+const taken=await frBikeTake(mine,link,folder,fresh);
+Object.assign(mine,{folder,older});
+if(frBikeView===mine)frBikeSay(frBikeSum(taken,known));
+});
+};
+$('bikeOlder').onclick=()=>void frBikeRun(async mine=>{
+const {link,folder,older}=mine,taken=await frBikeTake(mine,link,folder,older);
+mine.older=taken.failed?older:[];
+if(frBikeView===mine)frBikeSay(frBikeSum(taken,1));
+});
+$('bikeRide').onclick=()=>{const {ride}=frBikeView;$('bikeDialog').close();void frOpenRideById(ride);};
+$('bikeReport').onclick=()=>void frWriteClipboard(Promise.resolve({text:frBikeReport()})).then(()=>frUiText($('bikeReport'),frLang('Kopiert','Copied')),()=>prompt(frLang('Bericht','Report'),frBikeReport()));
+$('bikeDialog').addEventListener('close',()=>{frBikeView={};frBike.close?.();});
 const FR_COMPUTERS={garmin:'Garmin',wahoo:'Wahoo',karoo:'Karoo'},FR_COMPUTER_DAYS=7;
 let frComputer=null;
 const frComputerKind=()=>{let kind='';try{kind=localStorage.getItem('freeride-computer');}catch{}return Object.hasOwn(FR_COMPUTERS,kind)?kind:'garmin';};
