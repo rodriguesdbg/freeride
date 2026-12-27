@@ -209,6 +209,9 @@ input[type=checkbox]::before{content:'';position:absolute;inset:3px auto auto 3p
 input[type=checkbox]:checked{background:var(--ink)}
 input[type=checkbox]:checked::before{transform:translateX(18px);background:var(--bg)}
 input[type=checkbox]:focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:13px}
+input[type=radio]{appearance:none;flex:none;width:22px;height:22px;min-height:0;margin:0;padding:0;border:1.6px solid var(--ink-3);border-radius:50%;background:none;cursor:pointer}
+input[type=radio]:checked{border:7px solid var(--ink)}
+input[type=radio]:focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:50%}
 input[type=range]{appearance:none;background:none;padding:0;border:0;min-height:44px}
 input[type=range]::-webkit-slider-runnable-track{height:2px;background:var(--ink-3)}
 input[type=range]::-moz-range-track{height:2px;background:var(--ink-3)}
@@ -608,14 +611,32 @@ button.plan-goal:hover:not(:disabled){background:none}
 #clearStatus:not(:empty){margin-bottom:var(--s3);font-size:var(--f2)}
 #transferSection>*{max-width:720px}
 #transferSection>h1{margin-bottom:clamp(20px,2.6vw,36px)}
-.transfer-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,8.4rem),1fr));gap:var(--s3)}
+.transfer-actions{display:grid;gap:var(--s3)}
 .transfer-actions button{min-height:58px;font-size:var(--f3)}
-.transfer-first{grid-template-columns:1fr}
-@media(max-width:560px){.transfer-actions>.primary:nth-last-child(3){grid-column:1/-1}}
+.places-now[aria-busy]{min-height:268px}
+.places{display:flex;gap:var(--s3);max-width:600px;margin:0 0 var(--s6);padding:0;list-style:none}
+.places>li{flex:1 1 0;min-width:0;position:relative;padding-top:46px;--disc:28px}
+.places>:last-child{flex:0 1 128px}
+.places>li::before{content:"";position:absolute;top:0;left:0;width:var(--disc);height:var(--disc);border-radius:50%;box-sizing:border-box;background:var(--ink)}
+.places>li:not(:last-child)::after{content:"";position:absolute;top:calc(var(--disc)/2 - 1px);left:calc(var(--disc) + 8px);right:calc(8px - var(--s3));border-top:2px solid var(--ink)}
+.places>:is(.part,.none)::before{background:none;border:2px solid var(--ink)}
+.places>li:has(+:is(.part,.none))::after{border-top-style:dotted}
+.places>.none::before{border:2px dotted var(--ink-3)}
+.places>li:has(+.none)::after{border-color:var(--ink-3)}
+.places>.none strong{color:var(--ink-2);font-weight:440}
+.places :is(strong,span){display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.places span{font-size:var(--f1)}
+.places-say{font-size:var(--f5);font-weight:560;letter-spacing:-.03em;line-height:1.1;margin-bottom:var(--s2)}
+.places-now .controls{margin-top:var(--s4)}
+.transfer-folds{margin-top:var(--s5);border-top:1px solid var(--line)}
+.transfer-folds .value{margin-left:auto}
+.transfer-folds>.list-row{min-height:54px}
+.transfer-folds .transfer-list{margin-block:0}
+.transfer-folds .transfer-list>:last-child{border-bottom:0}
 .transfer-forward{margin-block:var(--s5)}
 #transferLine{margin-top:var(--s3);font-feature-settings:'tnum'}
 #transferLine:empty{display:none}
-.transfer-panel{margin-top:var(--s6);padding-top:var(--s5);border-top:1px solid var(--line)}
+.transfer-panel~.places-now,.transfer-list~.places-now,.transfer-ask~.places-now{margin-top:var(--s6)}
 .transfer-panel:focus{outline:none}
 .transfer-panel h3{margin-bottom:var(--s2)}
 .transfer-panel ul{margin-bottom:var(--s4)}
@@ -625,7 +646,8 @@ button.plan-goal:hover:not(:disabled){background:none}
 .transfer-conflicts legend{padding:0;font-weight:560}
 .transfer-conflicts label{display:flex;align-items:center;gap:var(--s2);min-height:44px;color:var(--ink);overflow-wrap:anywhere}
 .transfer-error{color:var(--danger)}
-.transfer-list{margin-block:var(--s6) var(--s3)}
+.transfer-list{margin-block:var(--s5) var(--s3)}
+h1+.transfer-list{margin-top:0}
 .transfer-list .list-row{display:flex;flex-wrap:wrap}
 .transfer-list .list-row>div:first-child{flex:1 1 160px;min-width:0}
 .transfer-pair{display:flex;gap:var(--s2) var(--s4)}
@@ -656,7 +678,18 @@ details.transfer-ask{border-bottom:0}
 .steps-to li{counter-increment:step;display:grid;grid-template-columns:1.6rem minmax(0,1fr);padding-block:var(--s2);line-height:1.45}
 .steps-to li::before{content:counter(step);color:var(--ink-2);font-feature-settings:'tnum'}
 :is(.computer-sheet,.share-sheet,.fetch-sheet) .sheet-foot .primary:not(:has(span+span)){justify-content:center}
-:is(#computerKind,#shareKind,#fetchKind) button{flex:1}
+:is(#shareKind,#fetchKind) button{flex:1}
+label.rig-row{grid-template-columns:auto minmax(0,1fr);align-items:center}
+.rig-row select{justify-self:end;max-width:100%;text-overflow:ellipsis}
+.rig-row select:not(:has(option[value='']:checked)){color:var(--ink)}
+:is(#computerRig,#fetchRig):not(:empty){border-top:1px solid var(--line);margin-bottom:var(--s4)}
+.rig-sheet h3{margin-block:var(--s6) var(--s2)}
+.rig-tip{display:flex;align-items:center;gap:var(--s4);padding-block:var(--s3);border-top:1px solid var(--line)}
+.rig-tip p{flex:1;margin:0}
+#rigBetter .rig-tip{border-top:0;border-bottom:1px solid var(--line)}
+.rig-tip button{flex:none}
+#rigHow .muted{margin-top:var(--s3);font-size:var(--f2)}
+#fetchLead:empty{display:none}
 .fetch-sheet .guide{margin-bottom:0}
 .fetch-sheet .guide ol{margin-top:0}
 .fetch-sheet .guide p{font-size:var(--f2)}
@@ -680,6 +713,7 @@ details.transfer-ask{border-bottom:0}
 .search.long{width:min(520px,100%)}
 @media(max-width:760px){.view-head:has(.search.long) h1{display:none}}
 .search input{border-radius:var(--r);background:var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22' fill='none' stroke='%23808588' stroke-width='1.7' stroke-linecap='round'%3E%3Ccircle cx='10' cy='10' r='5.5'/%3E%3Cpath d='m14.2 14.2 3.8 3.8'/%3E%3C/svg%3E") 12px center/22px no-repeat;padding-left:42px}
+.search input::-webkit-search-cancel-button{appearance:none;width:22px;height:22px;margin:0 -4px 0 6px;background:var(--ink-2);mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22' fill='none' stroke='%23000' stroke-width='1.7' stroke-linecap='round'%3E%3Cpath d='m6 6 10 10M16 6 6 16'/%3E%3C/svg%3E") center/22px no-repeat;cursor:pointer}
 .planning{display:flex;align-items:center;justify-content:space-between;gap:var(--s4);background:var(--ink);color:var(--bg);border-radius:var(--r);padding:6px 18px;margin-bottom:var(--s5)}
 .planning button{color:inherit;opacity:.8}
 .gallery-about{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0 var(--s4);min-height:44px;margin:calc(-1*var(--s3)) 0 clamp(20px,2.6vw,36px)}
@@ -828,8 +862,8 @@ details.transfer-ask{border-bottom:0}
 .edit-sheet .sheet-scroll{padding-top:var(--s3);gap:var(--s3)}
 .edit-sheet .sheet-scroll>.chips{padding-top:var(--s2)}
 .edit-words label{display:block;color:var(--ink-2);font-size:var(--f2);line-height:1.3}
-.edit-words textarea{display:block;width:100%;min-height:44px;max-height:5.3em;margin:0;padding:6px 0 10px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;color:inherit;font-size:var(--f3);line-height:1.42;resize:none;overflow:auto;text-wrap:pretty}
-.edit-words textarea:focus-visible{outline:0;box-shadow:none;border-bottom-color:var(--ink);max-height:none}
+:is(.edit-words textarea,.ride-note){display:block;width:100%;min-height:44px;max-height:5.3em;margin:0;padding:6px 0 10px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;color:inherit;font-size:var(--f3);line-height:1.42;resize:none;overflow:auto;text-wrap:pretty}
+:is(.edit-words textarea,.ride-note):focus-visible{outline:0;box-shadow:0 1px 0 var(--ink);border-bottom-color:var(--ink);max-height:none}
 .edit-words p{margin-top:var(--s2);color:var(--ink-2);font-size:var(--f2);line-height:1.35}
 .edit-head{display:flex;align-items:center;justify-content:space-between}
 .edit-head h3{display:flex;align-items:center;gap:10px}
@@ -1519,6 +1553,10 @@ h3+.zone-of{margin-top:var(--s3)}
 .review-bests strong{font-weight:560}
 #todayFeel{margin-top:var(--s4)}
 .ride-feel .chips{margin-top:var(--s3)}
+.ride-words{margin-top:var(--s3)}
+.ride-words .ride-note{max-height:none}
+.ride-words p{margin-top:var(--s2)}
+.ride-copy .ride-said{color:var(--ink);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .ride-feel .chips+p:not(:empty){margin-top:var(--s2)}
 .what-sheet .sheet-field{height:auto;padding-bottom:var(--s3)}
 #whatIfPlan{width:100%;min-height:52px;padding-inline:26px;justify-content:space-between;font-size:var(--f3)}
@@ -1844,7 +1882,7 @@ input[type=checkbox]:checked::before{background:HighlightText}
 <ul id="rideResultCheck" class="findings" hidden></ul>
 <div id="testResult" class="lead" hidden></div><button id="applyFTP" type="button" hidden data-t="Wert für das Profil ansehen|Review the value for your profile"></button>
 <div id="rideDebrief" class="debrief" hidden></div>
-<div id="feedbackPanel" hidden><h2 data-t="Wie war es?|How did it feel?"></h2><div id="feedbackChoice" class="chips" role="group"></div><p id="feedbackMessage" class="muted" role="status"></p></div></div>
+<div id="feedbackPanel" hidden><h2 data-t="Wie war es?|How did it feel?"></h2><div id="feedbackChoice" class="chips" role="group"></div><p id="feedbackMessage" class="muted" role="status"></p><div id="feedbackNote"></div></div></div>
 <div class="result-act"><button id="rideResultDone" class="primary" type="button" data-t="Fertig|Done"></button>
 <div class="result-files"><button id="rideShare" type="button" data-t="Teilen|Share"></button><button id="rideHand" type="button" hidden></button></div>
 <button id="rideResultRemove" class="quiet" type="button" data-t="Fahrt löschen|Delete ride"></button></div>
@@ -2149,13 +2187,18 @@ input[type=checkbox]:checked::before{background:HighlightText}
 <dialog id="computerDialog" class="sheet computer-sheet" aria-labelledby="computerTitle">
 <div class="dialogHead"><h2 autofocus tabindex="-1" id="computerTitle" data-t="Auf den Radcomputer|To the bike computer"></h2><button type="button" data-close="computerDialog" data-label="Schließen|Close">×</button></div>
 <div class="sheet-scroll"><p id="computerLead" class="muted"></p><div id="computerList"></div>
-<div id="computerKind" class="seg" role="group" data-label="Dein Radcomputer|Your bike computer"></div><div><ol id="computerSteps" class="steps-to"></ol><p id="computerSource" class="muted"></p></div></div>
+<div id="computerRig"></div><div><ol id="computerSteps" class="steps-to"></ol><p id="computerSource" class="muted"></p></div></div>
 <div id="computerFoot" class="sheet-foot"><p id="computerNote" class="muted" role="status"></p><button id="computerSave" class="primary" type="button"></button>
 <div class="links"><button id="computerDrive" type="button" data-t="Direkt auf den Edge legen|Put directly on the Edge"></button></div></div></dialog>
+<dialog id="rigDialog" class="sheet rig-sheet" aria-labelledby="rigTitle">
+<div class="dialogHead"><h2 autofocus tabindex="-1" id="rigTitle" data-t="Deine Geräte|Your devices"></h2><button type="button" data-close="rigDialog" data-label="Schließen|Close">×</button></div>
+<div class="sheet-scroll"><p class="muted" data-t="Wähle einmal, was du benutzt. Die Anleitungen zeigen dann nur, was dazu passt.|Choose once what you use. The instructions then only show what fits."></p>
+<div id="rigRows" class="list"></div><div id="rigBetter"></div><div id="rigHow"><h3 data-t="So geht es|How it works"></h3><div id="rigWays" class="list"></div><p class="muted" data-t="Noch nicht jeder Weg ist auf echten Geräten geprüft.|Not every way has been tried on real devices yet."></p></div>
+<div id="rigHints"><h3 data-t="Tipps|Tips"></h3><div id="rigTips"></div></div></div></dialog>
 <dialog id="fetchDialog" class="sheet fetch-sheet" aria-labelledby="fetchTitle">
 <div class="dialogHead"><h2 autofocus tabindex="-1" id="fetchTitle" data-t="Neue Fahrten von selbst|New rides by themselves"></h2><button type="button" data-close="fetchDialog" data-label="Schließen|Close">×</button></div>
-<div class="sheet-scroll"><p class="muted" data-t="Einmal einrichten. Danach stehen deine Fahrten von draußen hier, sobald du FreeRide öffnest.|Set it up once. After that your outdoor rides are here whenever you open FreeRide."></p>
-<div id="fetchKind" class="seg" role="group" data-label="Woher|From where"></div><div class="guide"><ol id="fetchSteps"></ol><p id="fetchSource"></p><p id="fetchAway"></p></div></div>
+<div class="sheet-scroll"><p id="fetchLead" class="muted"></p>
+<div id="fetchKind" class="seg" role="group" data-label="Woher|From where"></div><div id="fetchRig"></div><div class="guide"><ol id="fetchSteps"></ol><p id="fetchWithout"></p><p id="fetchSource"></p><p id="fetchAway"></p></div></div>
 <div id="fetchFoot" class="sheet-foot"><p id="fetchHas" class="muted"></p><button id="fetchChoose" class="primary" type="button"></button></div></dialog>
 <dialog id="shareDialog" class="sheet share-sheet" aria-labelledby="shareTitle">
 <div class="dialogHead"><h2 autofocus tabindex="-1" id="shareTitle" data-t="Teilen|Share"></h2><button type="button" data-close="shareDialog" data-label="Schließen|Close">×</button></div>
@@ -7690,6 +7733,75 @@ if(!range||!steady||seconds<180)return null;
 const[low,high]=range.map(part=>Math.round(part*(lthr||maxHR))),most=Math.min(high-(low?0:1),maxHR||Infinity);
 return most<low?null:[low,most];
 }
+const FR_RIG={
+bike:{
+ace:{maker:'Wahoo',name:'ELEMNT ACE',family:'wahoo'},
+bolt3:{maker:'Wahoo',name:'ELEMNT BOLT 3',family:'wahoo'},
+roam3:{maker:'Wahoo',name:'ELEMNT ROAM 3',family:'wahoo'},
+bolt2:{maker:'Wahoo',name:'ELEMNT BOLT 2',family:'elemnt'},
+roam2:{maker:'Wahoo',name:'ELEMNT ROAM 2',family:'elemnt'},
+elemnt:{maker:'Wahoo',name:['Älterer ELEMNT','Older ELEMNT'],short:'ELEMNT',family:'elemnt'},
+edge:{maker:'Garmin',name:'Garmin Edge',family:'garmin'},
+karoo:{maker:'Hammerhead',name:'Hammerhead Karoo',family:'karoo'},
+other:{maker:['Sonstiges','Other'],name:['Anderer Radcomputer','Another bike computer'],short:['Radcomputer','Bike computer'],family:'other'},
+app:{maker:['Sonstiges','Other'],name:['App am Handy','App on the phone'],short:'App',family:'app'}},
+ride:{
+iphone:{device:'iphone',browser:'Bluefy'},
+ipad:{device:'ipad',browser:'Bluefy'},
+android:{device:'android',browser:'Chrome'},
+mac:{device:'mac',browser:'Chrome'},
+pc:{device:'pc',browser:'Chrome',name:'Windows-PC'}},
+look:{
+mac:{device:'mac',browser:'Chrome'},
+macsafari:{device:'mac',browser:'Safari'},
+pc:{device:'pc',browser:'Chrome',name:'Windows-PC'},
+iphone:{device:'iphone'},
+ipad:{device:'ipad'},
+android:{device:'android'}}};
+const FR_RIG_DEVICES={iphone:['iPhone','dein iPhone','your iPhone'],ipad:['iPad','dein iPad','your iPad'],android:['Android','dein Android-Gerät','your Android device'],
+mac:['Mac','deinen Mac','your Mac'],pc:['PC','deinen PC','your PC']};
+const frRigWord=(value,en)=>Array.isArray(value)?value[en?1:0]:value;
+function frRigName(role,key,en=false){
+const entry=FR_RIG[role][key];
+return entry.name?frRigWord(entry.name,en):FR_RIG_DEVICES[entry.device][0]+(entry.browser?(en?' with ':' mit ')+entry.browser:'');
+}
+function frRigShort(role,key,en=false){
+const entry=FR_RIG[role][key];
+return entry.device?FR_RIG_DEVICES[entry.device][0]:frRigWord(entry.short??entry.name.replace(/^\S+ /,''),en);
+}
+const frRigClean=raw=>Object.fromEntries(Object.keys(FR_RIG).filter(role=>typeof raw?.[role]==='string'&&Object.hasOwn(FR_RIG[role],raw[role])).map(role=>[role,raw[role]]));
+const frRigFamily=bike=>FR_RIG.bike[bike]?.family||'';
+function frRigGuess(rig,here,others=[]){
+const known=[here.device,...others].filter(device=>FR_RIG_DEVICES[device]),desk=known.find(d=>d==='mac'||d==='pc'),hand=known.find(d=>d!=='mac'&&d!=='pc');
+const ride=hand||desk,look=desk||hand;
+return {bike:'',...(known.length?{ride,look:look==='mac'&&here.device==='mac'&&here.safari?'macsafari':look}:{ride:'',look:''}),...rig};
+}
+function frRigPlan({bike='',ride='',look=''},here={},en=false){
+const t=(de,english)=>en?english:de,family=frRigFamily(bike),wahoo=family==='wahoo'||family==='elemnt',a=FR_RIG.ride[ride],b=FR_RIG.look[look];
+const name=entry=>FR_RIG_DEVICES[entry.device][0],desk=[b,a].find(entry=>entry&&(entry.device==='mac'||entry.device==='pc')),apart=!!a&&!!b&&a.device!==b.device;
+const safari=b?.browser==='Safari',ways=[],tips=[];
+if(a&&here.device===a.device&&here.connects===false)ways.push({open:'ride',title:t('Zum Fahren','To ride'),
+text:t('Öffne FreeRide auf diesem '+(a.device==='android'?'Gerät':name(a))+' in '+a.browser+'.','Open FreeRide in '+a.browser+' on this '+(a.device==='android'?'device':name(a))+'.')});
+if(wahoo&&desk)ways.push({open:'fetch',title:t('Fahrten von draußen','Rides from outdoors'),
+text:desk===b&&safari?t('Kommen über Dropbox auf den Mac. In Safari liest du den Ordner nach jeder Fahrt selbst ein.','Arrive on the Mac through Dropbox. In Safari you read the folder yourself after each ride.'):
+t('Kommen über Dropbox von selbst. Einmal am '+name(desk)+' einrichten.','Arrive through Dropbox by themselves. Set up once on the '+name(desk)+'.')});
+else if(family)ways.push({open:'import',title:t('Fahrten von draußen','Rides from outdoors'),
+text:wahoo?t('Einzeln als Datei aus der App von Wahoo.','One by one, as files from the Wahoo app.'):
+family==='garmin'?t('Als Datei aus Garmin Connect, einzeln oder alle auf einmal.','As files from Garmin Connect, one by one or all at once.'):
+t('Als FIT-, TCX- oder GPX-Datei, einzeln oder viele auf einmal.','As FIT, TCX or GPX files, one by one or many at once.')});
+if(wahoo)ways.push({open:'bike',title:t('Direkt vom ','Straight from the ')+frRigShort('bike',bike,en),text:t('Über Bluetooth, ohne Kabel und Konto. In Erprobung.','Over Bluetooth, without a cable or account. Being tried out.')});
+if(['wahoo','elemnt','garmin','karoo'].includes(family))ways.push({open:'computer',title:t('Einheiten auf den ','Sessions to the ')+frRigShort('bike',bike,en),
+text:family==='karoo'?t('Über die App oder die Website von Hammerhead.','Through Hammerhead’s app or website.'):desk?t('Per Kabel vom '+name(desk)+'.','By cable from the '+name(desk)+'.'):t('Per Kabel von einem Rechner.','By cable from a computer.')});
+if(apart)ways.push({open:'sync',title:t('Zwischen '+name(a)+' und '+name(b),'Between '+name(a)+' and '+name(b)),
+text:t('Tippe im selben WLAN auf beiden auf „Verbinden“.','Tap Connect on both in the same Wi-Fi.')});
+if(safari&&wahoo)tips.push({id:'chrome',set:{look:'mac'},text:t('Nimm am Mac Chrome statt Safari. Dort kommen neue Fahrten von selbst an.','Use Chrome instead of Safari on the Mac. New rides arrive there by themselves.')});
+else if(safari&&a?.device==='mac')tips.push({id:'chrome',set:{look:'mac'},text:t('Nimm am Mac auch zum Auswerten Chrome. Jeder Browser hat seinen eigenen Stand.','Use Chrome on the Mac for reviewing too. Each browser keeps its own data.')});
+if(a?.browser==='Bluefy'&&a.device===b?.device)tips.push({id:'bluefy',text:t('Nimm am '+name(a)+' auch zum Auswerten Bluefy. Jeder Browser hat seinen eigenen Stand.','Use Bluefy on the '+name(a)+' for reviewing too. Each browser keeps its own data.')});
+else if(safari||b&&!b.browser&&b.device!=='android')tips.push({id:'weekly',text:t('Safari löscht die Daten einer Seite, die du sieben Tage lang nicht antippst. Öffne FreeRide dort jede Woche.','Safari deletes the data of a page you have not tapped for seven days. Open FreeRide there every week.')});
+if(wahoo&&!desk&&(a||b))tips.push({id:'desk',text:t('Mit einem Mac oder PC kommen neue Fahrten über Dropbox von selbst an.','With a Mac or PC, new rides arrive through Dropbox by themselves.')});
+if(apart&&desk===b)tips.push({id:'open',text:t('Lass FreeRide am '+name(b)+' offen. Dann findet das '+(a.device==='android'?'Handy':name(a))+' es beim nächsten Mal ohne neuen Code.','Leave FreeRide open on the '+name(b)+'. Then the '+(a.device==='android'?'phone':name(a))+' finds it next time without a new code.')});
+return {ways,tips};
+}
 const FR_SOURCE_ORDER={power:['pedals','trainer'],cadence:['pedals','csc','trainer'],hr:['heart','trainer'],speed:['trainer','csc','pedals']};
 const FR_SOURCE_BACK=3000;
 function frSourcePick(key,candidates,choice=null){
@@ -8218,7 +8330,8 @@ const limit=new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error(message||
 return Promise.race([work,limit]).finally(()=>clearTimeout(timer));
 }
 function frDeviceGuide(){
-return frBluetoothGuide({...frBrowserFacts(navigator,window),available:frBluetoothRadio},frLanguage==='en');
+const guide=frBluetoothGuide({...frBrowserFacts(navigator,window),available:frBluetoothRadio},frLanguage==='en'),ride=guide.canConnect?'':frRigElsewhere();
+return ride?{...guide,hint:'',title:frLang('Zum Fahren nimmst du ','To ride you use ')+ride}:guide;
 }
 async function frHeard(device){
 const stop=new AbortController();
@@ -12432,6 +12545,38 @@ function zoneIndex(z,v){if(!Number.isFinite(v)||v<0)return -1;for(let i=z.length
 function persistProfile(){try{localStorage.setItem('freeride-profile-v1',JSON.stringify(riderProfile));localStorage.setItem('freeride-lab-v1',JSON.stringify(riderProfile.lab));localStorage.setItem('freeride-ftp',String(riderProfile.ftp));localStorage.setItem('freeride-settings-v1',JSON.stringify(stateSettings()))}catch(e){say(frLang('Dein Profil ließ sich nicht speichern. ','Your profile could not be saved. ')+'('+e.message+')')}}
 const frWithLab=p=>p&&!('lab' in p)?{...p,lab:JSON.parse(localStorage.getItem('freeride-lab-v1')||'null')}:p;
 try{riderProfile=normalizeProfile(frWithLab(JSON.parse(localStorage.getItem('freeride-profile-v1')||'null')),+$('ftp').value)}catch{riderProfile=normalizeProfile(null,+$('ftp').value)}$('ftp').value=riderProfile.ftp;
+const FR_RIG_KEY='freeride-rig';
+function frDeviceName(){
+const ua=navigator.userAgent;
+if(/iPhone|iPod/.test(ua))return 'iPhone';
+if(/iPad/.test(ua)||/Macintosh/.test(ua)&&navigator.maxTouchPoints>1)return 'iPad';
+if(/Android/.test(ua))return /Mobile/.test(ua)?'Android-Phone':'Android-Tablet';
+return /Macintosh/.test(ua)?'Mac':/Windows/.test(ua)?'Windows-PC':/CrOS/.test(ua)?'Chromebook':'Computer';
+}
+const frRigDevice=(name=frDeviceName())=>({iPhone:'iphone',iPad:'ipad','Android-Phone':'android','Android-Tablet':'android',Mac:'mac','Windows-PC':'pc'})[name]||'';
+function frRig(){
+let raw=null;
+try{
+raw=JSON.parse(localStorage.getItem(FR_RIG_KEY));
+raw??={bike:{garmin:'edge',karoo:'karoo'}[localStorage.getItem('freeride-computer')]};
+}catch{}
+return {bike:'',ride:'',look:'',...frRigClean(raw)};
+}
+function frRigWrite(rig){
+localStorage.setItem(FR_RIG_KEY,JSON.stringify(frRigClean(rig)));
+document.dispatchEvent(new CustomEvent('freeride:rig'));
+}
+frRegisterStatePart({
+id:'rig',
+groups:[['','Deine Geräte','Your devices']],
+read(){const raw=frStoredJson(FR_RIG_KEY);return raw&&frRigClean(raw);},
+clean:(role,key)=>frRigClean({[role]:key})[role],
+apply:frRigWrite,
+});
+function frRigElsewhere(){
+const {ride}=frRig(),device=FR_RIG.ride[ride]?.device;
+return device&&device!==frRigDevice()?FR_RIG_DEVICES[device][frLanguage==='en'?2:1]:'';
+}
 const SERIES=[{"name":"Endurance Builder","category":"Zone 2","ids":["FR-0001","FR-0002","FR-0003","FR-0004","FR-0005","FR-0006","FR-0007","FR-0008","FR-0009","FR-0010","FR-0011","FR-0012"]},{"name":"Dynamic Endurance","category":"Zone 2","ids":["FR-0013","FR-0014","FR-0015","FR-0016","FR-0017","FR-0018","FR-0019","FR-0020","FR-0021","FR-0022"]},{"name":"Cadence Endurance","category":"Zone 2","ids":["FR-0023","FR-0024","FR-0025","FR-0026","FR-0027","FR-0028","FR-0029","FR-0030"]},{"name":"Climbing Endurance","category":"Zone 2","ids":["FR-0031","FR-0032","FR-0033","FR-0034","FR-0035","FR-0036","FR-0037","FR-0038"]},{"name":"Tempo Builder","category":"Tempo","ids":["FR-0039","FR-0040","FR-0041","FR-0042","FR-0043","FR-0044","FR-0045","FR-0046","FR-0047","FR-0048"]},{"name":"Sweet Spot Progression","category":"Sweet Spot","ids":["FR-0049","FR-0050","FR-0051","FR-0052","FR-0053","FR-0054","FR-0055","FR-0056","FR-0057","FR-0058"]},{"name":"Threshold Builder","category":"Schwelle","ids":["FR-0059","FR-0060","FR-0061","FR-0062","FR-0063","FR-0064","FR-0065","FR-0066","FR-0067","FR-0068"]},{"name":"VO₂max Long Intervals","category":"VO₂max","ids":["FR-0069","FR-0070","FR-0071","FR-0072","FR-0073","FR-0074","FR-0075","FR-0076"]},{"name":"Anaerobic Capacity","category":"Anaerob","ids":["FR-0077","FR-0078","FR-0079","FR-0080","FR-0081","FR-0082","FR-0083","FR-0084"]},{"name":"VO₂max Microbursts","category":"VO₂max","ids":["FR-1153","FR-1154","FR-1157","FR-1155","FR-1156","FR-1158","FR-1159","FR-1161"]},{"name":"Over-Under Progression","category":"Over-Unders","ids":["FR-0093","FR-0094","FR-0095","FR-0096","FR-0097","FR-0098","FR-0099","FR-0100"]},{"name":"Durability Builder","category":"Durability","ids":["FR-1179","FR-1180","FR-1188","FR-1181","FR-1182","FR-1189","FR-1183","FR-1184","FR-1190","FR-1185","FR-1191","FR-1186","FR-1187"]},{"name":"Sprint Development","category":"Anaerob","ids":["FR-0109","FR-0110","FR-0111","FR-0112","FR-0113","FR-0114"]},{"name":"Fast Cadence Builder","category":"Zone 2","ids":["FR-1084","FR-1085","FR-1087","FR-1089","FR-1092","FR-1093","FR-1057","FR-1058","FR-1059"]},{"name":"Low Cadence Builder","category":"Sweet Spot","ids":["FR-1047","FR-1048","FR-1049","FR-1051","FR-1052","FR-1071","FR-1072","FR-1073"]},{"name":"Long Climb Builder","category":"Schwelle","ids":["FR-1053","FR-1112","FR-1056","FR-1113","FR-1114","FR-1111","FR-1110","FR-1115"]},{"name":"Fast Sprint Builder","category":"Sprint","ids":["FR-1121","FR-1122","FR-1123","FR-1124"]}];
 function dayISO(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
 function plusDays(k,n){let d=new Date(k+'T12:00:00');d.setDate(d.getDate()+n);return dayISO(d)}
@@ -19436,6 +19581,7 @@ const frUiDate=(iso,options)=>frFormat(Intl.DateTimeFormat,options).format(new D
 const frUiDays=(from,to,month='short')=>(from.slice(0,7)===to.slice(0,7)?frUiDate(from,{day:'numeric'})+frLang('.',''):frUiDate(from,{day:'numeric',month}))+frLang(' bis ',' to ')+frUiDate(to,{day:'numeric',month});
 const frUiToday=()=>dayISO(new Date());
 const frUiPainted=()=>new Promise(done=>requestAnimationFrame(()=>setTimeout(done)));
+const frUiQuote=text=>frLang('„'+text+'“','“'+text+'”');
 function frUiEl(tag,props={},...children){
 const node=document.createElement(tag);
 for(const[key,value]of Object.entries(props)){
@@ -22474,7 +22620,9 @@ const series=Object.fromEntries(['elapsed','power','hr','cadence','target','cade
 await frShowRideDetail($('rideResultDetail'),{series,digest,threshold:sessionFTP?{watts:sessionFTP,from:'ride'}:null});
 frJoinIntervals($('rideDebrief'),$('rideResultDetail'));
 }
-function frPaintFeedback(){frFeelChoice($('feedbackChoice'),sessionId,value=>{$('feedbackMessage').textContent=frSaveFeedback(value);});}
+function frPaintFeedback(){
+if($('feedbackNote').querySelector('.ride-note')?.dataset.note!==sessionId)$('feedbackNote').replaceChildren(frNoteField(sessionId));
+frFeelChoice($('feedbackChoice'),sessionId,value=>{$('feedbackMessage').textContent=frSaveFeedback(value);});}
 const frFeltWord=id=>{const said=FR_RPE.find(([value])=>value===planExtra.feedback?.[id]?.value);return said?frLang(said[1],said[2]).toLowerCase():'';};
 function frFeelChoice(host,id,save){
 const mark=value=>{for(const b of host.children)b.setAttribute('aria-pressed',String(b.value===value));},kept=()=>planExtra.feedback?.[id]?.value;
@@ -22825,7 +22973,7 @@ const a=s.stats,shape=frRidePattern(s),day=dayISO(new Date(s.created));
 const facts=[frUiDate(day,{weekday:'short',day:'numeric',month:'short'}),a.power===null?null:Math.round(a.power)+' W',s.demo?'Demo':null].filter(Boolean);
 return frUiEl('button',{type:'button',class:'ride-row',data:{tone:frRideToneOf(s,a),historyRide:s.id},onclick:event=>frRideFits()?frRideOpen(s):frRideSheetMotion.from([null,event.currentTarget.querySelector('.hill-mark')],()=>frRideOpen(s))},
 frUiHillMark(frRideShape(s)),
-frUiEl('span',{class:'ride-copy'},frUiEl('strong',{},frRideName(s),shape&&' ',shape&&frUiEl('span',{class:'shape',text:shape})),frUiEl('small',{text:facts.join(' · ')})),
+frUiEl('span',{class:'ride-copy'},frUiEl('strong',{},frRideName(s),shape&&' ',shape&&frUiEl('span',{class:'shape',text:shape})),frUiEl('small',{text:facts.join(' · ')}),frNoteLine(s.id)),
 frUiEl('span',{class:'ride-time num',text:frUiDuration(a.duration)}));
 }
 function frRidesFill(host,fill){
@@ -23000,7 +23148,7 @@ const kept=await frArchive.ride(id).catch(()=>null),w=byId.get(s.workoutId),bloc
 frUiText(said,frSaveFeedback(value,{id,day,workout:w&&blocks?{...w,blocks}:w,rows:kept?.rows??[],ftp:s.ftp}));
 then?.();
 });
-return frUiEl('section',{class:'ride-feel'},frUiEl('h3',{text:title}),choice,said);
+return frUiEl('section',{class:'ride-feel'},frUiEl('h3',{text:title}),choice,said,then?null:frNoteField(id));
 }
 function frPaintRideSheet(){
 const s=frRideSheet,a=s.stats,w=frRideWorkout(s),shape=frRidePattern(s),when=new Date(s.created);
@@ -23018,8 +23166,8 @@ if(!s.demo&&(s.testResult.ftp||s.testResult.lthr))nodes.push(frUiEl('button',{ty
 nodes.push(frUiEl('div',{class:'ride-findings'}));
 if(!s.demo&&!s.testResult)nodes.push(frUiEl('div',{class:'repeats',hidden:true}));
 if(s.route){const host=frUiEl('div');nodes.push(host);frPaintRouteResult(host,s.route,s.id);}
-const feel=frRideFeel(s),open=feel&&!planExtra.feedback?.[s.id];
-nodes.push(open?feel:'',frUiEl('div',{class:'ride-detail'}),feel&&!open?feel:'');
+const feel=frRideFeel(s)??(s.demo?'':frUiEl('section',{},frNoteField(s.id))),first=feel&&(frNoteOf(s.id)||feel.querySelector('.chips')&&!planExtra.feedback?.[s.id]);
+nodes.push(first?feel:'',frUiEl('div',{class:'ride-detail'}),first?'':feel);
 if(!a.coverage)nodes.push(frUiEl('p',{class:'muted',text:frLang('Diese Fahrt hat keine Leistungsmessung.','This ride has no power data.')}));
 else if(a.coverage<.995)nodes.push(frUiEl('p',{class:'muted',text:frLang('Leistung wurde in ','Power was recorded for ')+Math.round(a.coverage*100)+frLang(' % der Zeit gemessen. Lücken werden nicht aufgefüllt.',' % of the time. Gaps are not filled.')}));
 const labels={power:frLang('Leistung','Power'),cadence:frLang('Kadenz','Cadence'),hr:frLang('Puls','Heart rate'),speed:frLang('Tempo','Speed')};
@@ -23155,6 +23303,62 @@ if(d.outcome&&!$('testResult').hidden)nodes.push(frTestValues(frTestShown));
 host.replaceChildren(...nodes);
 frJoinIntervals(host,$('rideResultDetail'));
 }
+const FR_NOTES_KEY='freeride-notes',FR_NOTE_MOST=1000,FR_NOTE_REST=800;
+let frNotesKept=null,frNotePending=null;
+const frNoteClean=text=>typeof text==='string'&&text.replace(/\r\n?/g,'\n').replace(/[^\P{Cc}\n]/gu,' ').trim().slice(0,FR_NOTE_MOST)||undefined;
+const frNotesFrom=raw=>Object.fromEntries(Object.entries(raw&&typeof raw==='object'?raw:{}).map(([id,text])=>[id,frNoteClean(text)]).filter(([,text])=>text));
+function frNotes(){
+let raw=null;
+try{raw=localStorage.getItem(FR_NOTES_KEY);}catch{}
+if(frNotesKept?.raw!==raw){let notes={};try{notes=frNotesFrom(JSON.parse(raw));}catch{}frNotesKept={raw,notes};}
+return frNotesKept.notes;
+}
+const frNoteOf=id=>frNotes()[id]??'';
+function frNotesWrite(notes){
+localStorage.setItem(FR_NOTES_KEY,JSON.stringify(notes));
+document.dispatchEvent(new CustomEvent('freeride:notes'));
+}
+function frNotesForget(ids){
+const notes=frNotes(),left=Object.entries(notes).filter(([id])=>!ids.includes(id));
+if(left.length<Object.keys(notes).length)try{frNotesWrite(Object.fromEntries(left));}catch{}
+}
+frRegisterStatePart({
+id:'note',
+groups:[['','Notizen','Notes']],
+read(){const raw=frStoredJson(FR_NOTES_KEY);return raw&&frNotesFrom(raw);},
+clean:(id,text)=>frNoteClean(text),
+apply(values){try{frNotesWrite(values);}catch{throw frTransferCore.fail('storage');}},
+});
+function frNoteField(id){
+const label=frLang('Notiz, nur für dich','Note, just for you'),field=frUiEl('textarea',{class:'ride-note',rows:1,maxlength:FR_NOTE_MOST,placeholder:label,'aria-label':label,data:{note:id}}),failed=frUiEl('p',{class:'muted',role:'status',hidden:true});
+let soon=0;
+field.value=frNoteOf(id);
+const keep=()=>{
+clearTimeout(soon);frNotePending=null;
+const {[id]:before='',...rest}=frNotes(),text=frNoteClean(field.value)??'';
+if(text===before)return;
+failed.hidden=true;
+try{frNotesWrite(text?{...rest,[id]:text}:rest);}
+catch{failed.hidden=false;frUiText(failed,frLang('Nicht gespeichert. Der Browser hat keinen Platz mehr.','Not saved. The browser has no space left.'));}
+};
+field.addEventListener('input',()=>{frNoteFit(field);clearTimeout(soon);frNotePending=keep;soon=setTimeout(keep,FR_NOTE_REST);});
+field.addEventListener('blur',()=>{if(frNotePending===keep)keep();});
+frNoteSize.observe(field);
+return frUiEl('div',{class:'ride-words'},field,failed);
+}
+function frNoteFit(field){field.style.height='';if(field.value)field.style.height=field.scrollHeight+'px';}
+const frNoteSize=new ResizeObserver(entries=>requestAnimationFrame(()=>{
+for(const {target} of entries)if(!target.isConnected)frNoteSize.unobserve(target);else if(target.frWide!==target.clientWidth){target.frWide=target.clientWidth;frNoteFit(target);}
+}));
+for(const[target,type]of[[document,'visibilitychange'],[window,'pagehide']])target.addEventListener(type,()=>frNotePending?.());
+const frNoteQuote=text=>text&&frUiQuote(text.replace(/\s+/g,' '));
+const frNoteLine=id=>{const text=frNoteOf(id);return frUiEl('small',{class:'ride-said',hidden:!text,text:frNoteQuote(text)});};
+function frNotesShow(){
+for(const row of document.querySelectorAll('[data-history-ride] .ride-said')){const text=frNoteOf(row.closest('[data-history-ride]').dataset.historyRide);row.hidden=!text;frUiText(row,frNoteQuote(text));}
+for(const field of document.querySelectorAll('.ride-note'))if(field!==document.activeElement){field.value=frNoteOf(field.dataset.note);frNoteFit(field);}
+}
+document.addEventListener('freeride:notes',frNotesShow);
+window.addEventListener('storage',event=>{if(!event.key||event.key===FR_NOTES_KEY)document.dispatchEvent(new CustomEvent('freeride:notes'));});
 const FR_REPEATS_SHOWN=12;
 let frAttemptsKept=null,frAttemptsReady=null;
 document.addEventListener('freeride:rides',()=>{
@@ -23348,7 +23552,7 @@ const FR_RIDES_FEW=12;
 const FR_YEARS_FIRST=3;
 function frRideWords(ride){
 const[year,month]=ride.day.split('-'),at=new Date(+year,month-1,15);
-return ride.words??=frSearchKey([frRideName(ride.s),frRidePattern(ride.s),ride.s.name||'',...FR_UI_CATEGORY[FR_RIDE_KINDS[ride.tone]],...['de','en'].map(l=>at.toLocaleDateString(l,{month:'long'})),year,ride.s.demo?'demo':''].join(' '));
+return ride.words??=frSearchKey([frRideName(ride.s),frRidePattern(ride.s),ride.s.name||'',frNoteOf(ride.s.id),...FR_UI_CATEGORY[FR_RIDE_KINDS[ride.tone]],...['de','en'].map(l=>at.toLocaleDateString(l,{month:'long'})),year,ride.s.demo?'demo':''].join(' '));
 }
 function frRidesMore(count){
 const host=$('historyList');
@@ -23475,6 +23679,7 @@ for(const time of $('rideYears').querySelectorAll('.ride-year-time'))frUiText(ti
 });
 $('rideYearsAll').onclick=()=>{$('rideYears').classList.toggle('all');frPaintRideYears();frRidesAt($('historyList').querySelector('h3')?.dataset.month);};
 $('rideSearch').oninput=()=>frRidesFind();
+document.addEventListener('freeride:notes',()=>{for(const ride of frRidesKnown??[])ride.words=null;});
 const FR_SHAPE_COLUMNS=Object.freeze([[5,'p5s',7],[60,'p60s',7],[300,'p300s',6],[1200,'p1200s',5],[3600,'p3600s',4],[10800,'p10800s',2]]);
 const FR_SHAPE_LEVEL=52,FR_SHAPE_REACH=44;
 function frShapeRidge(leans){
@@ -24114,8 +24319,7 @@ if(!files){
 frBike.device=null;DeviceManager.disconnect(device);
 throw frBikeFail('other',frLang('Dieses Gerät gibt keine Fahrten über Bluetooth heraus.','This device does not hand out rides over Bluetooth.'));
 }
-const deaf=frLang('Verbunden, aber der Radcomputer gibt keine Auskunft. Bei ACE, BOLT 3 und ROAM 3 muss in der App von Wahoo beim Gerät unter Settings „Allow .FIT file access“ an sein.',
-'Connected, but the bike computer gives no answer. For ACE, BOLT 3 and ROAM 3, “Allow .FIT file access” has to be on in the settings of the device in the Wahoo app.');
+const deaf=frLang('Verbunden, aber der Radcomputer gibt keine Auskunft.','Connected, but the bike computer gives no answer.')+frBikeAccess();
 let queue=Promise.resolve(),hear=null,id=0,gone=false;
 const send=(to,bytes)=>{
 const run=queue.then(()=>{
@@ -25761,6 +25965,119 @@ v.busy='';frDropPack();
 await frRefreshTransferFacts();
 void frPrepareTransfer();
 }
+function frPlacesNow({rides=0,alone=0,newest='',peers=[],folder=null,picked=null,sent=null,low=false,can={}}){
+const holds=at=>!alone&&!!at&&at>=newest;
+const others=[...peers.map(({live=false,...peer})=>({kind:'device',...peer,live,full:live||holds(peer.at)})).sort((a,b)=>b.live-a.live||b.at.localeCompare(a.at)),
+folder&&{kind:'folder',name:folder.name,at:folder.at||'',full:!folder.action&&holds(folder.at)},
+!folder&&picked&&{kind:'folder',name:picked.name,at:picked.at,full:false},
+sent&&{kind:'file',at:sent.at,full:holds(sent.at)}].filter(Boolean);
+const live=others.find(place=>place.live)||null,near=peers.find(peer=>peer.near)||null;
+const say=low?'low':!others.length?'only':!alone?'safe':live?'moving':'some';
+const next=folder?.action?'allow':say==='only'?can.near?'meet':can.folder?'folder':'save':say==='some'&&!near?can.link?'new':'save':'';
+return {say,next,live,near,others:others.slice(0,3),rides,alone};
+}
+const FR_PLACES={iPhone:['iPhone','das'],iPad:['iPad','das'],Mac:['Mac','der'],'Windows-PC':['PC','der'],'Android-Phone':['Android-Phone','das'],'Android-Tablet':['Android-Tablet','das'],Chromebook:['Chromebook','das']};
+function frPlaceNamed(name){
+const[noun,article]=FR_PLACES[name]||[frLang('Gerät','device'),'das'],other=FR_PLACES[name]?'':frLang('andere','other ');
+return {here:frLang('diesem ','this ')+noun,on:frLang('dem '+(other&&other+'n '),'the '+other)+noun,it:frLang((article==='der'?'Der ':'Das ')+(other&&other+' '),'The '+other)+noun};
+}
+function frPlaceWhen(iso){
+const at=new Date(iso),minutes=Math.floor((Date.now()-at)/60000),days=Math.round((new Date(frUiToday()+'T12:00:00')-new Date(dayISO(at)+'T12:00:00'))/864e5);
+return minutes<1?frLang('gerade eben','just now'):minutes<60?frLang('vor '+minutes+' min',minutes+' min ago'):days<1?frLang('heute, ','today, ')+at.toLocaleTimeString(frLang('de-DE','en-GB'),{hour:'2-digit',minute:'2-digit'}):
+days===1?frLang('gestern','yesterday'):at.toLocaleDateString(frLang('de-DE','en-GB'),{day:'numeric',month:'short',year:days>300?'numeric':undefined});
+}
+function frPlacesRead(){
+const v=frTransferView,{record,near}=v,{record:folder,action}=frFolder;
+return frPlacesNow({rides:v.rides||0,alone:v.alone,newest:v.newest||'',low:!!v.storage?.low,sent:record?.sent||null,picked:v.picked||null,
+folder:folder&&{name:folder.name,at:folder.at,action:action==='resume'},
+peers:Object.entries(record?.peers||{}).map(([device,{name,at}])=>{
+const print=Object.entries(near?.peers||{}).find(([,known])=>known.device===device)?.[0];
+return {device,name,at,near:!!print,print,live:!!print&&!!frNearLink(print)};
+}),
+can:{near:frNearPossible(),folder:frFolderSupported(),link:frLinkReady(record)}});
+}
+const frPlacesHalt=()=>{const {name,paused}=frFolder.record;return paused?frLang('Der Abgleich mit „'+name+'“ ist angehalten.','Syncing with “'+name+'” is paused.'):
+frLang('Der Browser braucht wieder deine Erlaubnis für den Ordner „'+name+'“.','The browser needs your permission for the folder “'+name+'” again.');};
+function frPlacesWords(now){
+const {say,next,near,live,alone,rides}=now,there=frPlaceNamed((live||near)?.name),here=frPlaceNamed(frDeviceName()).here,{free=0,lasting=null}=frTransferView.storage||{};
+if(say==='low')return[frLang('Speicher fast voll','Storage almost full'),frLang('Nur noch '+frFileSize(free)+' frei. Schaffe Platz, damit deine nächste Fahrt hineinpasst.','Only '+frFileSize(free)+' left. Free up space so your next ride fits.')];
+if(say==='only')return[frLang('Nur auf ','Only on ')+here,(rides?frRides(rides)+frLang(', Plan und Profil. ',', plan and profile. '):frLang('Plan und Profil. ','Plan and profile. '))+
+(lasting===false?frLang('Ein zweiter Ort schützt sie, falls das Gerät verloren geht oder der Browser Platz braucht.','A second place protects them if the device is lost or the browser needs space.'):frLang('Ein zweiter Ort schützt sie, falls das Gerät verloren geht.','A second place protects them if the device is lost.'))];
+if(say==='moving')return[frLang('Gleicht sich ab','Synchronising'),frLang(alone===1?'Es fehlt noch eine Fahrt.':'Es fehlen noch '+frRides(alone)+'.',frRides(alone)+' to go.')];
+if(say==='safe')return[frLang('Alles gesichert','Everything is safe'),next==='allow'?frPlacesHalt():
+live?there.it+frLang(' ist verbunden und gleicht sich laufend ab.',' is connected and keeps in sync.'):
+rides?frLang(rides===1?'Deine Fahrt liegt auch an einem zweiten Ort.':'Alle '+frRides(rides)+' liegen auch an einem zweiten Ort.',rides===1?'Your ride is in a second place too.':'All '+frRides(rides)+' are in a second place too.'):''];
+return[frRides(alone)+frLang(' nur hier',' only here'),next==='allow'?frPlacesHalt():
+near?frLang('Öffne FreeRide auch auf '+there.on+', dann '+(alone===1?'kommt sie':'kommen sie')+' von selbst dort an.','Open FreeRide on '+there.on+' too, and '+(alone===1?'it arrives there by itself.':'they arrive there by themselves.')):
+frLang('Seit dem letzten Mal ist Neues dazugekommen.','There is something new since last time.')];
+}
+function frPlacesPicture({others,say}){
+const place=(state,name,text)=>frEl('li',{className:state},frEl('strong',{},name),frEl('span',{className:'muted'},text));
+return frEl('ul',{id:'transferPlaces',className:'places','aria-label':frLang('Wo deine Fahrten liegen','Where your rides are')},
+place('here',FR_PLACES[frDeviceName()]?.[0]||'Computer',frLang('hier','here')),
+others.map(({kind,name,at,live,full})=>place(full?'full':'part',kind==='file'?frLang('Datei','File'):(FR_PLACES[name]?.[0]||name||frLang('Anderes Gerät','Other device')),live?frLang('verbunden','connected'):at?frPlaceWhen(at):frLang('noch nie','never'))),
+say==='only'?place('none',frLang('Zweites Gerät','Second device'),frLang('noch keins','none yet')):null);
+}
+function frPlacesHead(ready){
+const v=frTransferView;
+if(!v.record||v.rides===null)return[frEl('div',{className:'places-now','aria-busy':'true'})];
+const now=frPlacesRead(),[title,text]=frPlacesWords(now);
+const press=(id,label,run,able=ready)=>frEl('div',{className:'controls'},frEl('button',{type:'button',id,className:'primary btn',disabled:!able,onclick:run},label));
+const steps={meet:()=>press('placeMeet',frLang('Gerät verbinden','Connect a device'),()=>void frMeetStart()),folder:()=>press('placeFolder',frLang('Cloud-Ordner wählen','Choose cloud folder'),()=>void frConnectFolder()),
+allow:()=>press('placeAllow',frFolder.record.paused?frLang('Fortsetzen','Resume'):frLang('Erlauben','Allow'),()=>void frResumeFolder()),
+new:()=>press('placeNew',frLang('Neues senden','Send new'),()=>void frSendNew(),ready&&!!v.link),save:()=>press('placeSave',frLang('Jetzt sichern','Back up now'),()=>void frSendTransfer('keep'),ready&&!!v.pack)};
+return[frEl('div',{className:'places-now'},frPlacesPicture(now),frEl('p',{className:'places-say'},title),text?frEl('p',{className:'muted'},text):null,now.next?steps[now.next]():null)];
+}
+function frPlacesRows(){
+const v=frTransferView,{record,near,past,rides,storage,undo,busy}=v,ready=frTransferReady()&&!busy,linked=frLinkReady(record),nearby=frNearPossible();
+const button=(id,label,run,able=ready)=>frEl('button',{type:'button',className:'btn quiet',id,disabled:!able,onclick:run},label);
+const row=frTransferRow;
+const fold=(id,title,value,...rows)=>frEl('details',{id},frEl('summary',{},frEl('strong',{},title),frEl('span',{className:'value'},value)),frEl('ul',{className:'list transfer-list'},rows.filter(Boolean)));
+const peers=Object.entries(record?.peers||{}).sort(([,a],[,b])=>b.at.localeCompare(a.at)),folder=frFolderRow(),apps=frAppFolders.list,came=apps.map(app=>app.came||'').sort().at(-1);
+return frEl('div',{className:'transfer-folds'},
+frEl('button',{type:'button',className:'list-row',id:'transferRig',onclick:frRigOpen},frEl('strong',{},frLang('Deine Geräte','Your devices')),frEl('span',{className:'value'},frRigLine()||frLang('Auswählen','Choose'))),
+fold('transferDevices',frLang('Abgleich','Sync'),[...new Set(peers.map(([,{name}])=>FR_PLACES[name]?.[0]||name).filter(Boolean))].slice(0,2).join(', ')||frLang('Kein Gerät verbunden','No device connected'),
+...peers.slice(0,4).map(([device,peer])=>{
+const print=Object.entries(near?.peers||{}).find(([,known])=>known.device===device)?.[0],name=peer.name||frLang('Anderes Gerät','Other device');
+return row(name,print&&frNearLink(print)?frLang('Verbunden, gleicht sich laufend ab','Connected, stays in sync'):frLang('Abgeglichen ','In sync ')+frWhen(peer.at),
+print?Object.assign(button('peerDrop-'+device,frLang('Trennen','Disconnect'),()=>void frNearForget(print).then(frRefreshTransferFacts)),{ariaLabel:name+frLang(' trennen',' disconnect')}):null);
+}),
+nearby?row(frLang('Gerät verbinden','Connect a device'),frLang('Einmal einen Code scannen, danach gleichen sich beide von selbst ab','Scan a code once, then both stay in sync by themselves'),button('transferMeet',frLang('Verbinden','Connect'),()=>void frMeetStart())):null,
+folder?row(...folder):null,
+row(frLang('Von Hand','By hand'),frEl('span',{id:'transferPack'},frTransferPack()),frEl('div',{className:'transfer-pair'},
+linked?button('transferNew',frLang('Neues senden','Send new'),()=>void frSendNew(),ready&&!!v.link):null,button('transferSend',linked?frLang('Alles senden','Send all'):frLang('Senden','Send'),()=>void frSendTransfer(false),ready&&!!v.pack),
+button('transferReceive',frLang('Empfangen','Receive'),()=>$('transferFile').click()))),
+row(frLang('Zwischenablage','Clipboard'),frLang('Zwischen Apple-Geräten in der Nähe, ohne Datei','Between nearby Apple devices, without a file'),frEl('div',{className:'transfer-pair'},
+button('transferCopy',frLang('Kopieren','Copy'),()=>void frCopyTransfer()),button('transferInsert',frLang('Einfügen','Paste'),()=>void frPasteTransfer())))),
+fold('transferApps',frLang('Fahrten aus anderen Apps','Rides from other apps'),came?frLang('Letzte: ','Last: ')+frPlaceWhen(came):apps.slice(0,2).map(({name})=>name).join(', '),
+...frAppFoldersRows(frFolderButton,true).map(cells=>row(...cells)),
+row(frLang('Einzeln oder alle auf einmal','One by one or all at once'),frLang('Strava, Garmin, Wahoo, Zwift und jede FIT-, TCX- oder GPX-Datei','Strava, Garmin, Wahoo, Zwift and any FIT, TCX or GPX file'),button('transferImport',frLang('Importieren','Import'),frImportOpen)),
+rides?row(frLang('Für andere Apps','For other apps'),frLang('Alle Fahrten als FIT, Übersicht als CSV','All rides as FIT, summary as CSV'),button('transferExport',frLang('Exportieren','Export'),()=>void frExportAll())):null),
+fold('transferBackup',frLang('Sicherung','Backup'),record?.sent?frPlaceWhen(record.sent.at):frLang('Noch keine Datei','No file yet'),
+row(frLang('Als Datei','As a file'),(record?.sent?frLang('Zuletzt ','Last ')+frWhen(record.sent.at):frLang('Noch keine. Lege sie dorthin, wo sie auch ohne dieses Gerät liegt.','None yet. Keep it somewhere it is safe without this device.')),button('transferSave',frLang('Sichern','Save'),()=>void frSendTransfer('keep'),ready&&!!v.pack)),
+past?row(frLang('Frühere Stände','Earlier versions'),frLang('Plan, Profil und Einstellungen der letzten Wochen','Plan, profile and settings of the last weeks'),button('transferPast',frLang('Ansehen','View'),()=>void frPastOpen())):null,
+undo&&!frUndoFresh()?frUndoRow():null,
+rides&&storage?row(frLang('Auf diesem Gerät','On this device'),frStorageText(rides,storage)):null));
+}
+function frTransferPack(){
+const v=frTransferView,rest=frLang(', Plan und Profil',', plan and profile'),only=frLang('Plan und Profil','Plan and profile');
+if(v.link)return(v.link.fresh?frCount(v.link.fresh,'neue Fahrt','neue Fahrten','new ride','new rides')+rest:only)+frLang(' als Link',' as a link');
+if(v.pack)return(v.pack.rides?frRides(v.pack.rides)+rest:only)+' · '+frFileSize(v.pack.blob.size);
+return v.packing?frLang('Wird vorbereitet …','Preparing …')+(v.progress?' '+Math.round(v.progress*100)+' %':''):'';
+}
+function frBarredRow(){
+const {list,says}=frAppFolders,folder=list.find(({id})=>says[id]?.action==='resume');
+return folder&&frTransferRow(frLang('Neue Fahrten aus „'+folder.name+'“','New rides from “'+folder.name+'”'),frLang('Der Browser braucht wieder deine Erlaubnis.','The browser needs your permission again.'),
+frEl('button',{type:'button',className:'btn quiet',id:'placeApps',onclick:()=>void frAppFoldersAllow(folder.id)},frLang('Erlauben','Allow')));
+}
+const frUndoFresh=()=>{const {undo,result}=frTransferView;return !!undo&&(undo.phase==='running'||!!result||Date.now()-Date.parse(undo.at)<36e5);};
+function frUndoRow(){
+const {undo,going,busy}=frTransferView;
+return frTransferRow(undo.phase==='running'?frLang('Übernahme wurde unterbrochen','Transfer was interrupted'):undo.mode==='past'?frLang('Zuletzt zurückgeholt','Last brought back'):frLang('Letzte Übernahme','Last transfer'),
+undo.phase!=='running'?frWhen(undo.at):going?frLang('Der Import geht von selbst weiter.','The import continues by itself.'):frLang('Öffne die Datei noch einmal, um fortzufahren.','Open the file again to continue.'),
+frEl('button',{type:'button',className:'btn quiet',id:'transferUndo',disabled:!!busy,onclick:()=>void frRevertTransfer()},frLang('Rückgängig','Undo')));
+}
+const frTransferRow=(title,text,...end)=>frEl('li',{className:'list-row'},frEl('div',{},frEl('strong',{},title),frEl('span',{className:'muted'},text)),...end);
 var frQr=(()=>{
 const EC=[
 [7,10,15,20,26,18,20,24,30,18,20,24,26,30,22,24,28,30,28,28,28,28,30,30,26,28,30,30,30,30,30,30,30,30,30,30,30,30,30,30],
@@ -26239,7 +26556,7 @@ if(!frFolderSupported())return[];
 const title=frLang('Fahrten von selbst','Rides by themselves');
 const rows=frAppFolders.list.map(({id,name,at})=>{
 const {note='',action=''}=frAppFolders.says[id]||{};
-return[title,'„'+name+'“ · '+(note||(at?frLang('nachgesehen ','checked ')+frWhen(at):frLang('wird gelesen …','reading …'))),
+return[title,frUiQuote(name)+' · '+(note||(at?frLang('nachgesehen ','checked ')+frWhen(at):frLang('wird gelesen …','reading …'))),
 action==='resume'?button('ridesAllow-'+id,frLang('Erlauben','Allow'),()=>void frAppFoldersAllow(id)):null,
 button('ridesDrop-'+id,frLang('Trennen','Disconnect'),()=>void frAppFoldersDrop(id))];
 });
@@ -26454,12 +26771,12 @@ bar.hidden=!share;bar.value=share;
 function frMeetWords(){
 const {mode,fresh,link,film}=frMeet,other=frMeetHand()?frLang('das andere Gerät','the other device'):frLang('dein iPhone oder ein anderes Gerät','your iPhone or another device');
 if(mode==='show')return[frLang('Code lesen lassen','Let the other device read this'),
-frLang('Öffne FreeRide auf dem anderen Gerät, dort „Geräte & Sicherung“ und „Verbinden“. Halte seine Kamera auf diesen Code.','Open FreeRide on the other device, then Devices & backup and Connect. Point its camera at this code.')+
+frLang('Öffne FreeRide auf dem anderen Gerät, dort „Geräte & Sicherung“ und „Gerät verbinden“. Halte seine Kamera auf diesen Code.','Open FreeRide on the other device, then Devices & backup and Connect a device. Point its camera at this code.')+
 (fresh?frMeet.stream?frLang(' Danach zeigt es selbst einen Code. Halte ihn vor die Kamera hier.',' It then shows a code of its own. Hold it in front of the camera here.'):
 frMeetCamera()?'':frLang(' Danach zeigt es selbst einen Code. Tippe dort auf „Link senden“.',' It then shows a code of its own. Tap Send link there.'):'')];
-if(mode==='scan')return[frLang('Code lesen','Read the code'),frLang('Tippe auf dem anderen Gerät unter „Geräte & Sicherung“ auf „Verbinden“ und halte die Kamera auf den Code.','On the other device, tap Connect under Devices & backup and point the camera at the code.')];
+if(mode==='scan')return[frLang('Code lesen','Read the code'),frLang('Tippe auf dem anderen Gerät unter „Geräte & Sicherung“ auf „Gerät verbinden“ und halte die Kamera auf den Code.','On the other device, tap Connect a device under Devices & backup and point the camera at the code.')];
 if(mode==='reply')return[frLang('Jetzt andersherum','Now the other way round'),frLang('Halte diesen Bildschirm vor die Kamera des anderen Geräts. Das ist nur beim ersten Mal nötig.','Hold this screen in front of the camera of the other device. This is only needed the first time.')];
-if(mode==='film')return[frLang('Ohne WLAN','Without Wi-Fi'),film?frLang('Tippe auf dem anderen Gerät auf „Verbinden“ und halte die Kamera ruhig auf die Codes, etwa ','On the other device, tap Connect and hold the camera steady on the codes, about ')+frMeetSeconds(film.count)+'.'+
+if(mode==='film')return[frLang('Ohne WLAN','Without Wi-Fi'),film?frLang('Tippe auf dem anderen Gerät auf „Gerät verbinden“ und halte die Kamera ruhig auf die Codes, etwa ','On the other device, tap Connect a device and hold the camera steady on the codes, about ')+frMeetSeconds(film.count)+'.'+
 (film.left?' '+frRides(film.left)+frLang(' passen nicht hinein.',' do not fit in.'):''):frLang('Wird vorbereitet …','Preparing …')];
 if(mode==='wait')return[frLang('Verbindet …','Connecting …'),frLang('Beide Geräte müssen im selben WLAN sein. Fragt der Browser nach Geräten im lokalen Netzwerk, erlaube es.','Both devices need to be on the same Wi-Fi. If the browser asks about devices on your local network, allow it.')];
 if(mode==='forward')return[frLang('Womit fährst du?','What do you ride with?'),frLang('Dieser Browser speichert getrennt von Bluefy. Fährst du in Bluefy, verbinde dort.','This browser stores data separately from Bluefy. If you ride in Bluefy, connect there.')];
@@ -26623,10 +26940,10 @@ frPaintTransfer();
 try{
 await written;
 const {rides,more}=await content;
-v.result={text:frLang('Kopiert: ','Copied: ')+(more?frLang('Planung, Profil und die letzten '+rides+' Fahrten.','planning, profile and the latest '+rides+' rides.'):
-frLang('Planung, Profil','planning, profile')+(rides?frLang(' und ',' and ')+frRides(rides):'')+'.'),
-warn:frLang('Öffne FreeRide auf dem anderen Gerät und tippe auf „Einfügen“. Das geht zwischen Apple-Geräten mit demselben Apple Account, die nah beieinander sind, und zwischen Browsern auf demselben Gerät.',
-'Open FreeRide on the other device and tap Paste. This works between nearby Apple devices with the same Apple Account, and between browsers on the same device.')};
+v.result={text:frLang('Kopiert: ','Copied: ')+(more?frLang('Plan, Profil und die letzten '+rides+' Fahrten.','plan, profile and the latest '+rides+' rides.'):
+frLang('Plan, Profil','plan, profile')+(rides?frLang(' und ',' and ')+frRides(rides):'')+'.'),
+warn:frLang('Öffne FreeRide auf dem anderen Gerät und tippe unter „Geräte & Sicherung“, „Geräte“ auf „Einfügen“. Das geht zwischen Apple-Geräten mit demselben Apple Account, die nah beieinander sind, und zwischen Browsern auf demselben Gerät.',
+'Open FreeRide on the other device and tap Paste under Devices & backup, Devices. This works between nearby Apple devices with the same Apple Account, and between browsers on the same device.')};
 }catch(error){
 const cause=await content.then(()=>null,e=>e);
 v.error=frTransferMessage(cause||(error?.transfer?error:frTransferCore.fail('clipboard')));
@@ -26802,7 +27119,7 @@ if(plan.same)await frNoteSameState(plan);
 else{
 const done=await frCommitTransfer(source,{auto:true});
 applied.push([source.name||frLang('anderem Gerät','another device'),done]);
-if(done.failed){note='„'+entry.name+'“: '+frRides(done.failed)+frLang(' nicht lesbar',' could not be read');continue;}
+if(done.failed){note=frUiQuote(entry.name)+': '+frRides(done.failed)+frLang(' nicht lesbar',' could not be read');continue;}
 }
 if(folder.picked)back.push(frMissingThere(plan.same?plan:await frPreviewTransfer(source,undefined,true)));
 }
@@ -26810,7 +27127,7 @@ seen[entry.name]=mark;
 }catch(error){
 if(error.code==='format')seen[entry.name]=mark;
 else if(['busy','interrupted'].includes(error.code))return {seen:{...folder.seen,...seen},applied,note,stopped:true};
-else note='„'+entry.name+'“: '+frTransferMessage(error);
+else note=frUiQuote(entry.name)+': '+frTransferMessage(error);
 }
 }
 if(foreign.length){
@@ -26916,9 +27233,9 @@ const frFolderButton=(id,text,run)=>frEl('button',{type:'button',className:'btn 
 function frFolderRow(){
 const {record,note,action}=frFolder,button=frFolderButton;
 if(!frFolderSupported())return frPickedRow(button);
-if(!record)return[frLang('Automatischer Abgleich','Automatic sync'),note||frLang('Mit deinen anderen Geräten, über einen gemeinsamen Cloud-Ordner','With your other devices, through a shared cloud folder'),
+if(!record)return[frLang('Cloud-Ordner','Cloud folder'),note||frLang('Gleicht deine Geräte ab, auch wenn sie nie gleichzeitig offen sind','Keeps your devices in sync, even if they are never open at the same time'),
 button('folderConnect',frLang('Ordner wählen','Choose folder'),()=>void frConnectFolder())];
-return[frLang('Automatischer Abgleich','Automatic sync'),'„'+record.name+'“ · '+(note||(record.at?frWhen(record.at):frLang('wird abgeglichen …','synchronising …'))),
+return[frLang('Cloud-Ordner','Cloud folder'),frUiQuote(record.name)+' · '+(note||(record.at?frWhen(record.at):frLang('wird abgeglichen …','synchronising …'))),
 action==='resume'?button('folderResume',frLang('Fortsetzen','Resume'),()=>void frResumeFolder()):null,
 button('folderDisconnect',frLang('Trennen','Disconnect'),()=>void frDisconnectFolder())];
 }
@@ -26942,12 +27259,13 @@ Object.assign(v,{error:'',result:null,source:null,plan:null,replace:null,queue:[
 frFolder.picking=frLang('Ordner wird gelesen …','Reading the folder …');
 frPaintTransfer();
 try{
-const known=await frTransferDb.get('checkpoint',FR_PICKED);
+const last=await frTransferDb.get('checkpoint',FR_PICKED),known=new Map([...last?.others||[],...last?[[last.name,last.seen]]:[]]);
 const entries=files.map(file=>({kind:'file',name:file.webkitRelativePath.slice(root.length+1),getFile:async()=>file})).filter(({name})=>frFolderRide(name)||name.endsWith('.freeride'));
 if(!frFolderIdle())throw frTransferCore.fail('busy');
-const {seen,applied,note,back,stopped}=await frReadFolder({picked:true,seen:known?.name===root?known.seen:{},handle:{values:()=>entries},
+const {seen,applied,note,back,stopped}=await frReadFolder({picked:true,seen:known.get(root)||{},handle:{values:()=>entries},
 progress(n){frFolder.picking=frLang('Ordner wird gelesen … ','Reading the folder … ')+n;frPaintTransferLine();}});
-if(entries.length)await frTransferDb.put(FR_PICKED,{name:root,seen,at:new Date().toISOString()});
+known.delete(root);
+if(entries.length)await frTransferDb.put(FR_PICKED,{name:root,seen,at:new Date().toISOString(),others:[...known].slice(-5)});
 if(applied.length){frDropPack();frAskPersistence();}
 if(stopped)throw frTransferCore.fail('interrupted');
 const rides=applied.reduce((sum,[,done])=>sum+done.added,0);
@@ -26963,7 +27281,7 @@ if(!v.pack)void frPrepareTransfer();
 function frPickedRow(button){
 if(!frFolderPickable())return null;
 const {picking}=frFolder,{picked}=frTransferView;
-return[frLang('Cloud-Ordner','Cloud folder'),picked?'„'+picked.name+'“ · '+frLang('gelesen ','read ')+frWhen(picked.at):
+return[frLang('Cloud-Ordner','Cloud folder'),picked?frUiQuote(picked.name)+' · '+frLang('gelesen ','read ')+frWhen(picked.at):
 frLang('Holt neue Fahrten und den Stand anderer Geräte aus einem Ordner in deiner Cloud','Brings new rides and the data of other devices from a folder in your cloud'),
 Object.assign(button('folderRead',frLang('Ordner lesen','Read folder'),frPickFolder),picking?{disabled:true}:{})];
 }
@@ -26988,7 +27306,7 @@ link:['Konto bei Strava','Account at Strava','https://www.strava.com/account']},
 link:['Daten bei Garmin anfordern','Request data from Garmin','https://www.garmin.com/account/datamanagement/']},
 {name:'Wahoo',text:[
 ['Öffne die Fahrt in der App von Wahoo im Verlauf. Tippe oben rechts auf die drei Punkte, dann auf Teilen, und lade die FIT-Datei herunter. Auf dem iPhone sicherst du sie in „Dateien“ und wählst sie hier aus.',
-'Open the ride in the history of the Wahoo app. Tap the three dots at the top right, then share, and download the .fit activity. On an iPhone save it to Files and choose it here.']],open:[[['Von selbst über Dropbox','By themselves with Dropbox'],()=>frFetchOpen('wahoo')],[['Direkt über Bluetooth','Directly over Bluetooth'],()=>frBikeOpen()]]},
+'Open the ride in the history of the Wahoo app. Tap the three dots at the top right, then share, and download the .fit activity. On an iPhone save it to Files and choose it here.']],open:[[['Von selbst über Dropbox','By themselves with Dropbox'],()=>frFetchOpen('bike')],[['Direkt über Bluetooth','Directly over Bluetooth'],()=>frBikeOpen()]]},
 {name:'Zwift',text:[
 ['Am Mac liegen alle Fahrten unter Dokumente, Zwift, Activities, am PC unter AppData, Local, Zwift, Activities. Einzelne Fahrten gibt es auf zwift.com/feed beim Zahnrad.',
 'On a Mac all rides are in Documents, Zwift, Activities, on a PC in AppData, Local, Zwift, Activities. Single rides are on zwift.com/feed at the gear icon.']]},
@@ -27000,8 +27318,9 @@ link:['Daten bei Garmin anfordern','Request data from Garmin','https://www.garmi
 ['Vom Radcomputer per Kabel: Bei Garmin liegen die Fahrten im Ordner Garmin, Activities, bei Wahoo im Ordner exports.','From a bike computer by cable: Garmin keeps the rides in the folder Garmin, Activities, Wahoo in the folder exports.'],
 ['Workouts als ZWO, ERG oder MRC liest FreeRide hier auch.','FreeRide also reads workouts as ZWO, ERG or MRC here.']]}];
 function frImportOpen(){
+const family=frRigFamily(frRig().bike),mine={wahoo:'Wahoo',elemnt:'Wahoo',garmin:'Garmin Connect'}[family];
 const dialog=$('importDialog'),here={android:/^Android/.test(frDeviceName())};
-const way=({name,text,link,open})=>frUiEl('details',{},frUiEl('summary',{},frUiEl('span',{text:Array.isArray(name)?frLang(...name):name})),
+const way=({name,text,link,open})=>frUiEl('details',{open:name===mine},frUiEl('summary',{},frUiEl('span',{text:Array.isArray(name)?frLang(...name):name})),
 frUiEl('div',{},...text.filter(pair=>!pair[2]||here[pair[2]]).map(pair=>frUiEl('p',{text:frLang(pair[0],pair[1])})),
 link&&frUiEl('div',{class:'links'},frUiEl('a',{href:link[2],target:'_blank',rel:'noopener noreferrer',text:frLang(link[0],link[1])})),
 open&&frUiEl('div',{class:'links'},...open.map(([name,run])=>frUiEl('button',{type:'button',onclick:()=>{dialog.close();run();},text:frLang(...name)})))));
@@ -27016,10 +27335,10 @@ frUiEl('p',{class:'muted',text:frLang('Von draußen oder aus anderen Apps, einze
 frUiEl('button',{type:'button',class:'primary import-choose',id:'importChoose',onclick:()=>input.click()},frLang('Dateien wählen','Choose files')),input,
 frUiEl('button',{type:'button',class:'list-row telling',id:'importFetch',onclick:()=>{dialog.close();frFetchOpen();}},frUiEl('strong',{text:frLang('Neue Fahrten von selbst','New rides by themselves')}),
 frUiEl('small',{text:frLang('Einmal einrichten, für Wahoo und jede App, die ihre Dateien in einem Ordner ablegt.','Set up once, for Wahoo and any app that keeps its files in a folder.')})),
-frUiEl('button',{type:'button',class:'list-row telling',id:'importBike',onclick:()=>{dialog.close();frBikeOpen();}},frUiEl('strong',{text:frLang('Vom Radcomputer','From the bike computer')}),
-frUiEl('small',{text:frLang('Direkt über Bluetooth von einem Wahoo ELEMNT. In Erprobung.','Directly over Bluetooth from a Wahoo ELEMNT. Being tried out.')})),
+...['garmin','karoo'].includes(family)?[]:[frUiEl('button',{type:'button',class:'list-row telling',id:'importBike',onclick:()=>{dialog.close();frBikeOpen();}},frUiEl('strong',{text:frLang('Vom Radcomputer','From the bike computer')}),
+frUiEl('small',{text:frLang('Direkt über Bluetooth von einem Wahoo ELEMNT. In Erprobung.','Directly over Bluetooth from a Wahoo ELEMNT. Being tried out.')}))],
 frUiEl('h3',{text:frLang('So kommst du an deine Fahrten','How to get your rides')}),
-frUiEl('div',{class:'list'},...FR_IMPORT_WAYS.map(way)),
+frUiEl('div',{class:'list'},...[...FR_IMPORT_WAYS].sort((a,b)=>(b.name===mine)-(a.name===mine)).map(way)),
 frUiEl('p',{class:'muted import-note',text:frLang('Was schon da ist, lässt FreeRide aus. Läufe und anderer Sport der letzten zwölf Monate kommen auf Wunsch mit, sie zählen für Ermüdung und Plan. Wo du warst, wird nicht gespeichert.',
 'FreeRide leaves out what it already has. Runs and other sports of the last twelve months come along if you like, they count towards fatigue and the plan. Where you were is not stored.')}));
 dialog.showModal();
@@ -27269,6 +27588,7 @@ frUiText(button,frLinkTarget(record)||frLang('Senden','Send'));
 function frScheduleHand(){clearTimeout(frHand.timer);frHand.timer=setTimeout(()=>void frPrepareHand(),250);}
 new MutationObserver(frScheduleHand).observe($('rideResult'),{attributes:true,attributeFilter:['hidden']});
 $('rideResult').addEventListener('click',event=>{if(!event.target.closest('.result-act'))frScheduleHand();});
+document.addEventListener('freeride:notes',()=>{if(!$('rideResult').hidden)frScheduleHand();});
 $('rideHand').onclick=async()=>{
 const {link}=frHand;
 if(!link)return;
@@ -27321,15 +27641,8 @@ return[frEl('h1',{id:'transferTitle',tabIndex:-1},ios?frLang('In Bluefy öffnen'
 frEl('p',{role:'alert'},ios?frLang('Dieser Browser kennt dein anderes Gerät noch nicht. Fährst du in Bluefy, gehört der Link dorthin.','This browser does not know your other device yet. If you ride in Bluefy, the link belongs there.'):
 frLang('Dieser Browser kennt dein anderes Gerät noch nicht. Kopiere den Link und öffne ihn in dem Browser, in dem du FreeRide benutzt.','This browser does not know your other device yet. Copy the link and open it in the browser where you use FreeRide.')),
 frEl('div',{className:'transfer-actions transfer-first transfer-forward'},ios?frEl('a',{className:'btn primary',id:'linkForward',href:'bluefy://open?url='+encodeURIComponent(url)},frLang('In Bluefy öffnen','Open in Bluefy')):null,copy),
-frEl('p',{className:'muted'},(ios?frLang('Öffnet sich Bluefy nicht, kopiere den Link und tippe dort unter „Geräte & Sicherung“ auf „Einfügen“. ','If Bluefy does not open, copy the link and tap Paste there under Devices & backup. '):'')+
-frLang('Soll auch dieser Browser mitmachen, tippe auf dem anderen Gerät einmal auf „Alles senden“.','To include this browser as well, tap Send all once on the other device.'))];
-}
-function frDeviceName(){
-const ua=navigator.userAgent;
-if(/iPhone|iPod/.test(ua))return 'iPhone';
-if(/iPad/.test(ua)||/Macintosh/.test(ua)&&navigator.maxTouchPoints>1)return 'iPad';
-if(/Android/.test(ua))return /Mobile/.test(ua)?'Android-Phone':'Android-Tablet';
-return /Macintosh/.test(ua)?'Mac':/Windows/.test(ua)?'Windows-PC':/CrOS/.test(ua)?'Chromebook':'Computer';
+frEl('p',{className:'muted'},(ios?frLang('Öffnet sich Bluefy nicht, kopiere den Link und tippe dort unter „Geräte & Sicherung“, „Geräte“ auf „Einfügen“. ','If Bluefy does not open, copy the link and tap Paste there under Devices & backup, Devices. '):'')+
+frLang('Soll auch dieser Browser mitmachen, tippe auf dem anderen Gerät unter „Geräte“ einmal auf „Alles senden“.','To include this browser as well, tap Send all once on the other device.'))];
 }
 const frNewDeviceId=()=>Array.from(crypto.getRandomValues(new Uint8Array(12)),n=>n.toString(16).padStart(2,'0')).join('');
 async function frTransferLocal(){
@@ -27824,10 +28137,12 @@ const w=byId.get(value);
 return w?[frUiTitle(w),!w.type&&frUiEfforts(w).length?frUiShape(w,{turn:false}):'',frUiMinutes(w)].filter(Boolean).join(' · '):frLang('Einheit aus einer neueren Version','session from a newer version');
 }
 if(key.startsWith('plan/custom/'))return value.name+' · '+Math.round(value.duration/60)+' min';
+if(key.startsWith('rig/'))return frRigName(key.slice(4),value,frLanguage==='en');
 if(key.startsWith('route/'))return value.name+' · '+frRouteFacts(value);
 if(key.startsWith('plan/day/'))return[localizedText(kindLabel(value.kind)),value.cap!=null?value.cap+' min':'',
 (value.other||[]).map(o=>localizedText(o.sport)).join(', ')].filter(Boolean).join(' · ')||frLang('angepasst','adjusted');
 if(key==='plan/set/sports')return value.map(o=>localizedText(o.sport)).join(', ');
+if(key.startsWith('note/'))return frNoteQuote(value.length>90?value.slice(0,80).trim()+' …':value);
 return typeof value==='boolean'?(value?frLang('an','on'):frLang('aus','off')):typeof value==='object'?frLang('angepasst','adjusted'):String(value);
 }
 function frStateLabel(key){
@@ -27906,7 +28221,7 @@ Object.assign(frTransferHooks,{busy:()=>!!frTransferView.busy,outdated:frTransfe
 async function frRefreshTransferFacts(){
 const v=frTransferView;
 try{
-[v.record,v.undo,v.near,v.going,v.picked,v.rides,v.past]=await Promise.all([FR_SYNC,FR_UNDO,FR_NEAR,FR_IN_IMPORT,FR_PICKED].map(key=>frTransferDb.get('checkpoint',key)).concat(frTransferDb.rideIds().then(ids=>ids.length),frPastKeys().then(keys=>keys.length)));
+[v.record,v.undo,v.near,v.going,v.picked,v.rides,v.past,v.newest]=await Promise.all([FR_SYNC,FR_UNDO,FR_NEAR,FR_IN_IMPORT,FR_PICKED].map(key=>frTransferDb.get('checkpoint',key)).concat(frTransferDb.rideIds().then(ids=>ids.length),frPastKeys().then(keys=>keys.length),frRideTimes().then(list=>list.reduce((last,{created})=>created>last?created:last,''))));
 v.values=v.record?.kept?.length||Object.keys(v.record?.open||{}).length?frReadState().values:{};
 await frRemindBackup();
 }catch{}
@@ -27933,11 +28248,12 @@ frShareRefused=true;file=null;
 if(!file)frSaveBlob(pack.blob,frTransferName(pack));
 await frMarkSent(pack);
 frAskPersistence();
-v.result={text:file?frLang('Stand gesendet. Öffne FreeRide auf dem anderen Gerät, tippe auf „Empfangen“ und wähle die Datei.','Data sent. Open FreeRide on the other device, tap Receive and choose the file.'):
-frDeviceName()==='Mac'?frLang('Datei gespeichert, meist in „Downloads“. Klicke sie dort mit der rechten Maustaste an und wähle „Teilen“, dann AirDrop. Auf dem anderen Gerät öffnest du sie mit „Empfangen“.',
-'File saved, usually in Downloads. Right-click it there and choose Share, then AirDrop. On the other device, open it with Receive.'):
-frLang('Datei gespeichert. Bringe sie zum Beispiel per AirDrop auf das andere Gerät und öffne sie dort mit „Empfangen“.',
-'File saved. Move it to the other device, for example with AirDrop, and open it there with Receive.')};
+v.result={text:file?frLang('Stand gesendet. Öffne FreeRide auf dem anderen Gerät, tippe unter „Geräte & Sicherung“, „Geräte“ auf „Empfangen“ und wähle die Datei.','Data sent. Open FreeRide on the other device, tap Receive under Devices & backup, Devices and choose the file.'):
+asFile==='keep'?frLang('Datei gespeichert. Lege sie dorthin, wo sie auch ohne dieses Gerät sicher ist, etwa in deine Cloud.','File saved. Put it somewhere it is safe without this device, for example in your cloud.'):
+frDeviceName()==='Mac'?frLang('Datei gespeichert, meist in „Downloads“. Klicke sie dort mit der rechten Maustaste an und wähle „Teilen“, dann AirDrop. Auf dem anderen Gerät öffnest du sie unter „Geräte & Sicherung“, „Geräte“ mit „Empfangen“.',
+'File saved, usually in Downloads. Right-click it there and choose Share, then AirDrop. On the other device, open it with Receive under Devices & backup, Devices.'):
+frLang('Datei gespeichert. Bringe sie zum Beispiel per AirDrop auf das andere Gerät und öffne sie dort unter „Geräte & Sicherung“, „Geräte“ mit „Empfangen“.',
+'File saved. Move it to the other device, for example with AirDrop, and open it there with Receive under Devices & backup, Devices.')};
 }catch(error){v.error=frTransferMessage(error);}
 await frRefreshTransferFacts();
 }
@@ -28006,7 +28322,7 @@ async function frAcceptTransfer(mode,known=false){
 const v=frTransferView,source=v.source||v.replace;
 if(!source||v.busy)return;
 const what=!known?'':source.imported?frRideSpan(v.plan.added):[frSourceTitle(source),...frPlanChanges(v.plan)].join(' · '),unread=known?[frUnreadNote(v.plan),frOlderNote(v.plan)].filter(Boolean).join(' '):'';
-if(mode==='replace'&&!confirm(frLang('Planung, Profil und Fahrten auf diesem Gerät genau durch den Stand der Datei ersetzen? Du kannst das bis zur nächsten Übernahme rückgängig machen.',
+if(mode==='replace'&&!confirm(frLang('Plan, Profil und Fahrten auf diesem Gerät genau durch den Stand der Datei ersetzen? Du kannst das bis zur nächsten Übernahme rückgängig machen.',
 'Replace planning, profile and rides on this device with exactly the data in this file? You can undo this until the next transfer.')))return;
 v.busy=frLang('Wird übernommen …','Applying …');v.progress=0;v.error='';
 frPaintTransfer();
@@ -28053,14 +28369,9 @@ function frTransferLine(){
 const v=frTransferView,percent=v.progress?' '+Math.round(v.progress*100)+' %':'';
 if(v.busy)return v.busy+percent;
 if(frFolder.picking)return frFolder.picking;
-if(v.plan||frTransferNext()||frNothingHere()&&frTransferReady())return '';
-if(v.link)return(v.link.fresh?frCount(v.link.fresh,'neue Fahrt','neue Fahrten','new ride','new rides')+frLang(', Planung und Profil',', planning and profile'):frLang('Planung und Profil','Planning and profile'))+frLang(' als Link',' as a link');
-if(v.packing)return frLang('Wird vorbereitet …','Preparing …')+percent;
-if(!frTransferReady())return frLang(...frTransferErrors.busy);
-if(v.pack)return(v.pack.rides?frRides(v.pack.rides)+frLang(', Planung und Profil',', planning and profile'):frLang('Planung und Profil','Planning and profile'))+' · '+frFileSize(v.pack.blob.size);
-return '';
+return v.plan||frTransferNext()||frTransferReady()?'':frLang(...frTransferErrors.busy);
 }
-function frPaintTransferLine(){const line=$('transferLine');if(line)line.textContent=frTransferLine();}
+function frPaintTransferLine(){for(const[id,text]of[['transferLine',frTransferLine],['transferPack',frTransferPack]])if($(id))$(id).textContent=text();}
 function frConflictPanel(plan){
 const list=plan.merged.conflicts,v=frTransferView;
 if(!list.length)return null;
@@ -28186,66 +28497,32 @@ return frRides(rides)+(used===null?'':' · '+frFileSize(used))+(low?frLang(' · 
 lasting?frLang(' · dauerhaft gespeichert',' · stored permanently'):lasting===false?frLang(' · bei Platzmangel darf der Browser sie löschen',' · the browser may delete them when space runs out'):'');
 }
 function frTransferRows(step){
-const v=frTransferView,{record,undo,rides,alone,busy}=v,rows=[],nothing=frNothingHere();
-const row=(title,text,...end)=>rows.push(frEl('li',{className:'list-row'},frEl('div',{},frEl('strong',{},title),frEl('span',{className:'muted'},text)),...end));
-const ready=frTransferReady()&&!busy;
-if(!step){
-const sent=record?.sent;
-if(rides||sent){
-const newRides=alone,edited=sent&&(record.clock[record.device]||0)>sent.n;
-const open=[newRides>0?frRides(newRides):'',edited?frLang('Planung oder Profil','planning or profile'):''].filter(Boolean).join(frLang(' und ',' and '));
-row(frLang('Zuletzt gesichert','Last backup'),sent?frWhen(sent.at)+(open?frLang(' · seitdem neu: ',' · new since then: ')+open:''):
-newRides?frLang('Noch nie','Never'):frLang('Alle Fahrten liegen auch auf einem anderen Gerät','All rides are also on another device'));
-}
-if(rides&&v.storage)row(frLang('Auf diesem Gerät','On this device'),frStorageText(rides,v.storage));
-for(const[device,peer]of Object.entries(record?.peers||{}).sort(([,a],[,b])=>b.at.localeCompare(a.at)).slice(0,4)){
-const print=Object.entries(v.near?.peers||{}).find(([,known])=>known.device===device)?.[0],live=print&&frNearLink(print);
-row(peer.name||frLang('Anderes Gerät','Other device'),live?frLang('Verbunden, gleicht sich laufend ab','Connected, stays in sync'):frLang('Abgeglichen ','In sync ')+frWhen(peer.at),
-print?frEl('button',{type:'button',className:'btn quiet',id:'peerDrop-'+device,disabled:!ready,'aria-label':(peer.name||frLang('Anderes Gerät','Other device'))+frLang(' trennen',' disconnect'),onclick:()=>void frNearForget(print).then(frRefreshTransferFacts)},frLang('Trennen','Disconnect')):null);
-}
-if(nothing){
-row(frLang('Andere App oder Radcomputer','Another app or bike computer'),frLang('Strava, Garmin, Wahoo, Zwift und jede FIT-, TCX- oder GPX-Datei, am besten alle Fahrten auf einmal als ZIP.',
-'Strava, Garmin, Wahoo, Zwift and any FIT, TCX or GPX file, ideally all rides at once as a ZIP.'),
-frEl('button',{type:'button',className:'btn quiet',id:'transferImport',disabled:!ready,onclick:frImportOpen},frLang('So geht es','How it works')));
-row(frLang('FreeRide auf einem anderen Gerät','FreeRide on another device'),frNearPossible()?frLang('Holt Fahrten, Planung und Profil direkt von dort','Brings rides, planning and profile straight from there'):
-frLang('Öffne dort in den Einstellungen „Geräte & Sicherung“ und tippe auf „Senden“.','Open Devices & backup in the settings there and tap Send.'),
-frNearPossible()?frEl('button',{type:'button',className:'btn quiet',id:'transferMeet',disabled:!ready,onclick:()=>void frMeetStart()},frLang('Verbinden','Connect')):null);
-}
-row(frLang('Zwischenablage','Clipboard'),frLang('Zwischen Apple-Geräten in der Nähe, ohne Datei','Between nearby Apple devices, without a file'),
-frEl('div',{className:'transfer-pair'},
-nothing?null:frEl('button',{type:'button',className:'btn quiet',id:'transferCopy',disabled:!ready,onclick:()=>void frCopyTransfer()},frLang('Kopieren','Copy')),
-frEl('button',{type:'button',className:'btn quiet',id:'transferInsert',disabled:!ready,onclick:()=>void frPasteTransfer()},frLang('Einfügen','Paste'))));
+const v=frTransferView,{undo,busy}=v,nothing=frNothingHere(),ready=frTransferReady()&&!busy,row=frTransferRow,near=frNearPossible();
+const button=(id,label,run)=>frEl('button',{type:'button',className:'btn quiet',id,disabled:!ready,onclick:run},label),list=rows=>rows.length?[frEl('ul',{className:'list transfer-list'},rows)]:[];
+const back=undo&&(step||frUndoFresh())?[frUndoRow()]:[];
+if(nothing&&!step){
 const folder=frFolderRow();
-if(folder)row(...folder);
+return list([row(frLang('Andere App oder Radcomputer','Another app or bike computer'),frLang('Strava, Garmin, Wahoo, Zwift und jede FIT-, TCX- oder GPX-Datei, am besten alle Fahrten auf einmal als ZIP.',
+'Strava, Garmin, Wahoo, Zwift and any FIT, TCX or GPX file, ideally all rides at once as a ZIP.'),button('transferImport',frLang('So geht es','How it works'),frImportOpen)),
+row(frLang('FreeRide auf einem anderen Gerät','FreeRide on another device'),near?frLang('Holt Fahrten, Plan und Profil direkt von dort','Brings rides, plan and profile straight from there'):
+frLang('Öffne dort in den Einstellungen „Geräte & Sicherung“ und tippe unter „Geräte“ auf „Senden“.','Open Devices & backup in the settings there and tap Send under Devices.'),near?button('transferMeet',frLang('Verbinden','Connect'),()=>void frMeetStart()):null),
+row(frLang('Zwischenablage','Clipboard'),frLang('Zwischen Apple-Geräten in der Nähe, ohne Datei','Between nearby Apple devices, without a file'),button('transferInsert',frLang('Einfügen','Paste'),()=>void frPasteTransfer())),
+...folder?[row(...folder)]:[],...back]);
 }
-if(!nothing)row(frLang('Aus anderen Apps','From other apps'),frLang('Strava, Garmin, Wahoo, Zwift und jede FIT-, TCX- oder GPX-Datei','Strava, Garmin, Wahoo, Zwift and any FIT, TCX or GPX file'),
-frEl('button',{type:'button',className:'btn quiet',id:'transferImport',disabled:!ready,onclick:frImportOpen},frLang('Importieren','Import')));
-if(!step)for(const line of frAppFoldersRows(frFolderButton,!nothing))row(...line);
-if(rides&&!step)row(frLang('Für andere Apps','For other apps'),frLang('Alle Fahrten als FIT, Übersicht als CSV','All rides as FIT, summary as CSV'),
-frEl('button',{type:'button',className:'btn quiet',id:'transferExport',disabled:!ready,onclick:()=>void frExportAll()},frLang('Exportieren','Export')));
-if(!step&&v.past)row(frLang('Frühere Stände','Earlier versions'),frLang('Plan, Profil und Einstellungen der letzten Wochen','Plan, profile and settings of the last weeks'),
-frEl('button',{type:'button',className:'btn quiet',id:'transferPast',disabled:!ready,onclick:()=>void frPastOpen()},frLang('Ansehen','View')));
-if(undo)row(undo.phase==='running'?frLang('Übernahme wurde unterbrochen','Transfer was interrupted'):undo.mode==='past'?frLang('Zuletzt zurückgeholt','Last brought back'):frLang('Letzte Übernahme','Last transfer'),
-undo.phase!=='running'?frWhen(undo.at):v.going?frLang('Der Import geht von selbst weiter.','The import continues by itself.'):frLang('Öffne die Datei noch einmal, um fortzufahren.','Open the file again to continue.'),
-frEl('button',{type:'button',className:'btn quiet',id:'transferUndo',disabled:!!busy,onclick:()=>void frRevertTransfer()},frLang('Rückgängig','Undo')));
-return rows.length?frEl('ul',{className:'list transfer-list'},rows):null;
+if(step)return list([...nothing?[]:[row(frLang('Aus anderen Apps','From other apps'),frLang('Strava, Garmin, Wahoo, Zwift und jede FIT-, TCX- oder GPX-Datei','Strava, Garmin, Wahoo, Zwift and any FIT, TCX or GPX file'),button('transferImport',frLang('Importieren','Import'),frImportOpen))],...back]);
+return[...list([frBarredRow(),...back].filter(Boolean)),...frPlacesHead(ready),frPlacesRows()];
 }
 function frPaintTransfer(){
 const host=$('transferSection'),v=frTransferView;
 if(document.body.dataset.workspace!=='transfer')return;
 const focus=host.contains(document.activeElement)?document.activeElement.id:'',opened=[...host.querySelectorAll('details[open]')].map(el=>el.id),ready=frTransferReady()&&!v.busy;
-const next=frTransferNext(),nothing=!next&&frNothingHere(),imported=!next&&!v.plan&&!!v.result?.imported,linked=frLinkReady(v.record),near=frNearPossible();
-const share=v.pack&&frShareFile(v.pack),problems=v.pack?[...v.pack.failed.map(name=>frLang('Fahrt nicht enthalten: ','Ride not included: ')+name),
+const next=frTransferNext(),nothing=!next&&frNothingHere(),imported=!next&&!v.plan&&!!v.result?.imported;
+const problems=v.pack?[...v.pack.failed.map(name=>frLang('Fahrt nicht enthalten: ','Ride not included: ')+name),
 ...(v.pack.skipped.length?[frCount(v.pack.skipped.length,'Angabe konnte nicht gelesen werden.','Angaben konnten nicht gelesen werden.','entry could not be read.','entries could not be read.')]:[])]:[];
 host.replaceChildren(...v.forward?frForwardPanel(v.forward):[
 frEl('h1',{id:'transferTitle',tabIndex:-1},nothing||next?frLang('Fahrten mitbringen','Bring your rides'):v.source?.imported||imported?frLang('Fahrten importieren','Import rides'):frLang('Geräte & Sicherung','Devices & backup')),
-v.plan||next||imported?null:nothing?frEl('div',{className:'transfer-actions transfer-first'},
-frEl('button',{type:'button',id:'transferReceive',className:'primary btn',disabled:!ready,onclick:()=>$('transferFile').click()},frLang('Datei wählen','Choose file')))
-:frEl('div',{className:'transfer-actions'},
-near?frEl('button',{type:'button',id:'transferMeet',className:'primary btn',disabled:!ready,onclick:()=>void frMeetStart()},frLang('Verbinden','Connect')):null,
-linked?frEl('button',{type:'button',id:'transferNew',className:near?'btn':'primary btn',disabled:!ready||!v.link,onclick:()=>void frSendNew()},frLang('Neues senden','Send new')):
-frEl('button',{type:'button',id:'transferSend',className:near?'btn':'primary btn',disabled:!ready||!v.pack,onclick:()=>void frSendTransfer(false)},frLang('Senden','Send')),
-frEl('button',{type:'button',id:'transferReceive',className:'btn',disabled:!ready,onclick:()=>$('transferFile').click()},frLang('Empfangen','Receive'))),
+v.plan||next||imported||!nothing?null:frEl('div',{className:'transfer-actions transfer-first'},
+frEl('button',{type:'button',id:'transferReceive',className:'primary btn',disabled:!ready,onclick:()=>$('transferFile').click()},frLang('Datei wählen','Choose file'))),
 frEl('p',{id:'transferLine',className:'muted',role:'status'},frTransferLine()),
 v.pasting&&!v.plan?frEl('textarea',{id:'transferPaste',rows:2,'aria-label':frLang('Stand hier einfügen','Paste data here'),placeholder:frLang('Hier gedrückt halten und „Einfügen“ wählen','Press and hold here, then choose Paste')}):null,
 frEl('input',{type:'file',id:'transferFile',multiple:true,hidden:true,onchange:e=>{const files=[...e.target.files];e.target.value='';void frReceiveTransfer(...files);}}),
@@ -28258,15 +28535,12 @@ next?frEl('div',{className:'controls'},frEl('button',{type:'button',className:'p
 v.result.warn?frEl('p',{},v.result.warn):null,
 v.result.other?frEl('div',{className:'controls'},frEl('button',{type:'button',className:imported?'primary btn':'btn',id:'transferOther',disabled:!ready,onclick:()=>void v.result.other.run()},v.result.other.label)):null,
 v.result.ride?frEl('div',{className:'controls'},frEl('button',{type:'button',className:imported?'primary btn':'btn quiet',id:'transferRide',onclick:()=>void frOpenRideById(v.result.ride)},frLang('Fahrt ansehen','View ride'))):null,
-v.result.rides>1&&!next?frEl('div',{className:'controls'},frEl('button',{type:'button',className:'primary btn',id:'transferRides',onclick:()=>goWorkspace('rides')},frLang('Fahrten ansehen','View rides'))):null,
-v.result.back?frEl('p',{className:'muted'},frLang('Dem anderen Gerät fehlen noch: ','Still missing on the other device: ')+v.result.back+frLang('. Sende deinen Stand zurück.','. Send your data back.')):null,
+v.result.rides>1&&!next?frEl('div',{className:'controls'},frEl('button',{type:'button',className:imported?'primary btn':'btn quiet',id:'transferRides',onclick:()=>goWorkspace('rides')},frLang('Fahrten ansehen','View rides'))):null,
+v.result.back&&!v.alone?frEl('p',{className:'muted'},frLang('Dem anderen Gerät fehlen noch: ','Still missing on the other device: ')+v.result.back+'.'):null,
 v.replace&&!v.busy?frReplaceOption(v.onlyHere):null):null,
 v.busy?null:frPreviewPanel(),
 ...v.plan||next||imported?[]:[frOpenPanel(),frKeptPanel()],
-v.plan?null:frTransferRows(next||imported),
-linked&&!v.plan&&!nothing&&!next&&!imported?frEl('button',{type:'button',id:'transferSend',className:'btn quiet',disabled:!ready||!v.pack,onclick:()=>void frSendTransfer(false)},
-frLang('Alles senden','Send all')+(v.pack?' · '+frFileSize(v.pack.blob.size):'')):null,
-share&&!v.plan&&!nothing&&!next&&!imported?frEl('button',{type:'button',id:'transferSave',className:'btn quiet',disabled:!ready,onclick:()=>void frSendTransfer(true)},frLang('Als Datei sichern','Save as file')):null,
+...v.plan?[]:frTransferRows(next||imported),
 ].filter(Boolean));
 for(const id of opened)if(id&&$(id))$(id).open=true;
 if(focus)$(focus)?.focus({preventScroll:true});
@@ -29994,7 +30268,7 @@ frUiEl('button',{type:'button',class:'quiet',text:frLang('Zurückholen','Restore
 async function frRemovedForGood(){
 const list=await frArchive.removed();
 if(!list.length||!await frUiAsk({title:frLang('Endgültig löschen?','Delete for good?'),text:list.length===1?frLang('Diese Fahrt lässt sich danach nicht mehr zurückholen.','This ride cannot be restored afterwards.'):frLang('Diese '+list.length+' Fahrten lassen sich danach nicht mehr zurückholen.','These '+list.length+' rides cannot be restored afterwards.'),confirm:frLang('Endgültig löschen','Delete for good')}))return;
-try{await frArchive.forget(list.map(x=>x.head.id));}
+try{const ids=list.map(x=>x.head.id);await frArchive.forget(ids);frNotesForget(ids);}
 catch{frUiSay(frLang('Nicht gelöscht. Der Speicher antwortet gerade nicht.','Not deleted. Storage is not answering right now.'));}
 }
 $('ridesRemoved').onclick=()=>{$('removedDialog').showModal();void frPaintRemoved();};
@@ -30006,7 +30280,7 @@ if(rideControlsNeeded())return;
 const removed=frRemovedRides(),due=new Set(frRemovedCore.due(removed,frUiToday())),undo=await frTransferDb.get('checkpoint',FR_UNDO);
 const open=id=>undo&&Date.now()-Date.parse(undo.at)<FR_REMOVED_DAYS*864e5&&!Object.hasOwn(undo.values,'removed/'+id);
 const gone=(await frArchive.removed()).map(({head})=>head.id).filter(id=>due.has(id)&&!open(id));
-if(gone.length&&!rideControlsNeeded())await frArchive.forget(gone);
+if(gone.length&&!rideControlsNeeded()){await frArchive.forget(gone);frNotesForget(gone);}
 }
 setTimeout(()=>void frPaintRemoved().then(frRemovedPurge).catch(()=>{}),4000);
 let frReviewShown=null,frReviewSpan=null;
@@ -30735,14 +31009,16 @@ host.replaceChildren(frRepeatLine(frCurveMark({ground:true,x:{min:0,max:365},lin
 }
 const FR_BIKE_SEEN='fr:sync:bike';
 let frBikeView={};
+const frBikeAccess=()=>frRigFamily(frRig().bike)==='elemnt'?'':frLang(' Bei ACE, BOLT 3 und ROAM 3 muss in der App von Wahoo beim Gerät unter Settings „Allow .FIT file access“ an sein.',' For ACE, BOLT 3 and ROAM 3, “Allow .FIT file access” has to be on in the settings of the device in the Wahoo app.');
 function frPaintBike(){
 const {busy,note,share,error,older,ride,tried,done}=frBikeView,can=DeviceManager.available(),guide=can?null:frDeviceGuide();
+const[app,appEn]={wahoo:['Wahoo','Wahoo'],elemnt:['ELEMNT','ELEMNT']}[frRigFamily(frRig().bike)]||['ELEMNT oder Wahoo','ELEMNT or Wahoo'];
 $('bikeSteps').hidden=$('bikeFoot').hidden=!can;
 frUiText($('bikeBrowser'),guide?guide.text:'');
 $('bikeSteps').replaceChildren(...[
 frLang('Schalte den Radcomputer ein und leg ihn neben dieses Gerät.','Switch the bike computer on and put it next to this device.'),
-matchMedia('(pointer:coarse)').matches?frLang('Schließ die App ELEMNT oder Wahoo ganz. Sonst hält sie die Verbindung vielleicht besetzt.','Close the ELEMNT or Wahoo app completely. Otherwise it may keep the connection busy.'):
-frLang('Schalte am Handy kurz Bluetooth aus. Sonst hält die App ELEMNT oder Wahoo die Verbindung vielleicht besetzt.','Turn off Bluetooth on your phone for a moment. Otherwise the ELEMNT or Wahoo app may keep the connection busy.'),
+matchMedia('(pointer:coarse)').matches?frLang('Schließ die App '+app+' ganz. Sonst hält sie die Verbindung vielleicht besetzt.','Close the '+appEn+' app completely. Otherwise it may keep the connection busy.'):
+frLang('Schalte am Handy kurz Bluetooth aus. Sonst hält die App '+app+' die Verbindung vielleicht besetzt.','Turn off Bluetooth on your phone for a moment. Otherwise the '+appEn+' app may keep the connection busy.'),
 frLang('Tippe auf „Verbinden“ und wähle deinen ELEMNT. Fragt ein Gerät nach der Kopplung, bestätige sie.','Tap Connect and choose your ELEMNT. If a device asks to pair, confirm it.')
 ].map(text=>frUiEl('li',{},frUiEl('span',{text}))));
 frUiText($('bikeNote'),error||note||'');
@@ -30816,8 +31092,7 @@ const link=mine.link=await frBikeConnect(device);
 if(frBikeView!==mine)return link.close();
 frBikeSay({note:frLang('Fahrten werden gesucht …','Looking for rides …')});
 const {folder,rides}=await frBikeRides(link);
-if(!rides.length)return frBikeSay({note:'',error:frLang('Auf dem Radcomputer liegen keine Fahrten bereit. Bei ACE, BOLT 3 und ROAM 3 muss in der App von Wahoo beim Gerät unter Settings „Allow .FIT file access“ an sein.',
-'There are no rides ready on the bike computer. For ACE, BOLT 3 and ROAM 3, “Allow .FIT file access” has to be on in the settings of the device in the Wahoo app.')});
+if(!rides.length)return frBikeSay({note:'',error:frLang('Auf dem Radcomputer liegen keine Fahrten bereit.','There are no rides ready on the bike computer.')+frBikeAccess()});
 const kept=await frTransferDb.get('checkpoint',FR_BIKE_SEEN)||{since:Date.now()-frWahoo.RECENT,seen:{}};
 await frTransferDb.put(FR_BIKE_SEEN,kept);
 const starts=(await frRideTimes()).map(ride=>Date.parse(ride.created)),{fresh,older,known}=frWahoo.sort(rides,{...kept,starts});
@@ -30835,20 +31110,21 @@ if(frBikeView===mine)frBikeSay(frBikeSum(taken,1));
 $('bikeRide').onclick=()=>{const {ride}=frBikeView;$('bikeDialog').close();void frOpenRideById(ride);};
 $('bikeReport').onclick=()=>void frWriteClipboard(Promise.resolve({text:frBikeReport()})).then(()=>frUiText($('bikeReport'),frLang('Kopiert','Copied')),()=>prompt(frLang('Bericht','Report'),frBikeReport()));
 $('bikeDialog').addEventListener('close',()=>{frBikeView={};frBike.close?.();});
-const FR_COMPUTERS={garmin:'Garmin',wahoo:'Wahoo',karoo:'Karoo'},FR_COMPUTER_DAYS=7;
+const FR_COMPUTERS={garmin:'Garmin',wahoo:'Wahoo',elemnt:'Wahoo',karoo:'Hammerhead'},FR_COMPUTER_DAYS=7;
 let frComputer=null;
-const frComputerKind=()=>{let kind='';try{kind=localStorage.getItem('freeride-computer');}catch{}return Object.hasOwn(FR_COMPUTERS,kind)?kind:'garmin';};
+const frComputerKind=()=>{const family=frRigFamily(frRig().bike);return family==='app'?'':family;};
 const frComputerFits=w=>!!w&&!w.type&&!w.check&&!w.route&&w.id!=='FREE-RIDE';
 const frComputerWeek=()=>Array.from({length:FR_COMPUTER_DAYS},(_,i)=>plusDays(frUiToday(),i)).map(date=>({date,w:frPlanRidden(date)?null:frPlanWorkout(date)})).filter(e=>frComputerFits(e.w));
 function frComputerName({date,w}){
 return frPlainText((date?frPlannerDay(date)+' '+frUiDate(date,{day:'numeric',month:'numeric'})+' ':'')+frSessionName(frUiTitle(w),frUiEfforts(w).length?frUiShape(w,{turn:false}):'',frUiMinutes(w)));
 }
 function frComputerFile({date,w},i){
+const label=frComputerName({date:null,w}),file=(type,data)=>({name:frExportName((date?date+' ':'')+label)+type,blob:new Blob([data],{type:'application/octet-stream'})});
+if(frComputerKind()==='elemnt')return file('.erg',frWorkoutFiles.writeCourse(w,frComputerName({date,w}),'erg',riderProfile.ftp));
 const words={warm:frLang('Einfahren','Warm-up'),cool:frLang('Ausfahren','Cool-down'),rest:frLang('Locker','Easy'),work:frLang('Intervall','Interval'),ride:frLang('Gleichmäßig','Steady'),
 cadence:range=>[...new Set(range)].join('-')+frLang(' U/min',' rpm')},now=new Date();
 const bytes=frFitWorkout({steps:frWorkoutSteps(frCadenceShown(w)),name:frComputerName({date,w}),ftp:riderProfile.ftp,words,at:now.toISOString(),serial:Math.floor(now/1000)+i});
-const label=frComputerName({date:null,w});
-return {name:frExportName((date?date+' ':'')+label)+'.fit',blob:new Blob([bytes],{type:'application/octet-stream'})};
+return file('.fit',bytes);
 }
 const frComputerShares=()=>DeviceManager.appleMobile();
 const frComputerSingle=kind=>kind==='karoo'&&matchMedia('(pointer:coarse)').matches;
@@ -30860,9 +31136,14 @@ if(kind==='garmin')return[
 phone?frLang('Garmin nimmt Workouts nur per Kabel. Schicke '+files+' an deinen Rechner.','Garmin only takes workouts by cable. Send '+files+' to your computer.'):frLang('Verbinde den Edge per Kabel mit dem Rechner.','Connect the Edge to the computer by cable.')+(mac?frLang(' Am Mac zeigt sich ein neuerer Edge nur in Garmin Express.',' On a Mac a newer Edge only shows up in Garmin Express.'):''),
 frLang('Lege '+files+' auf dem Gerät in den Ordner Garmin › NewFiles.','Put '+files+' into the folder Garmin › NewFiles on the device.'),
 many?frLang('Zieh das Kabel ab. Die Einheiten stehen dann unter Training › Trainings.','Unplug the cable. The sessions are then under Training › Workouts.'):frLang('Zieh das Kabel ab. Die Einheit steht dann unter Training › Trainings.','Unplug the cable. The session is then under Training › Workouts.')];
+if(kind==='elemnt')return[
+(phone?frLang('Schicke '+files+' an deinen Rechner. ','Send '+files+' to your computer. '):'')+frLang('Verbinde das eingeschaltete Gerät per Kabel mit dem Rechner.','Turn the device on and connect it to the computer by cable.')+(mac?frLang(' Am Mac brauchst du dafür ein Programm wie OpenMTP.',' On a Mac you need a program such as OpenMTP for this.'):''),
+frLang('Lege '+files+' in den Ordner „plans“ auf dem Gerät.','Put '+files+' into the folder “plans” on the device.'),
+frLang('Zieh das Kabel ab und tippe auf dem Gerät unter „Planned Workouts“ auf „Sync“.','Unplug the cable and tap Sync under Planned Workouts on the device.')];
 if(kind==='wahoo')return[
 frLang('Einmalig: Schalte in der App von Wahoo bei deinem Gerät unter Einstellungen den USB-Zugriff ein.','Once: in the Wahoo app, turn on USB access in the settings of your device.'),
 (phone?frLang('Schicke '+files+' an deinen Rechner. ','Send '+files+' to your computer. '):'')+frLang('Lege '+files+' per Kabel in den Ordner „plans“ auf dem Gerät.','Put '+files+' into the folder “plans” on the device by cable.')+(mac?frLang(' Am Mac brauchst du dafür ein Programm wie OpenMTP.',' On a Mac you need a program such as OpenMTP for this.'):'')];
+if(kind==='other')return[frLang('Sichere '+files+' im Format FIT. Wohin sie auf deinem Gerät gehören, steht in seiner Anleitung.','Save '+files+' in FIT format. The manual of your device says where they belong.')];
 if(phone)return[
 frComputerShares()?frLang('Tippe auf „Senden“ und wähle die App von Hammerhead. Jede Einheit einzeln.','Tap Send and choose the Hammerhead app. One session at a time.'):frLang('Sichere die Datei, öffne sie in den Downloads und teile sie mit der App von Hammerhead. Jede Einheit einzeln.','Save the file, open it in your downloads and share it with the Hammerhead app. One session at a time.'),
 frLang('Der Karoo holt sie sich, sobald er online ist.','The Karoo picks it up as soon as it is online.')];
@@ -30874,19 +31155,18 @@ frLang('Der Karoo holt sie sich, sobald er online ist.','The Karoo picks it up a
 const frComputerPicked=()=>[...frComputer.chosen].sort((a,b)=>a-b);
 function frPaintComputer(){
 const {list,chosen,sent,busy,note}=frComputer,kind=frComputerKind(),single=frComputerSingle(kind),picked=frComputerPicked(),left=picked.filter(i=>!sent.has(i)),many=!single&&picked.length>1;
-$('computerKind').replaceChildren(...Object.entries(FR_COMPUTERS).map(([key,name])=>frUiEl('button',{type:'button',text:name,'aria-pressed':String(key===kind),onclick:event=>{
-try{localStorage.setItem('freeride-computer',key);}catch{}
-frComputer.sent.clear();frComputer.note='';frPaintComputer();$('computerKind').children[Object.keys(FR_COMPUTERS).indexOf(key)].focus({preventScroll:true});
-}})));
-$('computerSteps').replaceChildren(...frComputerSteps(kind,many).map(step=>frUiEl('li',{},frUiEl('span',{},...[step].flat()))));
-const maker=kind==='karoo'?'Hammerhead':FR_COMPUTERS[kind];
-frUiText($('computerSource'),frLang('Nach der Anleitung von '+maker+(kind==='wahoo'?' für ACE, BOLT 3 und ROAM 3':'')+', noch nicht an einem Gerät geprüft.','From the instructions by '+maker+(kind==='wahoo'?' for ACE, BOLT 3 and ROAM 3':'')+', not yet tried on a device.'));
+$('computerSteps').parentNode.hidden=!list.length||!kind;
+$('computerSteps').replaceChildren(...(kind?frComputerSteps(kind,many):[]).map(step=>frUiEl('li',{},frUiEl('span',{},...[step].flat()))));
+const maker=FR_COMPUTERS[kind];
+frUiText($('computerSource'),kind==='elemnt'?frLang('So beschreiben es Nutzer, nicht Wahoo. Je nach Gerätesoftware klappt es nicht, an einem Gerät ist es noch nicht geprüft. Heißt dort jede Einheit „SD card plan“, stehen Tag und Name in der Beschreibung.',
+'This is how riders describe it, not Wahoo. Depending on the device software it does not work, and it has not been tried on a device yet. If every session is called “SD card plan” there, day and name are in the description.'):
+maker?frLang('Nach der Anleitung von '+maker+', noch nicht an einem Gerät geprüft.','From the instructions by '+maker+', not yet tried on a device.'):'');
 $('computerDrive').hidden=!frComputerDrive(kind);
 $('computerDrive').disabled=busy||!picked.length;
 frUiText($('computerNote'),note);
 const save=$('computerSave'),verb=frComputerShares()?frLang('senden','send'):frLang('sichern','save'),cap=text=>text[0].toUpperCase()+text.slice(1);
-save.disabled=busy||!picked.length||single&&!left.length;
-save.replaceChildren(...(!picked.length?[frLang('Nichts ausgewählt','Nothing selected')]:single?left.length?[frUiEl('span',{text:cap(verb)+(list.length>1?': '+(list[left[0]].date?frPlannerDay(list[left[0]].date)+' ':'')+frUiTitle(list[left[0]].w):'')}),picked.length>1&&frUiEl('span',{text:picked.length-left.length+1+frLang(' von ',' of ')+picked.length})].filter(Boolean):[frLang('Alles gesendet','Everything sent')]:
+save.disabled=busy||!kind||!picked.length||single&&!left.length;
+save.replaceChildren(...(!kind?[frLang('Radcomputer auswählen','Choose your bike computer')]:!picked.length?[frLang('Nichts ausgewählt','Nothing selected')]:single?left.length?[frUiEl('span',{text:cap(verb)+(list.length>1?': '+(list[left[0]].date?frPlannerDay(list[left[0]].date)+' ':'')+frUiTitle(list[left[0]].w):'')}),picked.length>1&&frUiEl('span',{text:picked.length-left.length+1+frLang(' von ',' of ')+picked.length})].filter(Boolean):[frLang('Alles gesendet','Everything sent')]:
 [frLang((many?picked.length+' Dateien ':'Datei ')+verb,cap(verb)+(many?' '+picked.length+' files':' file'))]));
 }
 function frComputerOpen(entry=null){
@@ -30896,7 +31176,8 @@ frUiText($('computerLead'),entry?frLang('Mit den Watt dieser Einheit, damit du s
 list.length?frLang('Deine Einheiten der nächsten sieben Tage, mit deinen Watt.','Your sessions of the next seven days, with your watts.'):frLang('In den nächsten sieben Tagen ist nichts geplant. Einzelne Workouts gibst du auf ihrem Blatt unter „Mitnehmen und teilen“ weiter.','Nothing is planned for the next seven days. Single workouts can be passed on from their own sheet under “Take along and share”.'));
 $('computerList').replaceChildren(...list.map((e,i)=>frUiEl('label',{},!entry&&frUiEl('input',{type:'checkbox',class:'pick',checked:true,onchange:event=>{frComputer.chosen[event.currentTarget.checked?'add':'delete'](i);frComputer.note='';frPaintComputer();}}),
 !entry&&frUiEl('strong',{text:frPlannerDay(e.date)}),frUiEl('span',{text:frUiLabel(e.w)}))));
-for(const node of[$('computerKind'),$('computerSteps').parentNode,$('computerFoot')])node.hidden=!list.length;
+$('computerRig').replaceChildren(frRigRow('bike',()=>{frComputer.sent.clear();frComputer.note='';frPaintComputer();},{label:frLang('Dein Radcomputer','Your bike computer'),but:['app']}));
+for(const node of[$('computerRig'),$('computerFoot')])node.hidden=!list.length;
 frPaintComputer();
 $('computerDialog').showModal();$('computerDialog').querySelector('.sheet-scroll').scrollTop=0;
 }
@@ -30931,45 +31212,63 @@ const dir=await showDirectoryPicker({id:'freeride-computer',mode:'readwrite'}),p
 await frComputerPlace(dir,picked.map(i=>frComputerFile(frComputer.list[i],i)));
 return frLang('Liegt auf dem Edge. Du kannst das Kabel abziehen.','It is on the Edge. You can unplug the cable.');
 });
-let frFetchFrom='wahoo';
-const frFetchHere=()=>frFolderSupported()&&!matchMedia('(pointer:coarse)').matches;
+let frFetchFrom='bike';
+const frFetchDesk=()=>!matchMedia('(pointer:coarse)').matches;
+const frFetchHere=()=>frFolderSupported()&&frFetchDesk(),frFetchByHand=()=>frFolderPickable()&&frFetchDesk();
+const frFetchWahoo=()=>['wahoo','elemnt'].includes(frRigFamily(frRig().bike));
 function frFetchSteps(from){
-const here=frFetchHere(),mac=/Mac/.test(navigator.platform),link=(text,url)=>frUiEl('a',{class:'inline',href:url,target:'_blank',rel:'noopener noreferrer',text});
-const computer=here?mac?frLang('Auf diesem Mac','On this Mac'):frLang('Auf diesem PC','On this PC'):frLang('Auf deinem Rechner','On your computer');
-const cloud=mac||!here?frLang(' iCloud Drive als Ganzes gibt der Browser nicht frei, einen Ordner darin schon.',' The browser does not open iCloud Drive as a whole, but it does open a folder inside it.'):'';
-const last=here?frLang('Hier in FreeRide','Here in FreeRide'):frLang('In FreeRide auf dem Rechner','In FreeRide on the computer');
-const choose=(de,en)=>here?frLang('Wähle '+de,'Choose '+en):frLang('Öffne dort dieses Blatt in Chrome oder Edge und wähle '+de,'Open this sheet there in Chrome or Edge and choose '+en);
-if(from==='wahoo')return[
-[frLang('In der App von Wahoo','In the Wahoo app'),frLang('Tippe auf dein Profil und unter „Authorized Apps“ auf Dropbox. Melde dich an und schalte beim Pfeil daneben „Auto-share“ ein.','Tap your profile and then Dropbox under Authorized Apps. Sign in and turn on Auto-share at the arrow next to it.')],
+const here=frFetchHere(),hand=frFetchByHand(),mac=/Mac/.test(navigator.platform),link=(text,url)=>frUiEl('a',{class:'inline',href:url,target:'_blank',rel:'noopener noreferrer',text});
+const rig=frRig(),device=[FR_RIG.look[rig.look],FR_RIG.ride[rig.ride]].find(entry=>entry?.device==='mac'||entry?.device==='pc')?.device,desk=device?FR_RIG_DEVICES[device][0]:frLang('Rechner','computer');
+const computer=here||hand?mac?frLang('Auf diesem Mac','On this Mac'):frLang('Auf diesem PC','On this PC'):frLang('Auf deinem '+desk,'On your '+desk);
+const cloud=here?mac?frLang(' iCloud Drive als Ganzes gibt der Browser nicht frei, einen Ordner darin schon.',' The browser does not open iCloud Drive as a whole, but it does open a folder inside it.'):'':'';
+const last=here||hand?frLang('Hier in FreeRide','Here in FreeRide'):frLang('In FreeRide auf dem '+desk,'In FreeRide on the '+desk);
+const choose=(de,en)=>here||hand?frLang('Wähle '+de,'Choose '+en):frLang('Öffne dort dieses Blatt in Chrome oder Edge und wähle '+de,'Open this sheet there in Chrome or Edge and choose '+en);
+if(from==='bike')return[
+frRigFamily(rig.bike)==='elemnt'?
+[frLang('In der ELEMNT-App','In the ELEMNT app'),frLang('Tippe auf „Profile“, dann unter „Authorized apps“ auf Dropbox, und melde dich an. Schalte unter „Settings“ „Automatic upload“ auch für Dropbox ein.','Tap Profile, then Dropbox under Authorized apps, and sign in. Under Settings, turn on Automatic upload for Dropbox too.')]:
+[frLang('In der Wahoo-App','In the Wahoo app'),frLang('Tippe auf dein Profil und unter „Authorized Apps“ auf Dropbox. Melde dich an und schalte beim Pfeil daneben „Auto-share“ ein.','Tap your profile and then Dropbox under Authorized Apps. Sign in and turn on Auto-share at the arrow next to it.')],
 [computer,link(frLang('Installiere Dropbox','Install Dropbox'),'https://www.dropbox.com/install'),frLang(' und melde dich mit demselben Konto an.',' and sign in with the same account.')],
-[last,choose('in Dropbox den Ordner Apps › WahooFitness. Fehlt er noch, entsteht er wohl mit deiner nächsten Fahrt.','the folder Apps › WahooFitness in Dropbox. If it is missing, your next ride should create it.')]];
+[last,choose('in Dropbox den Ordner Apps › WahooFitness. Fehlt er noch, entsteht er wohl mit deiner nächsten Fahrt.','the folder Apps › WahooFitness in Dropbox. If it is missing, your next ride should create it.')]];
 return[
-[frLang('In der anderen App','In the other app'),frLang('Lass sie deine Fahrten als FIT, TCX oder GPX in einem Ordner ablegen, etwa in Dropbox oder iCloud Drive. Zwift macht das am Mac von selbst, unter Dokumente › Zwift › Activities.','Let it keep your rides as FIT, TCX or GPX in a folder, for example in Dropbox or iCloud Drive. On a Mac, Zwift does so by itself in Documents › Zwift › Activities.')],
+[frLang('In der anderen App','In the other app'),frLang('Lass sie deine Fahrten als FIT, TCX oder GPX in einem Ordner ablegen, etwa in Dropbox oder iCloud Drive. Zwift macht das am Mac von selbst, unter Dokumente › Zwift › Activities.','Let it keep your rides as FIT, TCX or GPX in a folder, for example in Dropbox or iCloud Drive. On a Mac, Zwift does so by itself in Documents › Zwift › Activities.')],
 [last,choose('diesen Ordner.','that folder.')+cloud]];
 }
+function frFetchWithout(family){
+return !family?'':family==='app'?frLang('Legt deine App ihre Fahrten in einem Ordner ab, wähle oben „Andere App“. Sonst holst du sie als Datei.','If your app keeps its rides in a folder, choose Other app above. Otherwise bring them as files.'):
+family==='garmin'?frLang('Garmin legt Fahrten in keinem Ordner ab, den FreeRide lesen könnte. Aus Garmin Connect holst du sie als Datei, einzeln oder alle auf einmal.','Garmin does not keep rides in a folder that FreeRide could read. Bring them from Garmin Connect as files, one by one or all at once.'):
+family==='karoo'?frLang('Hammerhead legt Fahrten in keinem Ordner ab, den FreeRide lesen könnte. Du holst sie als Datei.','Hammerhead does not keep rides in a folder that FreeRide could read. Bring them as files.'):
+frLang('Lässt sich dein Radcomputer mit Dropbox verbinden, wähle oben „Andere App“. Sonst holst du die Fahrten als Datei.','If your bike computer can connect to Dropbox, choose Other app above. Otherwise bring the rides as files.');
+}
 function frPaintFetch(){
-const wahoo=frFetchFrom==='wahoo',here=frFetchHere(),kinds={wahoo:'Wahoo',other:frLang('Andere App','Other app')};
+const bike=frFetchFrom==='bike',family=frRigFamily(frRig().bike),steps=!bike||frFetchWahoo(),here=frFetchHere(),hand=frFetchByHand(),kinds={bike:frLang('Radcomputer','Bike computer'),other:frLang('Andere App','Other app')};
 $('fetchKind').replaceChildren(...Object.entries(kinds).map(([key,text])=>frUiEl('button',{type:'button',text,'aria-pressed':String(key===frFetchFrom),onclick:()=>{
 const body=$('fetchDialog').querySelector('.sheet-scroll');
 body.style.minHeight=body.getBoundingClientRect().height+'px';
 frFetchFrom=key;frPaintFetch();$('fetchKind').children[Object.keys(kinds).indexOf(key)].focus({preventScroll:true});
 }})));
-$('fetchSteps').replaceChildren(...frFetchSteps(frFetchFrom).map(([name,...text])=>frUiEl('li',{},frUiEl('strong',{text:name}),frUiEl('span',{},...text))));
-frUiText($('fetchSource'),wahoo?frLang('Nach der Anleitung von Wahoo, noch nicht mit einem echten Konto geprüft.','From the instructions by Wahoo, not yet tried with a real account.'):'');
-frUiText($('fetchAway'),here?'':frLang('Auf dieses Gerät kommen die Fahrten danach über „Geräte & Sicherung“.','From there the rides reach this device through Devices & backup.'));
-$('fetchFoot').hidden=!here;
-const names=frAppFolders.list.map(({name})=>'„'+name+'“');
+$('fetchRig').hidden=!bike;
+frUiText($('fetchLead'),!steps?'':hand?frLang('Einmal einrichten. Danach holst du neue Fahrten mit zwei Klicks.','Set it up once. After that, two clicks bring new rides.'):
+frLang('Einmal einrichten. Danach stehen deine Fahrten von draußen hier, sobald du FreeRide öffnest.','Set it up once. After that your outdoor rides are here whenever you open FreeRide.'));
+$('fetchSteps').hidden=!steps;
+$('fetchSteps').replaceChildren(...(steps?frFetchSteps(frFetchFrom):[]).map(([name,...text])=>frUiEl('li',{},frUiEl('strong',{text:name}),frUiEl('span',{},...text))));
+frUiText($('fetchWithout'),steps?'':frFetchWithout(family));
+frUiText($('fetchSource'),steps&&bike?frLang('Nach der Anleitung von Wahoo, noch nicht mit einem echten Konto geprüft.','From the instructions by Wahoo, not yet tried with a real account.'):'');
+frUiText($('fetchAway'),!steps||here?'':hand?frLang('Dieser Browser merkt sich den Ordner nicht. Nach jeder Fahrt liest du ihn hier oder unter „Geräte & Sicherung“ neu, Chrome und Edge machen das von selbst.','This browser does not remember the folder. After each ride you read it again here or under Devices & backup. Chrome and Edge do that by themselves.'):
+frLang('Auf dieses Gerät kommen die Fahrten danach über „Geräte & Sicherung“.','From there the rides reach this device through Devices & backup.'));
+$('fetchFoot').hidden=steps?!here&&!hand:!family;
+const names=steps&&here?frAppFolders.list.map(({name})=>frUiQuote(name)):[];
 frUiText($('fetchHas'),names.length?frLang('Schon verbunden: ','Already connected: ')+names.join(', '):'');
-frUiText($('fetchChoose'),names.length?frLang('Weiteren Ordner wählen','Choose another folder'):frLang('Ordner wählen','Choose folder'));
+frUiText($('fetchChoose'),!steps?frLang('Fahrten importieren','Import rides'):hand?frLang('Ordner lesen','Read folder'):names.length?frLang('Weiteren Ordner wählen','Choose another folder'):frLang('Ordner wählen','Choose folder'));
+$('fetchChoose').onclick=()=>{$('fetchDialog').close();void(!steps?frImportOpen():hand?frPickFolder():frAppFoldersAdd());};
 }
-function frFetchOpen(from='wahoo'){
+function frFetchOpen(from='bike'){
 frFetchFrom=from;
-frPaintFetch();
 const body=$('fetchDialog').querySelector('.sheet-scroll');
+$('fetchRig').replaceChildren(frRigRow('bike',()=>{body.style.minHeight='';frPaintFetch();},{label:frLang('Dein Radcomputer','Your bike computer')}));
+frPaintFetch();
 body.style.minHeight='';
 $('fetchDialog').showModal();body.scrollTop=0;
 }
-$('fetchChoose').onclick=()=>{$('fetchDialog').close();void frAppFoldersAdd();};
 const FR_TERMS={
 ftp:[['FTP','FTP'],['Die Leistung, die du etwa eine Stunde lang halten kannst. Alle Wattziele richten sich nach ihr. FreeRide ändert sie nie von selbst.','The power you can hold for about an hour. All power targets follow from it. FreeRide never changes it on its own.']],
 load:[['Belastung','Load'],['Wie viel eine Fahrt von dir verlangt, aus Dauer und Härte zusammen. Eine Stunde an deiner FTP zählt 100, eine lockere Stunde etwa 40. Andere Programme nennen diesen Wert TSS.','How much a ride asks of you, from its length and how hard it is. One hour at your FTP counts 100, an easy hour about 40. Other programs call this value TSS.']],
@@ -31121,7 +31420,7 @@ const FR_LEGAL=[
 ['Text und Data Mining und das Training von KI-Modellen mit FreeRide sind vorbehalten (§ 44b Abs. 3 UrhG, Art. 4 Abs. 3 der Richtlinie (EU) 2019/790).','Text and data mining and the training of AI models with FreeRide are reserved (section 44b (3) UrhG, Art. 4 (3) of Directive (EU) 2019/790).'],
 ['Deine Fahrten, eigenen Workouts, Strecken und geteilten Bilder gehören dir.','Your rides, your own workouts, routes and shared pictures belong to you.']]},
 {id:'privacy',title:['Datenschutz','Privacy'],text:[
-['Fahrten, Puls, Gewicht, Strecken und Einstellungen speichert FreeRide nur in diesem Browser. Sie werden nicht an FreeRide gesendet. Es gibt kein Konto, keine Werbung, keine Statistik und keine Cookies.','FreeRide stores rides, heart rate, weight, routes and settings only in this browser. They are not sent to FreeRide. There is no account, no advertising, no analytics and there are no cookies.'],
+['Fahrten, Notizen, Puls, Gewicht, Strecken und Einstellungen speichert FreeRide nur in diesem Browser. Sie werden nicht an FreeRide gesendet. Es gibt kein Konto, keine Werbung, keine Statistik und keine Cookies.','FreeRide stores rides, notes, heart rate, weight, routes and settings only in this browser. They are not sent to FreeRide. There is no account, no advertising, no analytics and there are no cookies.'],
 ['Gespeichert wird nur, was die App zum Funktionieren braucht. Du löschst es, indem du die Websitedaten im Browser löschst.','Only what the app needs to work is stored. You delete it by clearing the website data in your browser.'],
 ['Die Seite liegt bei GitHub Pages (GitHub, Inc., USA). Beim Aufruf speichert GitHub deine IP-Adresse aus Sicherheitsgründen. FreeRide bekommt diese Daten nicht.','The page is hosted by GitHub Pages (GitHub, Inc., USA). GitHub logs your IP address for security purposes when you open it. FreeRide does not receive this data.'],
 ['Bluetooth-Geräte wählst du selbst aus. Dateien, Bilder und Sicherungen verlassen dein Gerät nur, wenn du sie teilst oder in einem Ordner ablegst, den ein Cloud-Dienst abgleicht. Dann gelten dessen Regeln.','You choose Bluetooth devices yourself. Files, pictures and backups leave your device only when you share them or put them in a folder that a cloud service syncs. Its rules then apply.'],
@@ -31230,6 +31529,48 @@ return {name:day+'.jpg',blob};
 function frShareRide(s){frShareOpen(frRideRead.then(()=>frRideCard(s)),async()=>(await frArchive.ride(s.id)).rows,{demo:!!s.demo,own:!s.id.startsWith('import-')});}
 $('rideShare').onclick=()=>{const kept=rows;frShareOpen(Promise.resolve(frResultCard()),()=>kept,{demo:!!kept[0]?.demo});};
 $('shareSave').onclick=()=>void frShareSave('picture',frShare.picture,matchMedia('(pointer:coarse)').matches);
+const FR_RIG_ROLES={bike:['Draußen','Outdoors'],ride:['Am Heimtrainer','On the trainer'],look:['Zum Auswerten','For reviewing']};
+function frRigRow(role,after,{label,but=[],value=frRig()[role],save=key=>frRigWrite({...frRig(),[role]:key})}={}){
+const en=frLanguage==='en',makers=new Map();
+for(const[key,{maker}]of Object.entries(FR_RIG[role]))if(!but.includes(key))makers.set(maker?frRigWord(maker,en):'',[...makers.get(maker?frRigWord(maker,en):'')||[],frUiEl('option',{value:key,text:frRigName(role,key,en),selected:key===value})]);
+const select=frUiEl('select',{onchange:()=>{save(select.value);after?.();}},frUiEl('option',{value:'',text:frLang('Auswählen','Choose')}),
+...[...makers].flatMap(([maker,options])=>maker?[frUiEl('optgroup',{label:maker},...options)]:options));
+return frUiEl('label',{class:'list-row rig-row'},frUiEl('strong',{text:label||frLang(...FR_RIG_ROLES[role])}),select);
+}
+const FR_RIG_OPEN={fetch:()=>frFetchOpen('bike'),import:()=>frImportOpen(),bike:()=>frBikeOpen(),computer:()=>frComputerOpen(),sync:()=>frOpenTransferView(),ride:()=>frDevicesOpen()};
+let frRigShown={};
+const frRigOthers=()=>Object.values(frTransferView.record?.peers||{}).map(peer=>frRigDevice(peer.name)).filter(Boolean);
+function frRigPaint(){
+const en=frLanguage==='en',{ways,tips}=frRigPlan(frRigShown,{device:frRigDevice(),connects:frDeviceGuide().canConnect},en);
+$('rigHow').hidden=!ways.length;
+$('rigWays').replaceChildren(...ways.map(({open,title,text})=>frUiEl('button',{type:'button',class:'list-row telling',data:{open},onclick:()=>{$('rigDialog').close();void FR_RIG_OPEN[open]();}},frUiEl('strong',{text:title}),frUiEl('small',{text}))));
+const line=({id,text,set})=>frUiEl('div',{class:'rig-tip',data:{tip:id}},frUiEl('p',{text}),
+set&&frUiEl('button',{type:'button',onclick:()=>{frRigSet(set);frRigPaintRows();$('rigTitle').focus({preventScroll:true});
+frUiSay(frLang('Öffne FreeRide am Mac jetzt in Chrome. Deinen Stand holst du dort unter „Geräte & Sicherung“ mit „Verbinden“ oder „Empfangen“.','Now open FreeRide in Chrome on the Mac. Get your data there under Devices & backup with Connect or Receive.'));}},frLang('Umstellen','Switch')));
+$('rigBetter').replaceChildren(...tips.filter(tip=>tip.set).map(line));
+const rest=tips.filter(tip=>!tip.set);
+$('rigHints').hidden=!rest.length;
+$('rigTips').replaceChildren(...rest.map(line));
+}
+function frRigSet(change){
+Object.assign(frRigShown,change);
+frRigWrite(frRigShown);
+frRigPaint();
+}
+function frRigPaintRows(){
+$('rigRows').replaceChildren(...Object.keys(FR_RIG).map(role=>frRigRow(role,null,{value:frRigShown[role],save:key=>frRigSet({[role]:key})})));
+}
+function frRigOpen(){
+const rig=frRig(),{safari}=frBrowserFacts(navigator,window);
+frRigShown=frRigGuess(Object.fromEntries(Object.entries(rig).filter(([,key])=>key)),{device:frRigDevice(),safari},frRigOthers());
+frRigPaintRows();frRigPaint();
+$('rigDialog').showModal();$('rigDialog').querySelector('.sheet-scroll').scrollTop=0;
+}
+function frRigLine(){
+const rig=frRig();
+return[...new Set(Object.keys(FR_RIG).filter(role=>rig[role]).map(role=>frRigShort(role,rig[role],frLanguage==='en')))].join(', ');
+}
+document.addEventListener('freeride:rig',()=>{frPaintGuide(frDeviceGuide());frPaintTransfer();});
 const FR_PICTURE={width:1080,height:1350,scale:2,left:194,
 wheel:{y:566,inner:212,outer:344,wide:6.2,most:20,open:.16,stub:8},
 paper:[[251,248,242],[244,239,229],[233,226,212]],rise:[120,100,70],ink:'#1B1A17',soft:'#6F695E',tones:['#B8B1A3','#B8B1A3','#5F947E','#C79A2E','#D18428','#D2622A','#B93A2C','#7A2F52']};
