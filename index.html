@@ -2329,44 +2329,6 @@ input[type=checkbox]:checked::before{background:HighlightText}
 </main>
 <script>frBoot.hold('frKernels',true)</script>
 <script id="frKernels">'use strict';
-const FR_PDC_DURATIONS=Object.freeze([5,15,60,180,300,1200,3600,10800]);
-function frBestMeanPower(rows,durations=FR_PDC_DURATIONS){
-const requested=[...new Set(durations)];
-if(requested.some((duration)=>!Number.isSafeInteger(duration)||duration<1)){
-throw new RangeError('Power-duration windows must be positive whole seconds');
-}
-const best=Object.fromEntries(requested.map((duration)=>[duration,null]));
-const possible=requested.filter((duration)=>duration<=rows.length);
-if(!possible.length)return best;
-const prefix=new Float64Array(1+possible.reduce((max,duration)=>Math.max(max,duration),0));
-let length=0;
-let sum=0;
-let previousElapsed=-1;
-let previousWall=0;
-for(const row of rows){
-const elapsed=row?.elapsed;
-const power=row?.power;
-const wall=typeof row?.time==='string'?Date.parse(row.time):NaN;
-const valid=Number.isSafeInteger(elapsed)&&elapsed>=0&&Number.isFinite(wall)&&
-Number.isFinite(power)&&power>=0&&power<=3500;
-const delta=wall-previousWall;
-if(!valid||(length&&(elapsed!==previousElapsed+1||delta<250||delta>1750))){
-length=sum=prefix[0]=0;
-}
-if(!valid)continue;
-previousElapsed=elapsed;
-previousWall=wall;
-sum +=power;
-length++;
-prefix[length%prefix.length]=sum;
-for(const duration of possible){
-if(length<duration)continue;
-const mean=(sum-prefix[(length-duration)%prefix.length])/ duration;
-if(best[duration]===null||mean>best[duration])best[duration]=mean;
-}
-}
-return best;
-}
 const FR_EFFORT_DURATIONS=Object.freeze([1,5,10,15,20,30,45,60,90,120,150,180,240,300,
 360,420,480,600,720,900,1200,1500,1800,2400,2700,3000,3600,5400,7200,10800,14400]);
 const FR_EFFORT_DROPOUT=30;
@@ -2523,7 +2485,7 @@ const {FR_EFFORT_DURATIONS:DURATIONS}=NODE?require('./04-power-duration.js'):{FR
 const heartPeakOf=(rides,now)=>(NODE?require('./04-heart-peak.js').frHeartPeakOf:frHeartPeakOf)(rides,now);
 const DAY=86400000,SECONDS=Object.freeze([1,5,10,15,30,60,120,180,300,480,720,1200,1800,2700,3600,5400,7200,10800,14400]),N=SECONDS.length;
 const LN=SECONDS.map(Math.log),KNOTS=[1,15,60,300,1200,3600,14400].map(Math.log),PULSED_KNOTS=[300,1200,3600].map(Math.log),PULSE_SPAN=4;
-const TWENTY=SECONDS.indexOf(1200),HOUR=SECONDS.indexOf(3600);
+const MINUTE=SECONDS.indexOf(60),TWENTY=SECONDS.indexOf(1200),HOUR=SECONDS.indexOf(3600);
 const USUAL=Object.freeze([1.267,1.168,1.065,0.961,0.73,0.536,0.344,0.287,0.211,0.144,0.103,0.061,0.004,-0.048,-0.101,-0.166,-0.225,-0.308,-0.392]);
 const LEARNED=Object.freeze({
 mean:[1.318,1.223,1.122,1.02,0.786,0.591,0.398,0.337,0.266,0.199,0.159,0.118,0.061,0.008,-0.045,-0.109,-0.166,-0.251,-0.333],
@@ -2600,10 +2562,12 @@ own:1.02,
 again:56,
 test:0.03,drift:0.04,
 other:0.02,
+ramp:-0.277,ramped:0.1,
 ftp:-0.051,relation:0.05,
 even:Object.freeze([0.75,0.6]),repeated:0.95,longer:0.97,
 });
 const STRAINED=Object.freeze({60:0.88,120:0.90,180:0.92,300:0.92,480:0.92,720:0.92,1200:0.92,1800:0.92,2700:0.90,3600:0.86,5400:0.84,7200:0.83,10800:0.82,14400:0.80});
+const KEYS=Object.keys(STRAINED).map(Number),leastBeats=(seconds)=>(seconds<60?Infinity:between(KEYS,KEYS.map((x)=>STRAINED[x]),seconds));
 const between=(xs,ys,x)=>{
 if(x<=xs[0])return ys[0];
 const i=xs.findIndex((y)=>y>=x);
@@ -2613,8 +2577,7 @@ const spread=(knots)=>LN.map((x)=>between(KNOTS,knots,x));
 const T=Object.fromEntries(Object.entries(LEARNED).map(([name,x])=>{ const wide=(y)=>(y.length===KNOTS.length?spread(y):y);return[name,!Array.isArray(x)?x:Array.isArray(x[0])?x.map(wide):wide(x)];}));
 const PULSE=LN.map((x)=>between([60,180,2700,3600,14400].map(Math.log),[0.9,0.94,0.92,0.88,0.82],x));
 const DIFFER=SECONDS.map((_,i)=>SECONDS.map((_,j)=>T.factors.reduce((sum,f)=>sum+f[i]*f[j],0)+(i===j?T.alone[i]**2:0)+ SET.level**2));
-function pulseReference(rides,now,heartMax){
-const peak=heartPeakOf(rides,now);
+function pulseReference(peak,heartMax){
 if(heartMax>0)return {top:Math.max(SET.entered*heartMax,peak?.rides>=SET.confirmed?peak.shown:0),guessed:false};
 return {top:peak?.value??null,guessed:peak?.rides<SET.hearts};
 }
@@ -2627,6 +2590,14 @@ left -=part;
 }
 return left>0.05*seconds?null:sum /(seconds-left);
 }
+const longerThan=(seconds)=>DURATIONS.find((x)=>x>=1.3*seconds)??null;
+const shaped=([seconds,watts,,,even,free,again],longer)=>free!==0&&even>=SET.even[seconds>1200?1:0]&&!(again>=SET.repeated)&&!(longer>=SET.longer*watts);
+function allOut(digest,top){
+if(!(top>0))return[];
+const list=parts(digest),watts=new Map(digest.mmp.map((x)=>[x[0],x[1]]));
+return digest.mmp.filter((x)=>{ const k=SECONDS.indexOf(x[0]),p=k<0?null:list[k];
+return p?p.least!==null&&p.own===x[1]&&p.ownHr>=p.least*top:x[3]>=leastBeats(x[0])*top&&shaped(x,watts.get(longerThan(x[0])));});
+}
 const kept=new WeakMap(),PULSED=Object.freeze([300,480,720,1200,1800,2700,3600]);
 function parts(digest){
 if(kept.has(digest))return kept.get(digest);
@@ -2637,8 +2608,8 @@ const a=mmp.get(seconds),b=stops.get(seconds),stopped=b?.[1]>(a?.[1]??0);
 if(!a&&!b)return null;
 const hours=seconds>=3600,warm=hours?hottest(digest.beats,seconds):null;
 const best=stopped?{watts:b[1],hr:hours?warm:b[4],still:b[3]}:{watts:a[1],hr:hours?warm:a[3],still:0};
-const least=STRAINED[seconds],own=hours?best:a&&{watts:a[1],hr:a[3]},free=(hours&&stopped?b[2]:a?.[5])!==0,next=LONGER[k];
-const whole=own?.watts>0&&free&&(hours||a[4]>=SET.even[seconds>1200?1:0]&&!(a[6]>=SET.repeated))&&!(next&&watts(next)>=SET.longer*own.watts);
+const least=STRAINED[seconds],own=hours?best:a&&{watts:a[1],hr:a[3]},longer=LONGER[k]?watts(LONGER[k]):0;
+const whole=own?.watts>0&&(hours?(stopped?b[2]:a[5])!==0&&!(longer>=SET.longer*own.watts):shaped(a,longer));
 const even=PULSED.includes(seconds)&&own?.watts>0&&a?.[4]>=SET.even[seconds>1200?1:0];
 return {...best,least:least&&whole?least:null,own:own?.watts,ownHr:own?.hr,even};
 });
@@ -2648,7 +2619,7 @@ return list;
 function ridden(digest,top,by=1){
 return parts(digest).map((x)=>x&&{watts:x.watts*by,seen:x.watts,still:x.still,hr:top&&x.hr / top||null,proven:x.least&&top&&x.ownHr>=x.least*top?x.own*by:null,even:x.even&&top?{watts:x.own*by,hr:x.ownHr / top}:null});
 }
-const LONGER=SECONDS.map((seconds)=>DURATIONS.find((x)=>x>=1.3*seconds)??null);
+const LONGER=SECONDS.map(longerThan);
 function bestOf(list,watts=(x)=>x.watts){
 return SECONDS.map((_,k)=>{
 let best=null,second=0;
@@ -2733,7 +2704,7 @@ const nearest=(seconds)=>LN.reduce((best,x,k)=>(Math.abs(x-Math.log(seconds))<Ma
 function gather({rides,now,heartMax,stated=null,checks=[],scale=null}){
 const {FR_MAXIMAL_TESTS:windows,frFinishedTestEntry:finished}=NODE?require('./04-performance-profile.js'):{FR_MAXIMAL_TESTS,frFinishedTestEntry};
 const past=rides.filter(({digest,time})=>time<=now&&digest.quality?.grade!=='poor'&&digest.mmp?.some((x)=>x[1]>0));
-const last=past.at(-1)?.time??now,{top,guessed}=pulseReference(rides,last,heartMax);
+const last=past.at(-1)?.time??now,{top,guessed}=pulseReference(heartPeakOf(rides,last),heartMax);
 const used=past.filter(({time})=>time>last-SET.proven[1]*DAY).map(({digest,time})=>({digest,time,efforts:ridden(digest,top,scale?.(digest))}));
 const[recent,year]=SET.spans.map((days)=>used.filter((x)=>x.time>last-days*DAY)),lately=bestOf(recent),season=bestOf(year);
 const[fresh,proven]=SET.proven.map((days)=>bestOf(used.filter((x)=>x.time>last-days*DAY),(x)=>x.proven));
@@ -2746,10 +2717,12 @@ const k=nearest(seconds),entry=finished(digest,seconds),watts=entry&&entry[1]*(s
 if(entry&&!(tested[k]?.watts>watts))tested[k]={k,span:null,watts,exact:SECONDS[k]===seconds,value:Math.log(watts),error:Math.hypot(SET.test,SECONDS[k]===seconds?0:SET.other,SET.drift*Math.sqrt((last-time)/ DAY / 60)),time};
 }
 list.push(...tested.filter(Boolean));
+const ramp=year.findLast((x)=>x.digest.test==='TEST-RAMP'&&x.digest.result>0),minute=ramp?.efforts[MINUTE];
+if(minute)list.push({k:TWENTY,span:null,value:Math.log(minute.watts)+ SET.ramp,error:Math.hypot(SET.ramped,SET.drift*Math.sqrt((last-ramp.time)/ DAY / 60))});
 const threshold=(watts,...errors)=>list.push({k:TWENTY,span:null,value:Math.log(watts)- SET.ftp,error:Math.hypot(SET.relation,...errors)});
 if(stated?.watts>0)threshold(stated.watts,stated.error*(1+many[TWENTY]/ 3));
 for(const {time,watts,error} of checks)if(time<=now&&time>now-SET.spans[1]*DAY)threshold(watts,error,SET.drift*Math.sqrt(Math.max(0,last-time)/ DAY / 60));
-return {list,lately,season,proven,tested,many,recent,year,used,top,last,now,missed:missed(past.map((x)=>x.time),now)};
+return {list,lately,season,proven,tested,ramped:!!minute,many,recent,year,used,top,last,now,missed:missed(past.map((x)=>x.time),now)};
 }
 function basisOf(k,{proven,tested,recent,list,last,now}){
 if(!list.some((x)=>x.span!==null))return 'ftp';
@@ -2858,14 +2831,15 @@ return {points,before:beforeOf(input),tired,repeat,test:testOf(cov,evidence),cri
 }
 function thresholdOf(input){
 const evidence=gather(input),rides=evidence.year.filter((x)=>x.efforts[TWENTY]&&x.digest.test!=='TEST-STEP');
-if(rides.length<(input.proven?1:SET.least))return null;
+if(rides.length<(input.proven||evidence.ramped?1:SET.least))return null;
 const {mean,error,watts,doubted}=level(evidence),side=SET.wide*error[TWENTY],share=Math.exp(SET.ftp);
 if(side>SET.looser[input.proven?1:0])return null;
 const ridden=(k)=>(evidence.lately[k]&&!doubted[k]?evidence.lately[k].watts:0),twenty=ridden(TWENTY)*SET.own>=watts[TWENTY]?ridden(TWENTY):watts[TWENTY];
 const edge=(wide)=>5*Math.round(share*Math.exp(mean[TWENTY]+ wide*side)/ 5),value=Math.round(Math.max(share*twenty,ridden(HOUR)));
 return {value,low:Math.min(value,edge(-1)),high:Math.max(value,edge(1)),limits:[Math.min(value,edge(-SET.wider)),Math.max(value,edge(SET.wider))],rides:rides.length,recent:rides.filter(({time})=>time>input.now-SET.spans[0]*DAY).length};
 }
-return Object.freeze({SECONDS,FTP:SET.ftp,of:abilityOf,threshold:thresholdOf,left:usualLeft,level:(input)=>level(gather(input))});
+return Object.freeze({SECONDS,FTP:SET.ftp,of:abilityOf,threshold:thresholdOf,left:usualLeft,reference:pulseReference,allOut,
+worth:(seconds,watts)=>Math.log(watts)- between(LN,USUAL,Math.log(seconds)),level:(input)=>level(gather(input))});
 })();
 const FR_TURNS_STEP=28;
 const FR_TURNS_WINDOW=56;
@@ -3260,7 +3234,6 @@ return {reference,source:home.slice(home.indexOf('|')+ 1)||null,scatter:frProfil
 const FR_GAUGE=Object.freeze({from:600,stage:180,least:3,
 enough:0.8,
 stop:0.88,
-atThreshold:0.9,
 lost:30,
 early:2,
 rise:4});
@@ -3278,7 +3251,7 @@ return {first:60,step:20,top:260};
 const frGaugeLthr=(lthr)=>lthr>=90&&lthr<=230?lthr:null;
 const frGaugePaused=(part)=>part.length>1&&Date.parse(part.at(-1).time)- Date.parse(part[0].time)>1000*(part.at(-1).elapsed-part[0].elapsed+5);
 function frGaugeDone(rows,elapsed,{max=null,lthr=null}={}){
-const {from,stage,least,enough,stop,atThreshold,lost,early,rise}=FR_GAUGE,into=elapsed-from;
+const {from,stage,least,enough,stop,lost,early,rise}=FR_GAUGE,into=elapsed-from;
 if(!(into>=lost))return null;
 const within=(since,until)=>{
 const part=[];
@@ -3290,7 +3263,7 @@ const part=within(since,until).filter(({hr})=>hr>=40&&hr<=250);
 return part.length>=least?part.reduce((sum,{hr})=>sum+hr,0)/ part.length:null;
 };
 if(beats(elapsed-lost,elapsed,1)===null)return 'lost';
-const most=Math.min(frGaugeLthr(lthr)?lthr / atThreshold:Infinity,max>0?max:Infinity);
+const most=Math.min(frGaugeLthr(lthr)?lthr / FR_HEART_AT_THRESHOLD.mean:Infinity,max>0?max:Infinity);
 if(beats(elapsed-15,elapsed,10)>=stop*most)return 'heart';
 const count=Math.floor((into+early)/ stage),end=from+stage*count-early;
 if(!count||elapsed-end>=5)return null;
@@ -3705,7 +3678,7 @@ while(to&&rides[to-1].time>at)to--;
 while(soon&&rides[soon-1].time>at+365*FR_PROFILE_DAY)soon--;
 while(from&&rides[from-1].time>at-windowDays*FR_PROFILE_DAY)from--;
 const years=(now-at)/(365*FR_PROFILE_DAY);
-const heart=frProfileHeartMax(rides.slice(0,soon),stated===null?null:stated+FR_HISTORY_HEART*years,at).value;
+const heart=frProfileHeartMax(rides.slice(0,soon),stated===null?null:stated+FR_HISTORY_HEART*years,at).top;
 const {ftp,cpError,anchors,proof,rides:used}=frProfileModel(rides.slice(from,to),at,windowDays,heart);
 states.push({at,date:new Date(at).toISOString().slice(0,10),ftp:ftp.value,low:ftp.low,high:ftp.high,grade:ftp.grade,proof,
 known:ftp.value!==null&&ftp.bound!=='lower'&&(ftp.grade==='high'||ftp.grade==='medium'),bound:ftp.bound,basis:ftp.basis[0]??null,error:ftp.basis[0]==='ftp20'?FR_EFFORT_ERROR:ftp.basis[0]==='cp'?cpError:null,rides:used,
@@ -3752,7 +3725,7 @@ return {...d,...frAssumedLoad(d,frAssumedThreshold(frStateAt(history,d.created),
 const FR_HISTORY_APART=0.055;
 function frThresholdCourse(digests,history,{now,profile=null,windowDays=90}){
 const rides=frProfileRides(digests).filter((ride)=>ride.time<=now);
-const heart=frProfileHeartMax(rides,profile?.maxHR,now),proven=frProvenBefore(rides,now,windowDays,heart.value);
+const heart=frProfileHeartMax(rides,profile?.maxHR,now),proven=frProvenBefore(rides,now,windowDays,heart.top);
 if(!history.length)return history;
 const {states:guesses}=frProfileByHeart(rides,history.map((x)=>({at:x.at,proof:x.proof,scale:x.scale,ftp:{value:x.ftp,low:x.low}})),heart,{windowDays,lthr:profile?.lthr,lab:profile?.lab,proven});
 const first=history.findIndex((x,i)=>x.known||x.ftp!==null||guesses[i].byHeart),ranged=guesses.some((x)=>x.byHeart);
@@ -3827,7 +3800,7 @@ add(50,'streak','measured',[streak.length + ' Wochen in Folge gefahren',running?
 findings.sort((a,b)=>b.priority-a.priority);
 return {years,top,facts,history,streak:streak.length,findings};
 }
-const FR_PROFILE_VERSION=19;
+const FR_PROFILE_VERSION=20;
 const FR_PROFILE_FEW_RIDES=8;
 const FR_PROFILE_DAY=86400000;
 const FR_EFFORT_ERROR=0.02;
@@ -3883,21 +3856,16 @@ tested=Math.max(tested??0,digest.hrPeak);
 const peak=frHeartPeak(rides.map((ride)=>ride.digest.hrPeak));
 const base=given??tested,seen=Math.max(tested??0,peak?.shown??0)||null;
 const value=base===null?null:Math.max(base,seen??0);
-return {value,stated:given,seen,guess:peak&&{value:peak.value / FR_HEART_PEAK.entered,error:peak.error},rides:peak?.rides??0,measured:tested!==null&&value-tested<=3};
+return {value,top:value===null?null:FR_ABILITY.reference(peak,value).top,stated:given,seen,guess:peak&&{value:peak.value / FR_HEART_PEAK.entered,error:peak.error},rides:peak?.rides??0,measured:tested!==null&&value-tested<=3};
 }
-function frProfileStrained(digest,heartMax,{least=120,share=0.92}={}){
-const strained=heartMax===null?[]:digest.mmp.filter(([seconds,,,hr,even,free,again])=>
-seconds>=least&&free===1&&even>=0.85&&Number.isFinite(hr)&&hr>=share*heartMax&&!(again>=0.95));
-return strained.filter(([seconds,,end])=>!strained.some(([longer,,outer])=>longer>seconds&&end<=outer+5&&end-seconds>=outer-longer-5));
-}
-function frProfileEnvelope(rides,from,to,heartMax){
+function frProfileEnvelope(rides,from,to,top){
 const best=new Map(),proven={test:new Map(),hr:new Map()};
 let used=0;
 for(const {digest,time} of rides){
 if(time<=from||time>to||digest.quality?.grade==='poor')continue;
 used++;
 const tested=(FR_MAXIMAL_TESTS[digest.test]??[]).map((seconds)=>frFinishedTestEntry(digest,seconds));
-const strained=frProfileStrained(digest,heartMax);
+const strained=FR_ABILITY.allOut(digest,top).filter((x)=>x[0]>=120);
 for(const entry of digest.mmp){
 const[seconds,power,,hr]=entry;
 if(!Number.isFinite(power)||power<=0)continue;
@@ -3960,8 +3928,8 @@ function frFitProvenEfforts(points){
 const rides=new Map();
 for(const p of points){
 if(!p.maximal||p.seconds<120||p.seconds>1800)continue;
-const known=rides.get(p.id);
-if(!known||p.seconds>known.seconds)rides.set(p.id,p);
+const known=rides.get(p.id),worth=(x)=>FR_ABILITY.worth(x.seconds,x.power)+(x.maximal==='test'?1:0);
+if(!known||worth(p)>worth(known)+ 0.02||p.seconds>known.seconds&&worth(p)>worth(known)- 0.02)rides.set(p.id,p);
 }
 let used=[...rides.values()].sort((a,b)=>a.seconds-b.seconds);
 while(used.length>=3){
@@ -3988,17 +3956,17 @@ high:frProfileRound(high,digits),grade,basis,bound};
 }
 const FR_PROFILE_NONE=Object.freeze({value:null,low:null,high:null,grade:'none',basis:Object.freeze([]),bound:null});
 const frModelScale=(anchors)=>(anchors.length&&anchors.every((p)=>p.scale===anchors[0].scale)?anchors[0].scale:null);
-function frProvenBefore(rides,now,windowDays,heartMax){
+function frProvenBefore(rides,now,windowDays,top){
 const list=[],span=windowDays*FR_PROFILE_DAY;
 for(let at=now-span;list.length<12&&at>now-1095*FR_PROFILE_DAY&&rides.length&&at>=rides[0].time;at -=span){
-const {proof,ftp,ftpAge,anchors}=frProfileModel(rides,at,windowDays,heartMax);
+const {proof,ftp,ftpAge,anchors}=frProfileModel(rides,at,windowDays,top);
 if(proof!==null&&ftp.value>0)list.unshift({time:at-(ftpAge??0)*FR_PROFILE_DAY,watts:ftp.value,scale:frModelScale(anchors)});
 }
 return list;
 }
-function frProfileModel(rides,to,windowDays,heartMax){
+function frProfileModel(rides,to,windowDays,top){
 const from=to-windowDays*FR_PROFILE_DAY;
-const envelope=frProfileEnvelope(rides,from,to,heartMax);
+const envelope=frProfileEnvelope(rides,from,to,top);
 const {efforts}=envelope;
 const result={to,points:envelope.points,efforts,rides:envelope.rides,cp:FR_PROFILE_NONE,wPrime:FR_PROFILE_NONE,
 ftp:FR_PROFILE_NONE,method:null,gaps:[],proof:null,stale:null,age:null,ftpAge:null,anchors:[],cpError:null,errorAt:null};
@@ -4104,31 +4072,34 @@ basis[0]==='ftp20'||(basis[0]==='hour'&&hour.maximal)?null:cp.bound),basis[0]===
 result.cp={...aged(cp,result.age),fitHigh:cp.high};
 if(result.wPrime.value!==null)result.wPrime=aged(result.wPrime,result.age,-2);
 if(result.proof==='hr')for(const key of basis[0]==='cp'?['cp','ftp']:['cp']){
-const {value:middle,high:top}=result[key];
-result[key].high=frProfileRound(middle+Math.hypot(top-middle,FR_RANGE*FR_HEART_PROOF*middle));
+const {value:middle,high}=result[key];
+result[key].high=frProfileRound(middle+Math.hypot(high-middle,FR_RANGE*FR_HEART_PROOF*middle));
 }
 }
 return result;
 }
-function frProfilePhenotype(rides,now,women,heartMax){
+function frOwnEffort(digest,[seconds,watts,end]){
+const worth=FR_ABILITY.worth(seconds,watts)+ 0.05;
+return !digest.mmp.some(([other,more,till])=>other>=60&&Math.min(end,till)- Math.max(end-seconds,till-other)>Math.min(seconds,other)/ 2&&FR_ABILITY.worth(other,more)>worth);
+}
+function frProfilePhenotype(rides,now,women,top){
 const shape=frPowerShape(rides,now),sides=frShapeSides(shape,{women}),{days,halves,seconds}=FR_SHAPE;
 const recent=rides.filter(({digest,time})=>time>now-halves*days*FR_PROFILE_DAY&&digest.quality?.grade!=='poor').map((ride)=>ride.digest);
 const tried=Object.fromEntries(Object.keys(sides).map((name)=>{
 const length=seconds[FR_SHAPE_NAMES[name]],entries=recent.map((digest)=>[digest,digest.mmp.find((x)=>x[0]===length&&x[5]!==0)]).filter(([,x])=>x);
 const near=0.95*Math.max(...entries.map(([,x])=>x[1]));
 return[name,entries.some(([digest,x])=>x[1]>=near&&(FR_MAXIMAL_TESTS[digest.test]?.includes(length)&&!!frFinishedTestEntry(digest,length)||
-length>=60&&frProfileStrained(digest,heartMax,{least:60,share:0.9}).includes(x)))];
+FR_ABILITY.allOut(digest,top).includes(x)&&frOwnEffort(digest,x)))];
 }));
 const most=(side)=>Object.keys(sides).filter((name)=>sides[name].side===side).sort((a,b)=>sides[b].size-sides[a].size)[0]??null;
 const scores=Object.fromEntries(Object.entries(sides).filter(([name,{side}])=>side!=='weak'||tried[name])
 .map(([name,{side,size}])=>[name,side===null?0:(side==='strong'?1:-1)*Math.max(1,size)]));
 return {strength:most('strong'),weakness:most('weak'),limiter:Object.keys(scores).filter((name)=>scores[name]<0).sort((a,b)=>scores[a]- scores[b])[0]??null,sides,tried,scores};
 }
-const FR_DURABLE=Object.freeze({work:1000,more:0.02,all:0.99,weak:0.88,less:0.06});
+const FR_DURABLE=Object.freeze({work:1000,more:0.02,all:0.99});
 function frProfileDurability(rides,now,windowDays,points,heartMax){
-let strong=null,weak=null;
+let strong=null,usually=null;
 const twenty=points.find((p)=>p.seconds===1200)?.power,usual=(x)=>(twenty?FR_ABILITY.left(x.seconds,x.kj,twenty):1);
-const spent=new Set();
 const allOut=(digest,seconds,power,hr)=>{
 if(heartMax===null||!(hr>=0.95*heartMax)||Number.isFinite(digest.adherence))return false;
 const long=(digest.efforts??[]).filter((x)=>x[1]>=0.9*seconds),own=long.find((x)=>x[2]>=0.97*power);
@@ -4142,13 +4113,10 @@ if(kj<FR_DURABLE.work||!fresh?.maximal||fresh.source!==(digest.sources?.power??n
 const entry={kj,seconds,power:frProfileRound(power),fresh:frProfileRound(fresh.power),share:frProfileRound(power / fresh.power,3),date:digest.created,id:digest.id};
 const better=(a)=>!a||kj>a.kj||(kj===a.kj&&(seconds>a.seconds||(seconds===a.seconds&&entry.share>a.share)));
 if(entry.share>=Math.min(FR_DURABLE.all,usual(entry)+ FR_DURABLE.more)){ if(better(strong))strong=entry;}
-else if(allOut(digest,seconds,power,hr)){
-spent.add(digest.id);
-if(!weak||seconds>weak.seconds||(seconds===weak.seconds&&entry.share>weak.share))weak=entry;
+else if(allOut(digest,seconds,power,hr)&&(!usually||seconds>usually.seconds||(seconds===usually.seconds&&entry.share>usually.share)))usually=entry;
 }
 }
-}
-return strong?{...strong,verdict:'strong'}:weak?{...weak,verdict:weak.share<=Math.min(FR_DURABLE.weak,usual(weak)- FR_DURABLE.less)&&spent.size>1?'weak':'usual'}:null;
+return strong?{...strong,verdict:'strong'}:usually?{...usually,verdict:'usual'}:null;
 }
 function frProfileSources(rides,now,windowDays,anchors,{home,away}){
 const names=new Map();
@@ -4280,15 +4248,15 @@ return {cp:{...entry(cp,made.cp,0),bound:null},wPrime:wPrime.value===null||made.
 function frPerformanceProfile(digests,{now,profile=null,windowDays=90,trendSteps=13}={}){
 if(!Number.isFinite(now))throw new TypeError('frPerformanceProfile needs an explicit time');
 const rides=frProfileRides(digests).filter((ride)=>ride.time<=now);
-const heart=frProfileHeartMax(rides,profile?.maxHR,now),heartMax=heart.value;
-const model=frProfileModel(rides,now,windowDays,heartMax);
+const heart=frProfileHeartMax(rides,profile?.maxHR,now),{value:heartMax,top}=heart;
+const model=frProfileModel(rides,now,windowDays,top);
 const measured=(points)=>points.map(({seconds,power,date,id,maximal})=>({seconds,power:frProfileRound(power),date,id,maximal}));
-const trend=[],states=[],earlier=frProvenBefore(rides,now,windowDays,heartMax);
+const trend=[],states=[],earlier=frProvenBefore(rides,now,windowDays,top);
 const first=rides.length?rides[0].time:now;
 for(let step=0;step<trendSteps;step++){
 const at=now-step*28*FR_PROFILE_DAY;
 if(at<first)break;
-const past=step?frProfileModel(rides,at,windowDays,heartMax):model;
+const past=step?frProfileModel(rides,at,windowDays,top):model;
 states.push(past);
 trend.push({at,date:new Date(at).toISOString().slice(0,10),cp:past.cp.value,ftp:past.ftp.value,
 low:past.ftp.low,high:past.ftp.high,grade:past.ftp.grade,rides:past.rides});
@@ -4332,9 +4300,9 @@ byHeartNeeds:needs,
 heartAbove:heart.stated!==null&&heart.seen>=heart.stated+3?{stated:heart.stated,seen:heart.seen}:null,
 curve:measured(model.points),
 efforts:measured(model.efforts),
-records:measured(frProfileEnvelope(rides,-Infinity,now,heartMax).points),
+records:measured(frProfileEnvelope(rides,-Infinity,now,top).points),
 anchors:model.anchors.map((p)=>({seconds:p.seconds,power:frProfileRound(p.power),date:p.date,id:p.id,maximal:p.maximal})),
-phenotype:frProfilePhenotype(rides,now,profile?.sex==='female',heartMax),
+phenotype:frProfilePhenotype(rides,now,profile?.sex==='female',top),
 aerobic,
 ability,
 durability:frProfileDurability(rides,now,windowDays,model.efforts,heartMax),
@@ -4508,14 +4476,11 @@ add(55,'decoupling','measured',
 ['Heart rate drifts on long rides','In ' + aerobic.decoupling.rides + ' steady rides power per heartbeat fell by a median of ' + frDecimal(aerobic.decoupling.median,'en')+ '% in the second half. Up to about 5% is commonly considered stable.']);
 }
 const tired=profile.durability;
-if(tired&&tired.verdict!=='usual'){
-const strong=tired.verdict==='strong',minutes=tired.seconds / 60,pct=Math.round(Math.abs(1-tired.share)*100);
-const kj=(language)=>new Intl.NumberFormat(language).format(tired.kj)+ ' kJ';
-add(strong?48:54,strong?'durable':'fading','measured',
-strong?['Auch müde noch stark','Nach ' + kj('de')+ ' in derselben Fahrt bist du ' + minutes + ' Minuten mit ' + tired.power + ' W gefahren. Ausgeruht waren es ' + tired.fresh + ' W.']
-:['Nach langer Arbeit lässt die Leistung nach','Nach ' + kj('de')+ ' waren über ' + minutes + ' Minuten noch ' + tired.power + ' W möglich, ' + pct + ' % weniger als ausgeruht. Lange ruhige Fahrten und genug Kohlenhydrate unterwegs helfen dagegen.'],
-strong?['Still strong when tired','After ' + kj('en')+ ' in the same ride you held ' + tired.power + ' W for ' + minutes + ' minutes. Fresh it was ' + tired.fresh + ' W.']
-:['Power fades after long work','After ' + kj('en')+ ' you could still hold ' + tired.power + ' W for ' + minutes + ' minutes, ' + pct + '% less than fresh. Long easy rides and enough carbohydrate on the way help.']);
+if(tired?.verdict==='strong'){
+const minutes=tired.seconds / 60,kj=(language)=>new Intl.NumberFormat(language).format(tired.kj)+ ' kJ';
+add(48,'durable','measured',
+['Auch müde noch stark','Nach ' + kj('de')+ ' in derselben Fahrt bist du ' + minutes + ' Minuten mit ' + tired.power + ' W gefahren. Ausgeruht waren es ' + tired.fresh + ' W.'],
+['Still strong when tired','After ' + kj('en')+ ' in the same ride you held ' + tired.power + ' W for ' + minutes + ' minutes. Fresh it was ' + tired.fresh + ' W.']);
 }
 const {list:meters,mixed,home,offset}=profile.sources;
 if(mixed&&meters.length>1){
@@ -5972,9 +5937,7 @@ count[i]++;
 return Array.from(sum,(value,i)=>count[i]?Math.round(value / count[i]):null);
 }
 function frRideStats(session){
-const rows=frMeasuredRows(session.rows),held=frSparseRecording(session.rows.map(row=>row?.elapsed)),metrics=frAnalyzeSession({...session,rows});
-const best=frBestMeanPower(rows);
-if(held)for(const seconds in best)if(seconds<=30)best[seconds]=null;
+const rows=frMeasuredRows(session.rows),metrics=frAnalyzeSession({...session,rows});
 let digest=null,pattern=null;
 try {
 const found=frRideDigest(session,{metrics});
@@ -5984,7 +5947,6 @@ digest=frPackRideDigest(found);
 return {
 version:FR_RIDE_STATS_VERSION,
 ...metrics,
-best,
 outline:frRideOutline(rows),
 pulse:metrics.power===null?frRideOutline(rows,60,'hr'):null,
 pattern,
@@ -6005,7 +5967,6 @@ until:1095,
 own:0.046,slope:0.5,
 proven:0.045,
 least:0.08,
-atTest:0.925,
 entered:10,
 hidden:0.035,
 wide:1.75,
@@ -6037,7 +5998,7 @@ if(count)hints.push({time,scale:frRideScale(digest),share:share / count,watts:wa
 return hints.sort((a,b)=>a.time-b.time);
 }
 function frHintMaximum({heartMax=null,lthr=null}){
-if(lthr>=90&&lthr<=230)return lthr / FR_RIDE_THRESHOLD.atTest;
+if(lthr>=90&&lthr<=230)return lthr / FR_HEART_AT_THRESHOLD.mean;
 return heartMax>0?heartMax:null;
 }
 function frThresholdShown(rides,now,maximum=null,proven=[]){
@@ -6743,8 +6704,8 @@ return {valid:false,findings,outcome:outcome('test_open','measured',
 }
 compare(minute,(d)=>Number.isFinite(d.result)?d.mmp.find((x)=>x[0]===60)?.[1]:null);
 return {valid:true,findings:sorted(),outcome:outcome('test_ramp','estimate',
-[minute + ' W in der besten Minute','Das ergibt eine FTP von grob ' + result.ftp + ' W. Der Anteil von 75 % ist von Person zu Person verschieden, der 20-Minuten-Test ist genauer.'],
-[minute + ' W in the best minute','That gives an FTP of roughly ' + result.ftp + ' W. The share of 75% differs between people; the 20-minute test is more precise.'])};
+[minute + ' W in der besten Minute','Das ergibt eine FTP von grob ' + result.ftp + ' W. Welcher Anteil der besten Minute das ist, unterscheidet sich von Mensch zu Mensch, der 20-Minuten-Test ist genauer.'],
+[minute + ' W in the best minute','That gives an FTP of roughly ' + result.ftp + ' W. Which share of the best minute that is differs between people; the 20-minute test is more precise.'])};
 }
 const gap=rows.some((row,i)=>i>0&&Date.parse(row.time)- Date.parse(rows[i-1].time)>3000);
 const whole=to>=planned&&rows.length>=0.95*wanted&&rows.at(-1)?.elapsed>=planned-1;
@@ -9023,8 +8984,8 @@ const TESTS=[
 'Warm up for 20 minutes, 5 minutes hard, 10 minutes easy. Then ride 20 minutes as hard as you can hold steadily. 95% of that counts as your FTP.'],blocks:[[1200,.4,.7],[300,null,null],[600,.45,.45],[1200,null,null],[600,.45,.35]],window:[2100,3300]},
 {id:'TEST-LTHR30',name:'Schwellenpuls · 30 Minuten',type:'lthr30',about:['15 Minuten einrollen, dann 30 Minuten so stark, wie du sie gleichmäßig durchhältst. Dein Puls in den letzten 20 Minuten ergibt den Schwellenpuls.',
 'Warm up for 15 minutes, then ride 30 minutes as hard as you can hold steadily. Your heart rate over the last 20 minutes gives your threshold heart rate.'],blocks:[[900,.4,.7],[1800,null,null],[600,.45,.35]],window:[900,2700]},
-{id:'TEST-RAMP',name:'Rampentest · FTP schätzen',type:'ramp',about:['10 Minuten einrollen, dann jede Minute mehr Watt, bis du nicht mehr kannst. Beende die Belastung selbst und roll 10 Minuten aus. 75 % deiner besten Minute gelten als FTP.',
-'Warm up for 10 minutes, then more watts every minute until you cannot go on. End the effort yourself and cool down for 10 minutes. 75% of your best minute counts as your FTP.'],blocks:[[600,.4,.5],...Array.from({length:13},(_,i)=>[60,(100+20*i)/235,(100+20*i)/235]),[300,.4,.3]],window:[600,1380]},
+{id:'TEST-RAMP',name:'Rampentest · FTP schätzen',type:'ramp',about:['10 Minuten einrollen, dann jede Minute mehr Watt, bis du nicht mehr kannst. Beende die Belastung selbst und roll 10 Minuten aus. 72 % deiner besten Minute gelten als FTP.',
+'Warm up for 10 minutes, then more watts every minute until you cannot go on. End the effort yourself and cool down for 10 minutes. 72% of your best minute counts as your FTP.'],blocks:[[600,.4,.5],...Array.from({length:13},(_,i)=>[60,(100+20*i)/235,(100+20*i)/235]),[300,.4,.3]],window:[600,1380]},
 {id:'TEST-P5',name:'Leistungsprofil · 5 Minuten',type:'p5',about:['15 Minuten einrollen, dann 5 Minuten so stark, wie du sie gleichmäßig durchhältst. Das Ergebnis ist die Leistung im Schnitt, kein gemessener VO₂max.',
 'Warm up for 15 minutes, then ride 5 minutes as hard as you can hold steadily. The result is your average power, not a measured VO₂max.'],blocks:[[900,.4,.7],[300,null,null],[600,.45,.35]],window:[900,1200]},
 {id:'TEST-P3',name:'Leistungsprofil · 3 Minuten',type:'p3',about:['15 Minuten einrollen, dann 3 Minuten mit voller Kraft. Das Ergebnis ist die Leistung im Schnitt.',
@@ -10705,6 +10666,7 @@ const NODE=typeof module!=='undefined'&&module.exports;
 const abilities=NODE?require('./04-ability.js'):FR_ABILITY;
 const profileOf=NODE?require('./04-performance-profile.js').frPerformanceProfile:frPerformanceProfile;
 const {frLabClean:labClean,frLabLthr:labLthr,frFirstThreshold:firstThreshold}=NODE?require('./04-thresholds.js'):{frLabClean,frLabLthr,frFirstThreshold};
+const atThreshold=()=>(NODE?require('./04-heart-threshold.js').FR_HEART_AT_THRESHOLD:FR_HEART_AT_THRESHOLD);
 const DAY=86400000,RANGE=1.28;
 const NAMES=Object.freeze({p5s:5,p60s:60,p300s:300,p1200s:1200,p3600s:3600,p10800s:10800});
 const SET=Object.freeze({
@@ -10779,9 +10741,10 @@ const max=number(stated?.maxHR,80,250),entered=number(stated?.lthr,60,250),found
 out.maxHR=power.heartMeasured?known('measured',power.heartMax,{trust:'high'})
 :max!==null&&!power.heartAbove?known('stated',max,{trust:'medium'})
 :power.heartMax?known('estimated',power.heartMax,{low:power.heartMax,high:Math.round(power.heartMax*1.06),trust:'low'}):missing();
+const {mean,spread}=atThreshold(),beats=(times)=>Math.round((mean+times*1.28*spread)*out.maxHR.value);
 out.lthr=lthr!==null?known('stated',lthr,{trust:'medium'})
 :found?known('measured',found,{date:lab.date,trust:'medium',old:false,basis:'lab'})
-:out.maxHR.value!==null?known('estimated',Math.round(0.92*out.maxHR.value),{low:Math.round(0.87*out.maxHR.value),high:Math.round(0.96*out.maxHR.value),trust:'low'}):missing();
+:out.maxHR.value!==null?known('estimated',beats(0),{low:beats(-1),high:beats(1),trust:'low'}):missing();
 out.restingHR=rest!==null?known('stated',rest,{trust:'medium'}):missing();
 return out;
 }
@@ -12298,6 +12261,7 @@ const ledger=frCoreLedger();
 ledger.take(await frArchive.heads());
 return FR_CORE[name](ledger.digests(),args,id=>frArchive.ride(id));
 }
+const FR_RAMP_FTP=0.72;
 function frTestValuesOf(session,test){
 if(!test||session.demo||test.type==='free')return null;
 const {rows,testRecovery:meta}=session,type=test.type;
@@ -12345,8 +12309,8 @@ return list?said(list + '.',list + '.'):incomplete();
 if(type==='ramp'){
 const minute=best(60,(part)=>time(part.at(-1))- time(part[0])<=62000);
 if(!minute)return incomplete();
-const ftp=Math.round(minute*0.75),de='Beste Minute: ' + watts(minute)+ ' W.',en='Best minute: ' + watts(minute)+ ' W.';
-return session.rampStopped?said(de + ' 75 % davon sind ' + ftp + ' W.',en + ' 75% of that is ' + ftp + ' W.',{ftp})
+const ftp=Math.round(minute*FR_RAMP_FTP),de='Beste Minute: ' + watts(minute)+ ' W.',en='Best minute: ' + watts(minute)+ ' W.';
+return session.rampStopped?said(de + ' 72 % davon sind ' + ftp + ' W.',en + ' 72% of that is ' + ftp + ' W.',{ftp})
 :said(de + ' Du hast die Belastung nicht selbst beendet, deshalb ergibt sich keine FTP.',en + ' You did not end the effort yourself, so there is no FTP.');
 }
 if(type==='cp'){
@@ -14627,6 +14591,7 @@ function zoneOf(percent){
 for(let i=0;i<B.ZONE_LIMITS.length;i++)if(percent<=B.ZONE_LIMITS[i])return i;
 return B.ZONE_LIMITS.length;
 }
+const bandOf=value=>Math.min(MAX_PERCENT,Math.round(value*100));
 function profileBlocks(blocks){
 if(!Array.isArray(blocks)||!blocks.length)return null;
 const percentSeconds=new Float64Array(MAX_PERCENT+1);
@@ -14639,11 +14604,11 @@ if(!Array.isArray(block)||block.length!==3)return null;
 const[duration,from,to]=block;
 if(!Number.isInteger(duration)||duration<=0||duration>36000||
 !B.finite(from,0,PEAK)||!B.finite(to,0,PEAK))return null;
-const sampled=from===to?Math.min(duration,30):duration;
+const valueAt=i=>from+(to-from)*i / duration,sampled=Math.min(duration,30);
 for(let i=0;i<sampled;i++){
-const value=from+(to-from)*i / duration;
+const value=valueAt(i);
 total +=value;
-percentSeconds[Math.min(MAX_PERCENT,Math.round(value*100))]++;
+percentSeconds[bandOf(value)]++;
 if(filled===30)windowSum -=ring[head];
 else filled++;
 ring[head]=value;
@@ -14655,12 +14620,21 @@ windows++;
 }
 }
 if(sampled<duration){
-const rest=duration-sampled;
-total +=from*rest;
-percentSeconds[Math.min(MAX_PERCENT,Math.round(from*100))]+=rest;
-fourth +=rest*from**4;
+const rest=duration-sampled,step=(to-from)/ duration,middle=(valueAt(sampled)+ valueAt(duration-1))/ 2;
+total +=middle*rest;
 windows +=rest;
-windowSum=from*30;
+const mean=middle-14.5*step,spread=rest*(rest*rest-1)/ 12;
+fourth +=rest*mean**4+6*mean*mean*step*step*spread+step**4*spread*(3*rest*rest-7)/ 20;
+for(let i=sampled;i<duration;){
+const band=bandOf(valueAt(i));
+let next=step?B.clamp(Math.ceil(((band+(step>0?0.5:-0.5))/ 100-from)/ step),i+1,duration):duration;
+while(next<duration&&bandOf(valueAt(next))===band)next++;
+while(next>i+1&&bandOf(valueAt(next-1))!==band)next--;
+percentSeconds[band]+=next-i;
+i=next;
+}
+windowSum=0;
+for(let i=0;i<30;i++)windowSum +=ring[(head+i)%30]=valueAt(duration-30+i);
 }
 const blockMean=(from+to)/ 2,blockPeak=Math.max(from,to);
 peak=Math.max(peak,blockPeak);
@@ -15434,6 +15408,7 @@ const NODE=typeof module!=='undefined'&&module.exports;
 const B=NODE?require('./11-engine-1-base.js'):FR_ENGINE_BASE;
 const L=NODE?require('./11-engine-2-effort.js'):FR_ENGINE_EFFORT;
 const TWENTY=1200,FTP=0.95,HOURS=10800;
+const WHOLE=0.75;
 const RANGE=Object.freeze([30,HOURS]),MODEL=Object.freeze([120,1800]);
 const MORE=0.4,INTERVALS=Object.freeze([0.79,1.06]);
 const EASY=Object.freeze({more:0.5,range:Object.freeze([0.92,1.04])});
@@ -15454,7 +15429,10 @@ const {cp,wPrime}=model,[first,last]=MODEL.map(Math.log),proven=at=>Math.log((cp
 return {set:0,room:0,lean:[],can:cp>0&&wPrime>0?curveWith(at=>proven(B.clamp(at,first,last))):null,aim:L.USUAL};
 }
 const apart=Math.log(ftp /(FTP*twenty.watts)),range=Math.log(twenty.high / twenty.watts);
-const full=p=>{ const {best}=points.findLast(q=>q.best&&q.seconds<=p.seconds)??{};return p.basis==='own'||!best||!asked(best.id);};
+const full=p=>{
+const {best}=points.findLast(q=>q.best&&q.seconds<=p.seconds)??{},each=best?asked(best.id):false;
+return each===false||p.basis==='own'&&each>=WHOLE*p.seconds;
+};
 const lean=points.map(p=>{ const x=Math.log(p.watts / p.usual);return[Math.log(p.seconds),x>0&&!p.known?0:x];}),quiet=lean.map(([,x],i)=>x<0&&!full(points[i])?x:0);
 return built({apart,range,lean:lean.map(([at,x],i)=>[at,x-quiet[i]]),quiet,full:full(twenty)},apart);
 }
@@ -18521,7 +18499,7 @@ const {scores={}}=profile.phenotype??{};
 const weak=['vo2','anaerobic'].filter(name=>scores[name]<=-1).sort((a,b)=>scores[a]- scores[b]);
 return[...weak,...(scores.vo2>=1?['threshold']:[])];
 }
-function evidence(profile,rides,today){
+function evidence(profile,rides,today,workout=()=>null){
 if(!profile?.asOf)return null;
 const day=B.dayNumber(today),age=date=>day-B.dayNumber(String(date).slice(0,10));
 if(age(profile.asOf)>14)return null;
@@ -18529,10 +18507,11 @@ const recent=rides.filter(r=>r&&!r.demo&&r.date&&age(r.date)>=0&&age(r.date)<56)
 const efforts=profile.efforts??profile.curve??[],maximal=efforts.filter(p=>p.maximal&&p.seconds>=180&&age(p.date)>=0);
 const proven=[...maximal,...Object.values(profile.tests??{})].some(p=>p.seconds>=600&&age(p.date)>=0&&age(p.date)<56);
 const firm=profile.cp?.value&&profile.cp.grade!=='low'&&profile.wPrime?.value!=null?{cp:profile.cp.value,wPrime:profile.wPrime.value}:null;
-const {test}=profile.ability??{},asked=new Set(rides.filter(r=>r?.workoutId&&!r.test).map(r=>String(r.id)));
+const {test}=profile.ability??{},asked=new Map(rides.filter(r=>r?.workoutId&&!r.test).map(r=>[String(r.id),r]));
+const longest=id=>{ const ride=asked.get(String(id));return !!ride&&(L.profileWorkout(changed(ride,workout)??workout(ride.workoutId))?.longestEffort??0);};
 return {
 limiter:weaknesses(profile),
-own:O.of(profile.ability,profile.inputs?.ftp,firm,id=>asked.has(String(id))),
+own:O.of(profile.ability,profile.inputs?.ftp,firm,longest),
 still:proven?A.find(profile,rides,today):null,
 testDue:recent.filter(r=>age(r.date)<42).length>=8&&!proven&&(!profile.ability||!!test?.helps.includes(TWENTY)),
 };
@@ -19073,7 +19052,7 @@ const rides=frCachedRideDigests(),events=frCoachEvents();
 return {
 today:date,plan:extra,calendar,custom:DATA.workouts,rides,events,checkins:frCoachStore.checkins(),weeks,accepted:frCoachStore.weeks(),
 cadence:$('cadTarget').checked,ftp:riderProfile?.ftp??null,tests:new Map(TESTS.map((t)=>[t.id,t])),maximal:frIsPlannedMaximalTest,workout:(id)=>byId.get(id)??null,demands:frCoachDemands(date),
-evidence:frCoachInput.evidence(frCachedPerformanceProfile(),rides,date),locks:frCoachStore.locks(),
+evidence:frCoachInput.evidence(frCachedPerformanceProfile(),rides,date,(id)=>DATA.workouts[id]??byId.get(id)??null),locks:frCoachStore.locks(),
 };
 }
 const frCoachStill=()=>frCoachInput.evidence(frCachedPerformanceProfile(),frCachedRideDigests(),dayISO(new Date()))?.still??null;
