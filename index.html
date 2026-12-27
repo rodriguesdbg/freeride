@@ -13988,7 +13988,8 @@ if(hash!==before)taken.push(key);
 };
 const offer=key=>{
 const theirs=remote.items[key],yes=settled[key];
-if(Object.hasOwn(values,key)&&theirs[3]!==hashOf(values,key)&&!Object.hasOwn(raws,key)&&hold(key)&&!(yes?.[0]===theirs[0]&&yes[1]===theirs[1]))held.push(key);
+const readable=Object.hasOwn(remote.values,key)||!Object.hasOwn(raws,key);
+if(Object.hasOwn(values,key)&&theirs[3]!==hashOf(values,key)&&readable&&hold(key)&&!(yes?.[0]===theirs[0]&&yes[1]===theirs[1]))held.push(key);
 else take(key);
 };
 for(const key of Object.keys(remote.items)){
@@ -14242,7 +14243,7 @@ else values[part.id+'/'+key]=value;
 }
 return {values,skipped,missing};
 }
-const FR_STATE_GONE=new Set(['settings/cadGuide']);
+const FR_STATE_GONE=new Set(['settings/cadGuide','fuel/fuel']);
 function frCleanStateItem(key,value){
 if(FR_STATE_GONE.has(key))return frTransferCore.GONE;
 const cut=key.indexOf('/'),part=frStateParts().find(p=>p.id===key.slice(0,cut));
@@ -14251,12 +14252,14 @@ try{return part.clean(key.slice(cut+1),value);}catch{return undefined;}
 }
 function frApplyState(values,all=false){
 const now=frReadState().values;
+let failed=null;
 for(const part of frStateParts()){
 const own=Object.create(null),old=Object.create(null);
 for(const[from,to]of[[values,own],[now,old]])
 for(const key of Object.keys(from))if(key.startsWith(part.id+'/'))to[key.slice(part.id.length+1)]=from[key];
-if(all||!frSameValue(own,old))part.apply(own);
+if(all||!frSameValue(own,old))try{part.apply(own);}catch(error){if(!all)throw error;failed??=error;}
 }
+if(failed)throw failed;
 }
 const FR_PLAN_DEFAULTS={availability:[1,1,1,1,1,2,2],hours:7,recent:4,longest:null,known:0,experience:'new',hard:1,blocks:false,goal:'balanced',lead:false,until:null,recentOn:null,cpResult:null,sports:[]};
 const FR_SETTING_KEYS=['maxPower','cadTarget','autoPause','keepAwake','adaptOffers'];
@@ -14336,7 +14339,7 @@ read(){const raw=frStoredJson('freeride-settings-v1');return raw?frSettingItems(
 clean:frCleanSetting,
 apply:values=>applySettings(Object.fromEntries(FR_SETTING_KEYS.map(k=>[k,values[k]??frSettingDefault(k)]))),
 });
-const frCoachItems=raw=>{const c=frCleanCoach(raw),out={};for(const k of['fuel','drink','eat'])if(c[k])out[k]=true;if(typeof raw?.own==='boolean'&&(Object.keys(raw).length===1||raw.own!==frCleanCoach({...raw,own:undefined}).own))out.own=raw.own;for(const k of['carbs','fluid','drinkEvery','drinkFirst','eatEvery','eatFirst'])if(c[k]!==null&&c[k]!==FR_FUEL_USUAL[k.replace('Every','')])out[k]=c[k];return out;};
+const frCoachItems=raw=>{const c=frCleanCoach(raw),out={};for(const k of['drink','eat'])if(c[k])out[k]=true;if(typeof raw?.own==='boolean'&&(Object.keys(raw).length===1||raw.own!==frCleanCoach({...raw,own:undefined}).own))out.own=raw.own;for(const k of['carbs','fluid','drinkEvery','drinkFirst','eatEvery','eatFirst'])if(c[k]!==null&&c[k]!==FR_FUEL_USUAL[k.replace('Every','')])out[k]=c[k];return out;};
 frRegisterStatePart({
 id:'fuel',
 groups:[['','Verpflegung','Fuelling']],
@@ -23007,6 +23010,11 @@ else if(t===last.t)for(const k of Object.keys(s))if(k!=='t'&&s[k]!==undefined)la
 }
 return samples;
 }
+const SAME_CLOCK=30*864e5,FIRST_RIDE=Date.UTC(2000,0,1);
+function sameClock(list){
+const middle=list.map(s=>s.t).sort((a,b)=>a-b)[list.length>>1];
+return list.every(s=>Math.abs(s.t-middle)<=SAME_CLOCK)?list:list.filter(s=>Math.abs(s.t-middle)<=SAME_CLOCK);
+}
 function*steps(samples,pauses){
 let pause=0,prev=null;
 for(const s of samples){
@@ -23020,11 +23028,12 @@ yield[s,gap,prev];
 prev=s;
 }
 }
-function toRide(activity,{fallbackName='',way=false}={}){
+function toRide(activity,{fallbackName='',way=false,now=Infinity}={}){
 if(activity.sport==='other')throw fail('sport');
 if(!activity.samples.length)throw fail('activity');
-const {pauses,laps,place=''}=activity,outside=place==='outside',samples=bySecond(activity.samples);
+const {pauses,laps,place=''}=activity,outside=place==='outside',samples=bySecond(sameClock(activity.samples));
 if(samples.length<30)throw fail('short');
+if(samples[0].t<FIRST_RIDE||samples[0].t>now+864e5)throw fail('clock');
 const rows=[];
 let elapsed=0,lap=0;
 for(const[s,gap,prev]of steps(samples,pauses)){
@@ -26409,7 +26418,7 @@ if(/<workout_file[\s>]/i.test(head))return {workout:frWorkoutFiles.readZwo(text)
 if(/\[COURSE HEADER\]/i.test(head))return {workout:frWorkoutFiles.readCourse(text,riderProfile.ftp)};
 throw frActivityFiles.fail('format');
 }
-const frImportRide=(activity,{name,title})=>frActivityFiles.toRide(title?{...activity,name:title}:activity,{way:frRoundOn(),fallbackName:
+const frImportRide=(activity,{name,title})=>frActivityFiles.toRide(title?{...activity,name:title}:activity,{way:frRoundOn(),now:Date.now(),fallbackName:
 /(?:^|\/)\d{4}-\d\d-\d\d \d{4} ([^/]+)\.fit$/.exec(name)?.[1]||(activity.place==='outside'?frLang('Fahrt draußen','Outdoor ride'):frLang('Importierte Fahrt','Imported ride'))});
 function frImportRoute(activity,{name:file}){
 try{const {name,points}=frActivityFiles.toRoute(activity);return frRouteBuild(points,name||frImportName(file));}catch{return null;}
@@ -26703,13 +26712,17 @@ if(!old||!news(old).length)return 0;
 return frTransferLock(async()=>{
 const {record,values}=await frTransferLocal(),next={...values},list=news(record);
 if(!list.length)return 0;
-const ledger={...frLedgerOf(record),items:{...record.items}};
+const ledger={...frLedgerOf(record),items:{...record.items}},open={};
 for(const[key,[device,n,raw]]of list){
 const value=frCleanStateItem(key,raw);
+if(value!==undefined&&frHeldKey(key)&&Object.hasOwn(next,key)&&!frSameValue(value,next[key])){
+open[key]={item:[device,n,record.items[key][2],frTransferCore.digest(value)],name:record.peers?.[device]?.name||'',at:new Date().toISOString(),value};
+continue;
+}
 if(value!==undefined)next[key]=value;
 ledger.items[key]=[device,n,record.items[key][2],Object.hasOwn(next,key)?frTransferCore.digest(next[key]):''];
 }
-await frAdoptState(next,ledger,values);
+await frAdoptState(next,ledger,values,r=>{r.open={...r.open,...open};});
 await frAfterTransfer();
 return list.length;
 },{rests:true});
@@ -26917,7 +26930,7 @@ if(Object.hasOwn(values,key))foreign[key]??=[item[0],item[1],values[key]];
 else if(hash===''&&!foreign[key])delete items[key];
 }
 await frUpdateSync(r=>{Object.assign(r,ledger,{items,foreign:frKeepForeign({items,foreign})});change?.(r);});
-return Object.fromEntries(Object.entries(items).map(([k,v])=>[k,v[3]]));
+return Object.fromEntries([...Object.entries(items).map(([key,item])=>[key,item[3]]),...Object.keys(stored).filter(key=>!items[key]).map(key=>[key,frTransferCore.digest(stored[key])])]);
 }
 async function frTransferLock(run,{rests=false}={}){
 if(frImportBusy&&(rests||!await frImportYields()))throw frTransferCore.fail('busy');
@@ -27000,13 +27013,25 @@ await frAfterTransfer();
 return true;
 });
 }
-async function frBeginUndo({record,local},{mode,from,resume}){
-const undo={at:resume||new Date().toISOString(),phase:'running',mode,from,added:[],replaced:[],removed:[],filled:{},
-values:{...local},ledger:frLedgerOf(record),open:record.open||{},after:null},before=resume&&await frTransferDb.get('checkpoint',FR_UNDO);
-if(before?.phase==='running'&&before.at===resume)Object.assign(undo,{added:before.added,replaced:before.replaced,filled:before.filled||{}});
-else await frClearUndo();
+async function frBeginUndo({record,local,source={device:''}},{mode,from,resume}){
+const old=await frTransferDb.get('checkpoint',FR_UNDO),of=frTransferCore.digest([mode,source.device,source.imported?source.rides.map(ride=>ride.id):[]]);
+const first=old?.phase==='running'&&(resume?old.at===resume:old.of===of)?old:null;
+const undo={at:first?.at||resume||new Date().toISOString(),phase:'running',mode,from,of:first?.of??of,added:first?.added||[],replaced:first?.replaced||[],removed:first?.removed||[],filled:first?.filled||{},
+...(first?.after?frStateBefore(first,local,record):{values:{...local},ledger:frLedgerOf(record),open:record.open||{}}),after:first?.after||null};
+if(!first)await frClearUndo();
 await frTransferDb.put(FR_UNDO,undo);
 return undo;
+}
+function frStateBefore(undo,values,record){
+const next={...values},items={...record.items},foreign={...record.foreign},before=undo.ledger.foreign||{};
+for(const key of new Set([...Object.keys(undo.after),...Object.keys(undo.values)])){
+const now=Object.hasOwn(values,key)?frTransferCore.digest(values[key]):'';
+if(now!==(undo.after[key]??''))continue;
+if(Object.hasOwn(undo.values,key))next[key]=undo.values[key];else delete next[key];
+if(undo.ledger.items[key])items[key]=undo.ledger.items[key];else delete items[key];
+if(before[key])foreign[key]=before[key];else delete foreign[key];
+}
+return {values:next,ledger:{device:record.device,clock:{...undo.ledger.clock,[record.device]:record.clock[record.device]||0},items,foreign},open:undo.open||{}};
 }
 async function frWritePart({source,undo:resume,done=0,all}){
 const rides=source.rides.slice(done,done+FR_IN_SLICE),part={...source,rides,state:{...source.state,values:{}}};
@@ -27023,8 +27048,7 @@ function frCommitTransfer(source,{mode='merge',choose,auto=false,resume='',progr
 return frTransferLock(async()=>{
 const first=await frPreviewTransfer(source,choose,auto),{record}=first;
 if(mode==='replace'&&(source.more||!Object.keys(source.state.items).length))throw frTransferCore.fail('format');
-const paused=resume?null:await frTransferDb.get('checkpoint',FR_UNDO);
-const undo=await frBeginUndo(first,{mode,from:source.name,resume:resume||(paused?.rests&&paused.rests===source.device?paused.at:'')});
+const undo=await frBeginUndo(first,{mode,from:source.name,resume}),begun={...undo};
 const again=mode==='replace'?first.gone.filter(ride=>!frRemovedIn(source.state.values,ride.id)):[],rides=[...first.added,...first.better,...again];
 const {richer}=first,all=rides.length+richer.length,kept=source.kept||await frKeepImport(source,[...rides,...richer],undo);
 if(kept)frImportRest.may=true;
@@ -27055,7 +27079,7 @@ let plan=first,values,ledger;
 for(let same=true;;same=false){
 if(!same)plan={...first,...await frPreviewTransfer(source,choose,auto),...Object.fromEntries(['added','better','richer','gone','covered','doubles'].map(key=>[key,first[key]]))};
 ({values,ledger}=frTakenState(plan,mode));
-Object.assign(undo,{values:{...plan.local},ledger:frLedgerOf(plan.record),open:plan.record.open||{},
+Object.assign(undo,begun.after?frStateBefore(begun,plan.local,plan.record):{values:{...plan.local},ledger:frLedgerOf(plan.record),open:plan.record.open||{}},{
 after:Object.fromEntries(Object.entries(values).map(([k,v])=>[k,frTransferCore.digest(v)]))});
 await frTransferDb.put(FR_UNDO,undo);
 if(frSameValue(frReadState().values,plan.local))break;
@@ -27095,18 +27119,10 @@ return frTransferLock(async()=>{
 const undo=await frTransferDb.get('checkpoint',FR_UNDO);
 if(!undo)return false;
 const {record,values}=await frTransferLocal();
-const next={...values},items={...record.items},foreign={...record.foreign},before=undo.ledger.foreign||{};
-if(undo.after)for(const key of new Set([...Object.keys(undo.after),...Object.keys(undo.values)])){
-const now=Object.hasOwn(values,key)?frTransferCore.digest(values[key]):'';
-if(now!==(undo.after[key]??''))continue;
-if(Object.hasOwn(undo.values,key))next[key]=undo.values[key];else delete next[key];
-if(undo.ledger.items[key])items[key]=undo.ledger.items[key];else delete items[key];
-if(before[key])foreign[key]=before[key];else delete foreign[key];
-}
-const clock={...undo.ledger.clock,[record.device]:record.clock[record.device]||0};
-if(undo.after)await frAdoptState(next,{device:record.device,clock,items,foreign},values,r=>{
+const before=undo.after&&frStateBefore(undo,values,record);
+if(before)await frAdoptState(before.values,before.ledger,values,r=>{
 r.peers=Object.fromEntries(Object.entries(r.peers||{}).map(([id,peer])=>[id,peer.at===undo.at?{...peer,ask:true}:peer]));
-r.open=undo.open||{};
+r.open=before.open;
 r.kept=(r.kept||[]).filter(entry=>entry.at!==undo.at);
 });
 await frUnfillRides(undo.filled||{});
@@ -27137,6 +27153,7 @@ sport:['Diese Aufzeichnung nennt keine klare Sportart.','This activity does not 
 light:['Spaziergänge und Ähnliches belasten kaum und zählen in FreeRide nicht.','Walks and the like are hardly any load and do not count in FreeRide.'],
 old:['Dieser Sport ist länger als ein Jahr her und ändert an deinem Plan nichts mehr.','This was more than a year ago and no longer changes your plan.'],
 short:['Diese Aufzeichnung ist zu kurz. Eine Fahrt braucht mindestens 30 Messpunkte, etwa eine halbe Minute.','This recording is too short. A ride needs at least 30 samples, about half a minute.'],
+clock:['Das Datum dieser Aufzeichnung kann nicht stimmen. Die Uhr des Geräts war wohl falsch gestellt.','The date of this recording cannot be right. The clock of the device was probably set wrong.'],
 brief:['Diese Aufzeichnung ist zu kurz. Andere Sportarten zählen ab fünf Minuten.','This recording is too short. Other sports count from five minutes.'],
 workout:['Dieses Workout kann FreeRide nicht lesen.','FreeRide cannot read this workout.'],
 range:['Dieses Workout überschreitet 1000 % FTP, 4 Stunden oder 500 Abschnitte.','This workout exceeds 1000% FTP, 4 hours or 500 sections.'],
@@ -27495,6 +27512,7 @@ const s=source.skipped||{},n=(...codes)=>codes.reduce((sum,code)=>sum+(s[code]||
 return[old?frCount(old,'Einheit anderer Sport ausgelassen','Einheiten anderer Sport ausgelassen','other activity skipped','other activities skipped')+frLang(', älter als ein Jahr und ohne Wirkung auf den Plan',', older than a year and without effect on the plan'):'',
 n('light')?frCount(n('light'),'Spaziergang oder Ähnliches ausgelassen','Spaziergänge und Ähnliches ausgelassen','walk or similar skipped','walks and the like skipped'):'',
 n('sport')?frCount(n('sport'),'Aufzeichnung ohne klare Sportart ausgelassen','Aufzeichnungen ohne klare Sportart ausgelassen','activity without a clear sport skipped','activities without a clear sport skipped'):'',
+n('clock')?frCount(n('clock'),'Aufzeichnung mit falschem Datum ausgelassen','Aufzeichnungen mit falschem Datum ausgelassen','activity with a wrong date skipped','activities with a wrong date skipped'):'',
 n('short','brief')?frCount(n('short','brief'),'zu kurze Aufzeichnung ausgelassen','zu kurze Aufzeichnungen ausgelassen','very short activity skipped','very short activities skipped'):'',
 n('activity')?frCount(n('activity'),'Datei ohne Aufzeichnung ausgelassen','Dateien ohne Aufzeichnung ausgelassen','file without a recording skipped','files without a recording skipped'):'',
 n('format','damaged','truncated','size','workout','range')?frCount(n('format','damaged','truncated','size','workout','range'),
