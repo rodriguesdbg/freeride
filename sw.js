@@ -1,7 +1,7 @@
 // © 2026 FreeRide (github.com/rodriguesdbg). Alle Rechte vorbehalten. All rights reserved.
 // CACHE und Prüfsumme setzt build.py aus dem Inhalt des Pakets.
-const CACHE='freeride-11.0-79b98866c980'; const ASSETS=['./','./index.html','./manifest.webmanifest','./logo-180.png','./logo-192.png','./logo-512.png','./logo.svg'];
-const SHELL_SHA256 = '53e45dbc27ebb44669e414ab871afe797d76e21dcb3b2d833564454b8ce6b3f5';
+const CACHE='freeride-11.0-0e69b85d433b'; const ASSETS=['./','./index.html','./manifest.webmanifest','./logo-180.png','./logo-192.png','./logo-512.png','./logo.svg'];
+const SHELL_SHA256 = '78e3f2ea08d98ad5cb3ee41d766be23b2ccc5102bbb413b273b2c4b10bde159a';
 async function installRelease(){
  // Verify the complete download before touching CacheStorage. A failed
  // installation never deletes a cache or writes to an existing one.
@@ -42,6 +42,29 @@ self.addEventListener('fetch',event=>{
    :fetch(request).catch(()=>cached('./index.html')));
  else if(ASSETS.some(path=>new URL(path,self.registration.scope).href===request.url))
   event.respondWith(cached(request).then(hit=>hit??fetch(request)));
+});
+// Eine andere App teilt etwas mit FreeRide (Manifest: share_target). Die Dateien warten im eigenen Cache "geteilt", bis die Seite
+// sie abholt (src/js/10-sync-inbox.js); eine neue Version räumt ihn nicht ab.
+// Android zeigt die geteilte Adresse im offenen Fenster an. Fährt dort jemand, darf das die Seite nicht neu laden: Auf 204 bleibt
+// jeder Browser, wo er ist. Wer nicht antwortet, gilt als fahrend.
+const SHARE=new URL('./teilen',self.registration.scope).href;
+const riding=client=>new Promise(resolve=>{
+ const {port1,port2}=new MessageChannel(),timer=setTimeout(()=>resolve(true),1500);
+ port1.onmessage=({data})=>{clearTimeout(timer);resolve(data.riding!==false);};
+ client.postMessage('freeride:geteilt',[port2]);
+});
+async function receive(request){
+ const form=await request.formData(),cache=await caches.open('geteilt'),stamp=Date.now();
+ const files=form.getAll('files').filter(file=>file.size),text=['title','text','url'].map(name=>form.get(name)||'').join(' ').trim();
+ const keep=(n,body,name)=>cache.put(new URL('./geteilt/'+stamp+'-'+n,self.registration.scope),new Response(body,{headers:{'x-name':encodeURIComponent(name)}}));
+ for(const [n,file] of files.entries())await keep(n,file,file.name||'Datei');
+ if(text&&!files.length)await keep('text',text,'');
+ const open=(await self.clients.matchAll({type:'window',includeUncontrolled:true})).filter(client=>client.url.startsWith(self.registration.scope));
+ if((await Promise.all(open.map(riding))).includes(true))return new Response(null,{status:204});
+ return Response.redirect(self.registration.scope,303);
+}
+self.addEventListener('fetch',event=>{
+ if(event.request.method==='POST'&&event.request.url===SHARE)event.respondWith(receive(event.request).catch(()=>Response.redirect(self.registration.scope+'?geteilt=nein',303)));
 });
 // Die Seite bittet nur im Leerlauf um die Übernahme (src/js/14-app-update.js). Weitere offene Fenster
 // verhindern sie: Dort könnte eine Fahrt laufen.
