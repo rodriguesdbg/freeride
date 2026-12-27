@@ -226,8 +226,8 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border:0;border-radiu
 button.list-row:has(>strong+.value:last-child){display:flex;flex-wrap:wrap;justify-content:space-between}
 .list-row.telling{grid-template-columns:minmax(0,1fr)}
 .list-row .value{color:var(--ink-2);display:flex;align-items:center;gap:var(--s2);font-size:var(--f2)}
-button:is(.list-row:not(.device,.act,[aria-pressed],.rows *,:has(>.value>.ic)),.ride-row.plain,.form-power .ride-row,#athleteOpen,#trainerCheck){position:relative;padding-right:24px}
-button:is(.list-row:not(.device,.act,[aria-pressed],.rows *,:has(>.value>.ic)),.ride-row.plain,.form-power .ride-row,#athleteOpen,#trainerCheck)::after{content:'';position:absolute;right:4px;top:50%;width:7px;height:7px;border:solid var(--ink-2);border-width:1.6px 1.6px 0 0;transform:translateY(-50%) rotate(45deg)}
+button:is(.list-row:not(.device,.act,[aria-pressed],.rows *,:has(>.value>.ic)),.ride-row:is(.plain,.leads),.form-power .ride-row,#athleteOpen,#trainerCheck){position:relative;padding-right:24px}
+button:is(.list-row:not(.device,.act,[aria-pressed],.rows *,:has(>.value>.ic)),.ride-row:is(.plain,.leads),.form-power .ride-row,#athleteOpen,#trainerCheck)::after{content:'';position:absolute;right:4px;top:50%;width:7px;height:7px;border:solid var(--ink-2);border-width:1.6px 1.6px 0 0;transform:translateY(-50%) rotate(45deg)}
 button.list-row:active:not(:disabled){transform:none;opacity:.6}
 @media(hover:hover){button.list-row:hover:not(:disabled),a.list-row:hover{background:none;color:var(--ink-2)}}
 details{border-bottom:1px solid var(--line)}
@@ -363,6 +363,8 @@ body[data-ride-controls] .app-update{display:none}
 .today-body{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:var(--s6) clamp(40px,8vw,128px);padding-block:clamp(26px,4vw,52px) calc(var(--s7) + var(--tabs) + var(--mini) + var(--safe-b));align-items:start}
 .today-why p{font-size:var(--f3);line-height:1.38;letter-spacing:-.014em}
 .today-why .links{margin-top:var(--s2)}
+.today-week{min-width:0}
+#todayYear{margin-top:var(--s5)}
 @media(min-width:761px) and (orientation:portrait){#todayField{height:min(72dvh,900px)}}
 @media(max-width:760px){
 #todayField{height:clamp(420px,calc(100dvh - 288px),600px)}
@@ -388,7 +390,7 @@ body[data-ride-controls] .app-update{display:none}
 .why-facts>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px var(--s4);align-items:baseline}
 .why-facts dd{font-weight:560;font-feature-settings:'tnum';text-align:right}
 .why-facts dd.muted{grid-column:1/-1;font-weight:440;text-align:left;font-size:var(--f2)}
-#todayView[data-welcome] :is(#todayWeek,.hill-done){display:none}
+#todayView[data-welcome] :is(.today-week,.hill-done){display:none}
 #todayView[data-welcome] .today-body{grid-template-columns:minmax(0,34em)}
 #setupDialog .ftp{display:block}
 #setupDialog .ftp-value{font-size:clamp(4rem,18vw,5.5rem)}
@@ -1108,7 +1110,7 @@ dialog:not(.sheet)>.ride-mini{margin:var(--s5) calc(-1*var(--s5)) calc(-1*(var(-
 @media(max-width:760px){.ride-mini{--under:var(--safe-b)}}
 @media(max-width:359px){.ride-mini .primary{min-width:92px;padding-inline:14px}.ride-mini dl{column-gap:16px}.mini-row{gap:var(--s2)}}
 @media(min-width:761px){body>.ride-mini{--pad:var(--safe-b);padding-bottom:var(--pad)}}
-body[data-ride-mini] :is(#todayView .field-act,#todayLinks,.plan-day>:is(.primary,.links),.plan-day .list:has(select),.plan-links,#workoutGallery>.links,#workoutKinds :is([data-kind=free],[data-kind=new]),#testsOpen,#backup,#devicesOpen,#transferOpen,#workoutSheetFoot,#routeSheetFoot,#rideSheetFoot){display:none!important}
+body[data-ride-mini] :is(#todayView .field-act,#todayLinks,#todayYear,.plan-day>:is(.primary,.links),.plan-day .list:has(select),.plan-links,#workoutGallery>.links,#workoutKinds :is([data-kind=free],[data-kind=new]),#testsOpen,#backup,#devicesOpen,#transferOpen,#workoutSheetFoot,#routeSheetFoot,#rideSheetFoot){display:none!important}
 #rideOffer{font-weight:560;max-width:38em;text-wrap:balance}
 @media(max-width:599px){#rideOffer{white-space:pre-line;font-size:min(1em,7vw)}}
 @media(min-width:600px) and (min-height:521px){#rideOffer{font-size:clamp(1.125rem,2.4vmin,1.5rem)}}
@@ -1294,10 +1296,12 @@ body[data-ride-mini] :is(#todayView .field-act,#todayLinks,.plan-day>:is(.primar
 .ride-months button:hover:not(:disabled){background:none}
 .ride-months button:active:not(:disabled){transform:none;opacity:.6}
 .ride-months button:disabled{opacity:1}
-.ride-month{position:relative;display:flex;flex-direction:column;width:100%}
-.ride-month i{flex:0 0 0;min-height:0;background:var(--m)}
-[aria-current]>.ride-month::before{content:'';position:absolute;left:50%;top:-9px;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:var(--ink)}
-@media(hover:hover){.ride-months button:hover:not(:disabled) .ride-month{opacity:.75}}
+.load-column{position:relative;display:flex;flex-direction:column;width:100%}
+.load-column i{flex:0 0 0;min-height:0;background:var(--m)}
+.columns-mark{display:flex;align-items:flex-end;gap:2px;height:32px}
+.columns-mark .load-column{flex:1;min-height:1px}
+[aria-current]>.load-column::before{content:'';position:absolute;left:50%;top:-9px;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:var(--ink)}
+@media(hover:hover){.ride-months button:hover:not(:disabled) .load-column{opacity:.75}}
 .ride-letters .ride-months{grid-row:1;font-size:var(--f1);color:var(--ink-2);text-align:center}
 #ridesNewer{background:none;padding:0;border-radius:0;color:var(--ink-2)}
 .archive-list{scroll-margin-top:var(--s4)}
@@ -1321,6 +1325,8 @@ body[data-ride-mini] :is(#todayView .field-act,#todayLinks,.plan-day>:is(.primar
 @media(hover:hover){.ride-row .hill-mark path{transition:transform .5s var(--ease);transform-origin:bottom}.ride-row:hover .hill-mark path{transform:scaleY(1.14)}}
 .repeats .ride-row{grid-template-columns:72px minmax(0,1fr) auto;border-bottom:1px solid var(--line)}
 .repeats .curve-mark{height:28px}
+.moments .ride-row+.ride-row{border-top:0}
+h3+.moments{margin-top:var(--s3)}
 .repeats .ride-row.plain{grid-template-columns:minmax(0,1fr) auto}
 .repeats .ride-row.judged{grid-template:'copy mark' auto 'copy count' 1fr/minmax(0,1fr) 72px;gap:var(--s1) var(--s4);padding-block:var(--s4) var(--s3)}
 .judged .ride-copy{grid-area:copy;gap:6px}
@@ -1424,10 +1430,15 @@ body[data-ride-mini] :is(#todayView .field-act,#todayLinks,.plan-day>:is(.primar
 #reviewDialog{height:min(94dvh,800px)}
 #reviewBody{flex:1}
 .review-bars{position:absolute;inset:auto var(--s5) 0;height:58%;display:flex;align-items:flex-end;gap:clamp(2px,.5vw,4px)}
-.review-block{flex:1;height:max(2px,calc(var(--fill,0)*100%));background:var(--m)}
-.review-bars :is(button,.review-day){flex:1;min-width:0;height:100%;padding:0;background:none;border-radius:0;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:6px;place-items:stretch;place-content:stretch}
+.review-bars>*{flex:1 1 0;min-width:0;height:100%;padding:0;background:none;border-radius:0;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:6px;place-items:stretch;place-content:stretch}
 .review-bars button:disabled{opacity:1}
-.review-col{display:flex;align-items:flex-end}
+@media(max-width:359px),(max-height:520px) and (orientation:landscape){
+.review-bars:has(>:nth-child(12):last-child){inset-inline:var(--s4);gap:0}
+.review-bars>*:nth-child(1):nth-last-child(12),.review-bars>*:nth-child(1):nth-last-child(12)~*{flex-grow:1!important;padding-inline:1px}
+}
+.review-columns{display:flex;align-items:flex-end;gap:1px}
+.review-columns .load-column{flex:1 1 0;min-width:0;min-height:2px;transform-origin:bottom}
+.load-column:empty{background:var(--m0)}
 .review-name{font-size:var(--f1);font-weight:500;color:var(--ink-2);padding-bottom:8px;min-height:calc(1lh + 8px)}
 .review-day .review-name{justify-self:center;white-space:nowrap}
 #reviewBody h3:not(.insight h3){margin:var(--s5) 0 0;font-size:var(--f3);font-weight:560;letter-spacing:-.02em}
@@ -1436,7 +1447,6 @@ body[data-ride-mini] :is(#todayView .field-act,#todayLinks,.plan-day>:is(.primar
 .review-bests thead th{color:var(--ink-2);border-top:0;font-size:var(--f2);height:32px}
 .review-bests :is(th,td):first-child{text-align:left}
 .review-bests strong{font-weight:560}
-.review-bests button{background:none;border-radius:0;padding:0 var(--s3) 0 0;min-height:44px;font:inherit;font-weight:560;color:inherit}
 .what-sheet .sheet-field{height:auto;padding-bottom:var(--s3)}
 #whatIfPlan{width:100%;min-height:52px;padding-inline:26px;justify-content:space-between;font-size:var(--f3)}
 .what-sheet .field-date{font-size:var(--f3);letter-spacing:-.006em;line-height:1.45;margin-bottom:var(--s2)}
@@ -1673,7 +1683,7 @@ input[type=checkbox]:checked::before{background:HighlightText}
 </div>
 <div class="today-body page">
 <div class="today-why"><p><span id="todayReason"></span> <button id="todayWhy" class="inline" type="button" hidden></button></p><p id="todaySport" class="muted" hidden></p><div id="todayLinks" class="links"></div><div class="links app-update" hidden><button type="button" data-t="Neue Version laden|Load new version"></button><small class="muted app-update-note" data-t="Schließe zuerst die anderen Fenster von FreeRide.|Close the other FreeRide windows first." hidden></small></div></div>
-<div id="todayWeek"></div>
+<div class="today-week"><div id="todayWeek"></div><div id="todayYear" class="repeats" hidden></div></div>
 </div>
 </section>
 <section id="planView" class="page view" data-view="calendar" aria-labelledby="planTitle">
@@ -18298,8 +18308,8 @@ if(document.readyState==='complete')begin();else addEventListener('load',begin,{
 } catch(error){ console.warn('FreeRide-Aktualisierung:',error);}
 const FR_PROFILE_CACHE_KEY='freeride-performance-profile-v1';
 const FR_REGISTER_CACHE_KEY='freeride-ride-register-v1';
-async function frLoadRideDigests(){
-return frUnifyPowerMeters((await frArchive.heads()).map(frUnpackRideDigest).filter(Boolean));
+async function frLoadRideDigests(heads=frArchive.heads()){
+return frUnifyPowerMeters((await heads).map(frUnpackRideDigest).filter(Boolean));
 }
 const frStatedLthr=()=>riderProfile?.lthr??frLabLthr(riderProfile?.lab,dayISO(new Date()));
 const frStatedProfile=()=>riderProfile&&{...riderProfile,lthr:frStatedLthr(),...(frProfileUnset()?{ftp:null}:null)};
@@ -18995,6 +19005,7 @@ return frFormats.get(key)||frFormats.set(key,new type(locale,options)).get(key);
 }
 const frUiNumber=(value,digits=0)=>frFormat(Intl.NumberFormat,{maximumFractionDigits:digits,minimumFractionDigits:0}).format(Number(value));
 const frUiDate=(iso,options)=>frFormat(Intl.DateTimeFormat,options).format(new Date(iso+'T12:00:00'));
+const frUiDays=(from,to,month='short')=>(from.slice(0,7)===to.slice(0,7)?frUiDate(from,{day:'numeric'})+frLang('.',''):frUiDate(from,{day:'numeric',month}))+frLang(' bis ',' to ')+frUiDate(to,{day:'numeric',month});
 const frUiToday=()=>dayISO(new Date());
 const frUiPainted=()=>new Promise(done=>requestAnimationFrame(()=>setTimeout(done)));
 function frUiEl(tag,props={},...children){
@@ -19349,6 +19360,10 @@ function frSlide(node,direction){
 if(FR_STILL.matches||!node.animate)return;
 node.animate([{transform:'translateX('+direction*32+'px)',opacity:0},{transform:'none',opacity:1}],{duration:280,easing:'cubic-bezier(.2,.7,.2,1)'});
 }
+function frGrow(columns){
+if(FR_STILL.matches)return;
+[...columns].forEach((node,i,{length})=>node.animate?.([{transform:'scaleY(0)'},{transform:'none'}],{duration:420,delay:i/length*480,easing:'cubic-bezier(.2,.7,.2,1)',fill:'backwards'}));
+}
 function frRise(node){
 if(FR_STILL.matches||!node.animate)return;
 node.animate([{transform:'translateY(22vh)',opacity:.2},{transform:'none',opacity:1}],{duration:300,easing:'cubic-bezier(.2,.7,.2,1)'});
@@ -19596,6 +19611,7 @@ if(m.ill&&m.kind==='rest'&&known&&!m.coach.adapt)links.push(link('Wieder gesund?
 if(m.kind!=='pause'&&!m.ill&&!m.beside&&(!m.workout||m.kind==='done'))links.push(link('Frei fahren','Free ride',frFreeRide));
 $('todayLinks').replaceChildren(...links);
 $('todayWeek').replaceChildren(frUiWeek(monday(m.today),{onpick:frPlanOpen}));
+frPaintYearLook(m.today);
 }
 function frTodaySelect(m){if(m.selection&&currentSelection()!==m.selection)pick(m.selection);}
 function frTodayPlanWeek(){frPlannerOpen();}
@@ -20366,8 +20382,8 @@ const next=this.events.find(e=>frEventMain(e)&&e.date>=frUiToday());
 return this.idle(next,plusDays(this.weeks.at(-1).start,6));
 }
 text(index){
-const w=this.weeks[index],end=plusDays(w.start,6),month={day:'numeric',month:'short'},race=this.events.find(e=>e.date>=w.start&&e.date<=end);
-const dates=(w.start.slice(0,7)===end.slice(0,7)?frUiDate(w.start,{day:'numeric'})+frLang('.',''):frUiDate(w.start,month))+frLang(' bis ',' to ')+frUiDate(end,month);
+const w=this.weeks[index],end=plusDays(w.start,6),race=this.events.find(e=>e.date>=w.start&&e.date<=end);
+const dates=frUiDays(w.start,end);
 if(index<this.now)return[dates,w.ridden?frUiDuration(w.ridden*60)+frLang(' gefahren',' ridden'):frLang('Nicht gefahren','No rides')];
 return[race?frEventName(race):index===this.now?frLang('Diese Woche','This week'):dates,
 (race?dates:frLang(w.focus.de,w.focus.en))+(index===this.now?', '+frUiDuration(w.minutes*60):race?'':', '+frLang('etwa ','about ')+frUiNumber(Math.round(w.minutes/30)/2,1)+' h')];
@@ -22250,8 +22266,8 @@ this.land.setAttribute('aria-label',frLang('Belastung und Fitness, Woche für Wo
 this.go(this.at===null?null:Math.min(this.at,weeks.length-1));
 }
 words(i){
-const w=this.course.weeks[i],{ridden:r,planned:p}=w,month={day:'numeric',month:'short'};
-const dates=w.now?frLang('Diese Woche','This week'):(w.start.slice(0,7)===w.end.slice(0,7)?frUiDate(w.start,{day:'numeric'})+frLang('.',''):frUiDate(w.start,month))+frLang(' bis ',' to ')+frUiDate(w.end,month);
+const w=this.course.weeks[i],{ridden:r,planned:p}=w;
+const dates=w.now?frLang('Diese Woche','This week'):frUiDays(w.start,w.end);
 const load=(part,about)=>part.load?frLang(', Belastung ',', load ')+(about?frLang('etwa ','about '):'')+frUiNumber(Math.round(part.load)):'';
 const parts=[r.rides&&frUiDuration(r.seconds)+frLang(' gefahren',' ridden')+load(r,r.unknown),p.seconds&&frUiDuration(p.seconds)+frLang(' geplant',' planned')+load(p,false)].filter(Boolean);
 return[dates,w.fitness===null?null:'Fitness '+frUiNumber(Math.round(w.fitness)),(parts.length?parts.join('. '):w.ahead?frLang('Nichts geplant','Nothing planned'):frLang('Keine Fahrt','No rides'))+'.',w];
@@ -22983,6 +22999,18 @@ const heads=[...$('historyList').querySelectorAll('h3')],passed=heads.filter(h=>
 if(passed)frRidesAt(passed.dataset.month);
 });
 },{passive:true});
+const frLoadColumn=({seconds,tones},top)=>frUiEl('span',{class:'load-column',style:'height:'+(seconds/top*100).toFixed(1)+'%'},...Object.keys(tones).sort((a,b)=>b-a).map(tone=>frUiEl('i',{data:{tone},style:'flex-grow:'+tones[tone]})));
+const frColumnsMark=list=>{const top=Math.max(1,...list.map(c=>c.seconds));return frUiEl('span',{class:'columns-mark','aria-hidden':'true'},...list.map(c=>frLoadColumn(c,top)));};
+const FR_YEAR_LOOK={from:'12-26',to:'01-10'};
+function frPaintYearLook(today){
+const host=$('todayYear'),day=today.slice(5),year=today.slice(0,4)-(day<=FR_YEAR_LOOK.to),near=day>=FR_YEAR_LOOK.from||day<=FR_YEAR_LOOK.to;
+const rides=near?[...marks?.rides??[]].flatMap(([date,{all}])=>+date.slice(0,4)===year?all.filter(s=>!s.demo).map(s=>({date,seconds:s.stats?.duration||0,tone:frRideToneOf(s,s.stats||{})})):[]):[];
+host.hidden=rides.length<=FR_RIDES_FEW;
+if(host.hidden)return host.replaceChildren();
+const focused=host.contains(document.activeElement);
+host.replaceChildren(frRepeatLine(frColumnsMark(frRideYears(rides)[0].months),frLang('Dein Jahr ','Your year ')+year,frLang('Höhepunkte, Bestwerte und ein Bild zum Teilen','Highlights, bests and a picture to share'),'',()=>void frReviewOpen(frReviewYear(year)),' leads'));
+if(focused)host.firstChild.focus({preventScroll:true});
+}
 function frPaintRideYears(){
 const host=$('rideYears'),years=frRideYears(frRidesHits.map(r=>({date:r.day,seconds:r.seconds,tone:r.tone}))),top=Math.max(1,...years.flatMap(y=>y.months.map(m=>m.seconds)));
 const months=[...frRidesSums.keys()].length,letter=m=>frUiDate('2024-'+String(m+1).padStart(2,'0')+'-01',{month:'narrow'});
@@ -22992,7 +23020,7 @@ frUiEl('button',{type:'button',class:'ride-year-name num',disabled:!y.rides,'ari
 frUiEl('div',{class:'ride-months'},...y.months.map((m,i)=>{
 const key=y.year+'-'+String(i+1).padStart(2,'0');
 return frUiEl('button',{type:'button',tabindex:-1,data:{month:key,time:frUiDuration(m.seconds)},disabled:!m.rides,'aria-label':frUiDate(key+'-01',{month:'long',year:'numeric'})+', '+frUiDuration(m.seconds)+', '+m.rides+(m.rides===1?frLang(' Fahrt',' ride'):frLang(' Fahrten',' rides')),onclick:()=>frRidesJump(key)},
-frUiEl('span',{class:'ride-month',style:'height:'+(m.seconds/top*100).toFixed(1)+'%'},...Object.keys(m.tones).sort((a,b)=>b-a).map(tone=>frUiEl('i',{data:{tone},style:'flex-grow:'+m.tones[tone]}))));
+frLoadColumn(m,top));
 })),
 frUiEl('span',{class:'ride-year-time num',data:{time:y.rides?frUiNumber(y.seconds/3600)+' h':''},text:y.rides?frUiNumber(y.seconds/3600)+' h':''}))),
 frUiEl('div',{class:'ride-year ride-letters','aria-hidden':'true'},frUiEl('div',{class:'ride-months'},...Array.from({length:12},(_,i)=>frUiEl('span',{text:letter(i)})))));
@@ -24173,13 +24201,15 @@ if(power>0&&!(top?.power>=power))top={power,id:d.id,date:d.date,source:d.sources
 }
 return top;
 };
-const past=all.filter((x)=>x.day<first),bests=[];
+const past=all.filter((x)=>x.day<first),bests=[],tops=[];
 const level=frBestLevel(rides.flatMap(({d})=>(d.quality?.grade==='poor'?[]:d.mmp.map((x)=>[x[0],x[1]]))));
 for(const seconds of FR_REVIEW_BESTS){
 const now=best(rides,seconds);
 if(!now||!now.tested&&!frBestCounts(seconds,now.power,now.ftp??level))continue;
 const same=past.filter((x)=>(x.d.sources?.power??null)===now.source),old=same.length>=5?best(same,seconds):null;
-if(old&&now.power>=old.power*(1+FR_REVIEW_BEST))bests.push({seconds,power:Math.round(now.power),was:Math.round(old.power),id:now.id,date:now.date});
+const top={seconds,power:Math.round(now.power),was:old&&Math.round(old.power),id:now.id,date:now.date};
+tops.push(top);
+if(old&&now.power>=old.power*(1+FR_REVIEW_BEST))bests.push(top);
 }
 if(bests.length){
 const label=(s)=>s<60?s + ' s':s / 60 + ' min';
@@ -24226,7 +24256,33 @@ add(20,'mix','measured',[easy + ' % der Zeit locker','Das heißt unter 75 % dein
 [easy + '% of the time easy','That means below 75% of your FTP.' +(rest.length?' The rest: ' + list(2,' and ')+ '.':'')+ part[1]]);
 }
 findings.sort((a,b)=>b.priority-a.priority);
-return {from,to,year,counted,ongoing:frReviewDay(to)>frReviewDay(today),days,facts,usual,bests,weeks:{count:weeks.length,active},gap,findings:findings.slice(0,4)};
+return {from,to,year,counted,ongoing:frReviewDay(to)>frReviewDay(today),days,facts,usual,bests,tops,weeks:{count:weeks.length,active},gap,findings:findings.slice(0,4)};
+}
+const FR_YEAR_OFTEN=3;
+function frYearWeeks(rides,year){
+const day=(iso)=>Date.parse(iso + 'T00:00:00Z')/ 864e5,iso=(at)=>new Date(at*864e5).toISOString().slice(0,10);
+const first=day(`${year}-01-01`),last=day(`${year}-12-31`),monday=first-(first+3)%7;
+const months=Array.from({length:12},()=>({seconds:0,rides:0,weeks:[]})),weeks=[];
+for(let start=monday;start<=last;start +=7){
+const from=Math.max(first,start),week={from:iso(from),to:iso(Math.min(last,start+6)),seconds:0,rides:0,tones:{},days:Array.from({length:7},()=>({seconds:0,tone:0}))};
+weeks.push(week);
+months[+iso(Math.min(last,Math.max(first,start+3))).slice(5,7)- 1].weeks.push(week);
+}
+for(const {date,seconds,tone} of rides){
+const at=day(date);
+if(!(seconds>0&&at>=first&&at<=last))continue;
+const week=weeks[Math.floor((at-monday)/ 7)],its=week.days[(at-monday)%7];
+for(const part of[week,months[+date.slice(5,7)- 1]]){ part.seconds +=seconds;part.rides++;}
+week.tones[tone]=(week.tones[tone]||0)+ seconds;
+its.seconds +=seconds;
+its.tone=Math.max(its.tone,tone);
+}
+return months;
+}
+function frYearMoments(rides,months,attempts=[]){
+const most=(list,read)=>list.reduce((best,x)=>read(x)>(best?read(best):0)?x:best,null);
+const often=attempts.reduce((best,x)=>{ const all=[...frEarlierAttempts(attempts,x),x];return all.length>=Math.max(FR_YEAR_OFTEN,best?.length??0)?all:best;},null);
+return {longest:most(rides,(r)=>r.seconds),hardest:most(rides,(r)=>r.load??0),week:most(months.flatMap((m)=>m.weeks).filter((w)=>w.rides>1),(w)=>w.seconds),often};
 }
 const FR_CLIP='freeride:',FR_CLIP_MARK=FR_CLIP+btoa('FREERIDE').slice(0,10),FR_CLIP_RIDES=60,FR_TEXT_BYTES=3*262144;
 const frBase64=blob=>new Promise((resolve,reject)=>{
@@ -27438,111 +27494,147 @@ setTimeout(()=>void frPaintRemoved().then(frRemovedPurge).catch(()=>{}),4000);
 let frReviewShown=null,frReviewSpan=null;
 const frReviewIsYear=([from,to])=>from.slice(0,7)!==to.slice(0,7);
 const frReviewName=span=>span===FR_REVIEW_ALL?frLang('Alle Jahre','All years'):frReviewIsYear(span)?span[0].slice(0,4):frUiDate(span[0],{month:'long',year:'numeric'});
+const frReviewAbout=span=>(span!==FR_REVIEW_ALL&&frReviewIsYear(span)?frLang('Dein Jahr','Your year'):frLang('Rückblick','Review'))+(span!==FR_REVIEW_ALL&&span[1]>frUiToday()?frLang(' bis heute',' until today'):'');
 async function frReviewOpen(span){
 if(!frArchiveViewAvailable())return;
 const dialog=$('reviewDialog'),before=dialog.open?frReviewSpan:null,shown=frReviewShown={span},all=span===FR_REVIEW_ALL;
 const live=()=>frReviewShown===shown&&dialog.open&&frArchiveViewAvailable(),next=async()=>{await frUiPainted();return live();};
 frReviewSpan=span;
+$('reviewDate').dataset.rest=frReviewAbout(span);
 if(!before){
-frUiText($('reviewTitle'),frReviewName(span));frUiText($('reviewDate'),frLang('Rückblick','Review'));
+frUiText($('reviewTitle'),frReviewName(span));frReviewSaid(null);
 for(const id of['reviewBars','reviewBody','reviewLinks'])$(id).replaceChildren();
 dialog.showModal();
 if(!await next())return;
 }
-const[digests,years]=await Promise.all([frLoadRideDigests().then(list=>list.filter(d=>!d.demo&&d.date)),
+const reading=frArchive.heads(),[heads,digests,years]=await Promise.all([reading,frLoadRideDigests(reading).then(list=>list.filter(d=>!d.demo&&d.date)),
 all&&frAskCore('workouts').then(ids=>frAskCore('years',{now:Date.now(),today:frUiToday(),profile:frStatedProfile(),turned:ids.filter(frCadenceTurned)}))]);
 if(!live())return;
+shown.heads=new Map(heads.filter(s=>!s.demo).map(s=>[s.id,s]));
 let rest=null;
 if(all)frReviewAll(years);else rest=frReviewPeriod(span,digests);
 frUiText($('reviewTitle'),frReviewName(span));
 const links=frReviewLinks(span,digests);
 if(shown.picture)links.push(frUiEl('button',{type:'button',text:frLang('Als Bild teilen','Share as a picture'),onclick:()=>void frShareReview({title:frReviewName(span),...shown.picture})}));
 $('reviewLinks').replaceChildren(...links);$('reviewLinks').parentElement.hidden=!links.length;
-$('reviewBody').scrollTop=0;
+if(String(before)!==String(span))$('reviewBody').scrollTop=0;
+if(!before)frGrow($('reviewBars').querySelectorAll('.load-column'));
 if(before&&!all&&before!==FR_REVIEW_ALL&&frReviewIsYear(before)===frReviewIsYear(span)&&before[0]!==span[0])frSlide($('reviewBars'),before[0]<span[0]?1:-1);
 await rest?.(next);
 }
+frArchive.listeners.add(async()=>{
+const shown=frReviewShown;
+if(!$('reviewDialog').open||!shown.heads)return;
+const now=(await frArchive.heads().catch(()=>[...shown.heads.values()])).filter(s=>!s.demo);
+if(frReviewShown===shown&&(now.length!==shown.heads.size||now.some(s=>!shown.heads.has(s.id))))void frReviewOpen(frReviewSpan);
+});
+const frReviewTone=d=>{const w=frRideWorkout(d);return w?frUiWorkoutTone(w):frUiTone(d.intensity)||1;};
 function frReviewPeriod(span,all){
 const digests=frPlaceRides(all,{now:Date.now(),profile:frStatedProfile()});
-const[from,to]=span,today=frUiToday(),review=frTrainingReview(digests,{from,to,today});
-frUiText($('reviewDate'),frLang('Rückblick','Review')+(review?.ongoing?frLang(' bis heute',' until today'):''));
-const bars=frPaintReviewBars(review,digests);
-$('reviewBody').replaceChildren(...frReviewNodes(review));
+const[from,to]=span,today=frUiToday(),review=frTrainingReview(digests,{from,to,today}),year=frReviewIsYear(span)?+from.slice(0,4):0;
+const rides=digests.filter(d=>d.date>=from&&d.date<=to&&d.date<=today).map(d=>({id:d.id,date:d.date,seconds:d.seconds,load:d.load,tone:frReviewTone(d)}));
+const months=year?frYearWeeks(rides,year):[],columns=frPaintReviewBars(year?frReviewMonths(months,year):frReviewDays(review?.days??[],rides));
+$('reviewBody').replaceChildren(...frReviewNodes(review,year,rides));
 if(!review)return null;
-frReviewShown.picture={bars,rides:review.facts.rides};
+frReviewShown.picture={columns,rides:review.facts.rides};
+const main=year&&$('reviewBody').appendChild(frUiEl('div',{class:'sheet-main'})),of=(list,read)=>Object.fromEntries(list.map(t=>[t.seconds,read(t)]));
 return async next=>{
 if(!await next())return;
-const now=Date.now(),times=[...(review.year?[from]:[]),plusDays(to,1)].map(day=>Math.min(now,Date.parse(day+'T00:00:00')));
-const at=await frAskCore('at',{now,times,profile:frStatedProfile()}),ends={after:at.at(-1),...(review.year?{before:at[0]}:null)};
-if(await next())$('reviewBody').append(...frTrainingReview(digests,{from,to,today,...ends}).findings.map(frInsightItem));
+if(year){
+const attempts=(await frAttempts().catch(()=>[])).filter(a=>a.date>=from&&a.date<=to);
+if(!await next())return;
+main.replaceChildren(...frReviewMoments(frYearMoments(rides,months,attempts)),...frReviewBests(frLang('Bestwerte in Watt','Best efforts in watts'),
+[{name:String(year),bests:of(review.tops,t=>t.power),top:of(review.bests,t=>t.power)},{name:frLang('Davor','Before'),bests:of(review.tops.filter(t=>t.was),t=>t.was)}]));
+}
+const now=Date.now(),times=[...(year?[from]:[]),plusDays(to,1)].map(day=>Math.min(now,Date.parse(day+'T00:00:00')));
+const at=await frAskCore('at',{now,times,profile:frStatedProfile()}),ends={after:at.at(-1),...(year?{before:at[0]}:null)};
+if(await next())$('reviewBody').append(...frTrainingReview(digests,{from,to,today,...ends}).findings.filter(f=>!year||f.code!=='bests').map(frInsightItem));
 };
 }
-function frPaintReviewBars(review,digests){
-const months=new Map();
-let bars=review?.days??[];
-if(review?.year){
-for(const d of bars){
-const key=d.date.slice(0,7),m=months.get(key)??{date:d.date,seconds:0,share:0};
-m.seconds+=d.seconds;m.share+=(d.intensity??0)*d.seconds;
-months.set(key,m);
-}
-bars=[...months.values()].map(m=>({...m,intensity:m.seconds?m.share/m.seconds:null}));
-}else{
+const frReviewTime=seconds=>seconds?frUiDuration(seconds):frLang('keine Fahrt','no rides');
+function frReviewDays(days,rides){
 const tones=new Map();
-for(const d of digests)if(!d.demo){const w=frRideWorkout(d);tones.set(d.date,Math.max(tones.get(d.date)??1,w?frUiWorkoutTone(w):frUiTone(d.intensity)||1));}
-bars=bars.map(b=>({...b,tone:tones.get(b.date),name:weekday(b.date)?'':String(+b.date.slice(8))}));
+for(const {date,tone} of rides)tones.set(date,Math.max(tones.get(date)??1,tone));
+return days.map(({date,seconds})=>({name:weekday(date)?'':String(+date.slice(8)),time:frUiDate(date,{weekday:'short',day:'numeric',month:'long'})+', '+frReviewTime(seconds),columns:[{seconds,tones:seconds?{[tones.get(date)??1]:seconds}:{}}]}));
 }
-return frReviewBlocks(bars,review?.year?b=>[frReviewMonth(b.date),frUiDate(b.date,{month:'narrow'})]:null);
-}
-function frReviewBlocks(bars,open){
-const host=$('reviewBars'),top=Math.max(1,...bars.map(b=>b.seconds)),tone=b=>b.tone??(frUiTone(b.intensity)||1),part=(name,block)=>[frUiEl('span',{class:'review-col'},block),frUiEl('span',{class:'review-name',text:name})];
-host.replaceChildren(...bars.map(b=>{
-const block=frUiEl('span',{class:'review-block',data:{tone:b.seconds?tone(b):0}});
-block.style.setProperty('--fill',(b.seconds/top).toFixed(3));
-if(!open)return frUiEl('span',{class:'review-day'},...part(b.name,block));
-const[span,name]=open(b);
-return frUiEl('button',{type:'button',disabled:!b.seconds,'aria-label':frReviewName(span)+', '+frUiDuration(b.seconds),onclick:()=>void frReviewOpen(span)},...part(name,block));
+const frReviewMonths=(months,year)=>months.map(({seconds,weeks},i)=>{
+const span=frReviewMonth(year+'-'+String(i+1).padStart(2,'0')+'-01');
+return {name:frUiDate(span[0],{month:'narrow'}),time:frUiDate(span[0],{month:'long'})+', '+frReviewTime(seconds),open:()=>void frReviewOpen(span),columns:weeks,seconds};
+});
+function frPaintReviewBars(parts){
+const host=$('reviewBars'),columns=parts.flatMap(p=>p.columns),top=Math.max(1,...columns.map(c=>c.seconds));
+host.replaceChildren(...parts.map(({name,time,open,seconds,columns})=>{
+const inside=[frUiEl('span',{class:'review-columns'},...columns.map(c=>frLoadColumn(c,top))),frUiEl('span',{class:'review-name',text:name})],props={data:{time},style:'flex-grow:'+columns.length};
+return open?frUiEl('button',{type:'button',disabled:!seconds,'aria-label':time,onclick:open,...props},...inside):frUiEl('span',{class:'review-day',...props},...inside);
 }));
-return bars.map(b=>({seconds:b.seconds,tone:tone(b)}));
+frReviewSaid(null);
+return columns;
 }
-function frReviewNodes(review){
+const frReviewSaid=part=>frUiText($('reviewDate'),part?.dataset.time??$('reviewDate').dataset.rest??'');
+for(const type of['pointermove','pointerleave','focusin','focusout'])$('reviewBars').addEventListener(type,event=>
+frReviewSaid(/move|in$/.test(type)&&event.pointerType!=='touch'?event.target.closest('[data-time]'):null));
+function frReviewNodes(review,year,rides){
 if(!review)return[frUiEl('p',{class:'muted',text:frLang('In diesem Zeitraum gibt es keine Fahrt.','There are no rides in this period.')})];
-const f=review.facts,weeks=Math.max(1,review.counted/7);
-const facts=[[frLang('Zeit','Time'),frUiDuration(f.seconds)],[frLang('Je Woche','Per week'),frUiDuration(f.seconds/weeks)],[frLang('Fahrten','Rides'),frUiNumber(f.rides)],
-[frLang('Längste','Longest'),frUiDuration(f.longest.seconds)],[frLang('Belastung','Load'),f.load===null?'–':frUiNumber(f.load),'load']];
+const f=review.facts,weeks=Math.max(1,review.counted/7),load=f.load===null?'–':frUiNumber(f.load);
+const facts=[[frLang('Zeit','Time'),year?frReviewHours(f.seconds):frUiDuration(f.seconds)],[frLang('Je Woche','Per week'),frUiDuration(f.seconds/weeks)],[frLang('Fahrten','Rides'),frUiNumber(f.rides)],
+...(year?[]:[[frLang('Längste','Longest'),frUiDuration(f.longest.seconds)]]),[frLang('Belastung','Load'),load,'load'],...frReviewRoads(rides)];
 return[frReviewFacts(facts),
 ...(f.scored&&f.scored<f.rides?[frUiEl('p',{class:'muted',text:frLang('Belastung aus ','Load from ')+f.scored+frLang(' von ',' of ')+f.rides+frLang(' Fahrten.',' rides.')})]:[]),
 ...(f.assumed?[frUiEl('p',{class:'muted',text:(f.assumed===f.rides?frLang('Die Fahrten nennen keine FTP. ','The rides do not include an FTP. '):f.assumed+frLang(f.assumed===1?' Fahrt nennt':' Fahrten nennen',f.assumed===1?' ride states':' rides state')+frLang(' keine FTP. ',' no FTP. '))+
 frLang('Ihre Belastung ist mit der geschätzten Schwelle jener Zeit berechnet.','Their load uses the threshold estimated for that time.')})]:[]),
 ...(f.heart?[frUiEl('p',{class:'muted',text:(f.heart===1?frLang('Bei einer Fahrt','One ride lacks'):frLang('Bei ','')+f.heart+frLang(' Fahrten',' rides lack'))+frLang(' fehlen Leistungswerte. Die Belastung ist dort aus dem Puls geschätzt.',' power data. The load there is estimated from heart rate.')})]:[])];
 }
+const frReviewHours=seconds=>seconds<36e4?frUiDuration(seconds):frUiNumber(seconds/3600)+'\u00a0h';
+function frReviewRoads(rides){
+const roads=rides.map(r=>frRideOutside(frReviewShown.heads.get(r.id))).filter(Boolean),sum=key=>roads.reduce((all,r)=>all+(r[key]>0?r[key]:0),0);
+const distance=sum('distance'),climb=sum('climb');
+return[distance>=1000&&[frLang('Draußen','Outdoors'),frUiNumber(distance/1000)+'\u00a0km'],climb>=100&&[frLang('Höhenmeter','Climbing'),frUiNumber(climb,0)+'\u00a0m']].filter(Boolean);
+}
+function frReviewMoments({longest,hardest,week,often}){
+const rows=[],both=longest&&longest.id===hardest?.id;
+const ride=(found,title,value,more='')=>{
+const s=found&&frReviewShown.heads.get(found.id);
+if(!s)return;
+const row=frRepeatLine(frUiHillMark(frRideShape(s)),title,[[frRideName(s),frRidePattern(s)].filter(Boolean).join(' '),frUiDate(found.date,{day:'numeric',month:'long'})].join(', ')+more,value,()=>frRideOpen(s));
+row.dataset.tone=found.tone;rows.push(row);
+};
+ride(longest,frLang('Längste Fahrt','Longest ride'),longest&&frUiDuration(longest.seconds),both?frLang(', auch die höchste Belastung',', also the highest load'):'');
+if(!both)ride(hardest,frLang('Höchste Belastung','Highest load'),hardest&&frUiNumber(hardest.load));
+if(week)rows.push(frRepeatLine(frColumnsMark(week.days.map(({seconds,tone})=>({seconds,tones:seconds?{[tone]:seconds}:{}}))),frLang('Größte Woche','Biggest week'),
+frUiDays(week.from,week.to,'long')+', '+week.rides+frLang(' Fahrten',' rides'),frUiDuration(week.seconds),()=>void frReviewOpen(frReviewMonth(plusDays(week.from,3)))));
+if(often){
+const last=often.at(-1),w=byId.get(last.workoutId),name=w?frRepeatTitle(w):frIntervalTitle({count:last.of,seconds:last.seconds});
+rows.push(frRepeatLine(frCurveMark(frRepeatSpec(often,'power',null)),frLang('Am häufigsten','Most often'),frUnitsKept(name)+', '+frLang('zuletzt ','last ')+last.power+'\u00a0W',often.length+frLang(' Mal',' times'),()=>frRepeatsOpen(often,null,name)));
+}
+return rows.length?[frUiEl('section',{},frUiEl('h3',{text:frLang('Höhepunkte','Highlights')}),frUiEl('div',{class:'repeats moments'},...rows))]:[];
+}
 function frReviewAll({review,endurance,cadence}){
-frUiText($('reviewDate'),frLang('Rückblick','Review'));
 const short=(review?.years.length??0)>7;
-const bars=frReviewBlocks(review?.years??[],y=>[frReviewYear(y.year),short?'’'+String(y.year).slice(2):String(y.year)]);
+const known=new Map(frRideYears([...frReviewShown.heads.values()].map(s=>({date:dayISO(new Date(s.created)),seconds:s.stats?.duration||0,tone:frRideToneOf(s,s.stats)}))).map(y=>[y.year,y.months]));
+const years=(review?.years??[]).map(y=>({name:short?'’'+String(y.year).slice(2):String(y.year),time:y.year+', '+frReviewHours(y.seconds),open:()=>void frReviewOpen(frReviewYear(y.year)),seconds:y.seconds,columns:known.get(+y.year)??[{seconds:y.seconds,tones:{1:y.seconds}}]}));
+const columns=frPaintReviewBars(years);
 if(!review){$('reviewBody').replaceChildren(...frReviewNodes(null));return;}
-const facts=frReviewMain(review.facts,frUiNumber(review.facts.seconds/3600)+' h');
-frReviewShown.picture={bars,rides:review.facts.rides};
+const facts=frReviewMain(review.facts,frUiNumber(review.facts.seconds/3600)+' h'),of=bests=>Object.fromEntries(Object.entries(bests).map(([s,best])=>[s,best?.power]));
+frReviewShown.picture={columns,rides:review.facts.rides};
 const host=frUiEl('div'),title=frUiEl('h3'),tabs=frUiEl('div',{class:'kinds',role:'group','aria-label':frLang('Verlauf','Over time')}),chart=new FrChart(host,'');
 const show=(text,spec)=>()=>{frUiText(title,text);chart.spec=null;chart.show(spec());};
 const kinds=[review.history.filter(x=>x.level!==null).length>2&&{kind:'ftp',name:'FTP',show:show(frLang('FTP über die Jahre','FTP over the years'),()=>frLevelChartSpec(review.history))},
 endurance?.points.length>2&&{kind:'endurance',name:frLang('Bei Puls ','At heart rate ')+endurance.reference,show:show(frEnduranceName(endurance),()=>frEnduranceChartSpec(endurance))},
 cadence?.points.length>2&&{kind:'cadence',name:frLang('Kadenz','Cadence'),show:show(frLang('Kadenz über die Jahre','Cadence over the years'),()=>frCadenceChartSpec(cadence))}].filter(Boolean);
 $('reviewBody').replaceChildren(frReviewFacts(facts),
-frUiEl('div',{class:'sheet-main'},...(kinds.length?[frUiEl('section',{},title,tabs,host)]:[]),...frReviewBests(review)),...review.findings.slice(0,3).map(frInsightItem));
+frUiEl('div',{class:'sheet-main'},...(kinds.length?[frUiEl('section',{},title,tabs,host)]:[]),...frReviewBests(frLang('Bestwerte je Jahr in Watt','Best efforts per year in watts'),review.years.filter(y=>y.rides).toReversed().map(y=>({name:String(y.year),bests:of(y.bests),top:review.top})))),...review.findings.slice(0,3).map(frInsightItem));
 if(kinds.length)frTrendKinds(tabs,kinds);
 }
 const frReviewMain=(f,time)=>[[frLang('Zeit','Time'),time],[frLang('Fahrten','Rides'),frUiNumber(f.rides)],[frLang('Längste','Longest'),frUiDuration(f.longest.seconds)]];
 const frReviewFacts=facts=>frUiEl('dl',{class:'facts'},...facts.map(frFact));
-function frReviewBests({years,top}){
-const columns=FR_HISTORY_BESTS.filter(s=>top[s]);
+function frReviewBests(title,rows){
+const columns=FR_HISTORY_BESTS.filter(s=>rows.some(r=>r.bests[s])),shown=rows.filter(r=>columns.some(s=>r.bests[s]));
 if(!columns.length)return[];
-return[frUiEl('h3',{id:'reviewBestsTitle',text:frLang('Bestwerte je Jahr in Watt','Best efforts per year in watts')}),
+return[frUiEl('section',{},frUiEl('h3',{id:'reviewBestsTitle',text:title}),
 frUiEl('table',{class:'review-bests','aria-labelledby':'reviewBestsTitle'},
-frUiEl('thead',{},frUiEl('tr',{},frUiEl('th',{scope:'col',text:frLang('Jahr','Year')}),...columns.map(s=>frUiEl('th',{scope:'col',text:frChartDuration(s)})))),
-frUiEl('tbody',{},...years.filter(y=>y.rides).toReversed().map(y=>frUiEl('tr',{},
-frUiEl('th',{scope:'row'},frUiEl('button',{type:'button',text:String(y.year),onclick:()=>void frReviewOpen(frReviewYear(y.year))})),
-...columns.map(s=>{const best=y.bests[s],text=best?frUiNumber(best.power):'–';return frUiEl('td',{},best?.power===top[s]?frUiEl('strong',{text}):text);})))))];
+frUiEl('thead',{},frUiEl('tr',{},frUiEl('th',{scope:'col'},frUiEl('span',{class:'sr',text:frLang('Jahr','Year')})),...columns.map(s=>frUiEl('th',{scope:'col',text:frChartDuration(s)})))),
+frUiEl('tbody',{},...shown.map(({name,bests,top={}})=>frUiEl('tr',{},frUiEl('th',{scope:'row',text:name}),
+...columns.map(s=>{const text=bests[s]?frUiNumber(bests[s]):'–';return frUiEl('td',{},bests[s]&&bests[s]===top[s]?frUiEl('strong',{text}):text);}))))))];
 }
 function frLevelChartSpec(history){
 const states=history.filter(x=>x.level!==null),first=states[0],last=states.at(-1),fresh=states.filter(x=>x.known).filter((x,i,all)=>i===0||x.proven!==all[i-1].proven);
@@ -28121,7 +28213,7 @@ return {name:name+'.jpg',blob};
 $('ridePublish').onclick=()=>{const kept=rows;frPublishOpen(Promise.resolve(frResultCard()),()=>kept);};
 function frPublishRide(s){frPublishOpen(frRideRead.then(()=>frRideCard(s)),async()=>(await frArchive.ride(s.id)).rows);}
 const FR_PICTURE={width:1080,height:1350,scale:2,left:194,
-wheel:{y:566,inner:212,outer:344,wide:6.2,open:.16,stub:8},
+wheel:{y:566,inner:212,outer:344,wide:6.2,most:20,open:.16,stub:8},
 paper:[[251,248,242],[244,239,229],[233,226,212]],rise:[120,100,70],ink:'#1B1A17',soft:'#6F695E',tones:['#B8B1A3','#B8B1A3','#5F947E','#C79A2E','#D18428','#D2622A','#B93A2C','#7A2F52']};
 function frPicturePaper(c){
 const {width,height,scale,wheel:{y:middle},paper,rise}=FR_PICTURE,wide=width*scale,high=height*scale,rows=90;
@@ -28139,7 +28231,7 @@ c.putImageData(strip,0,top);
 }
 }
 function frPicture({value,unit,title,note,spokes}){
-const {width,height,scale,left,ink,soft,tones,wheel:{y,inner,outer,wide,open,stub}}=FR_PICTURE,x=width/2;
+const {width,height,scale,left,ink,soft,tones,wheel:{y,inner,outer,wide,most,open,stub}}=FR_PICTURE,x=width/2;
 const canvas=frUiEl('canvas',{width:width*scale,height:height*scale}),c=canvas.getContext('2d');
 c.scale(scale,scale);
 c.textRendering='geometricPrecision';
@@ -28153,11 +28245,13 @@ c.fillStyle=color;
 for(const[t,part,down]of pieces(text)){font(size*part,weight,track);c.fillText(t,at,base+down*size);at+=c.measureText(t).width;}
 };
 const fitted=(text,size,weight,track,room=width-2*left)=>Math.min(size,size*room/Math.max(1,long(text,size,weight,track)));
-c.lineCap='round';c.lineWidth=wide*FR_SPOKES.count/spokes.length;
+c.lineCap='round';c.lineWidth=Math.min(most,wide*FR_SPOKES.count/spokes.length);
 spokes.forEach((spoke,i)=>{
 if(!spoke)return;
-const at=open/2+(i+.5)/spokes.length*(2*Math.PI-open),end=inner+stub+(outer-inner-stub)*spoke.length;
-c.strokeStyle=tones[spoke.tone];c.beginPath();c.moveTo(x+Math.sin(at)*inner,y-Math.cos(at)*inner);c.lineTo(x+Math.sin(at)*end,y-Math.cos(at)*end);c.stroke();
+const at=open/2+(i+.5)/spokes.length*(2*Math.PI-open),long=stub+(outer-inner-stub)*spoke.length,point=far=>[x+Math.sin(at)*far,y-Math.cos(at)*far];
+const from=point(inner),to=point(inner+long),color=spoke.parts?c.createLinearGradient(...from,...to):tones[spoke.tone];
+spoke.parts?.reduce((start,[tone,end])=>{color.addColorStop(start,tones[tone]);color.addColorStop(end,tones[tone]);return end;},0);
+c.strokeStyle=color;c.beginPath();c.moveTo(...from);c.lineTo(...to);c.stroke();
 });
 c.fillStyle=ink;c.beginPath();c.arc(x,y-inner-10,17,0,7);c.fill();
 write(value,y+37,fitted(value,178,600,.01,322),600,{track:.01});
@@ -28174,9 +28268,13 @@ function frRideWheel(series,efforts,ftp){
 const spokes=frRideSpokes(series,{efforts,ftp,tone:frUiTone}),most=Math.max(ftp*.9,...spokes.map(s=>s?.watts??0));
 return spokes.map(s=>s&&{length:(s.watts/most)**1.25,tone:s.tone});
 }
-function frReviewWheel(bars){
-const each=Math.max(2,Math.round(FR_SPOKES.count/bars.length)),most=Math.max(1,...bars.map(b=>b.seconds));
-return bars.flatMap(b=>Array.from({length:each},(_,i)=>i<each-1?{length:b.seconds/most,tone:b.seconds?b.tone:0}:null));
+function frReviewWheel(columns){
+const most=Math.max(1,...columns.map(c=>c.seconds));
+return columns.map(({seconds,tones})=>{
+let sum=0;
+const parts=Object.keys(tones).sort((a,b)=>a-b).map(tone=>[tone,Math.min(1,(sum+=tones[tone])/seconds)]);
+return {length:seconds/most,parts:parts.length?parts:[[0,1]]};
+});
 }
 const frPictureFont=async()=>{try{await document.fonts?.load("600 100px 'FreeRide Sans'");}catch{}};
 const frPictureTime=seconds=>{const m=Math.round(seconds/60);return m<60?[String(m),m===1?frLang('Minute','minute'):frLang('Minuten','minutes')]:[Math.floor(m/60)+':'+String(m%60).padStart(2,'0'),frLang('Stunden','hours')];};
@@ -28190,11 +28288,11 @@ const spokes=powered&&series?frRideWheel(series,efforts,ftp):Array.from({length:
 return frPicture({spokes,value,unit,...(shape?{title:shape,note:name}:powered?{title:frUiDuration(metrics.duration),note:name}:{title:name})});
 }
 async function frShareRide(ride){await frSharePicture(await frRidePicture(ride),dayISO(new Date(ride.created)));}
-async function frShareReview({title,bars,rides}){
+async function frShareReview({title,columns,rides}){
 await frPictureFont();
-const seconds=bars.reduce((sum,b)=>sum+b.seconds,0),short=seconds<36000;
+const seconds=columns.reduce((sum,c)=>sum+c.seconds,0),short=seconds<36000;
 const[value,unit]=short?frPictureTime(seconds):[frUiNumber(seconds/3600),frLang('Stunden','hours')];
-await frSharePicture(frPicture({spokes:frReviewWheel(bars),title,value,unit,note:frUiNumber(rides)+(rides===1?frLang(' Fahrt',' ride'):frLang(' Fahrten',' rides'))}),title);
+await frSharePicture(frPicture({spokes:frReviewWheel(columns),title,value,unit,note:frUiNumber(rides)+(rides===1?frLang(' Fahrt',' ride'):frLang(' Fahrten',' rides'))}),title);
 }
 function frShareShape(w,seconds,shape){
 const last=w&&frUiEfforts(w).at(-1);
