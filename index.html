@@ -327,6 +327,7 @@ body[data-ride-controls]:not([data-ride-mini]) .app-header,body[data-workspace=l
 .hill-rider.mate{background:none;box-shadow:inset 0 0 0 2.5px var(--i);opacity:.6}
 .hill-mark{width:100%;height:100%}
 .hill-mark path{fill:var(--m)}
+:is(.hill,.hill-mark) .hill-notes{fill:none;stroke:var(--i);stroke-width:2.5;vector-effect:non-scaling-stroke;opacity:.5}
 .week{display:grid;grid-template-columns:repeat(7,1fr);gap:clamp(5px,1vw,14px)}
 .week-day{display:grid;grid-template-columns:minmax(0,1fr);gap:9px;padding:0;min-height:0;background:none;border-radius:4px;justify-items:stretch}
 .week-day:hover:not(:disabled){background:none}
@@ -467,7 +468,7 @@ body[data-ride-controls] .app-update{display:none}
 .plan-day .primary span+span{opacity:.7;font-weight:440}
 .plan-tile{position:relative;height:104px;background:var(--t);border-radius:var(--r-s);overflow:hidden}
 .plan-tile .hill-mark{position:absolute;inset:auto 0 0;height:78%}
-.plan-tile .hill-mark path{fill:var(--h)}
+.plan-tile .hill-mark{--m:var(--h)}
 .plan-tile .disc{position:absolute;right:14px;top:14px;width:18px;height:18px;border-radius:50%;background:var(--i)}
 .plan-day .list-row{min-height:56px}
 .plan-day .list-row select{width:auto;min-height:44px;background-color:transparent;text-align:right;padding:0 26px 0 0;background-position:right 0 center;color:var(--ink-2)}
@@ -776,8 +777,9 @@ label.meter-row{grid-template-columns:1fr minmax(0,1fr);align-items:center}
 .tile{width:100%;position:relative;display:block;aspect-ratio:1.22;min-height:6rem;padding:0;overflow:hidden;text-align:left;background:var(--t);color:var(--i);border-radius:var(--r-s);font-weight:440;content-visibility:auto;contain-intrinsic-size:auto 220px}
 .tile:hover:not(:disabled){background:var(--t)}
 .tile .hill-mark{position:absolute;inset:auto 0 0;height:44%}
-.tile .hill-mark path{fill:var(--h);transition:transform .5s var(--ease);transform-origin:bottom}
-.tile .hill-mark.done path{fill:var(--ridden)}
+.tile .hill-mark{--m:var(--h)}
+.tile .hill-mark path{transition:transform .5s var(--ease);transform-origin:bottom}
+.tile .hill-mark.done{--m:var(--ridden)}
 @media(hover:hover){.tile:hover .hill-mark path{transform:scaleY(1.12)}}
 .tile-copy{position:absolute;inset:clamp(10px,1.1vw,16px) clamp(12px,1.2vw,18px) auto;font-size:var(--f3);line-height:1.1;letter-spacing:-.03em;font-weight:560}
 .tile-copy .shape{display:block}
@@ -843,6 +845,7 @@ label.meter-row{grid-template-columns:1fr minmax(0,1fr);align-items:center}
 .steps{display:grid;gap:0}
 .steps li{display:grid;grid-template-columns:12px 5.6em minmax(0,1fr) auto;gap:var(--s3);align-items:center;min-height:40px;border-bottom:1px solid var(--line);font-feature-settings:'tnum'}
 .steps li>i{width:12px;height:12px;background:var(--m)}
+.steps .whole{white-space:nowrap}
 .steps li>span:last-child{color:var(--ink-2)}
 .steps .rep{grid-template-columns:auto;font-weight:560;border:0;padding-top:var(--s2)}
 .steps .in{padding-left:var(--s4);grid-template-columns:12px calc(5.6em - var(--s4)) minmax(0,1fr) auto}
@@ -1150,6 +1153,7 @@ body[data-ride-controls] .recovery{display:none}
 #rideCadenceLabel[data-way=down]::after{content:"↓"}
 .ride-now>[hidden]{display:none}
 #ridePower[data-of]::after{content:attr(data-of);margin-left:.5em;font-size:max(1.125rem,.17em);font-weight:500;letter-spacing:-.02em;opacity:max(.8,var(--soft))}
+#rideNext[data-of]::after{content:attr(data-of);margin-left:.3em;font-size:max(.8125rem,.44em);font-weight:500;letter-spacing:-.02em;opacity:max(.8,var(--soft))}
 .ride[data-feel] .ride-target{display:none}
 #rideSolo{justify-self:center}
 @media(max-width:760px) and (orientation:portrait){
@@ -5363,7 +5367,7 @@ facts:{seconds:d.seconds,kj:d.kj,power:d.power,np:d.np,intensity:d.intensity,loa
 intervals:sets?.list??[],bests,reserve:reserve?{minShare:frDigestRound(reserve.minShare,2),minAt:reserve.minAt}:null,comparison,
 energy,refuel,quality:d.quality};
 }
-const FR_DIGEST_VERSION=14;
+const FR_DIGEST_VERSION=15;
 const FR_DIGEST_READABLE=11;
 const FR_HEART_BIN=5;
 const FR_DIGEST_ZONE_LIMITS=Object.freeze([0.55,0.75,0.90,1.05,1.20,1.50]);
@@ -5713,9 +5717,130 @@ const cuts=[];
 for(let end=n;end>0;end=last[end])cuts.push(places[end]);
 return cuts.reverse();
 }
+const FR_BEAT=Object.freeze({
+scales:Object.freeze([{half:2,shortest:8,longest:120},{half:7,shortest:45,longest:480},{half:20,shortest:150,longest:1800}]),
+levels:Object.freeze([0.75,0.85,0.95,1.1,1.3,1.6,2]),
+length:0.2,watts:0.15,even:0.1,
+wider:2,
+late:0.05,
+cycle:25,rest:0.25,
+contrast:1.3,hard:0.85,
+brief:Object.freeze({seconds:45,hard:1.05,count:5,clear:2}),
+long:90,
+plain:Object.freeze([0.95,0.045,0.6]),
+});
+function frBeatSets({work,runs},ftp=null){
+const F=FR_BEAT,n=work.length-1,mean=(a,b)=>(work[b]- work[a])/(b-a),average=mean(0,n),base=ftp??1.3*average,kept=[],cache=[];
+const smooth=(half)=>{
+if(!cache[half]){ cache[half]=new Float64Array(n);for(let i=0;i<n;i++)cache[half][i]=mean(Math.max(0,i-half),Math.min(n,i+half+1));}
+return cache[half];
+};
+const measure=(list)=>{
+const last=list.length-1,time=list.reduce((sum,x)=>sum+x.b-x.a,0),on=list.reduce((sum,x)=>sum+work[x.b]- work[x.a],0)/ time;
+const cycle=(list[last].a-list[0].a)/ last,off=(work[list[last].a]- work[list[0].a]- on*time+work[list[last].b]- work[list[last].a])/(list[last].b-list[0].a-time);
+return {time,on,off,cycle,long:time / list.length,late:Math.sqrt(list.slice(1).reduce((sum,x,i)=>sum+(x.a-list[i].a-cycle)**2,0)/ last)};
+};
+const plain=(list,{on,off,long})=>{
+const power=smooth(Math.min(30,Math.max(2,Math.round(long / 12)))),from=list[0].a,to=list.at(-1).b,middle=mean(from,to);
+let left=0,all=0;
+for(let i=from,k=0;i<to;i++){
+while(i>=list[k].b)k++;
+all +=(power[i]- middle)**2;
+left +=(power[i]-(i>=list[k].a?on:off))**2;
+}
+return 1-left / all;
+};
+for(const {half,shortest,longest} of F.scales){
+const even=smooth(half),edge=2*half+1,apart=(seconds)=>Math.max(edge,F.even*seconds),found=[];
+const above=(height,from,to)=>{
+const list=[];
+for(let i=from,a=-1;i<=to;i++){
+const on=i<to&&even[i]>height;
+if(on&&a<0)a=i;
+if(on||a<0)continue;
+if(list.length&&a-list.at(-1).b<=half+1)list.at(-1).b=i;else list.push({a,b:i});
+a=-1;
+}
+return list.filter(({a,b})=>b-a>=shortest).map(({a,b})=>({a,b,power:mean(a,b)}));
+};
+const place=(at,from,to,height,way)=>{
+let best=at,most=-Infinity;
+for(let t=Math.max(from,at-half);t<=Math.min(to,at+half);t++){
+const value=way*(work[t]- height*t);
+if(value>most&&runs[t]===runs[at]){ most=value;best=t;}
+}
+return best;
+};
+const chains=(list)=>{
+const out=[];
+for(let i=0,next;i<list.length;i=next){
+let seconds=0,power=0,count=0;
+for(next=i;next<list.length;next++,count++){
+const {a,b,power:watts}=list[next],long=b-a,step=count&&a-list[next-1].a,cycle=count>1?(list[next-1].a-list[i].a)/(count-1):step;
+if(long>longest||runs[a+1]!==runs[b]||count&&(Math.abs(long-seconds / count)>Math.max(edge,F.length*seconds / count)||Math.abs(watts-power / count)>F.watts*power / count||
+Math.abs(step-cycle)>apart(cycle)||step>8*seconds / count+120))break;
+seconds +=long;
+power +=watts;
+}
+if(count>2)out.push(list.slice(i,next));
+next=count>2?next-1:i+1;
+}
+return out;
+};
+const grow=(list,near)=>{
+const {on,cycle,long}=measure(list),alike=near.filter((x)=>runs[x.a+1]===runs[x.b]&&Math.abs(x.b-x.a-long)<=F.wider*Math.max(edge,F.length*long)&&Math.abs(x.power-on)<=F.wider*F.watts*on);
+const add=(way)=>{
+for(let last;(last=way<0?list[0]:list.at(-1));){
+const next=way<0?alike.findLast((x)=>x.b<=last.a):alike.find((x)=>x.a>=last.b);
+if(!next||Math.abs(next.a-last.a-way*cycle)>apart(cycle))return;
+if(way<0)list.unshift(next);else list.push(next);
+}
+};
+add(-1);
+add(1);
+};
+for(const height of F.levels.map((x)=>x*base)){
+if(height<1.05*average)continue;
+for(const first of chains(above(height,0,n))){
+const seen=measure(first),reach=Math.round(FR_EFFORT_LIMIT*seen.cycle),middle=(seen.on+seen.off)/ 2,near=above(middle,Math.max(0,first[0].a-reach),Math.min(n,first.at(-1).b+reach));
+const list=chains(near).reduce((a,b)=>(b.length>a.length&&b[0].a<first.at(-1).b&&b.at(-1).b>first[0].a?b:a),[]);
+if(list.length<first.length)continue;
+const now=measure(list),{on,off,cycle,long,late}=now,count=list.length,brief=long<F.brief.seconds;
+if(cycle<F.cycle||cycle-long<F.rest*long||late>edge / 2+F.late*cycle||on<F.contrast*off||ftp&&(on<(brief?F.brief.hard:F.hard)*ftp||off>=FR_EFFORT_HARD*ftp))continue;
+if(count<(brief?F.brief.count-(on>=F.brief.clear*off):long<F.long?4:3))continue;
+const clear=plain(list,now),[most,less,least]=F.plain;
+if(clear<Math.max(least,most-less*count))continue;
+grow(list,near);
+found.push({list,middle,worth:measure(list).time*clear});
+}
+}
+for(const {list,middle} of found.sort((a,b)=>b.worth-a.worth))if(kept.every((x)=>list.at(-1).b<=x[0].a||list[0].a>=x.at(-1).b)){
+const exact=[];
+for(const x of list){ const a=place(x.a,exact.at(-1)?.b??0,x.b-1,middle,-1),b=place(x.b,a+1,n,middle,1);exact.push({a,b,power:mean(a,b)});}
+kept.push(exact);
+}
+}
+return kept;
+}
+function frWithSets(efforts,sets){
+for(const set of sets){
+const inside=(x,y)=>Math.min(x.b,y.b)- Math.max(x.a,y.a)>0.5*(y.b-y.a),same=(x,y)=>inside(x,y)&&inside(y,x);
+const known=set.filter((x)=>efforts.some((y)=>same(x,y))).length,within=efforts.filter((x)=>set.some((y)=>inside(x,y))),parts=within.filter((x)=>!set.some((y)=>same(x,y)));
+if(known===set.length||parts.length&&parts.every((x)=>set.filter((y)=>inside(x,y)).length<2)&&parts.length>known)continue;
+efforts=[...efforts.filter((x)=>x.b<=set[0].a||x.a>=set.at(-1).b),...set].sort((x,y)=>x.a-y.a);
+}
+return efforts;
+}
 function frFindEfforts(rows,line=frEffortLine(rows),ftp=null){
-const {work,heart,heartSeen,missing,ends,runs}=line,seconds=work.length-1,bins=Math.floor(seconds / FR_EFFORT_BIN);
-if(bins<24)return[];
+const {work,heart,heartSeen,missing,ends}=line;
+if(work.length<=24*FR_EFFORT_BIN)return[];
+return frWithSets(frSearchEfforts(line,ftp),frBeatSets(line,ftp)).slice(0,FR_EFFORT_LIMIT).map(({a,b})=>{
+const tail=Math.min(15,b-a),seen=heartSeen[b]- heartSeen[b-tail];
+return {start:ends[a+1],seconds:b-a,power:(work[b]- work[a])/ Math.max(1,b-a-(missing[b]- missing[a])),hr:seen*2>=tail?(heart[b]- heart[b-tail])/ seen:null};
+});
+}
+function frSearchEfforts({work,missing,runs},ftp){
+const seconds=work.length-1,bins=Math.floor(seconds / FR_EFFORT_BIN);
 const mean=(a,b)=>{ const there=b-a-(missing[b]- missing[a]);return there>0?(work[b]- work[a])/ there:0;};
 const values=[],weights=[],fixed=new Set();
 for(let i=0;i<bins;i++){
@@ -5769,11 +5894,10 @@ if(wrong<least){ least=wrong;best=t;}
 }
 return best;
 };
-return found.efforts.filter((p)=>!ftp||hard(p)).slice(0,FR_EFFORT_LIMIT).map((p)=>{
+return found.efforts.filter((p)=>!ftp||hard(p)).map((p)=>{
 const a=p.a?pause(p.a)??edge(p.a,(p.power+mean(Math.max(0,p.a-20),Math.max(1,p.a-5)))/ 2,true):0;
 const b=p.b<seconds-20?pause(p.b)??edge(p.b,(p.power+mean(p.b+5,p.b+20))/ 2,false):p.b;
-const tail=Math.min(15,b-a),seen=heartSeen[b]- heartSeen[b-tail];
-return {start:ends[a+1],seconds:b-a,power:mean(a,b),hr:seen*2>=tail?(heart[b]- heart[b-tail])/ seen:null};
+return {a,b};
 });
 }
 function frJoinLevels(cuts,fixed,mean){
@@ -10471,8 +10595,9 @@ testRecovery={end:workout.window[1],reason:['ramp','step'].includes(workout.type
 const w=target(elapsed);
 if(demo){
 setMetric('power',(w??(workout.route?frRouteDemoWatts(sessionFTP||200):sessionFTP||200))+Math.random()*6-3);
-setMetric('cadence',87+Math.random()*4);
-setMetric('hr',Math.min(185,100+(w??fresh('power')??0)*.3+Math.random()*3));
+const goal=cadenceGoal(),follow=(key,start,aim,seconds)=>{const now=fresh(key)??start;return now+(aim-now)*Math.min(1,dt/seconds)+Math.random()*2-1;};
+setMetric('cadence',follow('cadence',80,goal?(goal[0]+goal[1])/2:89,4));
+setMetric('hr',Math.min(185,follow('hr',95,100+(w??fresh('power')??0)*.3,35)));
 setMetric('speed',27);
 }else{
 if(!frSolo&&(!ready||!trainer?.gatt.connected||now-packetAt>5000)){
@@ -13861,7 +13986,10 @@ if(frLinkWaiting||frMeetWaiting)frLinkHide();
 const frNum=(x,min,max)=>typeof x==='number'&&Number.isFinite(x)&&x>=min&&x<=max;
 function frDate(k){return typeof k==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(k)&&Number.isFinite(Date.parse(k+'T12:00:00Z'))&&new Date(k+'T12:00:00Z').toISOString().slice(0,10)===k;}
 function frString(s,n=200){return typeof s==='string'&&s.length<=n;}
-function frCleanPlan(x){let out={days:{},weeks:{},availability:[1,1,1,1,1,2,2],hours:7,recent:4,experience:'new',hard:1,goal:'balanced',feedback:{},seriesDone:{}};if(!x||typeof x!=='object')return out;for(let[k,d]of Object.entries(x.days||{})){if(!frDate(k)||!d||typeof d!=='object')continue;let v={};if(['rest','blocked','vacation','limited','camp'].includes(d.kind))v.kind=d.kind;if(frNum(d.cap,0,600))v.cap=Math.round(d.cap);if(Array.isArray(d.other))v.other=frSports.cleanDay(d.other);const without=frSports.cleanWithout(d.without);if(without.length)v.without=without;out.days[k]=v;}for(let[k,v]of Object.entries(x.weeks||{}))if(frDate(k)&&['','low','medium','high','recovery'].includes(v))out.weeks[k]=v;if(Array.isArray(x.availability)&&x.availability.length===7&&x.availability.every(v=>frNum(v,0,10)))out.availability=x.availability.slice();for(let k of['hours','recent'])if(frNum(x[k],k==='hours'?1:0,30))out[k]=x[k];if(frNum(x.longest,.25,10))out.longest=x.longest;if(frNum(x.known,1,30))out.known=x.known;if(['new','trained','advanced'].includes(x.experience))out.experience=x.experience;if([0,1,2,3].includes(x.hard))out.hard=x.hard;if(typeof x.blocks==='boolean')out.blocks=x.blocks;if(typeof x.lead==='boolean')out.lead=x.lead;if(x.sports!==undefined)out.sports=frSports.clean(x.sports);if(['base','balanced','ftp','vo2','durability','next','climbing','tt','sprint','repeat','keep'].includes(x.goal))out.goal=x.goal;for(const key of['until','recentOn'])if(frDate(x[key]))out[key]=x[key];for(let[k,v]of Object.entries(x.feedback||{}).slice(0,10000))if(!['__proto__','constructor','prototype'].includes(k)&&/^[\w-]{1,120}$/.test(k)&&v&&['easy','moderate','hard','veryhard','failed'].includes(v.value)&&frDate(v.date)&&frString(v.workout,100))out.feedback[k]={value:v.value,date:v.date,workout:v.workout};for(let id of SERIES.flatMap(s=>s.ids))if(x.seriesDone?.[id]===true)out.seriesDone[id]=true;if(x.cpResult&&frNum(x.cpResult.cp,10,1000)&&frNum(x.cpResult.wprime,0,200000)&&frNum(x.cpResult.r2,0,1)&&Number.isFinite(Date.parse(x.cpResult.date)))out.cpResult={cp:x.cpResult.cp,wprime:x.cpResult.wprime,r2:x.cpResult.r2,date:x.cpResult.date,...(frNum(x.cpResult.rmse,0,1000)?{rmse:x.cpResult.rmse}:{}),...(Array.isArray(x.cpResult.ids)&&x.cpResult.ids.length<=12&&x.cpResult.ids.every(id=>frString(id,120))?{ids:x.cpResult.ids.slice()}:{})};return out;}
+function frCleanFelt(id,v){
+return !['__proto__','constructor','prototype'].includes(id)&&/^[\w-]{1,120}$/.test(id)&&v&&['easy','moderate','hard','veryhard','failed'].includes(v.value)&&frDate(v.date)&&frString(v.workout,100)?{value:v.value,date:v.date,workout:v.workout}:undefined;
+}
+function frCleanPlan(x){let out={days:{},weeks:{},availability:[1,1,1,1,1,2,2],hours:7,recent:4,experience:'new',hard:1,goal:'balanced',feedback:{},seriesDone:{}};if(!x||typeof x!=='object')return out;for(let[k,d]of Object.entries(x.days||{})){if(!frDate(k)||!d||typeof d!=='object')continue;let v={};if(['rest','blocked','vacation','limited','camp'].includes(d.kind))v.kind=d.kind;if(frNum(d.cap,0,600))v.cap=Math.round(d.cap);if(Array.isArray(d.other))v.other=frSports.cleanDay(d.other);const without=frSports.cleanWithout(d.without);if(without.length)v.without=without;out.days[k]=v;}for(let[k,v]of Object.entries(x.weeks||{}))if(frDate(k)&&['','low','medium','high','recovery'].includes(v))out.weeks[k]=v;if(Array.isArray(x.availability)&&x.availability.length===7&&x.availability.every(v=>frNum(v,0,10)))out.availability=x.availability.slice();for(let k of['hours','recent'])if(frNum(x[k],k==='hours'?1:0,30))out[k]=x[k];if(frNum(x.longest,.25,10))out.longest=x.longest;if(frNum(x.known,1,30))out.known=x.known;if(['new','trained','advanced'].includes(x.experience))out.experience=x.experience;if([0,1,2,3].includes(x.hard))out.hard=x.hard;if(typeof x.blocks==='boolean')out.blocks=x.blocks;if(typeof x.lead==='boolean')out.lead=x.lead;if(x.sports!==undefined)out.sports=frSports.clean(x.sports);if(['base','balanced','ftp','vo2','durability','next','climbing','tt','sprint','repeat','keep'].includes(x.goal))out.goal=x.goal;for(const key of['until','recentOn'])if(frDate(x[key]))out[key]=x[key];for(let[k,v]of Object.entries(x.feedback||{}).slice(0,10000)){const felt=frCleanFelt(k,v);if(felt)out.feedback[k]=felt;}for(let id of SERIES.flatMap(s=>s.ids))if(x.seriesDone?.[id]===true)out.seriesDone[id]=true;if(x.cpResult&&frNum(x.cpResult.cp,10,1000)&&frNum(x.cpResult.wprime,0,200000)&&frNum(x.cpResult.r2,0,1)&&Number.isFinite(Date.parse(x.cpResult.date)))out.cpResult={cp:x.cpResult.cp,wprime:x.cpResult.wprime,r2:x.cpResult.r2,date:x.cpResult.date,...(frNum(x.cpResult.rmse,0,1000)?{rmse:x.cpResult.rmse}:{}),...(Array.isArray(x.cpResult.ids)&&x.cpResult.ids.length<=12&&x.cpResult.ids.every(id=>frString(id,120))?{ids:x.cpResult.ids.slice()}:{})};return out;}
 function frCleanWorkout(w){if(!validCustom(w)||!/^CUSTOM-[\w-]+$/.test(w.id)||!frString(w.name,100)||!Object.hasOwn(frColors,w.category)||!w.blocks.every(b=>Number.isInteger(b[0]))||w.duration>14400||w.duration<60)throw Error('Ungültiges eigenes Workout / invalid custom workout');let c=Array.isArray(w.cadence)?w.cadence:[];if(c.some(v=>v!==null&&(!Array.isArray(v)||v.length!==2||!frNum(v[0],50,120)||!frNum(v[1],v[0],120))))throw Error('Ungültige Kadenz / invalid cadence');let win=[],sum=0,n=0,fourth=0;for(let[d,a,b]of w.blocks)for(let i=0;i<d;i++){let v=a+(b-a)*i/d;win.push(v);sum+=v;if(win.length>30)sum-=win.shift();if(win.length===30){fourth+=(sum/30)**4;n++}}let intensity=n?(fourth/n)**.25:0;return {id:w.id,name:w.name,category:w.category,blocks:w.blocks.map(b=>b.slice()),cadence:w.blocks.map((_,i)=>c[i]||null),duration:w.duration,intensity,tss:Math.round(w.duration/3600*intensity**2*1000)/10,family:'Eigenes Workout',notes:'Individuell erstellt',variability:w.blocks.length<5?'gering':w.blocks.length<12?'mittel':'hoch',level:5};}
 const FR_ROW_KEYS=new Set(['time','elapsed','demo','power','target','hr','cadence','speed','lap','phase']);
 const FR_RIDE_KEYS=new Set(['id','name','created','date','ftp','planned','finished','demo','rows','upload','workoutId','testId','rampStopped','testRecovery','sources','testResult']);
@@ -14264,6 +14392,7 @@ if(failed)throw failed;
 const FR_PLAN_DEFAULTS={availability:[1,1,1,1,1,2,2],hours:7,recent:4,longest:null,known:0,experience:'new',hard:1,blocks:false,goal:'balanced',lead:false,until:null,recentOn:null,cpResult:null,sports:[]};
 const FR_SETTING_KEYS=['maxPower','cadTarget','autoPause','keepAwake','adaptOffers'];
 const frSameValue=(a,b)=>frTransferCore.stable(a)===frTransferCore.stable(b);
+function frMustStore(key,value){if(localStorage.getItem(key)!==JSON.stringify(value))throw frTransferCore.fail('storage');}
 function frStoredJson(key){try{return JSON.parse(localStorage.getItem(key));}catch{throw frTransferCore.fail('storage');}}
 function frPlanItems(plan,extra){
 const out=Object.create(null);
@@ -14281,7 +14410,8 @@ function frCleanPlanItem(key,value){
 const cut=key.indexOf('/'),kind=key.slice(0,cut),id=key.slice(cut+1);
 if(kind==='custom'){try{const w=frCleanWorkout(value);return w.id===id?w:undefined;}catch{return undefined;}}
 if(kind==='calendar')return frDate(id)&&typeof value==='string'&&/^[\w-]{1,100}$/.test(value)?value:undefined;
-const field={day:'days',week:'weeks',feedback:'feedback',series:'seriesDone'}[kind];
+if(kind==='feedback')return frCleanFelt(id,value);
+const field={day:'days',week:'weeks',series:'seriesDone'}[kind];
 if(field){const v=frCleanPlan({[field]:{[id]:value}})[field][id];return kind==='day'&&v&&!Object.keys(v).length?undefined:v;}
 if(kind!=='set'||!Object.hasOwn(FR_PLAN_DEFAULTS,id))return undefined;
 const v=frCleanPlan({[id]:value})[id];
@@ -14327,6 +14457,7 @@ apply(values){
 riderProfile=normalizeProfile(frProfileRaw(values),200);
 $('ftp').value=riderProfile.ftp;
 persistProfile();loadProfileDraft();
+frMustStore('freeride-profile-v1',riderProfile);
 },
 });
 const frSettingDefault=key=>$(key).type==='checkbox'?$(key).defaultChecked:Number($(key).defaultValue);
@@ -14337,7 +14468,7 @@ frRegisterStatePart({
 id:'settings',
 read(){const raw=frStoredJson('freeride-settings-v1');return raw?frSettingItems(raw):null;},
 clean:frCleanSetting,
-apply:values=>applySettings(Object.fromEntries(FR_SETTING_KEYS.map(k=>[k,values[k]??frSettingDefault(k)]))),
+apply(values){applySettings(Object.fromEntries(FR_SETTING_KEYS.map(k=>[k,values[k]??frSettingDefault(k)])));frMustStore('freeride-settings-v1',stateSettings());},
 });
 const frCoachItems=raw=>{const c=frCleanCoach(raw),out={};for(const k of['drink','eat'])if(c[k])out[k]=true;if(typeof raw?.own==='boolean'&&(Object.keys(raw).length===1||raw.own!==frCleanCoach({...raw,own:undefined}).own))out.own=raw.own;for(const k of['carbs','fluid','drinkEvery','drinkFirst','eatEvery','eatFirst'])if(c[k]!==null&&c[k]!==FR_FUEL_USUAL[k.replace('Every','')])out[k]=c[k];return out;};
 frRegisterStatePart({
@@ -14345,7 +14476,7 @@ id:'fuel',
 groups:[['','Verpflegung','Fuelling']],
 read(){const raw=frStoredJson('freeride-coach');return raw?frCoachItems(raw):null;},
 clean:(key,value)=>frCoachItems({[key]:value})[key],
-apply(values){frCoachPrefs={...frCleanCoach(values),voice:frCoachPrefs.voice};frSaveCoach();frLoadCoach();},
+apply(values){frCoachPrefs={...frCleanCoach(values),voice:frCoachPrefs.voice};frSaveCoach();frLoadCoach();frMustStore('freeride-coach',frCoachPrefs);},
 });
 frRegisterStatePart({
 id:'app',
@@ -18992,7 +19123,7 @@ id:'cadence',
 groups:[['','Zielkadenz','Target cadence']],
 read(){const raw=frStoredJson(FR_CADENCE_KEY);return raw?frCleanCadence(raw):null;},
 clean:(key,value)=>frCleanCadence({[key]:value})[key],
-apply:values=>frCadenceSave(frCleanCadence(values)),
+apply(values){frCadenceSave(frCleanCadence(values));frMustStore(FR_CADENCE_KEY,frCadenceChoice);},
 });
 frCadenceLearn();
 const FR_COACH_CACHE_KEY='freeride-coach-cache';
@@ -19468,10 +19599,12 @@ if(!w.type)frUiEffortCache.set(w,efforts);
 return efforts;
 }
 function frUiFast(w){
-if(w.turn!=='high'||frUiEfforts(w).length)return null;
-const most=Math.max(...w.cadence.map(c=>c?.[0]??0)),fast=w.blocks.filter((_,i)=>w.cadence[i]?.[0]===most);
-return[fast[0][0],fast.length];
+if(w.turn!=='high'||frUiEfforts(w).length)return[];
+const most=Math.max(...w.cadence.map(c=>c?.[0]??0));
+let at=0;
+return w.blocks.flatMap(([seconds],i)=>{const start=at;at+=seconds;return w.cadence[i]?.[0]===most?[{start,seconds}]:[];});
 }
+const frUiParts=(w,efforts=frUiEfforts(w))=>efforts.length?efforts:frUiFast(w);
 function frUiRows(w){
 const efforts=frUiEfforts(w),pauses=efforts.slice(1).map((e,i)=>e.start-efforts[i].start-efforts[i].seconds),[on,off]=[efforts[0]?.seconds,pauses[0]];
 if(!(on<=60&&off<=30)||efforts.some(e=>e.seconds!==on||e.free))return null;
@@ -19488,11 +19621,10 @@ if(w.category==='Durability'){
 const[seconds,count]=frUiMain(w)||[w.blocks[2][0],1];
 return Math.round((frUiEfforts(w)[0]?.start??w.blocks[1][0])/60)+' + '+(count>1?count+' × ':'')+frUiSpan(seconds);
 }
-const fast=frUiFast(w);
-if(!fast&&!frUiEfforts(w).length)return frUiNumber(frUiSteady(w)*100)+' % FTP';
-const rows=!fast&&frUiRows(w);
+if(!frUiParts(w).length)return frUiNumber(frUiSteady(w)*100)+' % FTP';
+const rows=frUiRows(w);
 if(rows)return(rows[0]>1?rows[0]+'\u00a0×\u00a0':'')+rows[1]+' ×\u00a0'+rows[2]+'/'+rows[3]+'\u00a0s';
-const[seconds,count]=fast||frUiMain(w);
+const[seconds,count]=frUiMain(w);
 return(count===1?frUiSpan(seconds):count+' × '+frUiSpan(seconds))+(turn&&w.turn?', '+frLang(...FR_UI_TURN[w.turn]):'');
 }
 function frUiSteady(w){
@@ -19501,7 +19633,7 @@ return main.reduce((n,b)=>n+(b[1]+b[2])/2*b[0],0)/main.reduce((n,b)=>n+b[0],0);
 }
 function frUiMain(w){
 const counts=new Map();
-for(const e of frUiEfforts(w))counts.set(e.seconds,(counts.get(e.seconds)||0)+1);
+for(const e of frUiParts(w))counts.set(e.seconds,(counts.get(e.seconds)||0)+1);
 return[...counts].sort((a,b)=>b[1]*b[0]-a[1]*a[0])[0];
 }
 function frUiDuration(seconds){const m=Math.round(seconds/60);return seconds>0&&seconds<59.5?Math.round(seconds)+' s':m<=90?m+' min':Math.floor(m/60)+':'+String(m%60).padStart(2,'0')+' h';}
@@ -19521,6 +19653,19 @@ at+=seconds;
 });
 return points;
 }
+const FR_NOTES={low:.6,high:.9,span:30,gap:.0012};
+function frUiNotes(w,top=frUiTop(w),clear=0){
+const {blocks}=w,cadence=w.cadence||[],even=b=>b&&b[1]!==null&&b[1]===b[2];
+if(!blocks.some((b,i)=>cadence[i]&&cadence[i-1]&&even(b)&&even(blocks[i-1])&&b[1]===blocks[i-1][1]&&String(cadence[i])!==String(cadence[i-1])))return '';
+const rpm=cadence.map(c=>c?(c[0]+c[1])/2:null),asked=rpm.filter(v=>v!==null),low=Math.min(...asked),span=Math.max(FR_NOTES.span,Math.max(...asked)-low),total=blocks.reduce((n,b)=>n+b[0],0);
+let at=0;
+return blocks.map((b,i)=>{
+const from=at/total+FR_NOTES.gap,to=(at+=b[0])/total-FR_NOTES.gap;
+if(rpm[i]===null||!even(b)||to<=from||from<clear)return '';
+const y=100-Math.min(1,frUiRise(b[1])/top)*100*(FR_NOTES.low+(FR_NOTES.high-FR_NOTES.low)*(rpm[i]-low)/span);
+return 'M'+(from*1000).toFixed(1)+' '+y.toFixed(1)+'H'+(to*1000).toFixed(1);
+}).join('');
+}
 const frUiTop=w=>Math.max(1.06,...w.blocks.map(b=>frUiRise(Math.max(b[1]??0,b[2]??0))));
 function frUiHillPath(w,top=frUiTop(w)){
 const fixed=n=>+n.toFixed(2);
@@ -19528,9 +19673,11 @@ return 'M0 100'+frUiOutline(w,top).map(([x,y])=>'L'+fixed(x*1000)+' '+fixed(100-
 }
 const FR_SVG='http://www.w3.org/2000/svg';
 function frUiSvg(tag,attrs){const node=document.createElementNS(FR_SVG,tag);for(const[k,v]of Object.entries(attrs))node.setAttribute(k,v);return node;}
-function frUiHillMark(w,top){
+function frUiHillMark(w,top,clear){
 const svg=frUiSvg('svg',{viewBox:'0 0 1000 100',preserveAspectRatio:'none','aria-hidden':'true',class:'hill-mark'});
 svg.append(frUiSvg('path',{d:frUiHillPath(w,top)}));
+const notes=frUiNotes(w,top,clear);
+if(notes)svg.append(frUiSvg('path',{class:'hill-notes',d:notes}));
 return svg;
 }
 function frHillRest(points,r,x,width,height){
@@ -19552,7 +19699,8 @@ this.ground=frUiSvg('path',{class:'hill-ground'});
 this.clip=frUiSvg('clipPath',{id:'hill'+(FrHill.count=(FrHill.count||0)+1)});
 this.window=frUiSvg('rect',{x:0,y:0,width:0,height:100});
 this.done=frUiSvg('path',{class:'hill-done','clip-path':'url(#'+this.clip.id+')'});
-this.clip.append(this.window);this.svg.append(this.clip,this.ground,this.done);
+this.notes=frUiSvg('path',{class:'hill-notes'});
+this.clip.append(this.window);this.svg.append(this.clip,this.ground,this.done,this.notes);
 this.rider=frUiEl('span',{class:'hill-rider','aria-hidden':'true'});
 this.rider.style.width=this.rider.style.height=radius*2+'px';
 host.classList.add('hill');host.replaceChildren(this.svg,this.rider);
@@ -19567,6 +19715,7 @@ if(workout){
 const top=frUiTop(workout),path=frUiHillPath(workout,top);
 this.outline=frUiOutline(workout,top);
 this.ground.setAttribute('d',path);this.done.setAttribute('d',path);
+this.notes.setAttribute('d',frUiNotes(workout,top));
 }
 }
 this.at=at;this.mateAt=mateAt;
@@ -21762,8 +21911,8 @@ frUiText($('ridePowerLabel'),frLang('Watt','Watts')+(route&&s.target!==null?frLa
 $('ridePower').toggleAttribute('data-long',s.power>=999.5);$('rideTarget').toggleAttribute('data-long',!route&&s.target>=999.5);
 if(s.phase!=='stopping'||s.target!==null){const[label,value]=frRideGoal(s);frUiText($('rideTargetLabel'),label);frUiText($('rideTarget'),value);}
 frUiText($('rideLeft'),frRideTime(free?s.elapsed:Math.ceil(a.left)));
-const efforts=workout.type||free?[]:frUiEfforts(workout),effort=efforts.findIndex(e=>s.elapsed>=e.start&&s.elapsed<e.start+e.seconds);
-frUiText($('rideLeftLabel'),free?frLang('Zeit','Time'):frLang('Noch','Left')+(effort<0||efforts.length<2?'':' · '+(effort+1)+frLang(' von ',' of ')+efforts.length));
+const parts=workout.type||free?[]:frUiParts(workout),part=parts.findIndex(e=>s.elapsed>=e.start&&s.elapsed<e.start+e.seconds);
+frUiText($('rideLeftLabel'),free?frLang('Zeit','Time'):frLang('Noch','Left')+(part<0||parts.length<2?'':' · '+(part+1)+frLang(' von ',' of ')+parts.length));
 frUiText($('rideNextLabel'),frLang('Danach','Next')+(next?' · '+(next[0]<3600?frRideTime:frUiDuration)(next[0]):''));
 frUiText($('rideHr'),s.hr===null?'–':String(Math.round(s.hr)));
 frUiText($('rideCadence'),s.cadence===null?'–':String(Math.round(s.cadence)));
@@ -21773,7 +21922,9 @@ frUiText($('rideCadenceLabel'),frLang('Kadenz','Cadence')+(goal?' · '+goal.join
 frCadenceWay=FR_CADENCE.way(frCadenceWay,{at:s.elapsed,rpm:s.phase==='running'?s.cadence:null,goal});
 $('rideCadenceLabel').dataset.way=goal?frCadenceWay.way||'in':'';
 const nextWatts=next&&next[1]!==null?Math.round(target(Math.min(total()-.001,s.elapsed+a.left+.001))):0;
-frUiText($('rideNext'),!next?frLang('Ende','End'):next[1]===null?frLang('frei','free'):nextWatts+(nextWatts>999?'':' W'));
+const legs=next&&next[1]!==null&&nextWatts===Math.round(target(s.elapsed))?frCadenceAsked(a.i+1):null,turns=!!legs&&String(legs)!==String(frCadenceAsked(a.i));
+if(turns)$('rideNext').dataset.of=frLang('U/min','rpm');else delete $('rideNext').dataset.of;
+frUiText($('rideNext'),turns?String(Math.round((legs[0]+legs[1])/2)):!next?frLang('Ende','End'):next[1]===null?frLang('frei','free'):nextWatts+(nextWatts>999?'':' W'));
 $('rideNext').parentNode.classList.toggle('soon',s.phase==='running'&&!!next&&a.left<=5);
 $('rideNext').parentNode.style.visibility=free&&!route?'hidden':'';
 const shift=frShiftKind(),geared=!!route?.hold||shift==='gear';
@@ -21781,8 +21932,8 @@ $('rideTune').hidden=!!workout.type&&!route?.hold;
 $('rideShift').hidden=!shift;
 if(shift){$('shiftEasier').disabled=!frShiftCan(-1);$('shiftHarder').disabled=!frShiftCan(1);}
 if(shift==='slope'){frUiText($('rideTargetLabel'),frLang('Steigung','Gradient'));frUiText($('rideTarget'),frUiNumber(frShiftNow().slope,1)+' %');}
-frPaintFeel(s,next);
-frUiText($('skipBlock').firstChild,frRideSkip(a.i,effort>=0,efforts.length));
+frPaintFeel(s,turns?null:next);
+frUiText($('skipBlock').firstChild,frRideSkip(a.i,part>=0,workout.type||free?0:frUiEfforts(workout).length));
 frUiText($('liveIntensity'),Math.round(Number($('intensity').value)||100)+' %');
 $('rideGear').parentNode.hidden=!geared;$('rideView').toggleAttribute('data-gear',geared);$('rideView').toggleAttribute('data-road',!!shift||!!route);
 if(route)frPaintRouteNumbers(route);
@@ -23528,8 +23679,10 @@ line.parts[id]=[frFarText(part[0]),marks];
 }
 if(Array.isArray(raw.blocks)){
 const power=(value)=>value===null?null:frFarNumber(value,0,20)??0;
-const blocks=raw.blocks.slice(0,FR_FAR.blocks).filter((b)=>Array.isArray(b)&&frFarNumber(b[0],0.001,1e6)).map(([length,from,to])=>[length,power(from),power(to)]);
-line.blocks=blocks.length?blocks:null;
+const sound=raw.blocks.slice(0,FR_FAR.blocks).filter((b)=>Array.isArray(b)&&frFarNumber(b[0],0.001,1e6));
+line.blocks=sound.length?sound.map(([length,from,to])=>[length,power(from),power(to)]):null;
+const legs=sound.map((b)=>frFarNumber(b[3],30,200)).map((rpm)=>rpm&&[rpm,rpm]);
+if(legs.some(Boolean))line.cadence=legs;
 }
 for(const name of['trace','tip'])if(typeof raw[name]==='string'&&raw[name].length<=FR_FAR.trace&&/^[MLh0-9 .-]*$/.test(raw[name]))line[name]=raw[name];
 return line;
@@ -25945,6 +26098,52 @@ if(!own&&!(data.files.length&&document.body.dataset.workspace==='transfer')&&fie
 event.preventDefault();
 if(own||!data.files.length)frTakeText(text);else frAcceptFiles([...data.files]);
 });
+const FR_COPY='fr:copy',FR_COPY_KEY='fr-copy';
+const frCopy={look:null,text:'',timer:0};
+const frCopyNumber=()=>+localStorage.getItem(FR_COPY_KEY)||0;
+function frCopyPut(store,values){
+const n=frCopyNumber()+1;
+try{localStorage.setItem(FR_COPY_KEY,n);}catch{return;}
+if(frCopyNumber()===n)store.put({n,values},FR_COPY);
+}
+async function frCopyLook(){
+const copy=await frTransferDb.get('checkpoint',FR_COPY);
+if(!copy||frCopyNumber()>=copy.n)return null;
+await new Promise(resolve=>setTimeout(resolve,500));
+return frCopyNumber()>=copy.n?null:{copy,start:frReadState().values};
+}
+async function frCopyBack(){
+const found=await(frCopy.look??=frCopyLook().catch(error=>{frCopy.look=null;throw error;}));
+if(!found||found.done)return;
+if(locked()||rideControlsNeeded())throw frTransferCore.fail('busy');
+found.done=true;
+const now=frReadState().values,next=Object.create(null);
+for(const[key,raw]of Object.entries(found.copy.values)){const value=frCleanStateItem(key,raw);if(value!==undefined&&value!==frTransferCore.GONE)next[key]=value;}
+for(const key of new Set([...Object.keys(now),...Object.keys(found.start)]))if(!frSameValue(now[key]??null,found.start[key]??null)){
+if(Object.hasOwn(now,key))next[key]=now[key];else delete next[key];
+}
+try{
+if(!frSameValue(next,now))frApplyState(next);
+localStorage.setItem(FR_COPY_KEY,found.copy.n);
+}catch(error){
+found.done=false;
+try{frApplyState(now,true);}catch{}
+throw error;
+}
+await frAfterTransfer();
+}
+function frCopySoon(){
+clearTimeout(frCopy.timer);
+frCopy.timer=setTimeout(()=>{
+if(!frTransferReady()||frImportBusy)return;
+const text=frNearSnapshot().join('\n');
+if(text===frCopy.text)return;
+frCopy.text=text;
+if(typeof requestIdleCallback==='function')requestIdleCallback(()=>void frStampChanges(),{timeout:1000});
+else void frStampChanges();
+},1200);
+}
+for(const type of['click','change','keyup'])document.addEventListener(type,frCopySoon,{passive:true});
 const frExportName=text=>text.replace(/[^\p{L}\p{N} ._-]+/gu,' ').replace(/\s+/g,' ').trim().slice(0,80);
 function frRideTable(rows){
 const german=frLang('de','en')==='de',mark=german?';':',';
@@ -26681,6 +26880,7 @@ return /Edg(e|iOS|A)?\//.test(ua)?'Edge':/FxiOS|Firefox\//.test(ua)?'Firefox':/C
 }
 const frNewDeviceId=()=>Array.from(crypto.getRandomValues(new Uint8Array(12)),n=>n.toString(16).padStart(2,'0')).join('');
 async function frTransferLocal(){
+await frCopyBack();
 let record,values,skipped;
 await frTransferDb.tx(['checkpoint'],'readwrite',(s,stop)=>{
 const store=s('checkpoint'),req=store.get(FR_SYNC);
@@ -26695,6 +26895,7 @@ const next=frTransferCore.stamp(ledger,values,old?Date.now():0);
 record={peers:{},keys:[frNewLinkKey()],...old,...next.ledger};
 for(const key of next.changed)if(record.open?.[key]){const {[key]:gone,...rest}=record.open;record.open=rest;}
 if(!old?.keys||next.changed.length||lost.length)store.put(record,FR_SYNC);
+if(next.changed.length||!frCopyNumber())frCopyPut(store,values);
 };
 });
 return {record,values,skipped};
@@ -26727,10 +26928,10 @@ await frAfterTransfer();
 return list.length;
 },{rests:true});
 }
-function frUpdateSync(change){
+function frUpdateSync(change,values){
 return frTransferDb.tx(['checkpoint'],'readwrite',s=>{
 const store=s('checkpoint'),req=store.get(FR_SYNC);
-req.onsuccess=()=>{if(req.result){change(req.result);store.put(req.result,FR_SYNC);}};
+req.onsuccess=()=>{if(req.result){change(req.result);store.put(req.result,FR_SYNC);if(values)frCopyPut(store,values);}};
 });
 }
 function frTransferReady(){
@@ -26929,7 +27130,7 @@ items[key]=[item[0],item[1],item[2],hash];
 if(Object.hasOwn(values,key))foreign[key]??=[item[0],item[1],values[key]];
 else if(hash===''&&!foreign[key])delete items[key];
 }
-await frUpdateSync(r=>{Object.assign(r,ledger,{items,foreign:frKeepForeign({items,foreign})});change?.(r);});
+await frUpdateSync(r=>{Object.assign(r,ledger,{items,foreign:frKeepForeign({items,foreign})});change?.(r);},stored);
 return Object.fromEntries([...Object.entries(items).map(([key,item])=>[key,item[3]]),...Object.keys(stored).filter(key=>!items[key]).map(key=>[key,frTransferCore.digest(stored[key])])]);
 }
 async function frTransferLock(run,{rests=false}={}){
@@ -27730,6 +27931,7 @@ try{await frTransferLocal();}catch{}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)void frStampChanges();});
 const frPausedTransfer=async()=>!!(await frTransferDb.get('checkpoint',FR_UNDO))?.rests||!!await frTransferDb.get('checkpoint',FR_IN_IMPORT);
 async function frStartTransfer(){
+await frCopyBack().catch(()=>{});
 await frStampChanges();
 try{
 if((await frTransferDb.get('checkpoint',FR_UNDO))?.phase==='running'&&!await frPausedTransfer())
@@ -29428,8 +29630,8 @@ const kins=new Map();
 for(const w of CATALOG){
 if(w.list===false)continue;
 const kind=FR_KINDS.indexOf(w.category),steady=!frUiEfforts(w).length&&w.category!=='Durability';
-const fast=steady&&frUiFast(w);
-const[seconds,count]=fast?fast:steady?[(w.category==='Zone 2'?frKinHours(w)*60:Math.round(w.duration/600)*600),0]:w.category==='Durability'?[w.duration,0]:frUiMain(w);
+const fast=steady&&frUiFast(w).length>0;
+const[seconds,count]=steady&&!fast?[(w.category==='Zone 2'?frKinHours(w)*60:Math.round(w.duration/600)*600),0]:w.category==='Durability'?[w.duration,0]:frUiMain(w);
 const key=[kind,steady&&!fast?w.family+seconds:frUiShape(w)].join('|');
 if(!kins.has(key))kins.set(key,{key,kind:w.category,order:kind,rows:/×.+×/.test(frUiShape(w))?1:0,seconds,count,course:Object.keys(FR_KIN_COURSE).indexOf(w.family),turn:w.turn??null,list:[]});
 kins.get(key).list.push(w);
@@ -29627,12 +29829,13 @@ Durability:['Leistung zeigen, wenn die Beine schon müde sind.','Hold power on t
 };
 const FR_TIMES=[[0,Infinity],[0,45],[0,60],[0,90],[90,Infinity]];
 let frGalleryRest=[];
+const FR_TILE_WORDS=.55;
 const frWorkoutDone=w=>!!planExtra.seriesDone?.[w.id];
 const frOwnWorkouts=()=>Object.values(DATA.workouts);
 function frWorkoutTile(w,{done=false,plain=false,turn=true}={}){
 const shape=frUiShape(w,{turn}),course=plain&&FR_KIN_COURSE[w.family],easy=plain&&w.category==='Regeneration',alone=plain&&!course&&!easy;
 return frUiEl('button',{type:'button',class:'tile',data:{tone:frUiWorkoutTone(w),workoutId:w.id},'aria-label':frUiLabel(w)+(done?', '+frLang('geschafft','done'):''),onclick:event=>frWorkoutSheet.from([event.currentTarget,event.currentTarget.querySelector('.hill-mark')],()=>frWorkoutOpen(w))},
-frUiHillMark(w),frUiEl('span',{class:'tile-copy'},course?frLang(...course):easy?frUiMinutes(w):alone&&shape||(turn?frUiTitle(w):w.family==='Cadence Ladder'?frLang('Leiter','Ladder'):frUiCategory(w.category)),shape&&!alone&&frUiEl('span',{class:'shape',text:shape})),
+frUiHillMark(w,undefined,FR_TILE_WORDS),frUiEl('span',{class:'tile-copy'},course?frLang(...course):easy?frUiMinutes(w):alone&&shape||(turn?frUiTitle(w):w.family==='Cadence Ladder'?frLang('Leiter','Ladder'):frUiCategory(w.category)),shape&&!alone&&frUiEl('span',{class:'shape',text:shape})),
 !easy&&frUiEl('span',{class:'tile-min',text:frUiMinutes(w)}),done&&frUiEl('span',{class:'disc','aria-hidden':'true'}));
 }
 const frSearchKey=text=>text.toLowerCase().replace(/(\d)\s*[x×*]\s*(?=\d)/g,'$1×').replace(/₂/g,'2');
@@ -29690,7 +29893,7 @@ const frCheckTile=()=>frUiEl('button',{type:'button',class:'tile',data:{tone:0,k
 const frCheckAsked=asked=>!frPlanTarget&&!frGalleryKind&&asked.length>2&&frSearchKey(asked).split(/\s+/).every(term=>'trainer kennenlernen messfahrt get to know the trainer'.includes(term));
 function frGalleryOverview(){
 const field=(kind,label,tone,picture,run=()=>frGalleryPick(kind))=>frUiEl('button',{type:'button',class:'tile',data:{tone,kind},onclick:run},frUiHillMark(picture),frUiEl('span',{class:'tile-copy',text:label}));
-const own=frOwnWorkouts(),stairs={blocks:[.35,.5,.65,.8,.95].map(height=>[1,height,height])},turns={blocks:[.5,.75,.5,.75,.5,.75,.5].map(height=>[1,height,height])};
+const own=frOwnWorkouts(),stairs={blocks:[.35,.5,.65,.8,.95].map(height=>[1,height,height])},turns={blocks:Array(7).fill([1,.7,.7]),cadence:[60,75,90,105,90,75,60].map(rpm=>[rpm,rpm])};
 return[frGalleryToday(),frWayDay(),
 frUiEl('section',{class:'kind',id:'workoutKinds'},frUiEl('h2',{text:frLang('Nach Belastung','By effort')}),
 frUiEl('div',{class:'tiles index'},...FR_KINDS.map(kind=>field(kind,frUiCategory(kind),FR_UI_CATEGORY_TONE[kind],frGalleryFace(kind)))),
@@ -29795,7 +29998,7 @@ return frGalleryNew(frOwnWorkout('CUSTOM-',sets,''),frLang('Neu anlegen','Create
 }
 function frGalleryNew(w,label,run){
 return frUiEl('button',{type:'button',class:'tile',id:'writtenWorkout',data:{tone:frUiWorkoutTone(w)},onclick:run},
-frUiHillMark(w),frUiEl('span',{class:'tile-copy'},label,frUiEl('span',{class:'shape',text:frUiShape(w)})),frUiEl('span',{class:'tile-min',text:frUiMinutes(w)}));
+frUiHillMark(w,undefined,FR_TILE_WORDS),frUiEl('span',{class:'tile-copy'},label,frUiEl('span',{class:'shape',text:frUiShape(w)})),frUiEl('span',{class:'tile-min',text:frUiMinutes(w)}));
 }
 function frGalleryHidden(count,all){
 const[min,max]=FR_TIMES[$('workoutTime').value],than=max===Infinity?frLang(' höchstens ',' at most '):frLang(' länger als ',' longer than '),limit=(max===Infinity?min:max)+' min';
@@ -29825,7 +30028,7 @@ function frStepRow(step,inside){
 const share=step.from===null?null:(step.from+step.to)/2;
 const percent=step.from===null?'':step.from===step.to?Math.round(step.from*100)+' %':Math.round(step.from*100)+' – '+Math.round(step.to*100)+' %';
 return frUiEl('li',{class:inside?'in':''},frUiEl('i',{data:{tone:step.from===null?7:frUiTone(share)}}),frUiEl('span',{text:frStepTime(step.seconds)}),
-frUiEl('span',{text:frStepPower(step)+(step.between?frLang(' dazwischen',' between'):'')+(step.cadence?' · '+step.cadence.join('–')+frLang('\u00a0U/min','\u00a0rpm'):'')}),frUiEl('span',{text:percent}));
+frUiEl('span',{},frStepPower(step)+(step.between?frLang(' dazwischen',' between'):'')+(step.cadence?' · ':''),step.cadence&&frUiEl('span',{class:'whole',text:step.cadence.join('–')+frLang('\u00a0U/min','\u00a0rpm')})),frUiEl('span',{text:percent}));
 }
 let frSheet=null,frSheetHill=null;
 function frWorkoutOpen(w,context={}){
@@ -30031,7 +30234,10 @@ const flags=[...FR_FAR_VIEW.filter(name=>view.hasAttribute('data-'+name)),...[['
 const line={n:++frFarOut.n,session,phase,step,can,flags,at,mate:mate?mate.share:null,tilt:shift==='slope'?frShiftNow().slope:null,gear:frShiftNow()?.gear??route?.gear?.gear??null,tone:Number(view.dataset.tone),
 reason:s.pauseReason||'',warning:!!s.warning,elapsed:s.elapsed,target:s.target,power:s.power,hr:s.hr,did:out.last,skip:can.includes('skip')?$('skipBlock').firstChild.textContent:'',parts:frFarDiff(out.parts,parts)};
 const trace=frRideHill?.trace.getAttribute('d')||'',tail=trace.slice(Math.max(0,trace.lastIndexOf('M'),trace.lastIndexOf('L')));
-if(out.picture!==picture)Object.assign(line,{blocks:picture.blocks.map(([seconds,from,to])=>[seconds,from,to]),trace});
+if(out.picture!==picture){
+const legs=frUiNotes(picture)?picture.cadence:[];
+Object.assign(line,{blocks:picture.blocks.map(([seconds,from,to],i)=>[seconds,from,to,...legs[i]?[(legs[i][0]+legs[i][1])/2]:[]]),trace});
+}
 else if(tail!==out.tail)line.tip=tail;
 if(!frFarSay(link,{line}))return;
 Object.assign(out,{parts:{...out.parts,...line.parts},picture,tail});
@@ -30118,7 +30324,7 @@ if(link!==frFar.link)frFarOpen(link);
 frFar.kept??=frFarParts();
 frFar.heard=performance.now();
 Object.assign(frFar.parts,line.parts);
-if(line.blocks)Object.assign(frFar,{picture:{id:'far',blocks:line.blocks},trace:line.trace||''});
+if(line.blocks)Object.assign(frFar,{picture:{id:'far',blocks:line.blocks,cadence:line.cadence},trace:line.trace||''});
 else if(line.tip)frFar.trace=frFarGrow(frFar.trace,line.tip);
 if(!frFar.picture)return frFarLook();
 frFar.line=line;
@@ -31521,7 +31727,8 @@ const more=least>0&&frUiEl('button',{type:'button',text:frLang('Alle ','All ')+l
 const node=frUiEl('section',{class:'climbs'},frUiEl('h3',{text:more?frLang('Die größten Anstiege','The biggest climbs'):list.length===1?frLang('Ein Anstieg','One climb'):list.length+frLang(' Anstiege',' climbs')}),
 frUiEl('p',{class:'muted',text:frLang('Aus der Höhe erkannt, ab 500\u00a0m und 3\u00a0%.','Recognised from altitude, 500\u00a0m and 3\u00a0% or more.')}),rows,more&&frUiEl('div',{class:'links'},more));
 const inside=frUiEl('button',{type:'button',text:frLang('Drinnen fahren','Ride it indoors'),onclick:()=>frClimbRide(s,route,list[open])});
-const tell=()=>course.more.replaceChildren(...open!==null&&earlier.has(list[open])?[frClimbTimes(s,list[open],earlier.get(list[open]))]:[]);
+const ask=()=>[frUiEl('p',{class:'muted',text:frLang('Mit der Form der Runde erkennt FreeRide diesen Anstieg wieder und zeigt dir jede Zeit.','With the shape of the route FreeRide knows this climb again and shows you every time.')}),frRoundSwitch('climbsOn')];
+const tell=()=>course.more.replaceChildren(...open===null?[]:earlier.has(list[open])?[frClimbTimes(s,list[open],earlier.get(list[open]))]:s&&!list[open].marks&&!frRoundOn()?ask():[]);
 node.near=part=>{
 const i=list.findIndex((_,k)=>part?.id==='climb'+k);
 open=i<0?null:i;
