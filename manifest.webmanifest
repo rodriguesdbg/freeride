@@ -62,5 +62,45 @@
         ]
       }
     }
-  ]
+  ],
+  "share_target": {
+    "action": "./teilen",
+    "method": "POST",
+    "enctype": "multipart/form-data",
+    "params": {
+      "title": "title",
+      "text": "text",
+      "url": "url",
+      "files": [
+        {
+          "name": "files",
+          "accept": [
+            "application/vnd.ant.fit",
+            ".fit",
+            "application/vnd.garmin.tcx+xml",
+            ".tcx",
+            "application/gpx+xml",
+            ".gpx",
+            "application/x-zwift-workout",
+            ".zwo",
+            "application/x-training-course",
+            ".erg",
+            ".mrc",
+            "application/x-freeride",
+            ".freeride",
+            "application/zip",
+            "application/x-zip-compressed",
+            ".zip",
+            "application/gzip",
+            ".gz",
+            "application/octet-stream",
+            "application/xml",
+            "text/xml",
+            "text/plain",
+            ".txt"
+          ]
+        }
+      ]
+    }
+  }
 }
