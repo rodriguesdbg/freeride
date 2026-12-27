@@ -40,7 +40,7 @@ var frBoot={begun:false,done:false,later:false,whole:false,ended:false,alone:fal
    this.run("(function(module,require,exports){'use strict';"+['frKernels','frApp','frLater'].map(this.text).join('\n')+'\n})()');
   }else if(this.done&&!this.later){
    // Nur der letzte Teil stößt sich an einem fremden Namen: Er läuft eingeschlossen, seine Eingänge ersetzen die Platzhalter.
-   this.run("(function(){'use strict';Object.assign(window,{frAthleteOpen,frComputerOpen,frDrawOpen,frEditorOpen,frImportOpen,frPaintHelp,frPaintKnown,frPaintMethod,frPaintSeriesInfo,frPaintWhyRest,frPaintYearCourse,frPlannerOpen,frReviewOpen,frRideRemove,frRouteFromFile,frSaveWorkout,frSendFile,frShareRide,frShowRideDetail,frStartTransfer,frTermOpen,frWeekOpen,frWhatOpen,frWhyOpen,frWriteClipboard});"+this.text('frLater')+'\n})()');
+   this.run("(function(){'use strict';Object.assign(window,{frAthleteOpen,frComputerOpen,frDrawOpen,frEditorOpen,frImportOpen,frPaintAim,frPaintHelp,frPaintKnown,frPaintMethod,frPaintSeriesInfo,frPaintWhyRest,frPaintYearCourse,frPlannerOpen,frReviewOpen,frRideRemove,frRouteFromFile,frSaveWorkout,frSendFile,frShareRide,frShowRideDetail,frStartTransfer,frTermOpen,frWeekOpen,frWhatOpen,frWhyOpen,frWriteClipboard});"+this.text('frLater')+'\n})()');
   }
   if(!this.whole)return this.tell(false);
   this.ready();
@@ -1236,6 +1236,14 @@ body[data-ride-mini] :is(#todayView .field-act,#todayLinks,#todayYear,.plan-day>
 .curve-mark i{position:absolute;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:var(--ink)}
 .curve-mark.on-ground i{margin-top:-9px}
 .ride-row .curve-mark{height:32px;margin-right:6px}
+.ride-row .aim-mark{display:grid;grid-template-columns:repeat(5,minmax(0,12px));gap:8px 8%;align-content:center}
+.aim-mark span{aspect-ratio:1;border-radius:50%;background:var(--line)}
+.aim-mark .full{background:var(--ink)}
+@media(min-width:760px){.ride-row .aim-mark{grid-template-columns:repeat(10,minmax(0,12px));column-gap:3%}}
+.ride-row:is(div):has(>.aim-mark){display:flex;flex-wrap:wrap}
+.ride-row:is(div)>.aim-mark{flex:none;width:clamp(84px,18vw,168px);margin:0}
+.ride-row:is(div)>.aim-mark+.ride-copy{flex:1 1 7rem}
+.ride-row:is(div)>.aim-mark~.quiet{margin-left:auto}
 .curve-sheet{width:min(1080px,calc(100vw - 48px))}
 .curve-sheet .chart svg{height:clamp(220px,46dvh,460px)}
 .athlete{--n:6;--between:clamp(3px,.7vw,10px);display:grid;grid-template:'say show' auto 'notes show' 1fr/minmax(0,1fr) minmax(0,1fr);gap:0 clamp(40px,6vw,96px);margin-top:clamp(40px,5vw,72px)}
@@ -1465,7 +1473,7 @@ h3+.moments{margin-top:var(--s3)}
 .ride-row{gap:var(--s3)}
 }
 @media(max-width:640px){#rideDialog .sheet-field{height:clamp(200px,26dvh,240px)}#rideDialog .sheet-hill{height:42%}}
-@media(max-width:359px){.ride-row{grid-template-columns:60px minmax(0,1fr) auto}}
+@media(max-width:359px){.ride-row{grid-template-columns:60px minmax(0,1fr) auto}.ride-row:is(div)>.aim-mark{width:60px}}
 :is([data-tone='6'],[data-tone='7']) .shape{opacity:.96}
 .ride-detail,.sheet-main{display:grid;gap:var(--s6);align-content:start}
 .sheet-main:has(>.steps){gap:var(--s1);margin-top:var(--s2)}
@@ -1591,6 +1599,8 @@ h3+.zone-of{margin-top:var(--s3)}
 #whatIfNote .what-pick{display:inline;min-height:0;margin-block:-12px;padding:12px 0;font:inherit;letter-spacing:inherit;white-space:nowrap;color:var(--ink);background:none;border-radius:0;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
 .what-sheet .edit-line{gap:0}
 .what-sheet .edit-line label{padding-block:var(--s2)}
+#whatKeepLine>div{min-width:0;padding-block:var(--s2);line-height:1.25}
+#whatKeep{flex:none;margin-left:var(--s3)}
 .what-sheet .edit-set>input{width:min(7.25rem,100vw - 128px)}
 #whatIfKey .chart-legend{margin-top:0}
 #whatIfKey>.links{margin-top:var(--s2)}
@@ -1894,7 +1904,7 @@ input[type=checkbox]:checked::before{background:HighlightText}
 <div class="view-head"><h1 id="formTitle" tabindex="-1">Form</h1></div>
 <div id="formOverview" class="form-top"></div>
 <section id="formPower" class="form-part" aria-labelledby="formPowerTitle"><h2 id="formPowerTitle" data-t="Leistung|Power"></h2>
-<div class="form-power"><div id="formFtp" hidden></div><div><div id="formRows"></div><button id="testsOpen" type="button" class="ride-row" data-tone="0"><span class="ride-copy"><strong data-t="Leistungstests|Power tests"></strong><small data-t="Wissen, wo du stehst|Know where you stand"></small></span></button></div></div>
+<div class="form-power"><div id="formFtp" hidden></div><div><div id="formAim" hidden></div><div id="formRows"></div><button id="testsOpen" type="button" class="ride-row" data-tone="0"><span class="ride-copy"><strong data-t="Leistungstests|Power tests"></strong><small data-t="Wissen, wo du stehst|Know where you stand"></small></span></button></div></div>
 <div id="formShape" class="athlete" hidden></div>
 <div id="formInsights" class="insights" hidden></div></section>
 <section class="form-part" aria-labelledby="formRidesTitle"><h2 id="formRidesTitle"></h2>
@@ -1969,7 +1979,8 @@ input[type=checkbox]:checked::before{background:HighlightText}
 <div class="edit-line"><label for="whatHours"><span data-t="Stunden pro Woche|Hours per week"></span><small id="whatIfUsual"></small></label><div class="edit-set"><button type="button" class="icon" id="whatHoursLess" data-label="Eine halbe Stunde weniger|Half an hour less"></button><input id="whatHours" inputmode="decimal" autocomplete="off"><button type="button" class="icon" id="whatHoursMore" data-label="Eine halbe Stunde mehr|Half an hour more"></button></div></div>
 <div class="edit-line"><label for="whatBreak" data-t="Pause|Break"></label><div class="edit-set"><button type="button" class="icon" id="whatBreakLess" data-label="Eine Woche weniger Pause|One week less off"></button><input id="whatBreak" inputmode="numeric" autocomplete="off"><button type="button" class="icon" id="whatBreakMore" data-label="Eine Woche mehr Pause|One week more off"></button></div></div>
 <div id="whatFromLine" class="edit-line" hidden><label for="whatFrom" data-t="Pause ab|Break from"></label><input id="whatFrom" type="date" required></div>
-<div class="edit-line" id="whatGoalLine"><label for="whatGoal"><span id="whatGoalName"></span><small id="whatIfToday"></small></label><div class="edit-set"><button type="button" class="icon" id="whatGoalLess" data-label="Niedrigeres Ziel|Lower target"></button><input id="whatGoal" inputmode="numeric" autocomplete="off"><button type="button" class="icon" id="whatGoalMore" data-label="Höheres Ziel|Higher target"></button></div></div></div>
+<div class="edit-line" id="whatGoalLine"><label for="whatGoal"><span id="whatGoalName"></span><small id="whatIfToday"></small></label><div class="edit-set"><button type="button" class="icon" id="whatGoalLess" data-label="Niedrigeres Ziel|Lower target"></button><input id="whatGoal" inputmode="numeric" autocomplete="off"><button type="button" class="icon" id="whatGoalMore" data-label="Höheres Ziel|Higher target"></button></div></div>
+<div class="edit-line" id="whatKeepLine" hidden><div><span id="whatKeepName"></span><small id="whatKeepNote"></small></div><button type="button" class="quiet" id="whatKeep"></button></div></div>
 <div id="whatIfKey"></div>
 <details id="whatIfBasis" hidden><summary><span data-t="Worauf das beruht|What this rests on"></span></summary><div id="whatIfBasisText"></div></details></div>
 <div class="sheet-foot"><button id="whatIfPlan" type="button" disabled><span></span></button></div></dialog>
@@ -2464,56 +2475,61 @@ const FR_ABILITY=(()=>{
 'use strict';
 const NODE=typeof module!=='undefined'&&module.exports;
 const {FR_EFFORT_DURATIONS:DURATIONS}=NODE?require('./04-power-duration.js'):{FR_EFFORT_DURATIONS};
+const heartPeakOf=(rides,now)=>(NODE?require('./04-heart-peak.js').frHeartPeakOf:frHeartPeakOf)(rides,now);
 const DAY=86400000,SECONDS=Object.freeze([1,5,10,15,30,60,120,180,300,480,720,1200,1800,2700,3600,5400,7200,10800,14400]),N=SECONDS.length;
 const LN=SECONDS.map(Math.log),KNOTS=[1,15,60,300,1200,3600,14400].map(Math.log);
 const TWENTY=SECONDS.indexOf(1200),HOUR=SECONDS.indexOf(3600);
 const LEARNED=Object.freeze({
-mean:[1.259,1.163,1.064,0.959,0.726,0.531,0.336,0.275,0.209,0.14,0.099,0.058,-0.002,-0.051,-0.104,-0.173,-0.233,-0.32,-0.408],
-top:[-0.017,-0.033,-0.054,-0.061,-0.066,-0.064,-0.084],
-rare:[0.012,0.007,-0.012,-0.036,-0.029,-0.032,-0.027],
-factors:[[-0.098,-0.093,-0.081,-0.085,-0.094,-0.055,-0.032,-0.013,0.004,0.009,0.014,0.02,0.028,0.032,0.046,0.045,0.055,0.072,0.072],[0.176,0.185,0.149,0.121,0.079,0.085,0.106,0.119,0.119,0.117,0.119,0.12,0.111,0.098,0.094,0.106,0.133,0.153,0.166],[0.18,0.23,0.216,0.191,0.156,0.116,0.081,0.072,0.078,0.08,0.095,0.098,0.099,0.116,0.122,0.127,0.128,0.138,0.128],[-0.12,-0.099,-0.074,-0.063,-0.042,-0.021,-0.036,-0.054,-0.064,-0.074,-0.083,-0.079,-0.085,-0.092,-0.077,-0.05,-0.034,-0.02,-0.012]],
-alone:[0.116,0.046,0.103,0.116,0.091,0.079,0.036,0.02,0.021,0.0,0.0,0.0,0.002,0.0,0.019,0.032,0.041,0.036,0.069],
-shift:[[0.075,0.173,0.271,0.179,0.196,0.168,0.077],[-0.243,-0.255,-0.231,-0.158,-0.088,-0.173,0.093],[-0.156,-0.157,-0.158,-0.151,-0.055,-0.127,-0.305],[0.384,0.385,0.386,0.074,0.007,-0.091,-0.154]],
-few:[[0.668,0.533,0.304,0.011,-0.007,0.145,0.171],[1.549,1.472,1.305,1.017,0.776,0.435,0.093],[-0.475,-0.476,-0.476,-0.47,-0.381,-0.309,-0.265],[0.268,0.269,0.27,0.244,0.201,0.14,0.01]],
-fewer:[[0.183,0.135,-0.08,-0.292,-0.21,-0.125,-0.059],[-0.564,-0.574,-0.636,-0.653,-0.452,-0.268,-0.249],[-0.78,-0.784,-0.788,-0.794,-0.832,-0.849,-0.825],[1.092,1.09,1.087,1.065,1.018,0.991,0.945]],
-low:[-0.097,-0.149,-0.084,0.075,0.497,0.924,1.161],
-fewLow:[0.88,0.851,0.793,0.733,0.691,0.676,0.678],
-mute:[[-0.043,0.016,-0.054,-0.031,-0.048,0.014,-0.026],[-0.036,-0.07,0.005,0.037,-0.045,0.0,0.063],[0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0]],
-only:[[-0.02,-0.018,0.046,0.011,-0.008,0.026,-0.032],[-0.002,-0.003,-0.061,-0.054,-0.017,-0.039,-0.021],[0.038,0.076,0.19,0.121,0.078,0.149,0.051],[-0.014,-0.028,-0.07,0.0,0.062,0.156,0.113]],
-calm:[0.02,0.038,0.091,0.074,0.035,-0.002,-0.033],
-calmOnly:[-0.03,-0.028,-0.055,-0.103,-0.019,0.019,0.01],
-aging:[[0.142,0.146,0.373,0.489,0.477,0.551,0.437],[-0.002,0.028,-0.004,-0.076,-0.032,-0.012,0.094],[0.025,0.05,0.125,0.092,0.048,0.088,0.092],[0.006,0.012,0.03,0.101,0.049,0.022,-0.085]],
-credit:[0.108,0.105,0.103,0.103,0.103,0.103,0.104,0.105,0.106,0.104,0.102,0.1,0.098,0.095,0.093,0.093,0.093,0.094,0.094],
-loss:[0.066,0.066,0.061,0.047,0.043,0.046,0.044],
+mean:[1.267,1.168,1.065,0.961,0.73,0.536,0.344,0.287,0.211,0.144,0.103,0.061,0.004,-0.048,-0.101,-0.166,-0.225,-0.308,-0.392],
+top:[-0.012,-0.023,-0.047,-0.068,-0.071,-0.072,-0.094],
+rare:[-0.017,-0.014,-0.028,-0.045,-0.042,-0.043,-0.039],
+factors:[[-0.109,-0.131,-0.12,-0.113,-0.1,-0.062,-0.025,-0.016,0.003,0.01,0.013,0.017,0.026,0.029,0.038,0.04,0.039,0.06,0.056],[0.128,0.151,0.123,0.095,0.044,0.048,0.077,0.097,0.11,0.102,0.1,0.1,0.093,0.074,0.074,0.095,0.108,0.144,0.156],[0.156,0.19,0.174,0.149,0.127,0.093,0.065,0.062,0.072,0.072,0.09,0.095,0.102,0.11,0.12,0.122,0.132,0.145,0.133],[-0.093,-0.078,-0.061,-0.06,-0.026,-0.012,-0.02,-0.041,-0.054,-0.059,-0.069,-0.065,-0.076,-0.079,-0.069,-0.04,-0.027,-0.005,0.0]],
+alone:[0.126,0.043,0.102,0.117,0.092,0.073,0.032,0.016,0.019,0.0,0.0,0.0,0.0,0.0,0.021,0.039,0.049,0.032,0.063],
+shift:[[0.069,0.153,0.283,0.182,0.18,0.163,0.138],[-0.272,-0.277,-0.267,-0.177,-0.121,-0.209,-0.143],[-0.242,-0.242,-0.242,-0.153,-0.012,-0.126,-0.332],[0.072,0.073,0.073,-0.051,-0.004,-0.071,-0.058]],
+few:[[0.435,0.336,0.181,-0.044,-0.02,0.079,0.164],[1.531,1.517,1.379,1.099,0.873,0.546,0.177],[-0.471,-0.471,-0.471,-0.42,-0.402,-0.417,-0.398],[0.546,0.546,0.546,0.495,0.416,0.295,0.23]],
+fewer:[[-0.089,-0.158,-0.285,-0.4,-0.226,-0.108,-0.033],[-0.529,-0.557,-0.641,-0.658,-0.488,-0.342,-0.281],[-0.806,-0.804,-0.803,-0.777,-0.736,-0.658,-0.565],[1.082,1.084,1.087,1.057,1.012,0.992,0.957]],
+low:[-0.037,-0.081,-0.057,0.004,0.312,0.762,0.975],
+fewLow:[1.122,1.103,1.053,0.997,0.943,0.857,0.783],
+mute:[[-0.017,0.035,-0.03,-0.025,-0.038,0.024,0.018],[-0.014,-0.066,-0.01,0.018,-0.007,0.022,-0.016],[0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0]],
+only:[[-0.007,0.009,0.055,0.01,0.018,0.02,0.025],[0.001,0.009,-0.038,-0.039,-0.002,-0.038,-0.053],[0.034,0.069,0.171,0.087,0.077,0.156,0.116],[0.005,0.011,0.026,0.044,0.053,0.083,0.099]],
+guess:[-0.032,0.238,0.079,-0.082,0.073,-0.025,0.062],
+guessLow:[-0.229,0.976,0.299,0.5,0.835,0.31,0.15],
+calm:[0.028,0.049,0.087,0.066,0.026,0.0,0.001],
+calmOnly:[-0.047,-0.013,0.005,-0.046,-0.024,-0.023,-0.035],
+aging:[[0.272,0.275,0.435,0.523,0.503,0.579,0.469],[-0.042,-0.002,-0.021,-0.071,-0.062,-0.058,-0.071],[0.022,0.044,0.109,0.074,0.033,0.068,0.084],[0.019,0.039,0.097,0.039,-0.006,0.071,0.003]],
+credit:[0.102,0.1,0.1,0.099,0.102,0.104,0.107,0.108,0.111,0.109,0.108,0.106,0.103,0.099,0.097,0.097,0.097,0.096,0.096],
+loss:[0.062,0.063,0.057,0.043,0.04,0.039,0.036],
 breaks:14.0,
-error:[[-2.264,-1.98,-1.983,-2.364,-2.101,-2.257,-2.419],[-2.223,-2.047,-2.014,-2.153,-2.034,-2.014,-1.715],[-1.399,-1.4,-1.401,-1.524,-1.32,-1.275,-1.522],[-1.178,-1.177,-1.177,-1.62,-1.849,-1.631,-1.837]],
-errorLow:[0.747,0.969,1.389,1.773,1.912,1.87,1.838],
-errorMute:0.109,
-errorOnly:[-0.138,0.063,0.26,0.206,0.191,0.126,0.046],
-errorCalm:[-0.191,0.031,0.098,0.085,0.015,-0.014,-0.059],
-errorAge:0.07,
-errorRides:-0.022,
-errorGap:2.043,
-errorFew:[2.724,2.807,2.547,2.043,1.711,1.14,0.947],
-errorFewer:[-2.119,-2.102,-2.048,-1.713,-1.078,-0.485,-0.07],
-errorLoss:[0.111,0.107,0.079,0.058,0.053,0.057,0.055],
-spans:[[1.0,0.171,-0.136,0.125],[0.171,1.0,0.084,0.42],[-0.136,0.084,1.0,0.27],[0.125,0.42,0.27,1.0]],
-common:0.141,
-reach:0.09,
+error:[[-2.35,-1.971,-1.91,-2.282,-2.067,-2.236,-2.32],[-2.163,-2.023,-1.913,-2.037,-1.952,-1.968,-2.161],[-1.323,-1.322,-1.321,-1.305,-1.208,-1.255,-1.475],[-1.477,-1.478,-1.478,-1.838,-1.813,-1.638,-1.759]],
+errorLow:[1.126,1.374,1.732,2.017,2.11,2.048,2.015],
+errorMute:0.153,
+errorOnly:[-0.102,0.077,0.258,0.215,0.154,0.114,0.063],
+errorGuess:[-0.159,0.263,-0.338,-0.557,-0.065,-0.248,-0.245],
+errorGuessLow:[-0.732,-0.092,0.39,1.017,-0.589,-0.054,0.284],
+errorCalm:[-0.048,0.096,0.13,0.095,0.113,-0.026,-0.121],
+errorAge:0.072,
+errorRides:-0.037,
+errorGap:2.237,
+errorFew:[2.5,2.537,2.232,1.7,1.497,1.086,0.976],
+errorFewer:[-1.831,-1.783,-1.737,-1.493,-0.951,-0.54,-0.171],
+errorLoss:[0.111,0.106,0.077,0.057,0.054,0.057,0.058],
+spans:[[1.0,0.137,-0.035,0.196],[0.137,1.0,-0.038,0.47],[-0.035,-0.038,1.0,0.146],[0.196,0.47,0.146,1.0]],
+common:0.122,
+reach:0.072,
 day:[0.0,0.0,0.0,0.0,0.0,0.0,0.0],
 });
 const TESTED=Object.freeze({
-own:[[13.1,14.9,25860,12.7],[13.6,15.6,24763,13.5],[14.0,16.2,23390,14.0],[14.1,16.7,22249,14.2],[12.9,16.2,22472,13.0],[11.8,15.8,15841,12.1],[8.2,10.3,9137,8.5],[7.5,9.6,7330,7.8],[6.6,8.2,6820,6.9],[6.3,7.4,4962,6.8],[6.4,7.3,3264,6.5],[6.3,8.3,3455,6.2],[6.0,7.6,2008,6.3],[7.2,9.6,2772,7.7],[7.7,10.3,13278,8.0],[7.9,12.3,7357,7.9],[8.3,10.5,7991,8.6],[8.7,11.0,4019,8.9],[10.0,11.5,2239,10.1]],
-near:[[13.1,14.9,25860,12.7],[13.6,15.6,24763,13.5],[14.0,16.2,23390,14.0],[14.1,16.7,22249,14.2],[12.9,16.2,22472,13.0],[11.2,15.9,30087,11.6],[8.2,12.4,20808,9.1],[7.6,12.3,12739,8.6],[6.9,11.3,13764,7.9],[6.4,10.1,10327,7.4],[6.4,10.0,7058,7.4],[6.5,11.7,8198,7.4],[6.7,10.4,4591,7.5],[6.9,10.8,4555,7.6],[7.6,11.9,23558,8.1],[7.8,14.9,13885,8.6],[8.6,14.0,17363,9.3],[9.4,14.6,8688,10.1],[10.1,14.6,6572,10.6]],
-few:[[19.6,31.0,12594,19.7],[19.4,33.4,11962,20.1],[19.3,34.1,11231,20.2],[18.8,33.3,10824,19.9],[16.5,29.4,10935,17.3],[14.6,31.0,10116,15.9],[11.2,23.8,8945,13.0],[10.5,23.3,5540,12.1],[10.0,21.2,6427,11.5],[9.4,19.6,4880,10.9],[9.4,19.1,3410,10.9],[9.1,21.6,4126,11.0],[9.3,18.2,2276,10.6],[9.3,20.6,1666,10.6],[10.0,22.0,8535,11.4],[9.8,23.5,3293,11.7],[10.3,22.1,4454,11.8],[10.6,21.4,1416,12.4],[11.3,19.7,714,13.6]],
-old:[[16.1,21.7,12042,15.7],[16.5,23.0,11528,16.3],[17.1,23.2,10936,16.8],[16.6,22.8,10361,16.6],[15.3,21.0,10508,15.5],[12.9,18.2,15833,12.9],[10.1,14.5,10858,10.3],[9.3,13.5,7012,9.6],[8.5,12.3,7415,8.8],[8.4,11.6,5619,8.5],[8.0,11.4,3794,8.6],[8.5,12.2,4188,9.0],[8.7,11.8,2465,9.0],[8.8,11.8,2508,9.1],[9.4,12.8,12511,9.6],[9.5,13.7,6805,9.6],[10.2,13.2,8110,10.2],[10.8,13.3,4038,10.8],[11.9,13.7,2808,11.6]],
+own:[[13.0,14.8,29030,13.4],[13.4,15.6,27750,13.9],[13.8,16.1,26215,14.3],[13.8,16.5,25024,14.4],[12.7,16.0,25206,13.3],[10.9,14.7,16573,11.3],[7.7,9.4,9384,8.0],[7.0,8.9,7119,7.3],[6.1,7.2,6336,6.5],[5.9,6.6,4377,6.2],[6.0,6.6,2915,6.4],[5.6,7.0,3086,5.9],[5.7,7.2,1618,5.9],[6.6,8.5,2433,6.9],[7.1,9.1,12002,7.5],[7.4,11.1,6699,7.7],[7.9,9.6,7066,8.3],[8.4,10.3,3504,8.8],[9.4,11.1,1998,9.6]],
+near:[[13.0,14.8,29030,13.4],[13.4,15.6,27750,13.9],[13.8,16.1,26215,14.3],[13.8,16.5,25024,14.4],[12.7,16.0,25206,13.3],[10.8,15.3,38674,11.5],[8.0,12.1,26369,8.9],[7.1,11.6,15187,8.0],[6.6,10.8,16202,7.5],[6.3,9.6,11912,7.2],[6.3,9.6,8015,7.0],[6.4,11.3,9656,7.2],[6.4,9.6,4893,7.1],[6.7,9.9,5231,7.2],[7.4,10.9,28451,8.0],[7.7,13.8,16555,8.2],[8.4,13.0,20725,8.9],[9.3,13.6,10305,9.8],[9.4,13.8,8051,9.9]],
+few:[[18.8,31.0,14983,19.7],[18.9,33.5,14246,19.8],[18.7,33.5,13346,19.7],[18.3,32.6,12921,19.3],[16.3,29.3,13130,17.3],[14.2,29.9,12801,15.4],[11.0,22.8,11000,12.2],[10.3,22.3,6556,11.3],[9.8,20.3,7291,10.6],[9.3,19.0,5294,10.0],[9.4,19.0,3677,10.1],[9.0,20.8,4788,10.0],[9.4,18.2,2265,10.0],[9.0,19.6,2034,9.6],[9.8,20.4,10534,10.6],[9.1,22.1,4173,9.9],[10.3,20.5,5588,11.0],[10.1,19.4,1801,11.1],[10.3,18.1,871,11.2]],
+old:[[15.8,21.4,15092,15.9],[16.3,22.6,14380,16.4],[16.6,22.7,13627,16.7],[16.3,22.7,13062,16.4],[15.2,20.9,13165,15.3],[12.4,17.8,19044,12.6],[9.8,14.1,12983,10.0],[8.8,12.8,7788,9.0],[8.1,11.9,8126,8.3],[8.1,11.3,6000,8.2],[7.7,11.2,3997,7.8],[8.2,11.8,4552,8.3],[8.3,11.7,2396,8.5],[8.5,12.0,2619,8.5],[9.1,12.5,13838,9.2],[9.1,13.6,7408,9.0],[9.8,13.1,8826,9.8],[10.2,12.9,4259,10.3],[10.9,13.7,3065,11.0]],
 });
 const SET=Object.freeze({
 spans:Object.freeze([90,365]),proven:Object.freeze([90,1095]),
 level:0.4,
 free:5,wide:1.6,wider:1.36,
-peak:730,seen:0.97,
-hearts:8,
+entered:0.97,
+hearts:8,confirmed:4,
 few:10,least:3,
 common:250,weaker:1.5,
 reliable:0.22,rough:0.45,
@@ -2541,9 +2557,9 @@ const T=Object.fromEntries(Object.entries(LEARNED).map(([name,x])=>{ const wide=
 const PULSE=LN.map((x)=>between([60,180,2700,3600,14400].map(Math.log),[0.9,0.94,0.92,0.88,0.82],x));
 const DIFFER=SECONDS.map((_,i)=>SECONDS.map((_,j)=>T.factors.reduce((sum,f)=>sum+f[i]*f[j],0)+(i===j?T.alone[i]**2:0)+ SET.level**2));
 function pulseReference(rides,now,heartMax){
-const peaks=rides.filter(({time})=>time<=now&&time>now-SET.peak*DAY).map(({digest})=>digest.hrPeak).filter((x)=>x>0).sort((a,b)=>b-a);
-const seen=peaks.length>=SET.hearts||peaks.length>1&&heartMax>0?peaks[1]:0;
-return Math.max(seen,heartMax>0?SET.seen*heartMax:0)||null;
+const peak=heartPeakOf(rides,now);
+if(heartMax>0)return {top:Math.max(SET.entered*heartMax,peak?.rides>=SET.confirmed?peak.shown:0),guessed:false};
+return {top:peak?.value??null,guessed:peak?.rides<SET.hearts};
 }
 function hottest(beats,seconds){
 let left=seconds,sum=0;
@@ -2600,10 +2616,10 @@ if(!x?.proven||ratio(x.digest)===null)return false;
 const others=middle(year.filter((y)=>y.digest!==x.digest).map((y)=>ratio(y.digest)).filter((y)=>y!==null));
 return others!==null&&ratio(x.digest)- others<=SET.odd;
 }
-function witness(k,span,x,{many,now,stated,calm}){
-const {watts,hr,time}=x,count=many[span%2][k],rides=Math.max(1,count),age=Math.max(0,now-time)/ DAY,low=hr?Math.max(0,PULSE[k]- hr):0,few=1 / Math.sqrt(rides),fewer=Math.max(0,few-0.5),gap=above(x),only=hr&&!stated?1:0;
-const more=T.shift[span][k]+ T.low[k]*low+T.fewLow[k]*fewer*low+(hr?0:T.mute[span][k])- T.aging[span][k]*age / 365-gap+credit(k,gap)+ T.few[span][k]*few+T.fewer[span][k]*fewer+only*T.only[span][k]+(calm?T.calm[k]+(stated?0:T.calmOnly[k]):0);
-const error=T.error[span][k]+ T.errorLow[k]*low+(hr?0:T.errorMute)+ T.errorAge*Math.log1p(age / 60)+ T.errorRides*Math.log1p(count)+ T.errorGap*Math.min(0.8,gap)+ T.errorFew[k]*few+T.errorFewer[k]*fewer+only*T.errorOnly[k]+(calm?T.errorCalm[k]:0);
+function witness(k,span,x,{many,now,stated,calm,guessed}){
+const {watts,hr,time}=x,count=many[span%2][k],rides=Math.max(1,count),age=Math.max(0,now-time)/ DAY,low=hr?Math.max(0,PULSE[k]- hr):0,few=1 / Math.sqrt(rides),fewer=Math.max(0,few-0.5),gap=above(x),only=hr&&!stated?1:0,rough=hr&&guessed?1:0;
+const more=T.shift[span][k]+ T.low[k]*low+T.fewLow[k]*fewer*low+(hr?0:T.mute[span][k])- T.aging[span][k]*age / 365-gap+credit(k,gap)+ T.few[span][k]*few+T.fewer[span][k]*fewer+only*T.only[span][k]+ rough*(T.guess[k]+ T.guessLow[k]*low)+(calm?T.calm[k]+(stated?0:T.calmOnly[k]):0);
+const error=T.error[span][k]+ T.errorLow[k]*low+(hr?0:T.errorMute)+ T.errorAge*Math.log1p(age / 60)+ T.errorRides*Math.log1p(count)+ T.errorGap*Math.min(0.8,gap)+ T.errorFew[k]*few+T.errorFewer[k]*fewer+only*T.errorOnly[k]+ rough*(T.errorGuess[k]+ T.errorGuessLow[k]*low)+(calm?T.errorCalm[k]:0);
 return {k,span,value:Math.log(watts)+ more,error:Math.exp(Math.min(1,Math.max(-5,error)))};
 }
 const kin=(a,b)=>(a.span===null||b.span===null?0:T.spans[a.span][b.span]*(T.common+(1-T.common)*Math.exp(-Math.abs(LN[a.k]- LN[b.k])/ T.reach)));
@@ -2641,11 +2657,11 @@ const nearest=(seconds)=>LN.reduce((best,x,k)=>(Math.abs(x-Math.log(seconds))<Ma
 function gather({rides,now,heartMax,stated=null,checks=[],scale=null}){
 const {FR_MAXIMAL_TESTS:windows,frFinishedTestEntry:finished}=NODE?require('./04-performance-profile.js'):{FR_MAXIMAL_TESTS,frFinishedTestEntry};
 const past=rides.filter(({digest,time})=>time<=now&&digest.quality?.grade!=='poor'&&digest.mmp?.some((x)=>x[1]>0));
-const last=past.at(-1)?.time??now,top=pulseReference(rides,last,heartMax);
+const last=past.at(-1)?.time??now,{top,guessed}=pulseReference(rides,last,heartMax);
 const used=past.filter(({time})=>time>last-SET.proven[1]*DAY).map(({digest,time})=>({digest,time,efforts:ridden(digest,top,scale?.(digest))}));
 const[recent,year]=SET.spans.map((days)=>used.filter((x)=>x.time>last-days*DAY)),lately=bestOf(recent),season=bestOf(year);
 const[fresh,proven]=SET.proven.map((days)=>bestOf(used.filter((x)=>x.time>last-days*DAY),(x)=>x.proven));
-const counts=[recent,year].map((some)=>SECONDS.map((_,k)=>some.filter((x)=>x.efforts[k]).length)),[many]=counts,list=[],about={many:counts,now:last,stated:heartMax>0,calm:!!top&&!proven.some(Boolean)};
+const counts=[recent,year].map((some)=>SECONDS.map((_,k)=>some.filter((x)=>x.efforts[k]).length)),[many]=counts,list=[],about={many:counts,now:last,stated:heartMax>0,guessed,calm:!!top&&!proven.some(Boolean)};
 [lately,season,fresh,proven].forEach((best,span)=>best.forEach((x,k)=>{ if(x)list.push(witness(k,span,x,about));}));
 const tested=SECONDS.map(()=>null);
 for(const {digest,time} of year)for(const seconds of windows[digest.test]??[]){
@@ -2772,7 +2788,7 @@ const ridden=(k)=>(evidence.lately[k]&&!doubted[k]?evidence.lately[k].watts:0),t
 const edge=(wide)=>5*Math.round(share*Math.exp(mean[TWENTY]+ wide*side)/ 5),value=Math.round(Math.max(share*twenty,ridden(HOUR)));
 return {value,low:Math.min(value,edge(-1)),high:Math.max(value,edge(1)),limits:[Math.min(value,edge(-SET.wider)),Math.max(value,edge(SET.wider))],rides:rides.length,recent:rides.filter(({time})=>time>input.now-SET.spans[0]*DAY).length};
 }
-return Object.freeze({SECONDS,of:abilityOf,threshold:thresholdOf,left:usualLeft,level:(input)=>level(gather(input))});
+return Object.freeze({SECONDS,FTP:SET.ftp,of:abilityOf,threshold:thresholdOf,left:usualLeft,level:(input)=>level(gather(input))});
 })();
 const FR_TURNS_STEP=28;
 const FR_TURNS_WINDOW=56;
@@ -3030,6 +3046,18 @@ levels(digests,{times,heartMax}){
 const all=frProfileRides(digests);
 return times.map(time=>{ const rides=all.filter(ride=>ride.time<=time);return rides.length<3?null:FR_ABILITY.level({rides,now:time,heartMax}).watts;});
 },
+aim(digests,{seconds,watts,since,until,now,profile}){
+const {ftp,ability}=frPerformanceProfile(digests,{now:since,profile,trendSteps:1}),points=ability?.points.filter(point=>point.seconds===seconds)??[];
+const all=frProfileRides(digests),{SECONDS}=FR_ABILITY,doubted=time=>{
+const rides=all.filter(ride=>ride.time<=time);
+return FR_ABILITY.level({rides,now:time,heartMax:frProfileHeartMax(rides,profile?.maxHR,time).value}).doubted;
+};
+const parts=seconds===null?[[1200,Math.exp(FR_ABILITY.FTP)],[3600,1]]:[[seconds,1]];
+const enough=(digest,[length,share])=>[...digest.mmp,...digest.long??[]].some(x=>x[0]===length&&Math.round(share*x[1])>=watts);
+const hold=(seconds===null?ftp.value:points[0]?.watts)>=watts,reached=!hold&&all.find(({digest,time})=>time>since&&time<=now&&digest.date<=until&&
+digest.quality?.grade!=='poor'&&parts.some(part=>enough(digest,part)&&!doubted(time)[SECONDS.indexOf(part[0])]));
+return {then:{ftp,ability:{points}},reached:reached?{id:reached.digest.id,date:reached.digest.date}:null};
+},
 context(digests,{id,created,now,profile}){
 return {watts:frAssumedThreshold(frStateAt(frLoadStates(digests,{now,profile}),created),profile?.ftp??null),
 placed:frPlaceRides(digests,{now,profile}).find(d=>d.id===id)??null};
@@ -3067,80 +3095,90 @@ if(goesOn&&begun===oldest.length)return null;
 const value=await model.run({digests,added:goesOn?oldest.slice(begun):oldest,before:goesOn?record.value:null,learned,profile,now,today});
 return {version:model.version,about,rides:oldest.length,mark,value};
 }
-const FR_ENDURANCE_STEP=28;
-const FR_ENDURANCE_WINDOW=56;
-const FR_ENDURANCE_NEAR=25;
-const FR_ENDURANCE_START=4500;
-const FR_ENDURANCE_RIDES=3;
-const FR_ENDURANCE_COMMON=0.03;
-function frEnduranceSamples(digests,from,now){
+const FR_ENDURANCE=Object.freeze({
+climb:1.4,
+drift:3,
+shortest:1200,
+step:28,window:56,
+rides:3,
+scatter:0.065,known:12,
+common:0.03,
+near:14,place:0.06,meter:0.045,pairs:5,
+sure:1.645,
+});
+function frEnduranceRides(digests,from,now){
 const list=[];
-for(const {digest,time} of frProfileRides(digests)){
-if(time>now||time<=from)continue;
-for(const[start,seconds,power,hr]of digest.steady??[]){
-if(start<=FR_ENDURANCE_START&&seconds>=480&&power>=50&&Number.isFinite(hr))list.push({time,id:digest.id,source:digest.sources?.power??null,seconds,power,hr});
-}
+for(const {digest:d,time} of frProfileRides(digests)){
+if(time>now||time<=from||!(d.seconds>=FR_ENDURANCE.shortest)||d.quality?.grade==='poor'||!(d.quality?.hr>=0.8)||!(d.hr>=60))continue;
+const mean=d.power,power=Math.sqrt(mean*(d.np>0?d.np:mean));
+if(power>=40)list.push({time,id:d.id,scale:frRideScale(d),power,hr:d.hr-FR_ENDURANCE.drift*(d.seconds / 7200-0.5)});
 }
 return list;
 }
-function frEnduranceRest(samples,reference){
-const slopes=[],stride=Math.max(1,Math.floor(samples.length / 400));
-for(let i=0;i<samples.length;i +=stride)for(let j=i+1;j<samples.length&&j<=i+40;j++){
-const watts=samples[j].power-samples[i].power;
-if(samples[j].time-samples[i].time>42*FR_PROFILE_DAY)break;
-if(Math.abs(watts)>=0.1*samples[i].power)slopes.push((samples[j].hr-samples[i].hr)/ watts);
+function frEnduranceScales(rides,now){
+const {near,place,meter,pairs,scatter,window}=FR_ENDURANCE,count=new Map();
+for(const x of rides)if(x.time>now-2*window*FR_PROFILE_DAY)count.set(x.scale,(count.get(x.scale)??0)+ 1);
+if(!count.size)return null;
+const home=[...count].sort((a,b)=>b[1]- a[1])[0][0],part=(scale)=>[scale.slice(0,scale.indexOf('|')),scale.slice(scale.indexOf('|')+ 1)],sums=new Map();
+for(let i=1;i<rides.length;i++){
+const a=rides[i-1],b=rides[i],other=a.scale===home?b:b.scale===home?a:null;
+if(!other||a.scale===b.scale||b.time-a.time>near*FR_PROFILE_DAY)continue;
+const at=sums.get(other.scale)??[0,0],more=Math.log(other.level /(other===a?b:a).level);
+sums.set(other.scale,[at[0]+ 1,at[1]+ Math.max(-0.3,Math.min(0.3,more))]);
 }
-const usual=FR_HEART_AT_REST_LINE.mean / 0.75*reference;
-if(slopes.length<10)return usual;
-const power=frProfileMedian(samples.map((x)=>x.power)),heart=frProfileMedian(samples.map((x)=>x.hr));
-const rest=heart-power*frProfileMedian(slopes);
-return Math.min(usual+12,Math.max(usual-12,rest));
+const scales=new Map([[home,{offset:0,error:0}]]);
+for(const scale of new Set(rides.map((x)=>x.scale))){
+if(scale===home)continue;
+const[n,sum]=sums.get(scale)??[0,0],same=part(scale)[1]===part(home)[1];
+if(!same&&n<pairs)continue;
+const usual=Math.hypot(part(scale)[0]===part(home)[0]?0:place,same?0:meter),one=2*scatter**2,weight=n / one+1 / usual**2;
+scales.set(scale,{offset:sum / one / weight,error:Math.sqrt(1 / weight)});
+}
+return {home,scales};
 }
 function frEnduranceHistory(digests,{now,steps=Infinity}={}){
 if(!Number.isFinite(now))throw new TypeError('frEnduranceHistory needs an explicit time');
-const day=FR_PROFILE_DAY,all=frEnduranceSamples(digests,now-(steps*FR_ENDURANCE_STEP+FR_ENDURANCE_WINDOW)*day,now);
-const lately=all.filter((x)=>x.time>now-2*FR_ENDURANCE_WINDOW*day);
-if(!lately.length)return null;
-const count=new Map();
-for(const x of lately)count.set(x.source,(count.get(x.source)??0)+ 1);
-const source=[...count].sort((a,b)=>b[1]- a[1])[0][0];
-const reference=5*Math.round(frProfileMedian(lately.filter((x)=>x.source===source).map((x)=>x.hr))/ 5);
-const samples=all.filter((x)=>x.source===source&&Math.abs(x.hr-reference)<=FR_ENDURANCE_NEAR);
-const rest=frEnduranceRest(samples,reference),rides=new Map();
-for(const x of samples){
-const ride=rides.get(x.id)??{time:x.time,sum:0,seconds:0};
-ride.sum +=x.seconds*x.power*(reference-rest)/(x.hr-rest);
-ride.seconds +=x.seconds;
-rides.set(x.id,ride);
+const F=FR_ENDURANCE,day=FR_PROFILE_DAY,all=frEnduranceRides(digests,now-(steps*F.step+F.window)*day,now);
+const beats=all.filter((x)=>x.time>now-2*F.window*day).map((x)=>x.hr);
+if(!beats.length)return null;
+const reference=5*Math.round(frProfileMedian(beats)/ 5);
+for(const x of all)x.level=x.power*(reference / x.hr)**F.climb;
+const {home,scales}=frEnduranceScales(all,now),rides=all.filter((x)=>scales.has(x.scale));
+for(const x of rides)x.level*=Math.exp(-scales.get(x.scale).offset);
+const between=(from,to)=>rides.filter((x)=>x.time>from&&x.time<=to);
+const windows=[];
+for(let at=now;at>rides[0].time&&windows.length<steps;at -=F.step*day)windows.push({at,inside:between(at-F.window*day,at)});
+let sum=F.known*F.scatter**2,count=F.known;
+for(const {inside} of windows){
+if(inside.length<F.rides)continue;
+const middle=frProfileMedian(inside.map((x)=>x.level));
+for(const x of inside){ sum +=Math.min(3*F.scatter,Math.abs(x.level / middle-1))**2 / 2;count +=0.5;}
 }
-const values=Array.from(rides.values(),(x)=>({time:x.time,power:x.sum / x.seconds}));
-if(!values.length)return null;
-const points=[],off=[];
-for(let at=now;at>values[0].time&&points.length<steps;at -=FR_ENDURANCE_STEP*day){
-const inside=values.filter((x)=>x.time<=at&&x.time>at-FR_ENDURANCE_WINDOW*day).map((x)=>x.power);
-const middle=inside.length>=FR_ENDURANCE_RIDES?frProfileMedian(inside):null;
-if(middle!==null)for(const power of inside)off.push(Math.abs(power / middle-1)*Math.sqrt(inside.length /(inside.length-1)));
-points.push({at,date:new Date(at).toISOString().slice(0,10),inside,middle});
-}
-points.reverse();
-while(points.length&&points[0].middle===null)points.shift();
-if(points.filter((x)=>x.middle!==null).length<2)return null;
-const scatter=Math.max(0.02,1.4826*frProfileMedian(off));
-const list=points.map(({at,date,inside,middle})=>{
-if(middle===null)return {at,date,power:null,low:null,high:null,rides:inside.length};
-const near=inside.filter((x)=>Math.abs(x / middle-1)<=3*scatter),kept=near.length*2>=inside.length?near:inside;
-const power=kept.reduce((a,b)=>a+b,0)/ kept.length,own=Math.sqrt(kept.reduce((sum,x)=>sum+(x / power-1)**2,0)/ Math.max(1,kept.length-1));
-const error=power*Math.hypot(Math.max(scatter,kept===near?0:own)/ Math.sqrt(kept.length),FR_ENDURANCE_COMMON);
-return {at,date,power:Math.round(power),low:Math.round(power-FR_RANGE*error),high:Math.round(power+FR_RANGE*error),rides:inside.length,error:error / power};
-});
-const today=list.at(-1),before=list.at(-1-364 / FR_ENDURANCE_STEP);
-let year=null;
-if(today?.power&&before?.power){
-const change=today.power / before.power-1,error=Math.hypot(today.error,before.error)*(1+change);
-year={from:before.power,to:today.power,pct:frProfileRound(change*100,1),low:frProfileRound((change-FR_RANGE*error)*100,1),
-high:frProfileRound((change+FR_RANGE*error)*100,1),clear:Math.abs(change)>1.645*error};
-}
-return {reference,rest:Math.round(rest),source,scatter:frProfileRound(scatter,3),points:list,year};
+const scatter=Math.sqrt(sum / count);
+const level=(inside)=>{
+if(inside.length<F.rides)return null;
+const levels=inside.map((x)=>x.level),middle=frProfileMedian(levels);
+const near=levels.filter((x)=>Math.abs(x / middle-1)<=3*scatter),kept=near.length*2>=levels.length?near:levels;
+const power=kept.reduce((a,b)=>a+b,0)/ kept.length,own=kept===near?0:Math.sqrt(kept.reduce((a,x)=>a+(x / power-1)**2,0)/ Math.max(1,kept.length-1));
+const shares=new Map([...scales.keys()].map((scale)=>[scale,inside.filter((x)=>x.scale===scale).length / inside.length]));
+return {power,error:Math.hypot(Math.max(scatter,own)/ Math.sqrt(kept.length),F.common),shares};
+};
+const doubt=(a,b)=>Math.sqrt([...scales].reduce((total,[scale,{error}])=>total+(error*(a.shares.get(scale)-(b?.shares.get(scale)??(scale===home?1:0))))**2,0));
+const change=(now,before)=>{
+if(!now||!before)return null;
+const more=now.power / before.power-1,error=Math.hypot(now.error,before.error,doubt(now,before))*(1+more);
+return {from:Math.round(before.power),to:Math.round(now.power),pct:frProfileRound(more*100,1),low:frProfileRound((more-FR_RANGE*error)*100,1),
+high:frProfileRound((more+FR_RANGE*error)*100,1),clear:Math.abs(more)>F.sure*error};
+};
+const levels=windows.map(({inside})=>level(inside)),points=windows.map(({at,inside},i)=>{
+const x=levels[i],point={at,date:new Date(at).toISOString().slice(0,10),power:null,low:null,high:null,rides:inside.length};
+if(!x)return point;
+const error=x.power*Math.hypot(x.error,doubt(x));
+return {...point,power:Math.round(x.power),low:Math.round(x.power-FR_RANGE*error),high:Math.round(x.power+FR_RANGE*error)};
+}).reverse();
+while(points.length&&points[0].power===null)points.shift();
+if(points.filter((x)=>x.power!==null).length<2)return null;
+return {reference,source:home.slice(home.indexOf('|')+ 1)||null,scatter:frProfileRound(scatter,3),points,year:change(levels[0],levels[364 / F.step])};
 }
 const FR_GAUGE=Object.freeze({from:600,stage:180,least:3,
 enough:0.8,
@@ -3303,67 +3341,83 @@ const range=(way)=>kcal*(1+way*FR_NEED.energy);
 return {kj:Math.round(kj),kcal:[-1,1].map((way)=>Math.round(range(way)/ 10)*10),
 carbs:[-1,1].map((way)=>Math.round(kcal*Math.max(0.2,Math.min(1,share+way*FR_NEED.spread))/ 4 / 5)*5)};
 }
-const FR_HEART_LOAD_THRESHOLD=0.88;
-const FR_HEART_LOAD_USUAL=Object.freeze({mean:0.8,spread:0.15});
-const FR_HEART_LOAD_BIAS=0.07;
-const FR_HEART_LOAD_ERROR=Object.freeze({general:0.11,own:0.085});
-const FR_HEART_LOAD_DRIFT=3;
-const FR_HEART_LOAD_CAP=1.1;
-const FR_HEART_LOAD_RIDES=20;
-const FR_HEART_LOAD_DAYS=730;
+const FR_HEART_LOAD=Object.freeze({
+threshold:0.88,
+base:0.389,climb:0.564,
+own:0.072,others:0.0575,
+days:120,floor:0.05,nearest:40,few:1.5,
+reach:730,
+maximum:0.9,
+drift:3,
+cap:1.1,
+});
 function frHeartLine({maxHR=null,lthr=null}={}){
-const maximum=maxHR>0?maxHR:lthr>0?lthr / FR_HEART_LOAD_THRESHOLD:null;
+const maximum=maxHR>0?maxHR:lthr>0?lthr / FR_HEART_LOAD.threshold:null;
 if(maximum===null)return null;
-const rest=FR_HEART_AT_REST_LINE.mean*maximum,usual=FR_HEART_LOAD_THRESHOLD*maximum;
+const rest=FR_HEART_AT_REST_LINE.mean*maximum,usual=FR_HEART_LOAD.threshold*maximum;
 const threshold=lthr>=0.7*maximum&&lthr<=maximum?lthr:usual;
 return threshold-rest>=30?{rest,threshold}:null;
 }
 function frHeartShares(beats,profile){
 const highest=beats.reduce((most,x)=>Math.max(most,x??0),0);
 const {rest,threshold}=frHeartLine(profile??{})??frHeartLine({maxHR:Math.max(120,highest / 0.9)});
-return beats.map((x)=>(x===null?null:Math.min(FR_HEART_LOAD_CAP,Math.max(0,(x-rest)/(threshold-rest)))));
+return beats.map((x)=>(x===null?null:Math.min(FR_HEART_LOAD.cap,Math.max(0,(x-rest)/(threshold-rest)))));
 }
 function frHeartIntensity({beats,seconds},{rest,threshold}){
 if(!Array.isArray(beats)||!(seconds>=600))return null;
 const[first,...counts]=beats,there=counts.reduce((a,b)=>a+b,0);
 if(there<0.8*seconds)return null;
-const drift=Math.min(10,FR_HEART_LOAD_DRIFT*seconds / 7200);
+const drift=Math.min(10,FR_HEART_LOAD.drift*seconds / 7200);
 let sum=0;
 counts.forEach((count,i)=>{
 const share=((first+i+0.5)*FR_HEART_BIN-0.5-drift-rest)/(threshold-rest);
-sum +=count*Math.min(FR_HEART_LOAD_CAP,Math.max(0,share))**4;
+sum +=count*Math.min(FR_HEART_LOAD.cap,Math.max(0,share))**4;
 });
 return(sum / there)**0.25;
 }
 function frPlaceByHeart(digests,{now,profile=null}={}){
 const open=(d)=>d&&!d.demo&&!Number.isFinite(d.load)&&Array.isArray(d.beats);
 if(!digests.some(open))return digests;
-const lthr=Number.isFinite(profile?.lthr)?profile.lthr:null,stated=Number.isFinite(profile?.maxHR)?profile.maxHR:null;
-const rides=frProfileRides(digests),seen=frProfileHeartMax(rides,stated,now);
-const line=frHeartLine({maxHR:seen.value??(lthr?null:seen.seen),lthr});
+const F=FR_HEART_LOAD,day=86400000,lthr=Number.isFinite(profile?.lthr)?profile.lthr:null,stated=Number.isFinite(profile?.maxHR)?profile.maxHR:null;
+const rides=frProfileRides(digests),heart=frProfileHeartMax(rides,stated,now),guess=heart.value===null&&lthr===null?heart.guess:null;
+const line=frHeartLine({maxHR:heart.value??guess?.value??null,lthr});
 if(!line)return digests;
-const known=[];
+const usual=(d)=>{ const read=frHeartIntensity(d,line);return read===null?null:F.base+F.climb*read;},known=[];
 for(const {digest:d,time} of rides){
 if(!(d.load>0)||d.seconds<1200||d.quality?.grade==='poor')continue;
-const heart=frHeartIntensity(d,line);
-if(heart!==null)known.push({time,off:Math.sqrt(d.load / d.seconds*36)- heart});
+const said=usual(d);
+if(said!==null)known.push({time,off:Math.sqrt(d.load / d.seconds*36)- said});
 }
 return digests.map((d)=>{
-if(!open(d))return d;
-const heart=frHeartIntensity(d,line),time=Date.parse(d.created);
-if(heart===null)return d;
-const near=known.filter((x)=>Math.abs(x.time-time)<=FR_HEART_LOAD_DAYS*86400000)
-.sort((a,b)=>Math.abs(a.time-time)- Math.abs(b.time-time)).slice(0,FR_HEART_LOAD_RIDES);
-const own=near.length>=3;
-if(!own&&seen.value===null&&lthr===null)return d;
-const usual=FR_HEART_LOAD_USUAL,error=FR_HEART_LOAD_ERROR[own?'own':'general'];
-const weight=usual.spread**2 /(usual.spread**2+error**2),off=near.reduce((sum,x)=>sum+x.off,1.5*FR_HEART_LOAD_BIAS)/(near.length+1.5);
-const intensity=weight*(heart+off)+(1-weight)*usual.mean,spread=FR_RANGE*error*Math.sqrt(weight);
-const load=(share)=>Math.round(d.seconds / 36*Math.max(0.2,share)**2);
-return {...d,load:load(intensity),low:load(intensity-spread),high:load(intensity+spread),
-intensity:Math.round(Math.max(0.2,intensity)*1000)/ 1000,assumed:true,by:'heart'};
+const said=open(d)?usual(d):null,time=Date.parse(d.created);
+if(said===null)return d;
+const apart=(x)=>Math.abs(x.time-time),near=known.filter((x)=>apart(x)<=F.reach*day).sort((a,b)=>apart(a)- apart(b)).slice(0,F.nearest);
+let weight=F.few,off=0;
+for(const x of near){ const says=Math.exp(-apart(x)/ day / F.days)+ F.floor;weight +=says;off +=says*x.off;}
+const intensity=Math.max(0.2,said+off / weight),spread=Math.hypot(F.own,Math.hypot(F.others,F.maximum*(guess?.error??0))/ Math.sqrt(1+2.5*near.length));
+const load=(share,more=0)=>Math.round(d.seconds / 36*(Math.max(0.2,share)**2+more));
+return {...d,load:load(intensity,spread**2),low:load(intensity-FR_RANGE*spread),high:load(intensity+FR_RANGE*spread),
+intensity:Math.round(intensity*1000)/ 1000,assumed:true,by:'heart'};
 });
 }
+const FR_HEART_PEAK=Object.freeze({
+days:730,
+close:4,
+learned:Object.freeze([5.2495,0.0549,0.2499,-0.0103,0.5478,-0.2758,0.0002,-0.1198,0.0895]),most:100,least:120,top:208,
+lone:205,far:1.05,
+error:0.048,fades:0.2,
+entered:0.97,
+});
+function frHeartPeak(peaks){
+const {close,learned:c,most,least,top,lone,far,error,fades}=FR_HEART_PEAK,sorted=peaks.filter((x)=>x>=60&&x<=240).sort((a,b)=>b-a),rides=sorted.length;
+if(!rides)return null;
+const group=(count)=>{ const i=sorted.findIndex((x,i)=>x-sorted[i+count-1]<=close);return i<0?[sorted[count-1],sorted[count-1]]:[sorted[i],sorted[i+count-1]];};
+const by=rides<4?1:rides<8?2:rides<20?3:4,n=Math.log(Math.min(rides,most));
+const held=group(by)[0],highest=sorted.find((x)=>x<lone||x<=far*held);
+const[a,b]=[highest,held].map((x)=>Math.log(Math.min(top,Math.max(least,x))/ 180));
+return {value:Math.exp(c[0]+ c[1]*a+c[2]*b+n*(c[3]+ c[4]*a+c[5]*b)+ n*n*(c[6]+ c[7]*a+c[8]*b)),shown:rides<2?null:group(Math.max(2,by))[1],error:error*rides**-fades,rides};
+}
+const frHeartPeakOf=(rides,now)=>frHeartPeak(rides.filter(({time})=>time<=now&&time>now-FR_HEART_PEAK.days*86400000).map(({digest})=>digest.hrPeak));
 const FR_HEART_AT_REST_LINE=Object.freeze({mean:0.45,spread:0.07});
 const FR_HEART_AT_THRESHOLD=Object.freeze({mean:0.9,spread:0.035});
 const FR_HEART_DAY_SPREAD=0.03;
@@ -3560,6 +3614,7 @@ if(!open(d))return d;
 return {...d,...frAssumedLoad(d,frAssumedThreshold(frStateAt(history,d.created),stated))};
 });
 }
+const FR_HISTORY_APART=0.055;
 function frThresholdCourse(digests,history,{now,profile=null,windowDays=90}){
 const rides=frProfileRides(digests).filter((ride)=>ride.time<=now);
 const heart=frProfileHeartMax(rides,profile?.maxHR,now),proven=frProvenBefore(rides,now,windowDays,heart.value);
@@ -3568,7 +3623,7 @@ const {states:guesses}=frProfileByHeart(rides,history.map((x)=>({at:x.at,proof:x
 const first=history.findIndex((x,i)=>x.known||x.ftp!==null||guesses[i].byHeart),ranged=guesses.some((x)=>x.byHeart);
 return history.map((x,i)=>{
 const {byHeart,proven:own}=guesses[i];
-if(x.proof!==null&&own)return {...x,known:true,ftp:own.value,low:own.low,high:own.high,level:own.value,from:own.low,to:own.high};
+if(x.proof!==null&&own)return {...x,known:true,error:FR_HISTORY_APART,ftp:own.value,low:own.low,high:own.high,level:own.value,from:own.low,to:own.high};
 if(x.known)return x;
 if(byHeart)return {...x,level:byHeart.value,from:byHeart.low,to:byHeart.high,byHeart:true};
 if(x.proof!==null&&x.ftp!==null)return {...x,level:Math.round(x.ftp),from:x.low,to:x.high??x.to};
@@ -3637,7 +3692,7 @@ add(50,'streak','measured',[streak.length + ' Wochen in Folge gefahren',running?
 findings.sort((a,b)=>b.priority-a.priority);
 return {years,top,facts,history,streak:streak.length,findings};
 }
-const FR_PROFILE_VERSION=17;
+const FR_PROFILE_VERSION=18;
 const FR_PROFILE_FEW_RIDES=8;
 const FR_PROFILE_DAY=86400000;
 const FR_EFFORT_ERROR=0.02;
@@ -3647,7 +3702,7 @@ const FR_FTP_CP_SPREAD=0.044;
 const FR_FITNESS_DRIFT=0.04;
 const FR_LONG_SHORTFALL=0.03;
 const FR_HEART_PROOF=0.03,FR_HEART_EFFORT_ERROR=0.035;
-const FR_HEART_SEEN_RIDES=20;
+const FR_HEART_GUESS_RIDES=Object.freeze({least:3,asked:20});
 const frFitnessDrift=(days)=>FR_FITNESS_DRIFT*Math.sqrt(Math.max(0,days)/ 60);
 const FR_MAXIMAL_TESTS=Object.freeze({
 'TEST-FTP20':[1200],'TEST-LTHR30':[1800],'TEST-P5':[300],'TEST-P3':[180],
@@ -3682,7 +3737,7 @@ rides.push({digest,time});
 return rides.sort((a,b)=>a.time-b.time);
 }
 function frProfileHeartMax(all,stated,now){
-const rides=all.filter((ride)=>ride.time>now-730*FR_PROFILE_DAY);
+const rides=all.filter((ride)=>ride.time>now-FR_HEART_PEAK.days*FR_PROFILE_DAY);
 const given=Number.isFinite(stated)&&stated>=80&&stated<=250?stated:null;
 let tested=null;
 for(const {digest} of rides){
@@ -3690,10 +3745,10 @@ const exhausting=digest.test==='TEST-RAMP'||(FR_MAXIMAL_TESTS[digest.test]??[]).
 if(!exhausting||!Number.isFinite(digest.hrPeak)||(given!==null&&digest.hrPeak>given+10))continue;
 tested=Math.max(tested??0,digest.hrPeak);
 }
-const peaks=rides.map((ride)=>ride.digest.hrPeak).filter((x)=>Number.isFinite(x)).sort((a,b)=>b-a),second=peaks[1]??null;
-const base=given??tested,seen=Math.max(tested??0,second??0)||null;
+const peak=frHeartPeak(rides.map((ride)=>ride.digest.hrPeak));
+const base=given??tested,seen=Math.max(tested??0,peak?.shown??0)||null;
 const value=base===null?null:Math.max(base,seen??0);
-return {value,stated:given,seen,rides:peaks.length,measured:tested!==null&&value-tested<=3};
+return {value,stated:given,seen,guess:peak&&{value:peak.value / FR_HEART_PEAK.entered,error:peak.error},rides:peak?.rides??0,measured:tested!==null&&value-tested<=3};
 }
 function frProfileStrained(digest,heartMax,{least=120,share=0.92}={}){
 const strained=heartMax===null?[]:digest.mmp.filter(([seconds,,,hr,even,free,again])=>
@@ -4000,8 +4055,7 @@ for(const x of all)if(x.days<42)recentBySource.set(x.source,(recentBySource.get(
 const source=recentBySource.size?[...recentBySource].sort((a,b)=>b[1]- a[1])[0][0]:all[0]?.source??null;
 const samples=all.filter((x)=>x.source===source);
 const decoupling=drifts.length>=3?{median:frProfileRound(frProfileMedian(drifts),1),rides:drifts.length}:null;
-const none={changePct:null,low:null,high:null,reference:null,recent:null,earlier:null,
-samples:samples.length,slope:null,scatter:null,source,decoupling};
+const none={reference:null,recent:null,samples:samples.length,slope:null,scatter:null,source,decoupling};
 if(samples.length<6)return none;
 const slopes=[];
 for(let i=0;i<samples.length;i++)for(let j=i+1;j<samples.length;j++){
@@ -4011,22 +4065,10 @@ if(Math.abs(watts)>=0.1*samples[i].power)slopes.push((samples[j].hr-samples[i].h
 const reference=frProfileMedian(samples.map((x)=>x.hr));
 let slope=slopes.length>=5?1 / frProfileMedian(slopes):null;
 if(slope===null||slope<0.5||slope>6)slope=frProfileMedian(samples.map((x)=>x.power))/ Math.max(40,reference-60);
-const side=(keep)=>{
-const part=samples.filter(keep),values=part.map((x)=>x.power-slope*(x.hr-reference));
-if(values.length<3||new Set(part.map((x)=>x.id)).size<2)return null;
-const median=frProfileMedian(values);
-const spread=1.4826*frProfileMedian(values.map((v)=>Math.abs(v-median)));
-return {median,error:1.2533*Math.max(spread,0.01*median)/ Math.sqrt(values.length),scatter:frProfileRound(frBeatScatter(values.length,spread / slope),1)};
-};
-const recent=side((x)=>x.days<42),earlier=side((x)=>x.days>=42);
-if(!recent||!earlier)return {...none,reference:frProfileRound(reference),
-recent:recent?frProfileRound(recent.median):null,slope:recent?frProfileRound(slope,2):null,scatter:recent?.scatter??null};
-const change=recent.median / earlier.median-1;
-const error=1.645*Math.hypot(recent.error,earlier.error)/ earlier.median;
-return {changePct:frProfileRound(change*100,1),low:frProfileRound((change-error)*100,1),
-high:frProfileRound((change+error)*100,1),reference:frProfileRound(reference),
-recent:frProfileRound(recent.median),earlier:frProfileRound(earlier.median),samples:samples.length,
-slope:frProfileRound(slope,2),scatter:recent.scatter,source,decoupling};
+const recent=samples.filter((x)=>x.days<42),values=recent.map((x)=>x.power-slope*(x.hr-reference));
+if(values.length<3||new Set(recent.map((x)=>x.id)).size<2)return none;
+const median=frProfileMedian(values),spread=1.4826*frProfileMedian(values.map((v)=>Math.abs(v-median)));
+return {...none,reference:frProfileRound(reference),recent:frProfileRound(median),slope:frProfileRound(slope,2),scatter:frProfileRound(frBeatScatter(values.length,spread / slope),1)};
 }
 function frProfileQuality(rides,from,to){
 const counts=new Map();
@@ -4064,8 +4106,8 @@ return null;
 }
 function frProfileByHeart(rides,states,heart,{windowDays,lthr,lab=null,proven}){
 const now=states.at(-1).at,past=rides.filter((ride)=>ride.time<=now),days=windowDays*FR_PROFILE_DAY;
-const seen=heart.value===null&&heart.rides>=FR_HEART_SEEN_RIDES?heart.seen:null;
-const reference={heartMax:heart.value??seen,measured:heart.measured,seen:seen!==null,lthr,proven:proven.filter((x)=>x.time<=now)};
+const guessed=heart.value===null&&heart.rides>=FR_HEART_GUESS_RIDES.least?heart.guess:null;
+const reference={heartMax:heart.value??guessed?.value??null,measured:heart.measured,guessed:guessed?.error,lthr,proven:proven.filter((x)=>x.time<=now)};
 const checks=past.filter(({digest})=>digest.test==='TEST-STEP').map(({digest,time})=>({time,scale:frRideScale(digest),
 guess:frGaugeByTalk(digest.talk)??(digest.steady?.length?frHeartThreshold(digest.steady,reference):null)})).filter((x)=>x.guess);
 const measured=frLabThreshold(lab,new Date(now).toISOString().slice(0,10)),labs=measured?[{time:Date.parse(lab.date),scale:'|',guess:measured}].filter((x)=>x.time<=now):[];
@@ -4077,15 +4119,15 @@ const least=states.map(({ftp,scale})=>Math.round((ftp.low??0)/(away.find((x)=>x.
 const above=states.flatMap((x,i)=>(x.proof===null&&line[i]&&least[i]>line[i].value?{time:x.at,scale:x.scale,watts:x.ftp.low,error:0.03}:[]));
 if(above.length)line=frRideThresholds(past,times,{...reference,checks:[...reference.checks,...above]});
 return {home,away,scale,checks:reference.checks,states:states.map(({at,proof},i)=>{
-const own=FR_ABILITY.threshold({rides:past,now:at,heartMax:reference.heartMax,checks:reference.checks,scale,proven:proof!==null});
+const own=FR_ABILITY.threshold({rides:past,now:at,heartMax:heart.value,checks:reference.checks,scale,proven:proof!==null});
 if(proof!==null)return {byHeart:null,needs:null,proven:own};
-if(own)line[i]={basis:'power',...(!reference.heartMax&&past.filter((x)=>x.digest.hrPeak).length>=3&&{wish:'maxHR'}),last:past.findLast((x)=>x.time<=at&&x.digest.mmp?.length)?.time??null,...line[i],...own};
+if(own)line[i]={basis:'power',last:past.findLast((x)=>x.time<=at&&x.digest.mmp?.length)?.time??null,...line[i],...own};
 const tests=[checks,line[i]?[]:labs].map((list)=>list.findLast(({time})=>time<=at&&time>at-days)).filter(Boolean);
 const guess=[line[i],...tests.map((x)=>({...x.guess,check:true,place:x.scale.split('|')[0]||null}))].filter(Boolean).sort((a,b)=>a.high / a.low-b.high / b.low)[0]??null;
 if(!guess)return {byHeart:null,needs:at===now?frRideThresholdNeeds(past,{now,...reference}):null};
 const earlier=guess.check?null:reference.proven.findLast((x)=>x.time<=at),shown=own&&!guess.check?0:least[i],value=Math.max(guess.value,shown);
 return {needs:null,byHeart:{...guess,value,low:Math.max(guess.low,shown),high:Math.max(guess.high,value),limits:[guess.limits[0],Math.max(guess.limits[1],guess.high,value)],
-...(seen!==null&&guess.basis==='max'&&{basis:'seen',max:seen}),...(!guess.check&&labs.some((x)=>x.time<=at&&at-x.time<365*FR_PROFILE_DAY)&&{lab:true}),
+...(guessed&&guess.basis!=='lthr'&&!guess.check&&heart.rides<FR_HEART_GUESS_RIDES.asked&&{wish:'maxHR'}),...(guessed&&guess.basis==='max'&&{basis:'seen',max:Math.round(guessed.value)}),...(!guess.check&&labs.some((x)=>x.time<=at&&at-x.time<365*FR_PROFILE_DAY)&&{lab:true}),
 ...(earlier&&{proven:{date:new Date(earlier.time).toISOString().slice(0,10),watts:Math.round(earlier.watts)}})}};
 })};
 }
@@ -4248,7 +4290,8 @@ const source=lab?['deiner Leistungsdiagnostik','your lab test']:byHeart.check?['
 const single=byHeart.rides===1,old=recent===0&&[(single?'Sie':'Die letzte davon')+ ' war im ' + month(last,'de')+ ', deshalb ist die Spanne breit. ',(single?'It':'The last of them')+ ' was in ' + month(last,'en')+ ', so the range is wide. '];
 const range=lab?['deiner Leistungsdiagnostik. Je nach Verfahren liegt die zweite Schwelle verschieden weit über der FTP','your lab test. Depending on the method, the second threshold lies more or less above your FTP']
 :talk?['deiner Einstufung','your fitness check']:power?source:['Puls und Leistung ' +(byHeart.check?'':'von ')+ source[0],'heart rate and power of ' + source[1]];
-const tail=byHeart.basis==='seen'?['Dein höchster Puls war ' + Math.round(byHeart.max)+ '. Warst du nie am Limit, liegt deine FTP höher.','Your highest heart rate was ' + Math.round(byHeart.max)+ '. If you were never at your limit, your FTP is higher.']
+const tail=byHeart.basis==='seen'?byHeart.wish?['Dein Maximalpuls ist dabei nur geschätzt, auf etwa ' + byHeart.max + '. Kennst du ihn, trag ihn ein.','Your maximum heart rate is only estimated, at about ' + byHeart.max + '. If you know it, enter it.']
+:['Dein Maximalpuls ist dabei auf etwa ' + byHeart.max + ' geschätzt. Warst du nie am Limit, liegt deine FTP höher.','Your maximum heart rate is estimated at about ' + byHeart.max + '. If you were never at your limit, your FTP is higher.']
 :byHeart.wish?['Mit deinem Maximalpuls zählt auch, wie nah du deinem Limit dabei warst.','With your maximum heart rate it also counts how close to your limit you were.']
 :power&&!old?['Bist du dabei nie an dein Limit gegangen, liegt deine FTP höher.','If you never went to your limit, your FTP is higher.']
 :old?['Neue Fahrten oder ein Test machen sie enger.','New rides or a test narrow it.']:['Genau zeigt es erst eine Fahrt über 20 Minuten mit voller Kraft.','Only an all-out ride of 20 minutes shows it precisely.'];
@@ -4315,23 +4358,14 @@ add(68,'heart_max','measured',
 ['Your maximum heart rate is higher','You have entered ' + stated + ' bpm, but ' + seen + ' were measured over 30 seconds. Heart-rate zones and hints are otherwise too low.'],
 {label:{de:'Im Profil prüfen',en:'Review in profile'},maxHR:seen});
 }
-const aerobic=profile.aerobic,lately=list.length;
-if(aerobic.changePct!==null&&Math.abs(aerobic.changePct)>=3&&Math.abs(aerobic.recent-aerobic.earlier)>=3*aerobic.slope&&aerobic.low*aerobic.high>0){
-const up=aerobic.changePct>0;
-add(up?65:75,up?'aerobic_up':'aerobic_down','measured',
-[up?'Mehr Leistung bei gleichem Puls':'Weniger Leistung bei gleichem Puls',
-'Bei ' + aerobic.reference + ' Schlägen fährst du in gleichmäßigen Abschnitten etwa ' + aerobic.recent + ' W, in den Wochen davor waren es ' + aerobic.earlier + ' W.' +(aerobic.source?'':unnamed[0])+(up?'':' Wärme, Müdigkeit oder ein Infekt können das auch erklären.')],
-[up?'More power at the same heart rate':'Less power at the same heart rate',
-'At ' + aerobic.reference + ' bpm you ride about ' + aerobic.recent + ' W in steady stretches, in the weeks before it was ' + aerobic.earlier + ' W.' +(aerobic.source?'':unnamed[1])+(up?'':' Heat, fatigue or illness can also explain this.')]);
-}
-const year=profile.endurance?.year;
+const aerobic=profile.aerobic,endurance=profile.endurance,year=endurance?.year,at=endurance?.reference;
 if(year?.clear&&Math.abs(year.pct)>=3){
-const up=year.pct>0,at=profile.endurance.reference;
-add(list.length>lately?44:up?64:62,up?'endurance_up':'endurance_down','measured',
+const up=year.pct>0;
+add(up?64:62,up?'endurance_up':'endurance_down','measured',
 [up?'Ausdauernder als vor einem Jahr':'Weniger Ausdauer als vor einem Jahr',
-'Bei Puls ' + at + ' fährst du etwa ' + year.to + ' W, im gleichen Zeitraum des Vorjahres waren es ' + year.from + ' W.' +(profile.endurance.source?'':unnamed[0])],
+'Bei Puls ' + at + ' fährst du etwa ' + year.to + ' W, im gleichen Zeitraum des Vorjahres waren es ' + year.from + ' W.' +(endurance.source?'':unnamed[0])],
 [up?'More endurance than a year ago':'Less endurance than a year ago',
-'At a heart rate of ' + at + ' you ride about ' + year.to + ' W, in the same period last year it was ' + year.from + ' W.' +(profile.endurance.source?'':unnamed[1])]);
+'At a heart rate of ' + at + ' you ride about ' + year.to + ' W, in the same period last year it was ' + year.from + ' W.' +(endurance.source?'':unnamed[1])]);
 }
 if(aerobic.decoupling&&aerobic.decoupling.median>=5){
 add(55,'decoupling','measured',
@@ -5839,7 +5873,7 @@ proven:0.045,
 least:0.08,
 atTest:0.925,
 entered:10,
-seen:0.96,seenError:0.045,
+hidden:0.035,
 wide:1.75,
 vague:0.21,
 spare:0.07,
@@ -5868,9 +5902,9 @@ if(count)hints.push({time,scale:frRideScale(digest),share:share / count,watts:wa
 }
 return hints.sort((a,b)=>a.time-b.time);
 }
-function frHintMaximum({heartMax=null,seen=false,lthr=null}){
+function frHintMaximum({heartMax=null,lthr=null}){
 if(lthr>=90&&lthr<=230)return lthr / FR_RIDE_THRESHOLD.atTest;
-return heartMax>0?heartMax /(seen?FR_RIDE_THRESHOLD.seen:1):null;
+return heartMax>0?heartMax:null;
 }
 function frThresholdShown(rides,now,maximum=null,proven=[]){
 const {block,blind,reserve,full:[most,middle,width],unknown,reach,apart}=FR_RIDE_THRESHOLD,best=new Map();
@@ -5935,9 +5969,9 @@ harder +=says*(b.share-a.share);
 }
 return {offset:offset / weight,error:Math.sqrt(1 / weight+doubt*(harder / weight)**2)};
 }
-function frFollowThreshold(hints,times,{maximum,measured=false,seen=false,lthr=null,proven=[],checks=[],shown=[],away=[]}){
+function frFollowThreshold(hints,times,{maximum,measured=false,guessed=0,lthr=null,proven=[],checks=[],shown=[],away=[]}){
 const F=FR_RIDE_THRESHOLD,until=times.at(-1);
-const wrong=measured||frHintMaximum({lthr})!==null?0:1.4*(seen?F.seenError:F.entered / maximum);
+const wrong=measured||frHintMaximum({lthr})!==null?0:1.4*(guessed?Math.hypot(guessed,F.hidden):F.entered / maximum);
 const index=new Map(away.flatMap(({scales},i)=>scales.map((scale)=>[scale,i])));
 const row=(scale,share=null)=>[1,share===null?0:1,share===null?0:share-0.9,...away.map((x,i)=>index.get(scale)===i?share===null?x.watts:1:0)];
 const stray=(scale)=>away[index.get(scale)]?.stray??0;
@@ -6919,6 +6953,7 @@ function frComputerOpen(...a){return frLater(()=>frComputerOpen(...a))}
 function frDrawOpen(...a){return frLater(()=>frDrawOpen(...a))}
 function frEditorOpen(...a){return frLater(()=>frEditorOpen(...a))}
 function frImportOpen(...a){return frLater(()=>frImportOpen(...a))}
+function frPaintAim(...a){return frLater(()=>frPaintAim(...a))}
 function frPaintHelp(...a){return frLater(()=>frPaintHelp(...a))}
 function frPaintKnown(...a){return frLater(()=>frPaintKnown(...a))}
 function frPaintMethod(...a){return frLater(()=>frPaintMethod(...a))}
@@ -14556,8 +14591,8 @@ const FR_ENGINE_EFFORT=(()=>{
 const WORK=0.755;
 const ROW=Object.freeze({effort:60,pause:30});
 const REST=Object.freeze({seconds:476,of:300,power:0.847});
-const USUAL=curveOf([[1,3.477],[5,3.22],[10,2.948],[15,2.66],[30,2.124],[60,1.727],[120,1.407],[180,1.314],[300,1.219],[480,1.14],
-[720,1.093],[1200,1.053],[1800,0.993],[2700,0.947],[3600,0.901],[5400,0.842],[7200,0.793],[10800,0.731],[14400,0.671]]);
+const USUAL=curveOf([[1,3.498],[5,3.178],[10,2.879],[15,2.592],[30,2.053],[60,1.689],[120,1.39],[180,1.308],[300,1.224],[480,1.143],
+[720,1.097],[1200,1.053],[1800,0.991],[2700,0.944],[3600,0.895],[5400,0.836],[7200,0.787],[10800,0.721],[14400,0.661]]);
 const MOST=86400;
 function curveOf(points){
 return Object.freeze(points.map(([seconds,share])=>Object.freeze([Math.log(seconds),Math.log(share)])));
@@ -15654,7 +15689,7 @@ const MAX_STEP=0.9;
 const VO2=Object.freeze({seconds:900,short:0.6,breaks:0.75,loose:0.9});
 const AMOUNT=Object.freeze({tempo:[36,82],sweetspot:[28,70],threshold:[27,50],overunder:[27,50],vo2:[15,27],anaerobic:[6,8]});
 const tooMuch=(ability,level,seconds)=>{ const[low,high]=AMOUNT[ability]??[Infinity,Infinity];return seconds / 60>low+(high-low)*(B.clamp(level,1,10)- 1)/ 9+0.01;};
-const LEAP=Object.freeze({free:1.35,cost:1.5});
+const LEAP=Object.freeze({free:1.35,cost:1.5,back:0.8});
 const FREE=Object.freeze({less:0.5,near:2});
 const practised=(row,slot,shown=levelFor(row.ability,row.free.margin,row.free.minutes))=>shown>=slot.level-FREE.near;
 const OTHER_FORM=1.3;
@@ -15685,11 +15720,12 @@ return key&&(key==='rest'?to<from:to>from)?{key,from,to}:null;
 }
 const APART=1.4,TRAIL=6,ALIKE=1.3;
 const alike=(a,b)=>!!a&&!!b&&a.rows===b.rows&&(a.rows||Math.max(a.each,b.each)<APART*Math.min(a.each,b.each));
-function followCost(before,now,order){
+function followCost(before,now,order,strict){
 const changes=changesOf(before,now);
 const more=before&&now?now.count*now.each /(before.count*before.each):1;
-return(!changes?0:FOLLOW.changes[changes.length]+(changes.length===1?FOLLOW.later*order.indexOf(changes[0][0]):0))+ LEAP.cost*Math.max(0,Math.log2(more / LEAP.free));
+return(!changes?0:FOLLOW.changes[changes.length]+(changes.length===1?FOLLOW.later*order.indexOf(changes[0][0]):0))+ LEAP.cost*Math.max(0,Math.log2(more / LEAP.free))+(strict?0:LEAP.back*Math.max(0,-Math.log2(more*LEAP.free)));
 }
+const lessOf=(before,now,level)=>!!before&&level<before.level+FOLLOW.light&&now.count*now.each<0.8*before.count*before.each&&Math.abs(now.each-before.each)<0.2*before.each;
 const RISE=Object.freeze({share:0.5,least:0.92});
 const movedBy=(then,ftp)=>then>0&&ftp>then?Math.max(RISE.least,1-RISE.share*(1-then / ftp)):1;
 const follows=ability=>ability!=='anaerobic'&&!BY_MINUTES.includes(ability);
@@ -15751,7 +15787,9 @@ const moved=moving&&row.prescribed.today!==undefined&&follows(row.ability),shows
 const difficulty=levelFor(row.ability,moved?row.prescribed.today:row.prescribed.margin,row.prescribed.minutes);
 slot.since=moved;
 slot.recent=row.prescribed.real;
-const shape=row.prescribed.shape,seen=()=>{ if(shape&&difficulty>=slot.level-FOLLOW.light)slot.trail.push(slot.shapes[shape.rows?'rows':'plain']={...shape,day:row.day});};
+const shape=row.prescribed.shape,form=shape?.rows?'rows':'plain',seen=()=>{
+if(shape&&difficulty>=slot.level-FOLLOW.light&&!lessOf(slot.shapes[form],shape,difficulty))slot.trail.push(slot.shapes[form]={...shape,day:row.day,level:difficulty});
+};
 const tell=well=>{ if(shape)slot.tried.push({rows:shape.rows,well,day:row.day});};
 const fall=(by,less=BY_MINUTES.includes(row.ability)?DOWN:levelsIn(row.ability,FALL[by]))=>{
 slot.from=slot.level;
@@ -15932,25 +15970,26 @@ return {abilities,turns,byId};
 }
 const FAST=100;
 const pool=(index,ability,turn)=>turn?index.turns[ability].filter(e=>e.turn===turn):index.abilities[ability]??[];
+const SPRINTS=Object.freeze({each:30,cost:0.06});
 const REPEATS=6,DENSE_LOOSE=Object.freeze({breaks:0.6,count:0.12,from:8});
 const AGAIN=0.2,BRIEF_COST=0.3,MADE_COST=0.05,BREAK=120;
 const CLASSIC=0.2;
 const OVER=Object.freeze({usual:1.6,strict:8});
-function selectKey(index,{ability,minutes,target,level=target,recent=new Map(),feasible=null,turn=null,rows=null,after=null,order=null,again=false,strict=false,dense=false,own=true,beside=[]}){
+function selectKey(index,{ability,minutes,target,level=target,recent=new Map(),feasible=null,turn=null,rows=null,after=null,order=null,again=false,strict=false,dense=false,sprint=false,own=true,beside=[]}){
 let best=null,bestCost=Infinity;
 const over=strict?OVER.strict:OVER.usual;
-const repeats=dense&&ability==='anaerobic',first=dense?DENSE:order??ORDER[ability]??[];
+const repeats=dense&&ability==='anaerobic',sprints=sprint&&ability==='anaerobic',first=dense?DENSE:order??ORDER[ability]??[];
 const consider=entry=>{
 if(entry.level>Math.max(target,level)+ MAX_STEP)return;
 if(entry.made&&ability==='anaerobic'&&(repeats?entry.shape.count<REPEATS:entry.shape.rest<=BREAK))return;
 const gap=entry.level-target;
 if((gap>0?gap*over:-gap)>=bestCost+AGAIN+CLASSIC)return;
-const shape=after||rows!==null||repeats||beside.length?shapeIn(entry):null,last=shape&&after?.[shape.rows?'rows':'plain'];
+const shape=after||rows!==null||repeats||sprints||beside.length?shapeIn(entry):null,last=shape&&after?.[shape.rows?'rows':'plain'];
 const used=again&&last&&!changesOf(last,shape).length?undefined:recent.get(entry.id);
 const cost=(gap>0?gap*over:-gap)+(used!==undefined?Math.max(0,0.9-used*0.03):0)+
 (rows!==null&&(entry.made?shape.rows:entry.profile.rows)!==rows?OTHER_FORM:0)+
 (beside.some(other=>alike(other,shape))?ALIKE:0)+ 0.25*(1-entry.minutes / minutes)+(repeats?DENSE_LOOSE.breaks*(shape?.rest>BREAK||!shape)+ DENSE_LOOSE.count*Math.max(0,DENSE_LOOSE.from-(shape?.count??0)):entry.loose??0)+
-(last?followCost(last,shape,first)-(again&&used===undefined&&!changesOf(last,shape).length?AGAIN:0):0)+(entry.brief?BRIEF_COST:0)+(entry.made?MADE_COST:0)-(entry.workout?.classic?CLASSIC:0);
+(last?followCost(last,shape,first,strict)-(again&&used===undefined&&!changesOf(last,shape).length?AGAIN:0):0)+(sprints?SPRINTS.cost*Math.max(0,(shape?.each??SPRINTS.each)- SPRINTS.each):0)+(entry.brief?BRIEF_COST:0)+(entry.made?MADE_COST:0)-(entry.workout?.classic?CLASSIC:0);
 if(cost<bestCost-1e-9&&(!feasible||feasible(entry.made?index.byId.get(entry.id).workout:entry.workout)))[best,bestCost]=[entry,cost];
 };
 for(const list of[pool(index,ability,turn),turn||!own?[]:madeOf(ability)])for(const entry of list){
@@ -16211,6 +16250,7 @@ const CLOSE_TAPER=7;
 const RACE=Object.freeze({tt:[50,75],crit:[60,80],climbing:[180,170],endurance:[240,215]});
 const RACE_MOST=2;
 const RACE_LONG=120;
+const AFTER_MAIN=Object.freeze({short:Object.freeze({rest:3,weeks:1}),long:Object.freeze({rest:6,weeks:2}),from:240});
 const NEARLY=0.5;
 const AFTER_BREAK=28;
 const BESIDE_RACE=0.55;
@@ -16326,8 +16366,9 @@ function racesOf(events,today,longest=null){
 const list=(events??[]).filter(e=>e&&B.isDay(e.date)&&['A','B'].includes(e.priority)).map(e=>{
 const main=e.priority==='A',[typical,usual]=RACE[e.kind]??RACE.endurance,known=B.finite(e.minutes,5,1440);
 const minutes=known?e.minutes:longest?Math.min(typical,Math.max(60,longest*RACE_MOST)):typical;
+const long=minutes>=RACE_LONG,after=AFTER_MAIN[(known?minutes:typical)>=AFTER_MAIN.from?'long':'short'];
 return {id:e.id??null,date:e.date,day:B.dayNumber(e.date),kind:e.kind,name:e.name??'',main,minutes,known,load:known?minutes*raceRate(minutes):usual*minutes / typical,
-weak:B.KEY_ABILITIES.includes(e.weak)?e.weak:null,long:minutes>=RACE_LONG,rest:main?6:minutes>=RACE_LONG?2:1};
+weak:B.KEY_ABILITIES.includes(e.weak)?e.weak:null,long,rest:main?after.rest:long?2:1,after:after.weeks};
 }).filter(r=>B.mondayOf(r.day)>=B.mondayOf(today)- CLOSE_EVENTS&&r.day<=today+HORIZON.max*7)
 .sort(B.by(r=>r.day,r=>r.main?0:1,r=>r.id??''));
 return list.filter((r,i)=>list[i-1]?.day!==r.day);
@@ -16401,14 +16442,16 @@ const away=G.spans({cap:day=>dayCap(athlete,input.days,day),info:input.days,avai
 const backTo=g=>g.end+S.backDays(g.days),backFrom=start=>away.find(g=>g.days>=S.BREAK.days&&g.end>=today&&g.end<=start+6&&backTo(g)>=start);
 const easingBack=start=>!!state.quiet&&B.isoDay(start)<=state.quiet.until||!!backFrom(start);
 const nextMain=i=>ahead.find(m=>m.week>=i)??null;
+const passed=i=>mains.filter(m=>m.day<today?m.week<=i:m.week<i);
 const sinceEvent=i=>{
-const last=mains.findLast(m=>m.day<today?m.week<=i:m.week<i);
+const last=passed(i).at(-1);
 return last?i-last.week:null;
 };
+const easierAfter=i=>Math.max(-1,...passed(i).map(m=>m.after-i+m.week));
 const capacity=typical*EASY_RATE+2*(KEY_LOAD-KEY_MINUTES*EASY_RATE);
 const phaseOf=(i,usual,next)=>{
 if(next&&i>=next.taperWeek)return 'taper';
-if(sinceEvent(i)!==null&&sinceEvent(i)<=HORIZON.afterEvent)return 'transition';
+if(easierAfter(i)>=0)return 'transition';
 const lowBase=usual<capacity*LOW_BASE||(athlete.experience==='new'&&log.filter(w=>FOCUSED.some(a=>w[a])).length<NOVICE_WEEKS);
 if(next)return phaseBefore(next.taperWeek-i,lowBase);
 return athlete.goal==='base'||lowBase?'base':'build';
@@ -16481,7 +16524,7 @@ const reasons=[],spent=S.justTired(state,start);
 let kind,restsAway=false;
 if(i===next?.week)kind='race';
 else if(phase==='taper')kind='taper';
-else if(phase==='transition')kind=sinceEvent(i)<2?'transition':'return';
+else if(phase==='transition')kind=easierAfter(i)>0?'transition':'return';
 else if(open<Math.max(45,typical*0.3)&&!(open>=45&&caps[0]+ caps[1]>=45&&G.within(away,start).some(g=>g.days>=G.LEAST&&g.start>start)))kind='away';
 else if(label==='recovery')kind='recovery';
 else if(easingBack(start))kind='return';
@@ -16534,7 +16577,7 @@ if(minor.length){
 load=Math.max(load,raceLoad+usual*Math.min(factor,BESIDE_RACE));
 reasons.push(B.reason('raceWeek'));
 }
-let keys=Math.max(0,(kind==='camp'?sinceBlock===1||base*B.mean(campDays.map(d=>d.load))/ 7<CAMP_KEY?0:Math.min(2,athlete.maxHard,campDays.filter(d=>d.key).length):['taper','race'].includes(kind)&&sinceEvent(i)===1?0
+let keys=Math.max(0,(kind==='camp'?sinceBlock===1||base*B.mean(campDays.map(d=>d.load))/ 7<CAMP_KEY?0:Math.min(2,athlete.maxHard,campDays.filter(d=>d.key).length):['taper','race'].includes(kind)&&sinceEvent(i)===1&&easierAfter(i)>0?0
 :keyCount({kind,phase,athlete,minutes:Math.min(minutesCap,load / EASY_RATE),openDays,tolerance,
 dense:phase==='build'&&A.dense({still:evidence.still,state,athlete,minutes:Math.min(minutesCap,load / EASY_RATE)})}))- minor.length);
 const left=kind==='build'&&openDays?Math.ceil(keys*openDays / athlete.availability.filter(a=>a>=G.RIDE).length):keys;
@@ -16586,7 +16629,7 @@ if(kind==='taper'||kind==='race')reasons.push(B.reason('taper',{date:next.date})
 const committed=i===0&&!given?input.commitments?.[B.isoDay(start)]:null;
 const week={
 start:B.isoDay(start),kind,phase,load,minutes:Math.max(0,B.roundTo(minutes,5)),keys:abilities,
-openDays,minutesCap,timeLimited,spare,fitness,reasons,aim,topic,fades:weak.includes('durability')&&aim!==KEEP,raceLoad,races:minor.length,long,usual:base,block:block?.ability??null,
+openDays,minutesCap,timeLimited,spare,fitness,reasons,aim,topic,raceLoad,races:minor.length,long,usual:base,block:block?.ability??null,
 quiet:kind==='return'&&backFrom(start)?{cause:'break',start:B.isoDay(backFrom(start).end+1),until:B.isoDay(backTo(backFrom(start)))}:null,
 rested:fellOut>=start-14||away.some(g=>g.days>=G.LEAST&&g.start<=start+6&&g.end>=start-14),
 off:caps.filter((cap,d)=>cap<G.RIDE&&athlete.availability[d]>=G.RIDE&&!input.days?.[B.isoDay(start+d)]?.held).length,
@@ -16658,7 +16701,7 @@ const start0=i>0||today===start&&['fresh','ready'].includes(state.readiness.leve
 const why=running&&state.week.keyDays?null:tiring.some(c=>c.start<start+14&&c.end>=start-CAMP_APART)?'camp':running?null:state.easedUntil&&start-B.dayNumber(state.easedUntil)<UNWELL_APART?'unwell':soonWeary?'weary':next&&i+1>=next.taperWeek?'event':races.some(r=>r.day>=start&&r.day<start+14)?'race'
 :tolerance<BLOCK.tolerance?'tolerance':label==='low'?'low':bundled(caps)<BLOCK.least?'days':count<BLOCK.least?'load':null;
 if(why)bundle.why??=why;
-if(why||!running&&!(own?own.block:ready&&start0))return null;
+if(why||!running&&!(own?own.block:ready&&start0&&!(sinceEvent(i)<=HORIZON.afterEvent&&sinceEvent(i)!==null)))return null;
 return {keys:Math.max(BLOCK.least,count),ability:own?.block||list[(list.indexOf(lastBlock)+ 1)%list.length]};
 }
 }
@@ -16778,7 +16821,7 @@ if(gap<-1.5)return['shorterThanIdeal'];
 const more=level-(slot.last??slot.level),same=Math.abs(more)<=ALIKE;
 if(P.moved(slot))return level<=slot.level+P.STEP+ALIKE / 2?['ftpNew']:[];
 if(['eased','failed'].includes(slot.outcome)&&more<-0.1)return['levelEased'];
-if(slot.outcome==='uneven')return same?['levelAgain']:[];
+if(slot.outcome==='uneven')return same?['levelAgain']:more<0?['levelEased']:[];
 if(P.struggled(slot))return same&&slot.outcome!=='eased'?['levelHeld']:[];
 if(slot.away>0.2&&more<-0.1)return['levelBack'];
 if(keep)return['keepKey'];
@@ -16805,7 +16848,7 @@ const aboutKind=(pick,{aim=null,own,index})=>[...wattsOf(pick,own,index),
 function planWeek(context){
 const {week,days,load,athlete,levels,index}=context;
 const today=B.dayNumber(context.today);
-const mode=MODE[week.kind]??'build',block=!!week.block,aim=week.aim??athlete.goal,topic=week.topic??aim,keep=aim===Z.KEEP,firmReason=week.fades?'longFirmWeak':'longFirm';
+const mode=MODE[week.kind]??'build',block=!!week.block,aim=week.aim??athlete.goal,topic=week.topic??aim,keep=aim===Z.KEEP;
 const recent=context.recent??new Map();
 const existing=context.existing??new Map();
 const reasons=week.reasons.slice(),notes=new Map(days.map(d=>[d.date,[]]));
@@ -16938,7 +16981,7 @@ if(!chosen.has(id)){
 const slot=levels[ability],rows=ability!=='vo2'?null:(block||slot.suits==='rows'||!others.some(p=>p.entry.profile.rows))&&rowsDue([...vo2Done,...others.map(p=>({day:p.d.day,rows:p.entry.profile.rows}))].filter(t=>t.day<d.day),athlete,block,slot.suits);
 chosen.set(id,P.fitting(index,(['taper','recovery'].includes(mode)?P.selectLess:P.selectKey)(index,{ability,minutes:B.floorTo(cap,5)+ 0.5,target:P.targetLevel(slot,block?'block':keep&&mode==='build'?'keep':mode,ability),
 level:slot.level,recent:others.length?new Map([...recent,...others.map(p=>[X.baseId(p.entry.id),-SAME_WEEK])]):recent,feasible:fits,rows,
-after:block?null:shapesAt(ability,d.day,others),again:slot.outcome==='uneven',strict:P.struggled(slot),dense:DENSE_AIMS.includes(topic),own:!block||rows,beside:block?[]:others.map(p=>P.shapeIn(p.entry)).filter(shape=>shape&&!(shape.rows&&slot.suits==='rows'))}),levels));
+after:block?null:shapesAt(ability,d.day,others),again:slot.outcome==='uneven',strict:P.struggled(slot),dense:DENSE_AIMS.includes(topic),sprint:topic==='sprint',own:!block||rows,beside:block?[]:others.map(p=>P.shapeIn(p.entry)).filter(shape=>shape&&!(shape.rows&&slot.suits==='rows'))}),levels));
 }
 return chosen.get(id);
 };
@@ -16999,7 +17042,7 @@ if(!top||plan.score>top.score+1e-9)top=plan;
 return top;
 }
 function firmRide(day,minutes){
-if(!(FIRM.aims.includes(aim)||week.fades)||minutes<FIRM.least||brisk||!athlete.maxHard||load.tolerance<BRISK_TOLERANCE)return null;
+if(!FIRM.aims.includes(aim)||minutes<FIRM.least||brisk||!athlete.maxHard||load.tolerance<BRISK_TOLERANCE)return null;
 for(const[id,ago]of recent)if(index.byId.get(id)?.ability==='durability'&&ago+day.day-today<FIRM.every)return null;
 const slot=levels.durability;
 return P.fitting(index,P.selectFirm(index,{minutes,most:Math.min(day.cap,minutes+FIRM.over)+ 0.5,least:minutes-(week.long.lacking?FIRM.near:FIRM.off),target:P.targetLevel(slot,mode),level:slot.level,recent}),levels);
@@ -17107,11 +17150,13 @@ const ride=day&&entries.get(day.day),pick=ride&&briskWorkout(ride.minutes,day);
 if(pick&&!(week.spare&&(pick.usual??pick.load)- ride.load>over+Math.max(0,loadLeft))){
 entries.set(day.day,{role:'tempo',ability:'tempo',minutes:pick.minutes,load:pick.load,entry:pick});
 extendable.push({d:day,entry:pick});
-loadLeft +=Math.max(0,ride.load-(pick.usual??pick.load));
+const takes=pick.usual??pick.load,extra=B.clamp(takes-pick.minutes*Z.EASY_RATE,0,over);
+over -=extra;
+loadLeft +=Math.max(0,ride.load-takes+extra);
 timeLeft +=ride.minutes-pick.minutes;
 }
 }
-const rideOn=athlete.experience==='new'?0:B.clamp((load.tolerance-EASY_TOLERANCE[0])/(EASY_TOLERANCE[1]- EASY_TOLERANCE[0]),0,1);
+const rideOn=B.clamp((load.tolerance-EASY_TOLERANCE[0])/(EASY_TOLERANCE[1]- EASY_TOLERANCE[0]),0,1);
 if(mode==='build'&&rideOn&&!camp){
 for(const p of extendable.sort(B.by(p=>p.entry.minutes-p.d.cap,p=>p.d.day))){
 const room=Math.min(p.d.cap-p.entry.minutes,withEasy-p.entry.minutes,enduranceLeft(),block?BLOCK.after:X.LIMIT.max)*rideOn;
@@ -17125,6 +17170,11 @@ entry.load +=easy*Z.EASY_RATE;
 loadLeft -=easy*Z.EASY_RATE;
 timeLeft -=easy;
 }
+}
+const ride=long&&entries.get(long.day);
+if(mode==='build'&&rideOn&&!block&&!camp&&ride?.role==='long'&&!ride.entry&&enduranceLeft()>=X.LIMIT.min){
+const most=Math.min(longRoom(long,Infinity,Infinity),Z.stretch(habit,week.long.week),Z.LONG.any),more=B.floorTo(Math.min(most-ride.minutes,enduranceLeft()*rideOn),5);
+if(more>0)Object.assign(ride,{minutes:ride.minutes+more,load:ride.load+more*Z.EASY_RATE}),loadLeft -=more*Z.EASY_RATE,timeLeft -=more;
 }
 return {entries,unspent:loadLeft,sessions};
 }
@@ -17232,7 +17282,7 @@ const other=block?null:[...stand,...inWeek].filter(p=>p.entry?.ability===pick.ab
 return !a||!b||P.alike(a,b)?[]:[b.rows?'otherRows':a.rows||b.each>a.each?'otherLonger':'otherShorter'];
 };
 const aboutStep=(pick,d)=>[...aboutKey(pick,pick.ability,levels[pick.ability],{mode,block,camp,keep,recent:recentAt(pick.ability,d.day,inWeek)}),...aboutOther(pick,d)];
-const aboutSaved=(pick,d)=>[...(d.fixed[0].key?aboutStep(pick,d):pick.ability==='durability'?[firmReason]
+const aboutSaved=(pick,d)=>[...(d.fixed[0].key?aboutStep(pick,d):pick.ability==='durability'?['longFirm']
 :beforeRace(d)?['openers']:afterRace(d)?['easyAfterRace']:afterCamp(d)?['easyAfterCamp']:d.day<=quietUntil?[load.quiet.cause==='illness'?'easyAfterIllness':'easyAfterBreak']:[]),
 ...wattsOf(pick,levels.endurance.own,index),...(pick.easyMinutes?['easyAdded']:[])].map(code=>B.reason(code,{ability:pick.ability}));
 for(const d of days){
@@ -17285,7 +17335,7 @@ if(entry.role==='key'){
 why.push(B.reason('keySession',{ability:entry.ability}));
 why.push(...aboutStep(pick,d).map(code=>B.reason(code,{ability:entry.ability})));
 } else if(entry.camp&&!(d.day===today&&tiredToday))why.push(B.reason(entry.camp==='light'?'campLight':'campRide'));
-else if(entry.role==='long')why.push(B.reason(pick.ability==='durability'?firmReason:pick.minutes>Z.LONG.any?'longEvent':'longRide'));
+else if(entry.role==='long')why.push(B.reason(pick.ability==='durability'?'longFirm':pick.minutes>Z.LONG.any?'longEvent':'longRide'));
 else if(entry.role==='tempo')why.push(B.reason('briskRide'));
 else if(entry.role==='recovery'){
 why.push(B.reason(d.day<=quietUntil&&!afterBreak(d)?'easyAfterIllness':afterCamp(d)?'easyAfterCamp':d.day===today&&tiredToday?'easyStrained'
@@ -17427,7 +17477,6 @@ cadenceMixed:['Mit wechselnder Kadenz: So übst du von langsam bis schnell alles
 easyAdded:['Danach fährst du locker weiter, weil der Tag Zeit dafür lässt. Dort darfst du jederzeit aufhören.','Then you ride on easily because the day leaves time for it. You may stop there whenever you like.'],
 longRide:['Lange, lockere Fahrt am Tag mit der meisten Zeit.','A long, easy ride on the day with the most time.'],
 longEvent:['Sehr lange, lockere Fahrt. Draußen zählt sie genauso, iss und trink unterwegs genug.','A very long, easy ride. Outdoors it counts just the same. Eat and drink enough on the way.'],
-longFirmWeak:['Lange Fahrt mit zügigem Ende, denn nach viel Arbeit lässt deine Leistung stärker nach als bei den meisten.','A long ride with a brisk end, because after much work your power drops more than it does for most.'],
 keeping:['Diese Woche hält deine Form: gleich hart wie bisher, ohne Steigerung.','This week keeps your form: as hard as so far, without an increase.'],
 longFirm:['Lange Fahrt mit zügigem Ende. So übst du, auch mit müden Beinen stark zu bleiben.','A long ride with a brisk end. It teaches you to stay strong on tired legs.'],
 briskRide:['Zügig, aber nicht hart: ein Reiz zwischen lockerer Fahrt und Schwerpunkt.','Brisk but not hard: something between an easy ride and a key session.'],
@@ -18114,6 +18163,26 @@ if(plan)frFuelTook(due.grams,due.ml);
 if(frTonesOn()&&frToneReady())frTonePlay('sip');
 frNotice(text,true,60);
 }
+const FR_AIM_KEY='freeride-aim-v1',FR_AIM_SECONDS=[300,null,10800];
+function frAimClean(value){
+const {seconds=null,watts,date,since,fitness}=value??{},time=typeof since==='string'&&/^\d{4}-\d\d-\d\dT[\d:.]{8,12}Z$/.test(since)?Date.parse(since):NaN;
+return FR_AIM_SECONDS.includes(seconds)&&Number.isInteger(watts)&&watts>=30&&watts<=1500&&frDate(date)&&time<=Date.parse(date+'T23:59:59Z')&&Number.isFinite(fitness)&&fitness>=0&&fitness<=600?{seconds,watts,date,since,fitness:+fitness.toFixed(1)}:undefined;
+}
+function frAimRead(){
+try{const raw=localStorage.getItem(FR_AIM_KEY);return raw===null?undefined:raw==='null'?null:frAimClean(JSON.parse(raw));}catch{return undefined;}
+}
+function frAimWrite(aim){
+try{localStorage.setItem(FR_AIM_KEY,JSON.stringify(aim&&frAimClean(aim)));}catch{return false;}
+document.dispatchEvent(new CustomEvent('freeride:aim'));
+return true;
+}
+frRegisterStatePart({
+id:'aim',
+groups:[['','Ziel','Target']],
+read(){const aim=frAimRead();return aim===undefined?null:aim?{main:aim}:{};},
+clean:(key,value)=>key==='main'?frAimClean(value):undefined,
+apply({main=null}){if(!frAimWrite(main))throw frTransferCore.fail('storage');},
+});
 const frCoachDraft=(()=>{
 'use strict';
 const NODE=typeof module!=='undefined'&&module.exports;
@@ -18318,7 +18387,7 @@ const gap=(from,to)=>calendar.some(e=>e.date>=from&&e.date<to&&minutes(e.key)!==
 const back=Array.from({length:7},(_,i)=>B.addDays(seen,i)).some(date=>date<today&&ridden(date));
 return gap(seen,today)&&(back||!gap(monday,seen));
 }
-function trigger({result,calendar,today,ridden,minutes,fits,inTime=()=>false,away,isKey,weeks={},entryOf=()=>null,held=[]}){
+function trigger({result,calendar,today,ridden,minutes,fits,inTime=()=>false,away,isKey,weeks={},entryOf=()=>null,held=[],alike=()=>false}){
 if(result.state.readiness.level==='ill'&&!Object.values(weeks).some(w=>w.before?.reason==='ill'&&w.before.on===today))return 'ill';
 if(eventsChanged({result,calendar,today,isKey,weeks}))return 'event';
 if(campChanged({result,weeks,today}))return 'camp';
@@ -18331,7 +18400,7 @@ const tight=calendar.filter(e=>e.date>today&&e.date<=end&&!fits(e.date,e.key,!is
 if(tight.length)return tight.every(e=>inTime(e.date,e.key,!isCoachEntry(e,weeks)))?'sport':'time';
 if(timeBack({result,calendar,weeks,today}))return 'free';
 if(timeAway({result,calendar,weeks,today,away}))return result.season.away.length||result.season.weeks.some(w=>w.off)?'away':'rested';
-if(missedNow({calendar,today,monday,minutes,ridden,seen:weeks[monday]?.seen??monday}))return 'missed';
+if(missedNow({calendar,today,monday,minutes,ridden,seen:weeks[monday]?.seen??monday})&&!alike())return 'missed';
 const hard=tooHard({result,calendar,today,weeks,entryOf,held});
 if(hard)return hard;
 if(tooClose({result,calendar,today,weeks,entryOf,held}))return 'slower';
@@ -18349,6 +18418,11 @@ const dates=new Set(planned({calendar,weeks,today}).map(e=>e.date));
 return list.some(({date,before,after,day})=>dates.has(date)&&day.key&&before&&after&&
 entryOf(before)?.ability===entryOf(after)?.ability&&entryOf(after).level>=entryOf(before).level+much(entryOf(before).ability));
 };
+const LIKE=10;
+const alike=({list,entryOf})=>list.every(({before,after})=>{
+const[a,b]=[before,after].map(key=>key?entryOf(key):null);
+return a&&b&&a.ability===b.ability&&Math.abs(a.level-b.level)<much(a.ability)&&Math.abs(a.minutes-b.minutes)<=LIKE;
+});
 const CALM=2;
 function keepOwn({result,weeks,today,fits,isKey}){
 const level=result.state.readiness.level;
@@ -18486,7 +18560,7 @@ event,phases:phases.map(p=>({kind:p.kind,start:p.start,end:p.end,label:{...T.PHA
 weeks:weeks.map(w=>({start:w.start,kind:w.kind,phase:w.phase,...known(w)})),
 };
 }
-return Object.freeze({upcoming,cleared,reachesFar,planEnd,changes,within,nextCalendar,weekEntries,back,isCoachEntry,mondayOf,trigger,ahead,outgrown,triggerText,noted,keepOwn,volume,still:result=>A.say(result.still),asksKnown,bundling,focus,words,notable,today,whys,season});
+return Object.freeze({upcoming,cleared,reachesFar,planEnd,changes,within,nextCalendar,weekEntries,back,isCoachEntry,mondayOf,trigger,ahead,outgrown,alike,triggerText,noted,keepOwn,volume,still:result=>A.say(result.still),asksKnown,bundling,focus,words,notable,today,whys,season});
 })();
 const frCoachInput=(()=>{
 'use strict';
@@ -18588,7 +18662,7 @@ activities:rides.filter(counts).map(r=>rideActivity(r,{feedback:plan.feedback,cu
 function weaknesses(profile){
 const {scores={}}=profile.phenotype??{};
 const weak=['vo2','anaerobic'].filter(name=>scores[name]<=-1).sort((a,b)=>scores[a]- scores[b]);
-return[...weak,...(scores.vo2>=1?['threshold']:[]),...(profile.durability?.verdict==='weak'?['durability']:[])];
+return[...weak,...(scores.vo2>=1?['threshold']:[])];
 }
 function evidence(profile,rides,today){
 if(!profile?.asOf)return null;
@@ -19206,7 +19280,7 @@ return {today:date,felt:frCoachCheckedIn(date),fits:frCoachDays(extra).fits};
 }
 const frCoachMovable=(list,locks=frCoachStore.locks())=>({calendar:list.filter((e)=>!locks.has(e.date)),held:list.filter((e)=>locks.has(e.date))});
 function frCoachAsks({result,date,extra,weeks,calendar,draft}){
-const known={result,...frCoachMovable(calendar),weeks,today:date,...frCoachDays(extra)},code=frCoachDraft.trigger({...known,ridden:frCoachRidden()});
+const known={result,...frCoachMovable(calendar),weeks,today:date,...frCoachDays(extra)},code=frCoachDraft.trigger({...known,ridden:frCoachRidden(),alike:()=>frCoachDraft.alike({list:draft(),...known})});
 return code??(frCoachDraft.ahead(known)&&frCoachDraft.outgrown({list:draft(),...known})?'outgrown':null);
 }
 function frCoachAdjust(date,extra,{target=null,timed=[]}={}){
@@ -22724,7 +22798,7 @@ line:e.points.map(p=>[p.at,p.power]),
 band:e.points.map(p=>[p.at,p.low,p.high]),
 stops:known.map(p=>({x:p.at,y:p.power,title:frUiDate(p.date,{day:'numeric',month:'long',year:'numeric'}),value:frUiNumber(p.power)+' W',note:range(p)+', '+rides(p)})),
 rest:known.length-1,
-legend:[['line',frLang('Gleichmäßige Abschnitte','Even stretches')],['band',frLang('Spanne','Range')]],
+legend:[['line',frLang('Aus allen Fahrten mit Puls','From all rides with heart rate')],['band',frLang('Spanne','Range')]],
 table:{head:[frLang('Stand','As of'),frLang('Leistung','Power'),frLang('Spanne','Range'),frLang('Fahrten','Rides')],
 rows:known.toReversed().map(p=>[frUiDate(p.date,{day:'numeric',month:'short',year:'numeric'}),frUiNumber(p.power)+' W',range(p),String(p.rides)])}
 };
@@ -22790,6 +22864,7 @@ host.hidden=!recent;
 host.replaceChildren(...recent?[frFtpStatement(finding)]:[]);
 $('formRows').replaceChildren(...first?[frUiEl('button',{type:'button',class:'ride-row',id:'formCurves',onclick:()=>frCurveOpen(first.kind)},
 frCurveMark(mark(first.spec())),frUiEl('span',{class:'ride-copy'},frUiEl('strong',{text:frLang('Entwicklung','Over time')}),frUiEl('small',{text:curves.map(c=>c.short||c.name).join(', ')})))]:[]);
+if(recent&&frAimRead())frPaintAim();else $('formAim').hidden=true;
 frUiText($('testsOpen').querySelector('small'),test?frLang('Als Nächstes: ','Next: ')+frUiTitle(test):frLang('Wissen, wo du stehst','Know where you stand'));
 if(held)frFocusRescue(held);
 if($('curveDialog').open)curves.length?frPaintCurves(curves):$('curveDialog').close();
@@ -25129,7 +25204,6 @@ add(clear?85:45,clear?up?'threshold_up':'threshold_down':'threshold_same','estim
 [clear?up?'FTP gestiegen':'FTP gesunken':'FTP etwa gleich','Geschätzt ' + Math.round(then.value)+ ' W zu Beginn, ' + Math.round(now.value)+ ' W am Ende.' +(clear?'':' Der Unterschied liegt im Rahmen der Schätzung.')],
 [clear?up?'FTP went up':'FTP went down':'FTP about the same','Estimated ' + Math.round(then.value)+ ' W at the start, ' + Math.round(now.value)+ ' W at the end.' +(clear?'':' The difference is within the error of the estimate.')]);
 }
-if(!year&&after)findings.push(...frPerformanceInsights(after).filter((x)=>x.code==='aerobic_up'||x.code==='aerobic_down'));
 const monday=(day)=>day-(day+3)%7,weeks=[],since=began>first+6?began:null,counted=since===null?length:Math.round(end-since)+ 1;
 for(let start=monday(since??first+6);start+6<=end;start +=7)weeks.push(rides.filter((x)=>x.day>=start&&x.day<start+7).length);
 const active=weeks.filter(Boolean).length;
@@ -28139,6 +28213,7 @@ return w?[frUiTitle(w),!w.type&&frUiEfforts(w).length?frUiShape(w,{turn:false}):
 if(key.startsWith('plan/custom/'))return value.name+' · '+Math.round(value.duration/60)+' min';
 if(key.startsWith('rig/'))return frRigName(key.slice(4),value,frLanguage==='en');
 if(key.startsWith('route/'))return value.name+' · '+frRouteFacts(value);
+if(key==='aim/main')return frLang(...frAimName(value));
 if(key.startsWith('plan/day/'))return[localizedText(kindLabel(value.kind)),value.cap!=null?value.cap+' min':'',
 (value.other||[]).map(o=>localizedText(o.sport)).join(', ')].filter(Boolean).join(' · ')||frLang('angepasst','adjusted');
 if(key==='plan/set/sports')return value.map(o=>localizedText(o.sport)).join(', ');
@@ -28640,13 +28715,13 @@ void frResumeImport().catch(()=>{});
 frNearStart();
 await frStartFolder();
 }
-const FR_TWIN_GOAL=Object.freeze({step:5,share:[0.6,1.6],hours:10,most:20,shown:0.04});
+const FR_TWIN_GOAL=Object.freeze({step:5,share:[0.6,1.6],hours:10,most:20,shown:0.04,moved:0.15});
 function frTwinChance({watts,low,high},goal,today){
 const aim=goal*Math.exp(Math.min(FR_TWIN_GOAL.shown,Math.max(0,Math.log(goal / today)))),sd=(aim>watts?high-watts:watts-low)/ FR_TWIN.RANGE;
 return sd>0?FR_TWIN.above((aim-watts)/ sd):+(watts>=aim);
 }
-function frTwinGoal({goal,today,day,hours,usual},at){
-const on=(h)=>at(h).find((p)=>p.days===day),chance=(p)=>frTwinChance(p,goal,today),enough=(p)=>chance(p)>=0.45,there=(h)=>enough(on(h)),half=(h)=>Math.round(h*2)/ 2;
+function frTwinGoal({goal,from,day,hours,usual},at){
+const on=(h)=>at(h).find((p)=>p.days===day),chance=(p)=>frTwinChance(p,goal,from),enough=(p)=>chance(p)>=0.45,there=(h)=>enough(on(h)),half=(h)=>Math.round(h*2)/ 2;
 const most=Math.max(hours,Math.min(FR_TWIN_GOAL.most,Math.max(FR_TWIN_GOAL.hours,half(2*usual)))),point=on(hours),now=there(hours);
 const result={chance:chance(point),hours:null,day:at(hours).find((p)=>p.days>0&&enough(p))?.days??null,best:null};
 if(!there(most))return now?{...result,hours}:{...result,best:{hours:most,chance:chance(on(most))}};
@@ -28671,6 +28746,20 @@ return '';
 });
 const other=better?best.hours:found.hours>hours||fewer?found.hours:null;
 return {main,more,hours:other,pick:other?both((de)=>time(de,other)):null};
+}
+function frTwinStanding(aim,now,then){
+const from=(then??now).today.watts,on=(today,change)=>frTwinChance(frTwinPlace(today)(change),aim.watts,from),chance=on(now.today,FR_TWIN.forecast(now.rider,now.loads,[now.days])[0]);
+if(!then)return {from,chance,then:null,moved:0,shown:chance};
+const before=on(then.today,FR_TWIN.change(then.rider.fitness,aim.fitness,then.days)),moved=Math.abs(chance-before)>=FR_TWIN_GOAL.moved?Math.sign(chance-before):0;
+return {from,chance,then:before,moved,shown:moved?chance:before};
+}
+function frTwinStandingWords(found){
+if(found.reached)return {de:`Am ${found.reached.de}`,en:`On ${found.reached.en}`};
+if(found.over)return found.watts?{de:`Vorbei, heute ${Math.round(found.watts)}\u00a0W`,en:`Past, ${Math.round(found.watts)}\u00a0W today`}:{de:'Vorbei',en:'Past'};
+if(found.missing)return {de:'Es fehlen neuere Fahrten',en:'Needs more recent rides'};
+const tens=(chance,under,over)=>{ const n=Math.round(chance*10);return n<1?under+1:n>9?over+9:String(n);},plain=(n)=>/^\d/.test(n),{shown,then,moved}=found;
+const de=tens(shown,'Unter ','Über '),en=tens(shown,'Under ','Over ');
+return {de:`${plain(de)?'Etwa ':''}${de}\u00a0von\u00a010` +(moved?`, anfangs ${tens(then,'unter ','über ')}`:''),en:`${plain(en)?'About ':''}${en}\u00a0of\u00a010` +(moved?`, ${tens(then,'under ','over ')} at first`:'')};
 }
 const FR_TWIN_LEAST_DAYS=42;
 function frTwinInput(digests,{now,today,profile=null,model=null,other=[]}){
@@ -28711,12 +28800,13 @@ return {fitness:fitness(loads,first.reduce((a,b)=>a+b,0)/ Math.max(1,first.lengt
 }
 const percent=(value)=>100*(Math.exp(value)- 1);
 const range=(mean,side)=>({pct:percent(mean),low:percent(mean-side),high:percent(mean+side)});
-function forecast(rider,loads,at){
-const course=fitness(loads,rider.fitness).map(curve);
-return at.map((days)=>{
-const mean=RESPONSE*(course[Math.min(days,loads.length)]- course[0]),grown=Math.sqrt(1-Math.exp(-days / DRIFT.days));
+function changeFrom(from,to,days){
+const mean=RESPONSE*(curve(to)- curve(from)),grown=Math.sqrt(1-Math.exp(-days / DRIFT.days));
 return {days,...range(mean,Math.hypot(DRIFT.side*grown,EFFECT*mean)),beyond:Math.hypot(DRIFT.beyond*grown,EFFECT*mean)};
-});
+}
+function forecast(rider,loads,at){
+const course=fitness(loads,rider.fitness);
+return at.map((days)=>changeFrom(course[0],course[Math.min(days,loads.length)],days));
 }
 function difference(rider,loads,instead,days){
 const[a,b]=[loads,instead].map((list)=>curve(fitness(list,rider.fitness)[Math.min(days,list.length)])),mean=RESPONSE*(b-a);
@@ -28729,7 +28819,7 @@ const t=1 /(1+0.2316419*Math.abs(z));
 const tail=Math.exp(-z*z / 2)/ Math.sqrt(2*Math.PI)*t*(0.31938153+t*(-0.356563782+t*(1.781477937+t*(-1.821255978+t*1.330274429))));
 return z>0?tail:1-tail;
 }
-return Object.freeze({RESPONSE,HALF,RANGE,start,forecast,difference,fitness,curve,above});
+return Object.freeze({RESPONSE,HALF,RANGE,start,change:changeFrom,forecast,difference,fitness,curve,above});
 })();
 const FR_TWIN_AHEAD=Object.freeze({usual:26,most:40});
 const FR_TWIN_BACK=12;
@@ -28825,7 +28915,7 @@ const k=FR_ABILITY.SECONDS.indexOf(seconds??1200);
 return today?.[k]>0?back.flatMap((days,i)=>(then[i]?.[k]>0?[{x:-days,share:then[i][k]/ today[k]}]:[])):[];
 };
 }
-async function frTwinLearn(){
+async function frTwinLearn({until=null,past:before=true}={}){
 if(!frArchiveViewAvailable())return {missing:'archive'};
 const[digests]=await Promise.all([frLoadPlacedRides(),frCoachWarm()]),today=dayISO(new Date()),profile=frStatedProfile(),model=frCachedPerformanceProfile();
 if(!frArchiveViewAvailable())return {missing:'archive'};
@@ -28834,7 +28924,7 @@ const input=frTwinInput(digests,{now:Date.now(),today,profile,model,other});
 if(input.missing)return input;
 const since=weekday(today),back=Array.from({length:FR_TWIN_BACK},(_,i)=>since+7*i).filter((d)=>d>0&&d<input.loads.length).reverse();
 const saved=frCoachStore.weeks(),start=monday(today),habits=frPlannerUntouched()?frCachedHistoryStart()?.habits??null:null;
-const past=await frTwinPast({now:Date.now(),back,heartMax:model?.heartMax??null});
+const past=before?await frTwinPast({now:Date.now(),back,heartMax:model?.heartMax??null}):()=>[];
 if(!frArchiveViewAvailable())return {missing:'archive'};
 const kind=Object.keys(saved).length?'plan':habits?'rides':'settings';
 const loadOf=(week)=>{
@@ -28842,7 +28932,7 @@ const at=frTwinDay(week)- input.first,end=plusDays(week,7),beside=other.filter((
 return input.loads.slice(Math.max(0,at),Math.max(0,at+7)).reduce((sum,load)=>sum+load,0)- beside.reduce((sum,o)=>sum+o.load,0);
 };
 const ridden=(week)=>({start:week,parts:input.rides.filter((d)=>d.date>=week&&d.date<plusDays(week,7)).map((d)=>({tone:frUiTone(d.intensity)||1,minutes:d.seconds / 60}))});
-const event=frCoachEvents().find((e)=>frEventMain(e)&&e.date>today&&frTwinDay(e.date)<frTwinDay(start)+ 7*FR_TWIN_AHEAD.most)??null,reach=event?Math.ceil((frTwinDay(event.date)- frTwinDay(start))/ 7)+ 2:0;
+const event=frCoachEvents().find((e)=>frEventMain(e)&&e.date>today&&frTwinDay(e.date)<frTwinDay(start)+ 7*FR_TWIN_AHEAD.most)??null,reach=Math.max(0,...[event?.date,until].filter(Boolean).map((day)=>Math.ceil((frTwinDay(day)- frTwinDay(start))/ 7)+ 2));
 return {rider:FR_TWIN.start(input.loads),powers:new Map(FR_TWIN_POWERS.map((seconds)=>[seconds,frTwinToday(model,seconds)])),back,past,input,today,start,ridden:Array.from({length:FR_TWIN_BACK+1},(_,i)=>ridden(plusDays(start,7*(i-FR_TWIN_BACK)))),event,road:event&&frTwinEventRoad(event),kept:frTwinKept(saved,loadOf,today),kind,
 plan:kind==='rides'?{...planExtra,...Object.fromEntries(FR_PLANNER_WEEK.map((key)=>[key,habits[key]]))}:planExtra,
 usual:Math.max(0.5,kind==='rides'?habits.hours:+planExtra.hours),weeks:Math.min(FR_TWIN_AHEAD.most,Math.max(FR_TWIN_AHEAD.usual,reach)),
@@ -28864,6 +28954,21 @@ for(const o of frSportLoads(known.today,plusDays(known.today,loads.length-1),{..
 known.ways.set(key,{hours,away,settings,weeks:result.season.weeks.slice(0,known.weeks),loads});
 }
 return known.ways.get(key);
+}
+const frTwinUsual=(known)=>frTwinAhead(known,{hours:known.usual}).loads;
+const frTwinFitness=(known,date)=>FR_TWIN.fitness(frTwinUsual(known),known.rider.fitness).at(Math.max(0,Math.min(frTwinDay(date)- frTwinDay(known.today),frTwinUsual(known).length)));
+const frTwinAsk=({seconds,watts,date,since})=>frAskCore('aim',{seconds,watts,since:Date.parse(since),until:date,now:Date.now(),profile:frStatedProfile()});
+function frTwinStandIn(known,aim,{then}){
+const today=known.powers.get(aim.seconds),before=frTwinToday(then,aim.seconds),set=dayISO(new Date(aim.since)),days=(date)=>frTwinDay(aim.date)- frTwinDay(date),loads=known.input.loads.slice(0,Math.max(0,frTwinDay(set)- known.input.first));
+return today&&frTwinStanding(aim,{today,rider:known.rider,loads:frTwinUsual(known),days:days(known.today)},before&&loads.length?{today:before,rider:FR_TWIN.start(loads),days:days(set)}:null);
+}
+async function frTwinStand(aim){
+const found=await frTwinAsk(aim),today=dayISO(new Date());
+if(found.reached)return {reached:found.reached.date};
+if(aim.date<today)return {over:true,watts:frTwinToday(frCachedPerformanceProfile(),aim.seconds)?.watts??null};
+const known=await frTwinLearn({until:aim.date,past:false});
+if(known.missing==='archive')return null;
+return(!known.missing&&frTwinStandIn(known,aim,found))||{missing:true};
 }
 const FR_WHY_FELT='tiredRow';
 const FR_WHY_UNSURE=new Set(['estimateUncertain','testDue']);
@@ -30056,6 +30161,45 @@ const name=$('drawName').value;
 frUiSay(frLang('Nicht gespeichert.','Not saved.'),{label:frLang('Weiter zeichnen','Keep drawing'),run:()=>{if(locked())return;frDraw=left;$('drawName').value=name;frDrawShow();}});
 });
 }
+const frAimWatts=({seconds,watts})=>{const[de,en]=FR_WHAT_POWERS.get(seconds)[1];return seconds===null?[watts+' W',watts+' W']:[`${watts} W über ${de}`,`${watts} W over ${en}`];};
+const frAimName=aim=>{const[de,en]=frAimWatts(aim),by=frWhatWord(aim.date,'day');return[de+' bis '+by.de,en+' by '+by.en];};
+const frAimLast={aim:null,key:null,found:null,failed:false,work:null};
+const frAimBusy=()=>rideControlsNeeded()||locked();
+const frAimMark=chance=>frUiEl('span',{class:'curve-mark aim-mark','aria-hidden':'true'},...Array.from({length:10},(_,i)=>frUiEl('span',{class:i<Math.round(chance*10)?'full':null})));
+function frPaintAim(){
+const aim=frAimRead(),last=frAimLast,same=JSON.stringify(aim),key=same+frCoachSignature();
+if(last.aim!==same)Object.assign(last,{aim:same,key:null,found:null,failed:false});
+frAimDraw(aim);
+if(aim&&last.key!==key&&last.work!==key&&!frAimBusy())void frAimWork(aim,key);
+}
+async function frAimWork(aim,key){
+const last=frAimLast,same=last.aim;
+last.work=key;
+await frUiPainted();
+let found=null;
+try{found=await frTwinStand(aim);}catch(error){if(!error.halted)console.warn('Target failed',error);}
+if(last.work!==key)return;
+last.work=null;
+if(last.aim!==same)return;
+last.failed=!found;
+if(found)Object.assign(last,{key,found});
+if(document.body.dataset.workspace==='history')frAimDraw(aim);
+}
+function frAimDraw(aim){
+const host=$('formAim'),{found,failed}=frAimLast,held=host.contains(document.activeElement)?frFocusSpot(document.activeElement):null,day=iso=>frWhatWord(iso,'day');
+host.hidden=!aim;
+if(!aim){host.replaceChildren();return;}
+const words=found?frTwinStandingWords({...found,reached:found.reached&&day(found.reached)}):
+frAimBusy()?{de:'Wird nach der Fahrt berechnet',en:'Calculated after the ride'}:failed?{de:'Gerade nicht zu berechnen',en:'Cannot be calculated right now'}:{de:'Wird berechnet',en:'Calculating'};
+const copy=[frAimMark(found?.reached?1:found?.shown??0),frUiEl('span',{class:'ride-copy'},frUiEl('strong',{text:frUnitsKept(found?.reached?frLang(...frAimWatts(aim))+frLang(' erreicht',' reached'):frLang(...frAimName(aim)))}),frUiEl('small',{text:frLang(words.de,words.en)}))];
+host.replaceChildren(found?.reached||found?.over?
+frUiEl('div',{class:'ride-row'},...copy,frUiEl('button',{type:'button',class:'quiet',id:'formAimAway',text:frLang('Ablegen','Put away'),onclick:()=>{if(!frAimWrite(null))frUiSay(frLang('Das ließ sich nicht speichern.','This could not be saved.'));}})):
+frUiEl('button',{type:'button',class:'ride-row',id:'formAimOpen',onclick:()=>void frWhatOpen()},...copy));
+if(held)frFocusRescue(held);
+}
+const frAimLook=()=>{if(document.body.dataset.workspace==='history'&&frFormCourseView)frPaintAim();};
+document.addEventListener('freeride:aim',frAimLook);
+new MutationObserver(frAimLook).observe(document.body,{attributes:true,attributeFilter:['data-workspace','data-ride-controls']});
 const FR_ATHLETE_HOURS=[1,15,60,300,1200,3600,14400];
 let frAthleteChart=null,frAthleteView='now',frAthletePerKg=false;
 const frAthleteDay=iso=>iso?frUiDate(iso,{day:'numeric',month:'long',year:iso.slice(0,4)===frUiToday().slice(0,4)?undefined:'numeric'}):'';
@@ -30337,9 +30481,9 @@ if(!await next())return;
 main.replaceChildren(...frReviewMoments(frYearMoments(rides,months,attempts)),...frReviewBests(frLang('Bestwerte in Watt','Best efforts in watts'),
 [{name:String(year),bests:of(review.tops,t=>t.power),top:of(review.bests,t=>t.power)},{name:frLang('Davor','Before'),bests:of(review.tops.filter(t=>t.was),t=>t.was)}]));
 }
-const now=Date.now(),times=[...(year?[from]:[]),plusDays(to,1)].map(day=>Math.min(now,Date.parse(day+'T00:00:00')));
-const at=await frAskCore('at',{now,times,profile:frStatedProfile()}),ends={after:at.at(-1),...(year?{before:at[0]}:null)};
-if(await next())$('reviewBody').append(...frTrainingReview(digests,{from,to,today,...ends}).findings.filter(f=>!year||f.code!=='bests').map(frInsightItem));
+const now=Date.now(),times=[from,plusDays(to,1)].map(day=>Math.min(now,Date.parse(day+'T00:00:00')));
+const[before,after]=year?await frAskCore('at',{now,times,profile:frStatedProfile()}):[];
+if(await next())$('reviewBody').append(...frTrainingReview(digests,{from,to,today,before,after}).findings.filter(f=>!year||f.code!=='bests').map(frInsightItem));
 };
 }
 const frReviewTime=seconds=>seconds?frUiDuration(seconds):frLang('keine Fahrt','no rides');
@@ -30821,8 +30965,9 @@ $('whatIfPlan').disabled=true;$('whatIfBasis').hidden=true;$('whatIfBasis').open
 frWhat.chart??=Object.assign(new FrWhatChart($('whatIfChart'),''),{moved:stop=>{if(stop.x>0)frWhatSay(stop.x);}});
 dialog.showModal();dialog.querySelector('.sheet-scroll').scrollTop=0;
 await frUiPainted();
-let known={missing:'archive'};
-try{known=await frTwinLearn();}catch(error){console.warn('Outlook failed',error);}
+let known={missing:'archive'},found=null;
+const kept=frAimRead(),aim=kept?.date>frUiToday()?kept:null;
+try{[known,found]=await Promise.all([frTwinLearn({until:aim?.date}),aim&&frTwinAsk(aim).catch(()=>null)]);}catch(error){console.warn('Outlook failed',error);}
 if(opened!==frWhat.opened||!dialog.open)return;
 dialog.classList.remove('waiting');dialog.classList.toggle('empty',!!known.missing);
 if(known.missing){
@@ -30831,9 +30976,9 @@ frUiText($('whatIfText'),frLang(...words));
 $('whatIfNote').replaceChildren(...(link?[frUiEl('span',{class:'links'},frUiEl('button',{type:'button',text:frLang(...link),onclick:()=>{dialog.close();go();}}))]:[]));
 return;
 }
-const target=(known.event?frTwinDay(known.event.date):frTwinDay(known.start)+7*FR_WHAT_TARGET)-frTwinDay(known.today);
-known.axis=frWhatAxis(known);
-Object.assign(frWhat,{known,hours:known.usual,away:null,read:target,day:target});frWhatTake(null);
+const own=aim&&known.powers.get(aim.seconds)?aim:null,target=(own||known.event?frTwinDay((own??known.event).date):frTwinDay(known.start)+7*FR_WHAT_TARGET)-frTwinDay(known.today);
+Object.assign(known,{axis:frWhatAxis(known,own),goals:new Map(),from:own&&found&&frTwinStandIn(known,own,found)?.from});
+Object.assign(frWhat,{known,hours:known.usual,away:null,read:target,day:target,seconds:own?.seconds??null,goal:own?.watts??null});frWhatTake(frWhat.seconds);
 const {chart}=frWhat;
 if(!$('whatIfKey').contains(chart.legend)){$('whatIfKey').append(chart.legend,chart.more.parentElement,chart.table);$('whatIfKey').classList.add('chart');chart.title.after(frUiEl('small',{class:'evidence',text:frLang(...FR_EVIDENCE.model)}));}
 chart.spec=null;
@@ -30843,7 +30988,7 @@ $('whatIfPlan').disabled=false;$('whatIfBasis').hidden=false;
 }
 function frWhatTake(seconds){
 const {known}=frWhat,today=known.powers.get(seconds);
-if(known.goals)known.goals.set(frWhat.seconds,frWhat.goal);else known.goals=new Map();
+known.goals.set(frWhat.seconds,frWhat.goal);
 Object.assign(frWhat,{seconds,proven:!!today,today:today??{watts:100,low:100,high:100},goal:known.goals.get(seconds)??null,low:Infinity,high:-Infinity});
 frWhat.place=frTwinPlace(frWhat.today);
 const powers=[...FR_WHAT_POWERS].filter(([key])=>key===null||known.powers.get(key)),host=$('whatIfPowers'),held=host.contains(document.activeElement);
@@ -30851,10 +30996,10 @@ host.hidden=powers.length<2;
 host.replaceChildren(...powers.map(([key,[name]])=>frUiEl('button',{type:'button','aria-pressed':String(key===seconds),onclick:()=>{frWhatTake(key);frWhatPaint();frWhatBasis();}},frLang(...name))));
 if(held)host.querySelector('[aria-pressed=true]').focus({preventScroll:true});
 }
-function frWhatAxis({today,start,weeks,event,back}){
-const monday=frTwinDay(start)-frTwinDay(today),min=monday-7*FR_TWIN_BACK,max=monday+7*weeks,race=event?frTwinDay(event.date)-frTwinDay(today):0,days=[0],months=[];
+function frWhatAxis({today,start,weeks,event,back},aim){
+const monday=frTwinDay(start)-frTwinDay(today),min=monday-7*FR_TWIN_BACK,max=monday+7*weeks,[race,own]=[event,aim].map(x=>x?frTwinDay(x.date)-frTwinDay(today):0),days=[0],months=[];
 for(let day=monday+7;day<=max;day+=7)days.push(day);
-if(race>0&&!days.includes(race))days.push(race);
+for(const day of[race,own])if(day>0&&!days.includes(day))days.push(day);
 for(let day=min;day<max;day++)if(plusDays(today,day).endsWith('-01'))months.push(day);
 const step=Math.ceil(months.length/Math.max(3,Math.floor(($('whatIfChart').clientWidth||320)/44))),long={day:'numeric',month:'long'},names=new Map([[0,frLang(' heute',' today')]]);
 for(const day of[...back.map(d=>-d),...days])if(day)names.set(day,frLang(' am ',' on ')+frUiDate(plusDays(today,day),long));
@@ -30920,8 +31065,10 @@ $('whatIfNote').replaceChildren(before,...(pick?[frUiEl('button',{type:'button',
 const host=$('whatIfWeeks');
 host.setAttribute('aria-valuenow',hours);host.setAttribute('aria-valuetext',frWeekHoursText(hours)+frLang(' pro Woche. ',' per week. ')+$('whatIfText').textContent);
 }
+const frWhatKept=()=>{const aim=frAimRead();return aim?.date>frWhat.known.today?aim:null;},frWhatSame=aim=>!!aim&&aim.watts===frWhat.goal&&aim.seconds===frWhat.seconds;
+const frWhatFrom=()=>frWhat.known.from&&frWhatSame(frWhatKept())?frWhat.known.from:frWhat.today.watts;
 function frWhatGoal(day,by){
-const {known,hours,away,goal}=frWhat,found=frTwinGoal({goal,today:frWhat.today.watts,day,hours,usual:known.usual},h=>frWhatPoints(frTwinAhead(known,{hours:h,away})));
+const {known,hours,away,goal}=frWhat,found=frTwinGoal({goal,from:frWhatFrom(),day,hours,usual:known.usual},h=>frWhatPoints(frTwinAhead(known,{hours:h,away})));
 const words=frTwinGoalWords({goal,over:frWhatOver(),today:frWhat.today.watts,hours,found,by,when:found.day>day?frWhatAbout(frWhatDate(found.day)):null});
 return {words,hours:words.hours};
 }
@@ -30934,10 +31081,24 @@ if(typing!=='break'){$('whatBreak').value=weeks?weeks+(weeks===1?frLang(' Woche'
 $('whatGoalLine').hidden=!frWhat.proven;frUiText($('whatIfToday'),frLang('heute ','today ')+frUiNumber(frWhat.today.watts,0)+' W');
 frUiText($('whatGoalName'),frWhat.seconds===null?frLang('Ziel-FTP','Target FTP'):frLang('Ziel über ','Target over ')+frLang(...frWhatPower()));
 if(typing!=='goal'){$('whatGoal').value=frWhat.goal?frWhat.goal+' W':frLang('keine','none');$('whatGoal').removeAttribute('aria-invalid');}
+frWhatKeepFields();
 $('whatFromLine').hidden=!weeks;
 const from=$('whatFrom');
 from.min=plusDays(known.today,1);from.max=plusDays(known.start,7*(known.weeks-2));
 if(weeks&&document.activeElement!==from)from.value=away.from;
+}
+function frWhatKeepFields(){
+const {known,proven,hours,away,day}=frWhat,goal=proven?frWhat.goal:null,kept=frWhatKept(),date=frWhatDate(day),same=frWhatSame(kept)&&kept.date===date,shown=goal&&!same?{seconds:frWhat.seconds,watts:goal,date}:kept,held=shown===kept;
+$('whatKeepLine').hidden=!shown;
+if(!shown)return;
+frUiText($('whatKeepName'),frLang(...frAimName(shown)));
+frUiText($('whatKeepNote'),!held&&kept?frLang('statt ','instead of ')+frLang(...frAimName(kept)):held&&(hours!==known.usual||away)?frLang('In „Form“ mit ','Under “Form” with ')+frWeekHoursText(known.usual):frLang('In „Form“ zu sehen','Shown under “Form”'));
+const button=$('whatKeep');
+frUiText(button,held?frLang('Ablegen','Put away'):frLang('Ziel merken','Keep target'));
+button.onclick=()=>{
+if(!frAimWrite(held?null:{seconds:shown.seconds,watts:shown.watts,date,since:new Date().toISOString(),fitness:frTwinFitness(known,date)})){frUiText($('whatKeepNote'),frLang('Ließ sich nicht speichern','Could not be saved'));return;}
+known.from=held?null:frWhat.today.watts;frWhatPaint();frWhatBasis();
+};
 }
 function frWhatBreak(weeks){
 frWhat.away=weeks?{from:frWhat.away?.from??plusDays(frWhat.known.start,7),weeks}:null;
@@ -30952,9 +31113,10 @@ frLang('Wie viel Watt du heute schaffst, zeigen deine Fahrten noch nicht genau g
 rider.fitness>=5&&frLang('Auf Dauer doppelt so viel Training wie zuletzt brächte danach etwa '+number(far(2))+' %, gar keines kostete etwa '+number(far(0))+' %, über 5 Minuten wie über 3 Stunden.','By this, twice your recent training would bring about '+number(far(2))+' % in the long run, and none at all would cost about '+number(far(0))+' %, over 5 minutes as over 3 hours.'),
 frLang('So war es im Mittel in den Fahrten von '+number(FR_WHAT_RIDERS)+' anderen. Menschen antworten verschieden stark auf Training. Wer mehr gewinnt, ließ sich dort aber aus den früheren Fahrten nicht vorhersagen, deshalb zählt für dich das Übliche.','That was the average in the rides of '+number(FR_WHAT_RIDERS)+' others. People do answer differently to training, but their earlier rides did not tell who would gain more, so the usual counts for you.'),
 frLang('Es sind Beobachtungen, kein Versuch: Wer gesund und in Form ist, fährt auch mehr. Die wirkliche Wirkung ist eher kleiner.','These are observations, not an experiment: whoever is healthy and in form also rides more. The true effect is rather smaller.'),
-watts&&frWhat.goal&&frLang('Andere sind im Mittel etwa '+number(100*FR_TWIN_GOAL.shown)+' % weniger gefahren, als möglich schien. ','On average, others rode about '+number(100*FR_TWIN_GOAL.shown)+' % less than seemed possible. ')+(frWhat.goal>frWhat.today.watts?
-frLang('Das ist bei einem Ziel über deinem heutigen Stand schon abgezogen. Die Chance sagt also, ob du es auch wirklich fährst.','For a target above your power today that is already taken off, so the chance says whether you will really ride it.'):
+watts&&frWhat.goal&&frLang('Andere sind im Mittel etwa '+number(100*FR_TWIN_GOAL.shown)+' % weniger gefahren, als möglich schien. ','On average, others rode about '+number(100*FR_TWIN_GOAL.shown)+' % less than seemed possible. ')+(frWhat.goal>frWhatFrom()?
+(frWhat.goal>frWhat.today.watts?frLang('Das ist bei einem Ziel über deinem heutigen Stand schon abgezogen.','For a target above your power today that is already taken off.'):frLang('Das ist hier schon abgezogen, weil dein Ziel über deinem Stand lag, als du es gesetzt hast.','That is already taken off here, because your target was above your power on the day you set it.'))+frLang(' Die Chance sagt also, ob du es auch wirklich fährst.',' So the chance says whether you will really ride it.'):
 frLang('Beim Halten ist das nicht abgezogen. Die Chance sagt hier, ob du es könntest, nicht, ob du es an dem Tag wirklich fährst.','For holding a level that is not taken off. Here the chance says whether you could, not whether you will really ride it that day.')),
+watts&&frWhatSame(frWhatKept())&&frLang('In „Form“ ändert sich die Chance deines Ziels erst, wenn sie um anderthalb von zehn Fällen gestiegen oder gefallen ist. Kleinere Veränderungen sind nach ein paar Wochen oft wieder weg.','Under “Form” the chance of your target changes only once it has risen or fallen by one and a half cases of ten. Smaller changes are often gone again after a few weeks.'),
 road&&frLang('Die Zeit auf deiner Strecke rechnet mit deinem Gewicht und ohne Wind.','The time on your route assumes your weight and no wind.'),
 frLang('Es gilt für ausgeruhte Tage und nur, wenn du so fährst.','It holds for rested days, and only if you ride like this.')+(kept.share>=.97?'':' '+(kept.weeks?frLang('Zuletzt hast du etwa '+Math.round(kept.share*100)+' % des Geplanten gefahren. Damit rechnet es weiter.','Lately you rode about '+Math.round(kept.share*100)+' % of what was planned. It goes on with that.'):
 frLang('Gerechnet ist mit '+Math.round(kept.share*100)+' % des Geplanten, weil selten alles klappt.','It counts on '+Math.round(kept.share*100)+' % of what is planned, because rarely everything works out.')))+' '+
@@ -30974,7 +31136,7 @@ put(way<0&&(!frWhat.goal||next<=near()+1)?null:Math.min(next,Math.floor(reach()[
 },bad:wait,rest});
 $('whatFrom').oninput=()=>{const {value,min,max}=$('whatFrom');if(value&&value>=min&&value<=max){frWhat.away={...frWhat.away,from:value};frWhatPaint();}};
 $('whatFrom').onblur=rest;
-const keep=()=>{const stop=frWhat.chart?.spec?.stops[frWhat.chart.index];if(stop){frWhat.read=stop.x;frWhat.chart.spec.rest=frWhat.chart.index;if(stop.x>0)frWhat.day=stop.x;}};
+const keep=()=>{const stop=frWhat.chart?.spec?.stops[frWhat.chart.index];if(stop){frWhat.read=stop.x;frWhat.chart.spec.rest=frWhat.chart.index;if(stop.x>0)frWhat.day=stop.x;frWhatKeepFields();}};
 for(const name of['pointerup','keyup'])$('whatIfChart').addEventListener(name,keep);
 $('whatIfPlan').onclick=()=>{const {known,way,base,away}=frWhat;if(!known)return;dialog.close();frPlannerOpen(way===base?null:{...known.plan,...way.settings,away});};
 dialog.addEventListener('close',()=>{if(!dialog.open)frWhat.opened++;});
