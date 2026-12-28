@@ -35,14 +35,19 @@ var frBoot={begun:false,done:false,later:false,whole:false,ended:false,alone:fal
    navigator.bluetooth&&typeof navigator.bluetooth.setScreenDimEnabled==='function')this.alone=true;
   if(this.alone||this.begun&&!this.done)document.write('<script type="text/plain" id="'+id+'">');
  },
+ // Was der frühere Teil aus dem letzten aufruft (build.py, OPENERS). Dort steht dafür so lange ein Platzhalter, der wartet.
+ openers:'{frDrawOpen,frGalleryBack,frGalleryPick,frImportOpen,frPaintDebrief,frPaintHelp,frPaintInsights,frPaintNews,frPaintRideList,frPaintRides,frPaintTests,frPaintWhyRest,frPaintWorkouts,frPlannerOpen,frReviewOpen,frRideOpen,frRideRemove,frRouteCardOpen,frRouteFromFile,frSampleOpen,frSendFile,frSentArrive,frShowRideDetail,frStartTransfer,frTermOpen,frWeekOpen,frWhyOpen,frWorkoutOpen,frWorkoutsFor,frWriteClipboard}',
  end:function(){
   this.ended=true;
   if(!this.begun){
+   // Der letzte Teil bleibt auch hier für sich. In einer gemeinsamen Funktion gälten seine Funktionen von Anfang an statt der
+   // Platzhalter, und der Start riefe sie auf, bevor ihre Konstanten da sind.
    this.alone=true;
-   this.run("(function(module,require,exports){'use strict';"+['frKernels','frApp','frLater'].map(this.text).join('\n')+'\n})()');
+   this.run("(function(module,require,exports){'use strict';"+this.text('frKernels')+'\n'+this.text('frApp')+
+    '\n(function(frOpened){frOpened('+this.openers+');'+this.text('frLater')+'\n})(function(own){('+this.openers+'=own);});\n})()');
   }else if(this.done&&!this.later){
    // Nur der letzte Teil stößt sich an einem fremden Namen: Er läuft eingeschlossen, seine Eingänge ersetzen die Platzhalter.
-   this.run("(function(){'use strict';Object.assign(window,{frDrawOpen,frGalleryBack,frGalleryPick,frImportOpen,frPaintDebrief,frPaintHelp,frPaintInsights,frPaintNews,frPaintRideList,frPaintRides,frPaintTests,frPaintWhyRest,frPaintWorkouts,frPlannerOpen,frReviewOpen,frRideOpen,frRideRemove,frRouteCardOpen,frRouteFromFile,frSampleOpen,frSendFile,frSentArrive,frShowRideDetail,frStartTransfer,frTermOpen,frWeekOpen,frWhyOpen,frWorkoutOpen,frWorkoutsFor,frWriteClipboard});"+this.text('frLater')+'\n})()');
+   this.run("(function(){'use strict';Object.assign(window,"+this.openers+');'+this.text('frLater')+'\n})()');
   }
   if(!this.whole)return this.tell(false);
   this.ready();
