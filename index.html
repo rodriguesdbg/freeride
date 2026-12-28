@@ -744,6 +744,10 @@ h1+.transfer-list{margin-top:0}
 .import-note{margin-top:var(--s5)}
 .import-choose:has(+input){margin-bottom:var(--s4)}
 #importFetch{border-top:1px solid var(--line)}
+.transfer-kinds{border:0;margin:0 0 var(--s4);padding:0;min-width:0}
+.transfer-kinds legend{padding:0;font-weight:560}
+.transfer-kinds label{display:flex;align-items:center;gap:var(--s3);min-height:44px;color:var(--ink);overflow-wrap:anywhere}
+.transfer-kinds input{margin-inline:0}
 .transfer-sports{display:flex;align-items:center;gap:var(--s3);min-height:44px;margin-bottom:var(--s2);color:var(--ink)}
 .transfer-sports input{margin-inline:0}
 #meetContent{display:grid;gap:var(--s4)}
@@ -2104,6 +2108,7 @@ input[type=checkbox]:checked::before{background:HighlightText}
 <p id="ridesDeferred" class="muted" role="status" hidden data-t="Deine Fahrten erscheinen hier nach dem Training.|Your rides appear here once this one is over."></p>
 <p id="historyStatus" class="sr" role="status"></p>
 <div id="rideKinds" class="kinds" role="group" data-label="Art der Belastung|Kind of load" hidden></div>
+<div id="ridesRuns" class="repeats" hidden></div>
 <div class="archive"><div class="archive-map"><div id="rideYearsRow" class="repeats" hidden></div><div id="rideYears" class="ride-years"></div>
 <div class="links"><button id="rideYearsAll" type="button" hidden></button><button id="ridesFetch" type="button" hidden data-t="Synchronisieren|Sync"></button><button id="ridesImport" type="button" data-t="Importieren|Import"></button><button id="ridesRemoved" type="button" hidden></button></div></div>
 <div class="archive-list"><button id="ridesNewer" type="button" hidden data-t="Neuere Fahrten|Newer rides"></button><div id="historyList" class="rides"></div><div id="historyMore"></div></div></div>
@@ -2408,6 +2413,10 @@ input[type=checkbox]:checked::before{background:HighlightText}
 <div class="dialogHead"><h2 autofocus tabindex="-1" id="removedTitle" data-t="Gelöschte Fahrten|Deleted rides"></h2><button type="button" data-close="removedDialog" data-label="Schließen|Close">×</button></div>
 <div class="sheet-scroll"><p class="muted" data-t="Sie zählen nirgends mehr mit. Nach 30 Tagen löscht FreeRide sie endgültig.|They no longer count anywhere. After 30 days FreeRide deletes them for good."></p><div id="removedList" class="rides"></div>
 <button id="removedNow" class="quiet" type="button" data-t="Jetzt endgültig löschen|Delete for good now"></button></div></dialog>
+<dialog id="runsDialog" class="sheet" aria-labelledby="runsTitle">
+<div class="dialogHead"><h2 autofocus tabindex="-1" id="runsTitle" data-t="Waren das Läufe?|Were these runs?"></h2><button type="button" data-close="runsDialog" data-label="Schließen|Close">×</button></div>
+<div class="sheet-scroll"><p id="runsText" class="muted"></p><div id="runsList" class="list"></div></div>
+<div id="runsFoot" class="sheet-foot"></div></dialog>
 <dialog id="whyDialog" class="sheet why-sheet" aria-labelledby="whyTitle">
 <div class="dialogHead"><h2 autofocus tabindex="-1" id="whyTitle"></h2><button type="button" data-close="whyDialog" data-label="Schließen|Close">×</button></div>
 <div id="whyBody" class="sheet-scroll"></div></dialog>
@@ -5045,7 +5054,7 @@ x[t]=Math.min(10,x[t]+.5)}return{hours:p,recent:o(t.sum(m.slice(0,4))/4),availab
 </script>
 <script>frBoot.hold('frApp',typeof frBestEfforts==='function')</script>
 <script id="frApp">'use strict';frBoot.begun=true;
-const frBuild='1abebeffdb23';
+const frBuild='b980ab620733';
 function frDrawOpen(...a){return frLater(()=>frDrawOpen(...a))}
 function frGalleryBack(...a){return frLater(()=>frGalleryBack(...a))}
 function frGalleryPick(...a){return frLater(()=>frGalleryPick(...a))}
@@ -14820,7 +14829,7 @@ await frPauseFor(FR_BIKE_AFTER)}};
 const frActivityFiles=(()=>{const e=e=>Object.assign(Error(e),{code:e,transfer:true})
 const t=631065600
 const n={0:[1,"getUint8",255],1:[1,"getInt8",127],2:[1,"getUint8",255],3:[2,"getInt16",32767],4:[2,"getUint16",65535],5:[4,"getInt32",2147483647],6:[4,"getUint32",4294967295],7:[1,"string"],10:[1,"getUint8",0],11:[2,"getUint16",0],12:[4,"getUint32",0],13:[1,"getUint8",255]}
-const i={0:{0:"type",1:"maker",8:"product"},12:{3:"name"},31:{5:"name"},18:{2:"start",5:"sport",6:"kind",8:"timer",9:"distance",22:"climb",45:"ftp",253:"time"},19:{253:"time"},21:{0:"event",1:"kind",253:"time"},23:{0:"index",1:"kind",2:"maker",3:"serial",4:"product",21:"radio",25:"link",27:"label"},20:{253:"time",0:"north",1:"east",2:"height",78:"fastHeight",3:"hr",4:"cadence",5:"distance",6:"speed",7:"power",73:"fastSpeed"}}
+const i={0:{0:"type",1:"maker",8:"product"},12:{0:"sport",1:"kind",3:"name"},31:{5:"name"},18:{2:"start",5:"sport",6:"kind",8:"timer",9:"distance",22:"climb",45:"ftp",253:"time"},19:{25:"sport",39:"kind",253:"time"},21:{0:"event",1:"kind",253:"time"},23:{0:"index",1:"kind",2:"maker",3:"serial",4:"product",21:"radio",25:"link",27:"label"},20:{253:"time",0:"north",1:"east",2:"height",78:"fastHeight",3:"hr",4:"cadence",5:"distance",6:"speed",7:"power",73:"fastSpeed"}}
 let r
 function s(e){r??=Uint16Array.from({length:256},(e,t)=>{for(let e=0;e<8;e++)t=t&1?t>>>1^40961:t>>>1
 return t})
@@ -14830,63 +14839,64 @@ return t}function a(t){const r=new DataView(t.buffer,t.byteOffset,t.byteLength),
 let o=0
 while(o<t.length){const l=t[o]
 if(![12,14].includes(l)||o+l>t.length||String.fromCharCode(...t.subarray(o+8,o+12))!==".FIT"){if(o)break
-throw e("format")}const c=o+l+r.getUint32(o+4,true)
-if(c+2>t.length)throw e("truncated")
-if(s(t.subarray(o,c))!==r.getUint16(c,true))throw e("damaged")
-const f=new Map
-let u=o+l,d=0
-const h=t=>{if(u+t>c)throw e("damaged")}
-while(u<c){const s=t[u++]
-if(!(s&128)&&s&64){h(5)
-const e=t[u+1]===0,n=r.getUint16(u+2,e),i=t[u+4]
-u+=5
-h(i*3)
+throw e("format")}const f=o+l+r.getUint32(o+4,true)
+if(f+2>t.length)throw e("truncated")
+if(s(t.subarray(o,f))!==r.getUint16(f,true))throw e("damaged")
+const c=new Map
+let d=o+l,u=0
+const p=t=>{if(d+t>f)throw e("damaged")}
+while(d<f){const s=t[d++]
+if(!(s&128)&&s&64){p(5)
+const e=t[d+1]===0,n=r.getUint16(d+2,e),i=t[d+4]
+d+=5
+p(i*3)
 const a=[]
-for(let e=0;e<i;e++,u+=3)a.push([t[u],t[u+1],t[u+2]&31])
+for(let e=0;e<i;e++,d+=3)a.push([t[d],t[d+1],t[d+2]&31])
 let o=0
-if(s&32){h(1)
-const e=t[u++]
-h(e*3)
-for(let n=0;n<e;n++,u+=3)o+=t[u+1]}f.set(s&15,{little:e,global:n,fields:a,extra:o})
-continue}const o=f.get(s&128?s>>5&3:s&15)
+if(s&32){p(1)
+const e=t[d++]
+p(e*3)
+for(let n=0;n<e;n++,d+=3)o+=t[d+1]}c.set(s&15,{little:e,global:n,fields:a,extra:o})
+continue}const o=c.get(s&128?s>>5&3:s&15)
 if(!o)throw e("damaged")
-const l=i[o.global],c={global:o.global}
-if(s&128){d+=(s&31)-(d&31)&31
-c.time=d}for(const[e,i,s]of o.fields){h(i)
-const a=l?.[e],f=n[s]
-if(f&&(a||e===253)){if(f[1]==="string"){const e=t.subarray(u,u+i),n=e.indexOf(0)
-c[a]=(new TextDecoder).decode(n<0?e:e.subarray(0,n))}else if(i>=f[0]){const t=r[f[1]](u,o.little)
-if(t!==f[2]){c[a||"time"]=t
-if(e===253)d=t}}}u+=i}h(o.extra)
-u+=o.extra
-if(l)a.push(c)}o=c+2}return a}const o={1:"Garmin",6:"SRM",7:"Quarq",9:"PowerTap",32:"Wahoo",41:"Shimano",45:"Xplova",48:"Pioneer",51:"4iiii",60:"Rotor",63:"Specialized",69:"Stages",73:"Wattbike",86:"Elite",89:"Tacx",99:"Look",107:"Magene",108:"Giant",115:"iGPSPORT",116:"ThinkRider",120:"InPeak",121:"Kinetic",132:"CYCPLUS",134:"SIGEYI",260:"Zwift",261:"Watteam",263:"Favero",268:"SRAM",290:"Kinetic",293:"JetBlack"}
+const l=i[o.global],f={global:o.global}
+if(s&128){u+=(s&31)-(u&31)&31
+f.time=u}for(const[e,i,s]of o.fields){p(i)
+const a=l?.[e],c=n[s]
+if(c&&(a||e===253)){if(c[1]==="string"){const e=t.subarray(d,d+i),n=e.indexOf(0)
+f[a]=(new TextDecoder).decode(n<0?e:e.subarray(0,n))}else if(i>=c[0]){const t=r[c[1]](d,o.little)
+if(t!==c[2]){f[a||"time"]=t
+if(e===253)u=t}}}d+=i}p(o.extra)
+d+=o.extra
+if(l)a.push(f)}o=f+2}return a}const o={1:"Garmin",6:"SRM",7:"Quarq",9:"PowerTap",32:"Wahoo",41:"Shimano",45:"Xplova",48:"Pioneer",51:"4iiii",60:"Rotor",63:"Specialized",69:"Stages",73:"Wattbike",86:"Elite",89:"Tacx",99:"Look",107:"Magene",108:"Giant",115:"iGPSPORT",116:"ThinkRider",120:"InPeak",121:"Kinetic",132:"CYCPLUS",134:"SIGEYI",260:"Zwift",261:"Watteam",263:"Favero",268:"SRAM",290:"Kinetic",293:"JetBlack"}
 const l={10:"Assioma Uno",12:"Assioma Duo"}
-const c=typeof frMeterKind==="function"?frMeterKind:require("./04-meter-names.js").frMeterKind
-function f(e,t){const n=new Map,i=[[],[]]
+const f=typeof frMeterKind==="function"?frMeterKind:require("./04-meter-names.js").frMeterKind
+function c(e,t){const n=new Map,i=[[],[]]
 for(const{global:t,...i}of e)if(t===23&&i.index!==undefined)n.set(i.index,{...n.get(i.index),...i})
-for(const{kind:e,link:r,maker:s,product:a,label:f="",radio:u,serial:d}of n.values()){const n=e===11||r===3&&e===2?0:e===17||r===3&&e===7?1:-1,h=u??(d===undefined?undefined:d%65536)
+for(const{kind:e,link:r,maker:s,product:a,label:c="",radio:d,serial:u}of n.values()){const n=e===11||r===3&&e===2?0:e===17||r===3&&e===7?1:-1,p=d??(u===undefined?undefined:u%65536)
 if(n<0)continue
-const p=f.trim().replace(/ (\d+)$/,(e,t)=>+t===h?"":e),m=!p||s!==t,g=m&&(s===263&&l[a]||o[s])||""
-i[n].push([c(p.replace(/ \d+$/,""))&&g||p,h].filter(e=>e!==""&&e!==undefined).join(" ").trim())}const r=[...new Set(i[0].length?i[0]:i[1])]
-return r.length===1?r[0].slice(0,80):""}const u=e=>(e+t)*1e3
-const d=e=>e===undefined?undefined:e/5-500
-const h=({north:e,east:t})=>e===undefined||t===undefined?{}:{lat:e*180/2**31,lon:t*180/2**31}
-function p(t,{route:n=false}={}){const i=a(t),r=i.find(e=>e.global===0)
+const h=c.trim().replace(/ (\d+)$/,(e,t)=>+t===p?"":e),m=!h||s!==t,g=m&&(s===263&&l[a]||o[s])||""
+i[n].push([f(h.replace(/ \d+$/,""))&&g||h,p].filter(e=>e!==""&&e!==undefined).join(" ").trim())}const r=[...new Set(i[0].length?i[0]:i[1])]
+return r.length===1?r[0].slice(0,80):""}const d=e=>(e+t)*1e3
+const u=e=>e===undefined?undefined:e/5-500
+const p=({north:e,east:t})=>e===undefined||t===undefined?{}:{lat:e*180/2**31,lon:t*180/2**31}
+function h(t,{route:n=false}={}){const i=a(t),r=i.find(e=>e.global===0)
 if(r?.type!==undefined&&r.type!==4&&!(n&&r.type===6))throw e("activity")
-const s=[],o=[],l=[],c=i.filter(e=>e.global===19&&e.time).map(e=>u(e.time))
-let p=null
+const s=[],o=[],l=[],f=i.filter(e=>e.global===19&&e.time).map(e=>d(e.time))
+let h=null
 for(const e of i){if(!e.time)continue
-if(e.global===21&&e.event===0){if(e.kind===0){if(p!==null)l.push([p,u(e.time)])
-p=null}else if([1,4,8,9].includes(e.kind))p??=u(e.time)}if(e.global!==20)continue
+if(e.global===21&&e.event===0){if(e.kind===0){if(h!==null)l.push([h,d(e.time)])
+h=null}else if([1,4,8,9].includes(e.kind))h??=d(e.time)}if(e.global!==20)continue
 const t=e.fastSpeed??e.speed
-if(e.north!==undefined)o.push(u(e.time))
-s.push({t:u(e.time),power:e.power,hr:e.hr,cadence:e.cadence,speed:t===undefined?undefined:t*.0036,distance:e.distance===undefined?undefined:e.distance/100,altitude:d(e.fastHeight??e.height),...h(e)})}const m=i.filter(e=>e.global===18&&e.start&&e.time)
-const g={type:"fit",device:r?.product||"",name:i.find(e=>e.global===12)?.name||"",laps:c,pauses:l,meter:f(i,r?.maker)}
+if(e.north!==undefined)o.push(d(e.time))
+s.push({t:d(e.time),power:e.power,hr:e.hr,cadence:e.cadence,speed:t===undefined?undefined:t*.0036,distance:e.distance===undefined?undefined:e.distance/100,altitude:u(e.fastHeight??e.height),...p(e)})}const m=i.filter(e=>e.global===18&&e.start&&e.time)
+const g={type:"fit",device:r?.product||"",name:i.find(e=>e.global===12)?.name||"",laps:f,pauses:l,meter:c(i,r?.maker)}
 if(r?.type===6)return[{...g,sport:"",samples:[],road:s,name:i.find(e=>e.global===31)?.name||g.name}]
-const w=(e,t)=>({...b(e),...e?{start:u(e.start),seconds:e.timer===undefined?undefined:e.timer/1e3}:{},ftp:e?.ftp,distance:e?.distance===undefined?undefined:e.distance/100,climb:e?.climb,place:[5,6,58].includes(e?.kind)||r?.maker===260?"inside":o.some(t)||[7,8,9,11,46,47,48,49].includes(e?.kind)?"outside":""})
-if(m.length<2)return[{...g,...w(m[0],()=>true),samples:s}]
-return m.map(e=>{const t=t=>t>=u(e.start)&&t<=u(e.time)
-return{...g,...w(e,t),samples:s.filter(e=>t(e.t))}})}const m={1:"Laufen",5:"Schwimmen",12:"Langlauf",13:"Skifahren",14:"Skifahren",15:"Rudern",16:"Wandern",17:"Wandern",31:"Klettern",35:"Wandern",48:"Klettern",62:"Fitness",84:"Fitness",86:"Yoga"}
+const w=[18,12,19].flatMap(e=>i.filter(t=>t.global===e&&t.sport!==undefined)),y=e=>e?.sport?e:w.find(e=>e.sport)||w[0]
+const k=(e,t)=>({...b(m.length<2?y(e):e),...e?{start:d(e.start),seconds:e.timer===undefined?undefined:e.timer/1e3}:{},ftp:e?.ftp,distance:e?.distance===undefined?undefined:e.distance/100,climb:e?.climb,place:[5,6,58].includes(e?.kind)||r?.maker===260?"inside":o.some(t)||[7,8,9,11,46,47,48,49].includes(e?.kind)?"outside":""})
+if(m.length<2)return[{...g,...k(m[0],()=>true),samples:s}]
+return m.map(e=>{const t=t=>t>=d(e.start)&&t<=d(e.time)
+return{...g,...k(e,t),samples:s.filter(e=>t(e.t))}})}const m={1:"Laufen",5:"Schwimmen",12:"Langlauf",13:"Skifahren",14:"Skifahren",15:"Rudern",16:"Wandern",17:"Wandern",31:"Klettern",35:"Wandern",48:"Klettern",62:"Fitness",84:"Fitness",86:"Yoga"}
 const g={1:"Laufen",14:"Rudern",19:"Yoga",20:"Krafttraining",27:null,43:"Yoga",44:"Yoga",45:"Laufen",62:null}
 const w=new Set([3,11,20,22,23,24,25,26,28,29,32,34,36,46,56,63,67,69,79,81,87])
 function b({sport:e,kind:t=0}={}){if(e===undefined)return{sport:"",unnamed:true}
@@ -14894,140 +14904,165 @@ if(e===21||e===2&&[28,47].includes(t))return{sport:"",assisted:true}
 if(e===2||e===4&&[5,6].includes(t))return{sport:""}
 if(e===0||e===4&&!t)return{sport:"unclear"}
 if(e===4||e===10)return{sport:"other",other:Object.hasOwn(g,t)?g[t]:"Fitness"}
-return{sport:"other",other:w.has(e)?null:m[e]??"Sonstiges"}}const y=[[null,/walk|spazier|golf|\bsail|segel|motor/],["Sonstiges",/skat|eislauf|tennis|badminton|squash|padd?[le]|pickle|canoe|kayak|kanu|kajak|surf|soccer|ball\b|danc|tanz|box/],["Langlauf",/nordic|cross.?country|langlauf|roller.?ski|skiroller/],["Skifahren",/\bski|snowboard/],["Laufen",/run(ning)?\b|\blauf|lauf$|jog/],["Schwimmen",/swim|schwimm/],["Krafttraining",/weight|strength|kraft|gewicht/],["Yoga",/yoga|pilates|stretch|dehn/],["Wandern",/hik|wander|snowshoe|schneeschuh/],["Rudern",/\brow|ruder/],["Klettern",/climb|kletter/],["Fitness",/elliptical|crosstrainer|crossfit|high.intensity|hiit|stair|treppe|workout/],["",/ride$|\brad|fahrrad|cycl|bik|velo|mtb|pedelec/]]
+return{sport:"other",other:w.has(e)?null:m[e]??"Sonstiges"}}const y=[[null,/walk|spazier|golf|\bsail|segel|motor/],["Sonstiges",/skat|eislauf|tennis|badminton|squash|padd?[le]|pickle|canoe|kayak|kanu|kajak|surf|soccer|ball\b|danc|tanz|box/],["Langlauf",/nordic|cross.?country|langlauf|roller.?ski|skiroller/],["Skifahren",/\bski|snowboard/],["Laufen",/run(s|ning)?\b|\bl(auf|äuf)|lauf\b|jog/],["Schwimmen",/swim|schwimm/],["Krafttraining",/weight|strength|kraft|gewicht/],["Yoga",/yoga|pilates|stretch|dehn/],["Wandern",/hik|wander|snowshoe|schneeschuh/],["Rudern",/\brow|ruder/],["Klettern",/climb|kletter/],["Fitness",/elliptical|crosstrainer|crossfit|high.intensity|hiit|stair|treppe|workout/],["",/ride$|\brad|fahrrad|fahrt\b|gravel|cycl|bik|velo|mtb|pedelec/]]
 const k=/\be[ -]?(bike|mountain|mtb|velo|rad|cycl)|pedelec/
 function M(e){const t=String(e??"").toLowerCase().replace(/_/g," "),n=t&&y.find(([,e])=>e.test(t))
-return n?n[0]===""?{sport:"",...k.test(t)&&{assisted:true}}:{sport:"other",other:n[0]}:null}const U={amp:"&",lt:"<",gt:">",quot:'"',apos:"'"}
-const x=e=>e.replace(/&(#x?[\da-f]+|\w+);/gi,(e,t)=>{if(t[0]!=="#")return U[t]??e
+return n?n[0]===""?{sport:"",...k.test(t)&&{assisted:true}}:{sport:"other",other:n[0]}:null}function U(...e){for(const t of e){const e=M(t)
+if(e&&(!e.sport||e.other==="Laufen"))return e.sport?"run":"ride"}return""}function x(e){const t=[]
+let n=0,i=0
+for(const[r,s]of e){if(!Number.isFinite(s)||s<0)continue
+n+=r
+i+=r*s
+if(n>=30){if(i/n>2)t.push(i/n)
+n=i=0}}if(t.length<4)return null
+t.sort((e,t)=>e-t)
+return{mean:t.reduce((e,t)=>e+t)/t.length,fast:t[Math.min(t.length-1,Math.floor(t.length*.95))]}}const S={ride:15,fast:22,walk:5.5}
+const v=(e,t=false)=>t||!e||e.mean>=S.ride||e.fast>S.fast?"ride":e.mean<S.walk?"walk":"run"
+function*I({samples:e,pauses:t}){for(const[n,i,r]of q(j(E(e)),t||[])){const e=r&&(n.t-r.t)/1e3
+if(!r||e>i)continue
+const t=n.distance!==undefined&&r.distance!==undefined?n.distance-r.distance:n.speed===undefined&&n.lat!==undefined&&r.lat!==undefined?L(r,n):undefined
+yield[e,t===undefined?n.speed:t/e*3.6]}}const F=e=>e.samples.length?v(x(I(e)),e.samples.some(e=>e.power>0)):"ride"
+const D={amp:"&",lt:"<",gt:">",quot:'"',apos:"'"}
+const O=e=>e.replace(/&(#x?[\da-f]+|\w+);/gi,(e,t)=>{if(t[0]!=="#")return D[t]??e
 const n=t[1]==="x"||t[1]==="X"?parseInt(t.slice(2),16):parseInt(t.slice(1),10)
 return n>0&&n<=1114111?String.fromCodePoint(n):""})
-function S(t,n,i){const r=/<!--[\s\S]*?-->|<!\[CDATA\[([\s\S]*?)\]\]>|<(\/?)([\w:.-]+)((?:"[^"]*"|'[^']*'|[^>"'])*)>|<[!?][^>]*>/g,s=[]
+function z(t,n,i){const r=/<!--[\s\S]*?-->|<!\[CDATA\[([\s\S]*?)\]\]>|<(\/?)([\w:.-]+)((?:"[^"]*"|'[^']*'|[^>"'])*)>|<[!?][^>]*>/g,s=[]
 let a=0,o="",l
-while(l=r.exec(t)){o+=x(t.slice(a,l.index))
+while(l=r.exec(t)){o+=O(t.slice(a,l.index))
 a=r.lastIndex
 if(l[1]!==undefined){o+=l[1]
 continue}if(!l[3])continue
-const c=l[3].replace(/^.*:/,"").toLowerCase()
-if(l[2]){if(s.pop()!==c)throw e("damaged")
-i(c,o.trim(),s)
+const f=l[3].replace(/^.*:/,"").toLowerCase()
+if(l[2]){if(s.pop()!==f)throw e("damaged")
+i(f,o.trim(),s)
 o=""
-continue}const f={},u=/\/\s*$/.test(l[4])
-for(const e of l[4].matchAll(/([\w:.-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g))f[e[1].replace(/^.*:/,"").toLowerCase()]=x(e[2]??e[3])
-n(c,f,s)
+continue}const c={},d=/\/\s*$/.test(l[4])
+for(const e of l[4].matchAll(/([\w:.-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g))c[e[1].replace(/^.*:/,"").toLowerCase()]=O(e[2]??e[3])
+n(f,c,s)
 o=""
-if(u)i(c,"",s)
-else s.push(c)}if(s.length)throw e("truncated")}const v=e=>e!==""&&Number.isFinite(+e)?+e:undefined
-function F(t){const n=[]
+if(d)i(f,"",s)
+else s.push(f)}if(s.length)throw e("truncated")}const W=e=>e!==""&&Number.isFinite(+e)?+e:undefined
+function A(t){const n=[]
 let i=null,r=null
-S(t,(e,t)=>{if(e==="activity"){i={type:"tcx",device:"",name:"",...!t.sport?{sport:"",unnamed:true}:/^other$/i.test(t.sport)?{sport:"unclear"}:M(t.sport)??{sport:"other",other:"Sonstiges"},laps:[],pauses:[],samples:[]}
+z(t,(e,t)=>{if(e==="activity"){i={type:"tcx",device:"",name:"",...!t.sport?{sport:"",unnamed:true}:/^other$/i.test(t.sport)?{sport:"unclear"}:M(t.sport)??{sport:"other",other:"Sonstiges"},laps:[],pauses:[],samples:[]}
 n.push(i)}else if(e==="course"){i={type:"tcx",device:"",name:"",sport:"",laps:[],pauses:[],samples:[],road:[]}
 n.push(i)}else if(e==="lap"&&i&&i.samples.length)i.laps.push(i.samples.at(-1).t)
 else if(e==="trackpoint")r={}},(e,t,n)=>{const s=n.at(-1)
 if(r){if(e==="trackpoint"){if(i?.road)i.road.push(r)
 else if(i&&Number.isFinite(r.t))i.samples.push(r)
 r=null}else if(e==="time")r.t=Date.parse(t)
-else if(e==="value"&&s==="heartratebpm")r.hr=v(t)
-else if(e==="cadence")r.cadence=v(t)
-else if(e==="watts")r.power=v(t)
-else if(e==="speed"){const e=v(t)
-if(e!==undefined)r.speed=e*3.6}else if(e==="distancemeters")r.distance=v(t)
-else if(e==="altitudemeters")r.altitude=v(t)
-else if(e==="latitudedegrees"){r.lat=v(t)
-if(i)i.place="outside"}else if(e==="longitudedegrees")r.lon=v(t)}else if(e==="name"&&s==="creator"&&i)i.device=t
+else if(e==="value"&&s==="heartratebpm")r.hr=W(t)
+else if(e==="cadence")r.cadence=W(t)
+else if(e==="watts")r.power=W(t)
+else if(e==="speed"){const e=W(t)
+if(e!==undefined)r.speed=e*3.6}else if(e==="distancemeters")r.distance=W(t)
+else if(e==="altitudemeters")r.altitude=W(t)
+else if(e==="latitudedegrees"){r.lat=W(t)
+if(i)i.place="outside"}else if(e==="longitudedegrees")r.lon=W(t)}else if(e==="name"&&s==="creator"&&i)i.device=t
 else if(e==="name"&&s==="course"&&i)i.name=t})
 if(!n.length)throw e("activity")
-return n}function D(e,t){const n=Math.PI/180,i=(t.lat-e.lat)*n,r=(t.lon-e.lon)*n
+return n}function L(e,t){const n=Math.PI/180,i=(t.lat-e.lat)*n,r=(t.lon-e.lon)*n
 const s=Math.sin(i/2)**2+Math.cos(e.lat*n)*Math.cos(t.lat*n)*Math.sin(r/2)**2
-return 12742e3*Math.asin(Math.min(1,Math.sqrt(s)))}function I(t){const n=[]
+return 12742e3*Math.asin(Math.min(1,Math.sqrt(s)))}function C(t){const n=[]
 let i=null,r=null,s=null,a=0,o=""
-S(t,(e,t)=>{if(e==="gpx")o=t.creator||""
+z(t,(e,t)=>{if(e==="gpx")o=t.creator||""
 else if(e==="trk"||e==="rte"){i={type:"gpx",device:o,name:"",sport:"",unnamed:true,place:/zwift/i.test(o)?"inside":"outside",laps:[],pauses:[],samples:[],road:[]}
 n.push(i)
 s=null
 a=0}else if(e==="trkpt"||e==="rtept"){const e={lat:+t.lat,lon:+t.lon}
-if(Number.isFinite(e.lat)&&Number.isFinite(e.lon)){if(s)a+=D(s,e)
+if(Number.isFinite(e.lat)&&Number.isFinite(e.lon)){if(s)a+=L(s,e)
 s=e}r={distance:a,...e}}},(e,t,n)=>{if(e==="trkpt"||e==="rtept"){if(i){i.road.push(r)
 if(Number.isFinite(r.t))i.samples.push(r)}r=null}else if(r){if(e==="time")r.t=Date.parse(t)
-else if(e==="hr")r.hr=v(t)
-else if(e==="cad")r.cadence=v(t)
-else if(e==="ele")r.altitude=v(t)
-else if(e==="power"||e==="powerinwatts")r.power=v(t)}else if(["trk","rte"].includes(n.at(-1))&&i){if(e==="name")i.name=t
-else if(e==="type"&&t){const e=M(t)??(/^(9|10|16)$/.test(t)?{sport:"other",other:t==="9"?"Laufen":null}:null)
+else if(e==="hr")r.hr=W(t)
+else if(e==="cad")r.cadence=W(t)
+else if(e==="ele")r.altitude=W(t)
+else if(e==="power"||e==="powerinwatts")r.power=W(t)}else if(["trk","rte"].includes(n.at(-1))&&i){if(e==="name")i.name=t
+else if(e==="type"&&t){const e=M(t)??(t==="1"?{sport:""}:/^(9|10|16)$/.test(t)?{sport:"other",other:t==="9"?"Laufen":null}:null)
 if(e)Object.assign(i,e,{unnamed:false})
 if(/virtual/i.test(t))i.place="inside"}}})
 if(!n.length)throw e("activity")
-return n}const W=({name:e,road:t,samples:n})=>({name:e||"",points:(t?.length?t:n).map(({distance:e,altitude:t})=>({distance:e,altitude:t}))})
-const z=e=>Math.round(e)||0
-function A(e){let t=0,n=e[0]
+return n}const K=({name:e,road:t,samples:n})=>({name:e||"",points:(t?.length?t:n).map(({distance:e,altitude:t})=>({distance:e,altitude:t}))})
+const T=e=>Math.round(e)||0
+function R(e){let t=0,n=e[0]
 for(const i of e)if(i<n)n=i
 else if(i>=n+3){t+=i-n
-n=i}return t}function L({distance:e,climb:t},n,i){const r=i.map(e=>e.altitude).filter(e=>e!==undefined),s=n.map(e=>e.distance).filter(Number.isFinite),a={}
+n=i}return t}function B({distance:e,climb:t},n,i){const r=i.map(e=>e.altitude).filter(e=>e!==undefined),s=n.map(e=>e.distance).filter(Number.isFinite),a={}
 const o=e??(s.length?s.reduce((e,t)=>Math.max(e,t))-s.reduce((e,t)=>Math.min(e,t)):undefined)
-if(C(o,2e6,1)!==null)a.distance=Math.round(o)
+if(Y(o,2e6,1)!==null)a.distance=Math.round(o)
 if(r.length<2)return a
-const l=C(t,3e4)??A(r),c=Math.max(1,i.at(-1).elapsed),f=Array.from({length:60},()=>[0,0])
-for(const e of i)if(e.altitude!==undefined){const t=f[Math.min(59,Math.floor(e.elapsed/c*60))]
+const l=Y(t,3e4)??R(r),f=Math.max(1,i.at(-1).elapsed),c=Array.from({length:60},()=>[0,0])
+for(const e of i)if(e.altitude!==undefined){const t=c[Math.min(59,Math.floor(e.elapsed/f*60))]
 t[0]+=e.altitude
-t[1]++}let u=r[0]
-return{...a,climb:Math.round(l),hills:f.map(([e,t])=>u=t?z(e/t):u)}}const O=()=>typeof frWayFrom==="function"?{frWayFrom:frWayFrom,frWayOutline:frWayOutline}:require("./04-ride-way.js")
-const C=(e,t,n=0)=>Number.isFinite(e)&&e>=n&&e<=t?e:null
-function T(e){const t=[]
+t[1]++}let d=r[0]
+return{...a,climb:Math.round(l),hills:c.map(([e,t])=>d=t?T(e/t):d)}}const N=()=>typeof frWayFrom==="function"?{frWayFrom:frWayFrom,frWayOutline:frWayOutline}:require("./04-ride-way.js")
+const Y=(e,t,n=0)=>Number.isFinite(e)&&e>=n&&e<=t?e:null
+function j(e){const t=[]
 for(const n of e){const e=Math.round(n.t/1e3)*1e3,i=t.at(-1)
 if(!i||e>i.t)t.push({...n,t:e})
-else if(e===i.t)for(const e of Object.keys(n))if(e!=="t"&&n[e]!==undefined)i[e]=n[e]}return t}const R=30*864e5,K=Date.UTC(2e3,0,1)
-function B(e){const t=e.map(e=>e.t).sort((e,t)=>e-t)[e.length>>1]
-return e.every(e=>Math.abs(e.t-t)<=R)?e:e.filter(e=>Math.abs(e.t-t)<=R)}function*N(e,t){let n=0,i=null
+else if(e===i.t)for(const e of Object.keys(n))if(e!=="t"&&n[e]!==undefined)i[e]=n[e]}return t}const $=30*864e5,P=Date.UTC(2e3,0,1)
+function E(e){const t=e.map(e=>e.t).sort((e,t)=>e-t)[e.length>>1]
+return e.every(e=>Math.abs(e.t-t)<=$)?e:e.filter(e=>Math.abs(e.t-t)<=$)}function*q(e,t){let n=0,i=null
 for(const r of e){let e=1
 if(i){e=(r.t-i.t)/1e3
 while(n<t.length&&t[n][1]<=i.t)n++
 if(e>30||n<t.length&&t[n][0]<r.t)e=1}yield[r,e,i]
-i=r}}function Y(t,{fallbackName:n="",way:i=false,now:r=Infinity}={}){if(t.sport==="other")throw e("sport")
+i=r}}const V=e=>"import-"+new Date(e).toISOString().slice(0,19).replace(/\D/g,"")
+const G=({samples:e})=>{const[t]=j(E(e))
+return t?V(t.t):""}
+function X(t,{fallbackName:n="",way:i=false,now:r=Infinity}={}){if(t.sport==="other")throw e("sport")
 if(!t.samples.length)throw e("activity")
-const{pauses:s,laps:a,place:o=""}=t,l=o==="outside",c=T(B(t.samples))
-if(c.length<30)throw e("short")
-if(c[0].t<K||c[0].t>r+864e5)throw e("clock")
-const f=[]
-let u=0,d=0
-for(const[e,t,n]of N(c,s)){u+=t
-while(d<a.length&&a[d]<e.t)d++
+const{pauses:s,laps:a,place:o=""}=t,l=o==="outside",f=j(E(t.samples))
+if(f.length<30)throw e("short")
+if(f[0].t<P||f[0].t>r+864e5)throw e("clock")
+const c=[]
+let d=0,u=0
+for(const[e,t,n]of q(f,s)){d+=t
+while(u<a.length&&a[u]<e.t)u++
 let i=e.speed
 if(i===undefined&&n&&e.distance!==undefined&&n.distance!==undefined)i=(e.distance-n.distance)/((e.t-n.t)/1e3)*3.6
-f.push({time:new Date(e.t).toISOString(),elapsed:u,demo:false,power:C(e.power,3500),target:null,hr:C(e.hr,255,1),cadence:C(e.cadence,250),speed:i===undefined?null:C(Math.round(i*100)/100,180),lap:d,...l&&C(e.altitude,9e3,-500)!==null?{altitude:z(e.altitude)}:{}})}if(f.length>1e5||u>172800)throw e("size")
-const h=i&&l?O().frWayFrom(c.map(e=>e.lat===undefined?null:e),c.map(e=>e.t/1e3)):null
-if(h)f.forEach((e,t)=>{e.east=h.east[t]
-e.north=h.north[t]})
-const p=f[0].time
-return{id:"import-"+p.slice(0,19).replace(/\D/g,""),name:(t.name||n).slice(0,250),created:p,date:null,ftp:C(t.ftp,800,30),planned:null,finished:true,demo:false,rows:f,upload:null,workoutId:null,testId:null,rampStopped:false,...t.meter&&f.some(e=>e.power!==null)?{sources:{power:{role:"pedals",name:t.meter}}}:{},imported:{type:t.type,device:(t.device||"").slice(0,80),place:o,...t.assisted&&{assisted:true},...l?L(t,c,f):{},...h&&{way:O().frWayOutline(h)}}}}const j={top:.91,middle:.82,hard:480,part:1/3}
-function $(t,{max:n=0,lthr:i=0}={}){if(t.sport!=="other"||!t.other)throw e("sport")
-const r=T(t.samples),s=Math.max(i,n*j.top),a=s*j.middle/j.top,o=t.start??r[0]?.t
-let l=0,c=0,f=0,u=0
-for(const[e,n]of N(r,t.pauses)){l+=n
-if(C(e.hr,250,30)===null)continue
-c+=n
-if(e.hr>=a)f+=n
-if(e.hr>=s)u+=n}l=C(t.seconds,172800,1)??l
+c.push({time:new Date(e.t).toISOString(),elapsed:d,demo:false,power:Y(e.power,3500),target:null,hr:Y(e.hr,255,1),cadence:Y(e.cadence,250),speed:i===undefined?null:Y(Math.round(i*100)/100,180),lap:u,...l&&Y(e.altitude,9e3,-500)!==null?{altitude:T(e.altitude)}:{}})}if(c.length>1e5||d>172800)throw e("size")
+const p=i&&l?N().frWayFrom(f.map(e=>e.lat===undefined?null:e),f.map(e=>e.t/1e3)):null
+if(p)c.forEach((e,t)=>{e.east=p.east[t]
+e.north=p.north[t]})
+const h=c[0].time
+return{id:V(f[0].t),name:(t.name||n).slice(0,250),created:h,date:null,ftp:Y(t.ftp,800,30),planned:null,finished:true,demo:false,rows:c,upload:null,workoutId:null,testId:null,rampStopped:false,...t.meter&&c.some(e=>e.power!==null)?{sources:{power:{role:"pedals",name:t.meter}}}:{},imported:{type:t.type,device:(t.device||"").slice(0,80),place:o,...t.assisted&&{assisted:true},...l?B(t,f,c):{},...p&&{way:N().frWayOutline(p)}}}}const H={top:.91,middle:.82,hard:480,part:1/3}
+function _(t,{max:n=0,lthr:i=0}={}){if(t.sport!=="other"||!t.other)throw e("sport")
+const r=j(t.samples),s=Math.max(i,n*H.top),a=s*H.middle/H.top,o=t.start??r[0]?.t
+let l=0,f=0,c=0,d=0
+for(const[e,n]of q(r,t.pauses)){l+=n
+if(Y(e.hr,250,30)===null)continue
+f+=n
+if(e.hr>=a)c+=n
+if(e.hr>=s)d+=n}l=Y(t.seconds,172800,1)??l
 if(!Number.isFinite(o)||!l)throw e("activity")
 if(l<300)throw e("brief")
-const d=s>0&&c>=l/2&&!["Krafttraining","Yoga"].includes(t.other)
-return{start:new Date(o).toISOString().slice(0,16)+"Z",sport:t.other,minutes:Math.min(600,Math.round(l/60)),measured:d,effort:d?u>=j.hard?"hard":f>=c*j.part?"moderate":"easy":["Yoga","Wandern"].includes(t.other)?"easy":"moderate"}}function P(e){const t=e[0],n=e[t+5]
+const u=s>0&&f>=l/2&&!["Krafttraining","Yoga"].includes(t.other)
+return{start:new Date(o).toISOString().slice(0,16)+"Z",sport:t.other,minutes:Math.min(600,Math.round(l/60)),measured:u,effort:u?d>=H.hard?"hard":c>=f*H.part?"moderate":"easy":["Yoga","Wandern"].includes(t.other)?"easy":"moderate"}}function Z(e){const t=e[0],n=e[t+5]
 if(![12,14].includes(t)||e[t]&160||!(e[t]&64)||e[t+3]||e[t+4])return
 let i=t+6+n*3+1
-for(let r=0;r<n;i+=e[t+7+r*3],r++)if(e[t+6+r*3]===0)return e[i]}function E(e,t){const n=e=>Date.parse(e.created),i=e=>n(e)+e.seconds*1e3
+for(let r=0;r<n;i+=e[t+7+r*3],r++)if(e[t+6+r*3]===0)return e[i]}function J(e,t){const n=e=>Date.parse(e.created),i=e=>n(e)+e.seconds*1e3
 const r=Math.min(i(e),i(t))-Math.max(n(e),n(t))
-return r>500*Math.min(e.seconds,t.seconds)}function q(e=[]){const t=new Map,n=864e5
+return r>500*Math.min(e.seconds,t.seconds)}function Q(e=[]){const t=new Map,n=864e5
 const i=e=>{const t=Date.parse(e.created)
 return[Math.floor(t/n),Math.floor((t+e.seconds*1e3)/n)]}
 const r=e=>{for(let[n,r]=i(e);n<=r;n++){if(!t.has(n))t.set(n,[])
 t.get(n).push(e)}}
 e.forEach(r)
-return{add:r,find(e,n=()=>true){for(let[r,s]=i(e);r<=s;r++){const i=t.get(r)?.find(t=>n(t)&&E(t,e))
-if(i)return i}}}}function V(e){const t=[[]],n=/(?:"((?:[^"]|"")*)"|([^",\r\n]*))(,|\r?\n|\r|$)/y
+return{add:r,find(e,n=()=>true){for(let[r,s]=i(e);r<=s;r++){const i=t.get(r)?.find(t=>n(t)&&J(t,e))
+if(i)return i}}}}function ee(e){const t=[[]],n=/(?:"((?:[^"]|"")*)"|([^",\r\n]*))(,|\r?\n|\r|$)/y
 n.lastIndex=e.charCodeAt(0)===65279?1:0
-for(let i;n.lastIndex<e.length&&(i=n.exec(e));){t.at(-1).push(i[1]===undefined?i[2]:i[1].replaceAll('""','"'))
+for(let i,r;(r=n.lastIndex)<e.length;){if(!(i=n.exec(e))){const i=e.indexOf("\n",r)
+if(i<0)break
+n.lastIndex=i+1
+t.push([])
+continue}t.at(-1).push(i[1]===undefined?i[2]:i[1].replaceAll('""','"'))
 if(i[3]!==","){if(!i[3])break
-t.push([])}}return t.filter(e=>e.length)}function G(e){const t=new Map,n=/^activities\/[^/]+\.(fit|tcx|gpx)(\.gz)?$/i
-for(const i of V(e)){const e=i.find((e,t)=>t>2&&n.test(e))
-if(e)t.set(e,{title:i[2].trim(),kind:i[3].trim()})}return t}async function X(t,n,i){const r=t.stream().pipeThrough(new DecompressionStream(n)).getReader()
+t.push([])}}return t.filter(e=>e.length)}function te(e){const t=new Map,n=/^activities\/[^/]+\.(fit|tcx|gpx)(\.gz)?$/i
+for(const i of ee(e)){const e=i.find((e,t)=>t>2&&n.test(e))
+if(e)t.set(e,{title:i[2].trim(),kind:i[3].trim()})}for(const n of e.split(/\r?\n/)){const e=/^"?\d+"?,/.test(n)&&/(?:^|[,"])(activities\/[^/,"]+\.(?:fit|tcx|gpx)(?:\.gz)?)(?=[,"]|$)/i.exec(n)?.[1]
+if(!e||t.has(e))continue
+const[i]=ee(n)
+if(i?.length>3)t.set(e,{title:i[2].trim(),kind:i[3].trim()})}return t}async function ne(t,n,i){const r=t.stream().pipeThrough(new DecompressionStream(n)).getReader()
 let s=0,a=[],o=0
 try{for(;;){const{done:t,value:n}=await r.read()
 if(t)break
@@ -15036,8 +15071,8 @@ if(s>i){await r.cancel()
 throw e("size")}a.push(n)
 o+=n.length
 if(o>8388608){a=[new Blob(a)]
-o=0}}}catch(t){throw t.transfer?t:e("damaged")}return new Blob(a)}const H=(e,t,n)=>t?X(e,"deflate-raw",n):e
-async function _(t){const n=new Uint8Array(await t.slice(Math.max(0,t.size-65557)).arrayBuffer()),i=new DataView(n.buffer)
+o=0}}}catch(t){throw t.transfer?t:e("damaged")}return new Blob(a)}const ie=(e,t,n)=>t?ne(e,"deflate-raw",n):e
+async function re(t){const n=new Uint8Array(await t.slice(Math.max(0,t.size-65557)).arrayBuffer()),i=new DataView(n.buffer)
 let r=n.length-22
 while(r>=0&&i.getUint32(r,true)!==101010256)r--
 if(r<0)throw e("truncated")
@@ -15046,47 +15081,47 @@ const l=(t,n)=>{const i=t.getUint32(n,true)+t.getUint32(n+4,true)*4294967296
 if(!Number.isSafeInteger(i))throw e("damaged")
 return i}
 if(s===65535||a===4294967295||o===4294967295){if(r<20||i.getUint32(r-20,true)!==117853008)throw e("damaged")
-const n=l(i,r-12),c=new DataView(await t.slice(n,n+56).arrayBuffer())
-if(c.byteLength<56||c.getUint32(0,true)!==101075792)throw e("damaged")
-s=l(c,32)
-a=l(c,40)
-o=l(c,48)}if(a>268435456)throw e("size")
-const c=new Uint8Array(await t.slice(o,o+a).arrayBuffer()),f=new DataView(c.buffer),u=[]
-for(let n=0,i=0;i<s;i++){if(n+46>c.length||f.getUint32(n,true)!==33639248)throw e("damaged")
-const i=f.getUint16(n+8,true),r=f.getUint16(n+10,true),s=f.getUint16(n+28,true),a=n+46+s,o=a+f.getUint16(n+30,true)
-if(o>c.length)throw e("damaged")
-const d=(new TextDecoder).decode(c.subarray(n+46,a))
-let h=f.getUint32(n+20,true),p=f.getUint32(n+42,true)
-for(let t=a;t+4<=o;t+=4+f.getUint16(t+2,true))if(f.getUint16(t,true)===1){let i=t+4+(f.getUint32(n+24,true)===4294967295?8:0)
-if(i+(h===4294967295?8:0)+(p===4294967295?8:0)>o)throw e("damaged")
-if(h===4294967295){h=l(f,i)
-i+=8}if(p===4294967295)p=l(f,i)
-break}n=o+f.getUint16(n+32,true)
-if(d.endsWith("/")||d.startsWith("__MACOSX/")||i&1||![0,8].includes(r))continue
-const m=async()=>{const n=new DataView(await t.slice(p,p+30).arrayBuffer())
+const n=l(i,r-12),f=new DataView(await t.slice(n,n+56).arrayBuffer())
+if(f.byteLength<56||f.getUint32(0,true)!==101075792)throw e("damaged")
+s=l(f,32)
+a=l(f,40)
+o=l(f,48)}if(a>268435456)throw e("size")
+const f=new Uint8Array(await t.slice(o,o+a).arrayBuffer()),c=new DataView(f.buffer),d=[]
+for(let n=0,i=0;i<s;i++){if(n+46>f.length||c.getUint32(n,true)!==33639248)throw e("damaged")
+const i=c.getUint16(n+8,true),r=c.getUint16(n+10,true),s=c.getUint16(n+28,true),a=n+46+s,o=a+c.getUint16(n+30,true)
+if(o>f.length)throw e("damaged")
+const u=(new TextDecoder).decode(f.subarray(n+46,a))
+let p=c.getUint32(n+20,true),h=c.getUint32(n+42,true)
+for(let t=a;t+4<=o;t+=4+c.getUint16(t+2,true))if(c.getUint16(t,true)===1){let i=t+4+(c.getUint32(n+24,true)===4294967295?8:0)
+if(i+(p===4294967295?8:0)+(h===4294967295?8:0)>o)throw e("damaged")
+if(p===4294967295){p=l(c,i)
+i+=8}if(h===4294967295)h=l(c,i)
+break}n=o+c.getUint16(n+32,true)
+if(u.endsWith("/")||u.startsWith("__MACOSX/")||i&1||![0,8].includes(r))continue
+const m=async()=>{const n=new DataView(await t.slice(h,h+30).arrayBuffer())
 if(n.byteLength<30||n.getUint32(0,true)!==67324752)throw e("damaged")
-const i=p+30+n.getUint16(26,true)+n.getUint16(28,true),s=t.slice(i,i+h)
-if(s.size<h)throw e("truncated")
+const i=h+30+n.getUint16(26,true)+n.getUint16(28,true),s=t.slice(i,i+p)
+if(s.size<p)throw e("truncated")
 return{body:s,packed:r===8}}
-u.push({name:d,raw:m,async blob(e){const{body:t,packed:n}=await m()
-return H(t,n,e)}})}return u}let Z
-function J(e){Z??=Uint32Array.from({length:256},(e,t)=>{for(let e=0;e<8;e++)t=t&1?t>>>1^3988292384:t>>>1
+d.push({name:u,raw:m,async blob(e){const{body:t,packed:n}=await m()
+return ie(t,n,e)}})}return d}let se
+function ae(e){se??=Uint32Array.from({length:256},(e,t)=>{for(let e=0;e<8;e++)t=t&1?t>>>1^3988292384:t>>>1
 return t})
 let t=4294967295
-for(const n of e)t=t>>>8^Z[(t^n)&255]
-return~t>>>0}function Q(){const t=[],n=[]
+for(const n of e)t=t>>>8^se[(t^n)&255]
+return~t>>>0}function oe(){const t=[],n=[]
 let i=0
 const r=(e,t)=>{const n=new DataView(new ArrayBuffer(e))
 for(const[e,i,r]of t)i===2?n.setUint16(e,r,true):n.setUint32(e,r,true)
 return new Uint8Array(n.buffer)}
-return{async add(s,a,o){const l=(new TextEncoder).encode(s),c=await new Response(new Blob([a]).stream().pipeThrough(new CompressionStream("deflate-raw"))).blob()
-const f=Math.max(0,o.getFullYear()-1980)<<9|o.getMonth()+1<<5|o.getDate(),u=o.getHours()<<11|o.getMinutes()<<5|o.getSeconds()>>1
-const d=e=>[[e,2,20],[e+2,2,2048],[e+4,2,8],[e+6,2,u],[e+8,2,f],[e+10,4,J(a)],[e+14,4,c.size],[e+18,4,a.length],[e+22,2,l.length]]
-if(n.length>=2*65534||i+c.size+l.length+30>4294967294)throw e("size")
-t.push(r(30,[[0,4,67324752],...d(4)]),l,c)
-n.push(r(46,[[0,4,33639248],[4,2,20],...d(6),[42,4,i]]),l)
-i+=30+l.length+c.size},finish(){const e=n.reduce((e,t)=>e+t.length,0),s=n.length/2
-return new Blob([...t,...n,r(22,[[0,4,101010256],[8,2,s],[10,2,s],[12,4,e],[16,4,i]])],{type:"application/zip"})}}}return{fitKind:P,readFit:p,readTcx:F,readGpx:I,readXml:S,readCsv:V,stravaTable:G,sportOf:M,toRide:Y,toSport:$,toRoute:W,sameRide:E,rideIndex:q,unpack:X,entryBlob:H,zipEntries:_,zipWriter:Q,fail:e}})();
+return{async add(s,a,o){const l=(new TextEncoder).encode(s),f=await new Response(new Blob([a]).stream().pipeThrough(new CompressionStream("deflate-raw"))).blob()
+const c=Math.max(0,o.getFullYear()-1980)<<9|o.getMonth()+1<<5|o.getDate(),d=o.getHours()<<11|o.getMinutes()<<5|o.getSeconds()>>1
+const u=e=>[[e,2,20],[e+2,2,2048],[e+4,2,8],[e+6,2,d],[e+8,2,c],[e+10,4,ae(a)],[e+14,4,f.size],[e+18,4,a.length],[e+22,2,l.length]]
+if(n.length>=2*65534||i+f.size+l.length+30>4294967294)throw e("size")
+t.push(r(30,[[0,4,67324752],...u(4)]),l,f)
+n.push(r(46,[[0,4,33639248],[4,2,20],...u(6),[42,4,i]]),l)
+i+=30+l.length+f.size},finish(){const e=n.reduce((e,t)=>e+t.length,0),s=n.length/2
+return new Blob([...t,...n,r(22,[[0,4,101010256],[8,2,s],[10,2,s],[12,4,e],[16,4,i]])],{type:"application/zip"})}}}return{fitKind:Z,readFit:h,readTcx:A,readGpx:C,readXml:z,readCsv:ee,stravaTable:te,sportOf:M,namedKind:U,paceOf:x,paceKind:v,lookOf:F,rideId:G,toRide:X,toSport:_,toRoute:K,sameRide:J,rideIndex:Q,unpack:ne,entryBlob:ie,zipEntries:re,zipWriter:oe,fail:e}})();
 const FR_FIT_WORKOUT={spread:[[1.5,.1],[.76,.04],[0,.12]],least:5,stair:120,stairs:5,steps:50}
 function frFitWorkoutSteps(t,o,e,s=FR_FIT_WORKOUT.stairs){const n=[],{spread:r,least:l,stair:a}=FR_FIT_WORKOUT
 const i=t=>t.from===null?1:t.absolute!==null&&t.absolute!==undefined?t.absolute/o:(t.from+t.to)/2
@@ -17241,7 +17276,7 @@ try{frFolder.record=await frTransferDb.get("checkpoint",FR_FOLDER)||null
 await frAppFoldersRead()}catch{return}frScheduleFolder(3e3)
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)frScheduleFolder(1e3)})
 setInterval(()=>{if(!document.hidden&&frTransferReady()&&!frFolder.running)frScheduleFolder(0)},FR_FOLDER_LOOK)};
-const FR_IMPORT_WAYS=[{name:"Strava",text:[["Alle auf einmal: Öffne strava.com am besten am Computer. In den Einstellungen unter „Mein Konto“ kannst du dein Konto herunterladen, es bleibt dabei bestehen. Nach einigen Stunden kommt eine E-Mail mit einer ZIP-Datei. Wähle sie hier aus, ohne sie zu entpacken.","All at once: open strava.com, ideally on a computer. In the settings under My Account you can download your account; it stays as it is. After a few hours an email brings a ZIP file. Choose it here without unpacking it."],["Eine Fahrt: Öffne sie auf strava.com und wähle im Menü mit den drei Punkten „Original exportieren“. In der App von Strava gibt es das nicht.","One ride: open it on strava.com and pick Export Original in the menu with the three dots. Strava’s app does not offer this."]],link:["Konto bei Strava","Account at Strava","https://www.strava.com/account"]},{name:"Garmin Connect",text:[["Alle auf einmal: Fordere auf der Seite von Garmin deine Daten an. Die ZIP-Datei kommt per E-Mail, meist nach ein bis zwei Tagen, manchmal erst nach Wochen. Wähle sie hier aus, ohne sie zu entpacken.","All at once: request your data on Garmin’s page. The ZIP file comes by email, usually after a day or two, sometimes only after weeks. Choose it here without unpacking it."],["Eine Fahrt: Öffne sie auf connect.garmin.com und wähle beim Zahnrad „Original exportieren“.","One ride: open it on connect.garmin.com and pick Export Original at the gear icon."]],link:["Daten bei Garmin anfordern","Request data from Garmin","https://www.garmin.com/account/datamanagement/"]},{name:"Wahoo",text:[["Öffne die Fahrt in der App von Wahoo im Verlauf. Tippe oben rechts auf die drei Punkte, dann auf Teilen, und lade die FIT-Datei herunter. Auf dem iPhone sicherst du sie in „Dateien“ und wählst sie hier aus.","Open the ride in the history of the Wahoo app. Tap the three dots at the top right, then share, and download the .fit activity. On an iPhone save it to Files and choose it here."]],open:[[["Von selbst über Dropbox","By themselves with Dropbox"],()=>frFetchOpen("bike")],[["Direkt über Bluetooth","Directly over Bluetooth"],()=>frBikeOpen()]]},{name:"Zwift",text:[["Am Mac liegen alle Fahrten unter Dokumente, Zwift, Activities, am PC unter AppData, Local, Zwift, Activities. Einzelne Fahrten gibt es auf zwift.com/feed beim Zahnrad.","On a Mac all rides are in Documents, Zwift, Activities, on a PC in AppData, Local, Zwift, Activities. Single rides are on zwift.com/feed at the gear icon."]]},{name:["Andere Apps und Radcomputer","Other apps and bike computers"],text:[["Gebraucht wird eine FIT-, TCX- oder GPX-Datei, gern viele zugleich oder als ZIP. FIT ist am genauesten. In GPX-Dateien fehlt oft die Leistung.","What is needed is a FIT, TCX or GPX file, many at once or as a ZIP are fine. FIT is the most precise. GPX files often lack power."],["Kann eine App ihre Datei teilen, wähle im Teilen-Menü FreeRide. Dafür muss FreeRide installiert sein, in Chrome über das Menü und „App installieren“.","If an app can share its file, pick FreeRide in the share menu. FreeRide has to be installed for this, in Chrome through the menu and Install app.","android"],["Vom Radcomputer per Kabel: Bei Garmin liegen die Fahrten im Ordner Garmin, Activities, bei Wahoo im Ordner exports.","From a bike computer by cable: Garmin keeps the rides in the folder Garmin, Activities, Wahoo in the folder exports."],["Workouts als ZWO, ERG oder MRC liest FreeRide hier auch.","FreeRide also reads workouts as ZWO, ERG or MRC here."]]}]
+const FR_IMPORT_WAYS=[{name:"Strava",text:[["Alle auf einmal: Öffne strava.com am besten am Computer. In den Einstellungen unter „Mein Konto“ kannst du dein Konto herunterladen, es bleibt dabei bestehen. Nach einigen Stunden kommt eine E-Mail mit einer ZIP-Datei. Wähle sie hier aus, ohne sie zu entpacken. Ist sie schon entpackt, ziehe am Computer den ganzen Ordner in dieses Fenster.","All at once: open strava.com, ideally on a computer. In the settings under My Account you can download your account; it stays as it is. After a few hours an email brings a ZIP file. Choose it here without unpacking it. If it is already unpacked, drag the whole folder into this window on a computer."],["Eine Fahrt: Öffne sie auf strava.com und wähle im Menü mit den drei Punkten „Original exportieren“. In der App von Strava gibt es das nicht.","One ride: open it on strava.com and pick Export Original in the menu with the three dots. Strava’s app does not offer this."]],link:["Konto bei Strava","Account at Strava","https://www.strava.com/account"]},{name:"Garmin Connect",text:[["Alle auf einmal: Fordere auf der Seite von Garmin deine Daten an. Die ZIP-Datei kommt per E-Mail, meist nach ein bis zwei Tagen, manchmal erst nach Wochen. Wähle sie hier aus, ohne sie zu entpacken.","All at once: request your data on Garmin’s page. The ZIP file comes by email, usually after a day or two, sometimes only after weeks. Choose it here without unpacking it."],["Eine Fahrt: Öffne sie auf connect.garmin.com und wähle beim Zahnrad „Original exportieren“.","One ride: open it on connect.garmin.com and pick Export Original at the gear icon."]],link:["Daten bei Garmin anfordern","Request data from Garmin","https://www.garmin.com/account/datamanagement/"]},{name:"Wahoo",text:[["Öffne die Fahrt in der App von Wahoo im Verlauf. Tippe oben rechts auf die drei Punkte, dann auf Teilen, und lade die FIT-Datei herunter. Auf dem iPhone sicherst du sie in „Dateien“ und wählst sie hier aus.","Open the ride in the history of the Wahoo app. Tap the three dots at the top right, then share, and download the .fit activity. On an iPhone save it to Files and choose it here."]],open:[[["Von selbst über Dropbox","By themselves with Dropbox"],()=>frFetchOpen("bike")],[["Direkt über Bluetooth","Directly over Bluetooth"],()=>frBikeOpen()]]},{name:"Zwift",text:[["Am Mac liegen alle Fahrten unter Dokumente, Zwift, Activities, am PC unter AppData, Local, Zwift, Activities. Einzelne Fahrten gibt es auf zwift.com/feed beim Zahnrad.","On a Mac all rides are in Documents, Zwift, Activities, on a PC in AppData, Local, Zwift, Activities. Single rides are on zwift.com/feed at the gear icon."]]},{name:["Andere Apps und Radcomputer","Other apps and bike computers"],text:[["Gebraucht wird eine FIT-, TCX- oder GPX-Datei, gern viele zugleich oder als ZIP. FIT ist am genauesten. In GPX-Dateien fehlt oft die Leistung.","What is needed is a FIT, TCX or GPX file, many at once or as a ZIP are fine. FIT is the most precise. GPX files often lack power."],["Kann eine App ihre Datei teilen, wähle im Teilen-Menü FreeRide. Dafür muss FreeRide installiert sein, in Chrome über das Menü und „App installieren“.","If an app can share its file, pick FreeRide in the share menu. FreeRide has to be installed for this, in Chrome through the menu and Install app.","android"],["Vom Radcomputer per Kabel: Bei Garmin liegen die Fahrten im Ordner Garmin, Activities, bei Wahoo im Ordner exports.","From a bike computer by cable: Garmin keeps the rides in the folder Garmin, Activities, Wahoo in the folder exports."],["Workouts als ZWO, ERG oder MRC liest FreeRide hier auch.","FreeRide also reads workouts as ZWO, ERG or MRC here."]]}]
 function frImportOpen(){const e=frRigFamily(frRig().bike),t={wahoo:"Wahoo",elemnt:"Wahoo",garmin:"Garmin Connect"}[e]
 const n=$("importDialog"),i={android:/^Android/.test(frDeviceName())}
 const a=({name:e,text:a,link:r,open:o})=>frUiEl("details",{open:e===t},frUiEl("summary",{},frUiEl("span",{text:Array.isArray(e)?frLang(...e):e})),frUiEl("div",{},...a.filter(e=>!e[2]||i[e[2]]).map(e=>frUiEl("p",{text:frLang(e[0],e[1])})),r&&frUiEl("div",{class:"links"},frUiEl("a",{href:r[2],target:"_blank",rel:"noopener noreferrer",text:frLang(r[0],r[1])})),o&&frUiEl("div",{class:"links"},...o.map(([e,t])=>frUiEl("button",{type:"button",onclick:()=>{n.close()
@@ -17255,90 +17290,124 @@ frFetchOpen()}},frUiEl("strong",{text:frLang("Neue Fahrten von selbst","New ride
 frBikeOpen()}},frUiEl("strong",{text:frLang("Vom Radcomputer","From the bike computer")}),frUiEl("small",{text:frLang("Direkt über Bluetooth von einem Wahoo ELEMNT. In Erprobung.","Directly over Bluetooth from a Wahoo ELEMNT. Being tried out.")}))],frRoundSwitch(),frUiEl("h3",{text:frLang("So kommst du an deine Fahrten","How to get your rides")}),frUiEl("div",{class:"list"},...[...FR_IMPORT_WAYS].sort((e,n)=>(n.name===t)-(e.name===t)).map(a)),frUiEl("p",{class:"muted import-note",text:frLang("Was schon da ist, lässt FreeRide aus, und wo Strecke oder Höhe noch fehlen, kommen sie dazu. Läufe und anderer Sport der letzten zwölf Monate kommen auf Wunsch mit, sie zählen für Ermüdung und Plan.","FreeRide leaves out what it already has and adds distance or elevation where they are missing. Runs and other sports of the last twelve months come along if you like, they count towards fatigue and the plan.")}))
 n.showModal()};
 const FR_IMPORT_FILE=96*1048576,FR_IMPORT_ZIP=4096*1048576,FR_IMPORT_FILES=2e5
-const frIsImport=t=>t.startsWith("import-")
-const frIsZip=async(t,e)=>/\.zip$/i.test(t)||new TextDecoder("latin1").decode(await e.slice(0,4).arrayBuffer())==="PK"
-async function*frImportEntries(t,e=true){for(const r of t){if(await frIsZip(r.name,r).catch(()=>false))yield*frZipImports(r)
-else yield{name:r.name,direct:e,raw:async()=>({body:r,packed:false}),blob:async()=>{if(r.size>FR_IMPORT_FILE)throw frActivityFiles.fail("size")
-return r}}}}async function*frZipImports(t,e=false){const r=await frActivityFiles.zipEntries(t),i=r.find(t=>/(^|\/)activities\.csv$/i.test(t.name))
-let o=new Map
-if(i)try{o=frActivityFiles.stravaTable(await(await i.blob(FR_IMPORT_FILE)).text())}catch{}const n=i?i.name.length-"activities.csv".length:0
-for(const t of r){if(/\.zip$/i.test(t.name)){if(e)continue
-try{yield*frZipImports(await t.blob(FR_IMPORT_ZIP),true)}catch(e){yield{name:t.name,direct:true,blob:async()=>{throw e}}}}else if(/\.(fit|tcx|gpx|zwo|erg|mrc)(\.gz)?$/i.test(t.name))yield{name:t.name,...o.get(t.name.slice(n)),raw:t.raw,blob:()=>t.blob(FR_IMPORT_FILE)}}}const frImportName=t=>t.split(/[\\/]/).at(-1).replace(/(\.(fit|tcx|gpx|zwo|erg|mrc))?(\.gz)?$/i,"")
-async function frReadImport(t){let e=await t.blob()
-const r=new Uint8Array(await e.slice(0,2).arrayBuffer())
-if(r[0]===31&&r[1]===139)e=await frActivityFiles.unpack(e,"gzip",FR_IMPORT_FILE)
-const i=new Uint8Array(await e.arrayBuffer())
-if(String.fromCharCode(...i.subarray(8,12))===".FIT"){if(![4,undefined,t.direct?6:4].includes(frActivityFiles.fitKind(i)))throw frActivityFiles.fail("activity")
-return{activities:frActivityFiles.readFit(i,{route:t.direct})}}const o=(new TextDecoder).decode(i),n=o.slice(0,4e3)
-if(/<TrainingCenterDatabase/i.test(n))return{activities:frActivityFiles.readTcx(o)}
-if(/<gpx[\s>]/i.test(n)){const e=frActivityFiles.readGpx(o)
-if(!t.direct&&/(^|\/)workout-routes\//.test(t.name))for(const t of e)t.sport="unclear"
-return{activities:e}}if(/<workout_file[\s>]/i.test(n))return{workout:frWorkoutFiles.readZwo(o)}
-if(/\[COURSE HEADER\]/i.test(n))return{workout:frWorkoutFiles.readCourse(o,riderProfile.ftp)}
-throw frActivityFiles.fail("format")}const frImportRide=(t,{name:e,title:r})=>frActivityFiles.toRide(r?{...t,name:r}:t,{way:frRoundOn(),now:Date.now(),fallbackName:/(?:^|\/)\d{4}-\d\d-\d\d \d{4} ([^/]+)\.fit$/.exec(e)?.[1]||(t.place==="outside"?frLang("Fahrt draußen","Outdoor ride"):frLang("Importierte Fahrt","Imported ride"))})
-function frImportRoute(t,{name:e}){try{const{name:r,points:i}=frActivityFiles.toRoute(t)
-return frRouteBuild(i,r||frImportName(e))}catch{return null}}function frImportSport(t,{kind:e}){if(e&&(t.unnamed||t.sport))Object.assign(t,frActivityFiles.sportOf(e))
-return t}function frImportSports(t){const e=dayISO(new Date),r=plusDays(e,-frSports.KEPT_DAYS),i=t.map(t=>({...t,date:dayISO(new Date(t.start))})).filter(t=>t.date<=e),o=i.filter(t=>t.date>=r)
-const{plan:n,added:a,known:s}=frSports.adopt(planExtra,o,e),f=Object.create(null)
-for(const[t,e]of Object.entries(n.days))if(e!==planExtra.days[t])f["plan/day/"+t]=e
-return{added:a,known:s,old:i.length-o.length,values:f,wanted:true,guessed:o.some(t=>!t.measured)}}function frWantSports(t,e){const{sports:r,state:i}=t
-r.wanted=e
-for(const t of Object.keys(r.values))if(e)i.values[t]=r.values[t]
-else delete i.values[t]}async function frOpenImport(t,e=()=>{},r=true){const i=frHeartLimits(),o=[],n=[],a=frActivityFiles.rideIndex(),s=Object.create(null),f={},c=[],l=[],d=[],u=[]
-let p=0,m=performance.now(),w=null
-const y=(t,{name:e})=>{const r=t?.transfer?t.code:"damaged"
-if(t instanceof DOMException)u.push(e)
-else{c.push({name:e,code:r})
-if(["damaged","truncated"].includes(r))d.push(e)}w??=t?.transfer?t:frTransferCore.fail(r)
-f[r]=(f[r]||0)+1}
-for await(const c of frImportEntries(t,r)){if(++p>FR_IMPORT_FILES)throw frTransferCore.fail("size")
-if(performance.now()-m>60){e(p)
+const frIsImport=e=>e.startsWith("import-")
+const frIsZip=async(e,t)=>/\.zip$/i.test(e)||new TextDecoder("latin1").decode(await t.slice(0,4).arrayBuffer())==="PK"
+async function frDroppedFiles({files:e,items:t}){const r=[...e],i=[...t||[]].map(e=>e.webkitGetAsEntry?.()).filter(Boolean),n=[]
+if(!i.some(e=>e.isDirectory))return r
+const o=async(e,t)=>{if(!e.isDirectory){if(!t||!e.name.startsWith("._")&&(FR_STRAVA_TABLE.test(e.name)||/\.(fit|tcx|gpx|zwo|erg|mrc|zip|freeride)(\.gz)?$/i.test(e.name)))n.push(await new Promise((t,r)=>e.file(t,r)))
+return}const r=e.createReader()
+for(let e;(e=await new Promise((e,t)=>r.readEntries(e,t))).length;)for(const t of e)await o(t,true)}
+for(const e of i)await o(e,false)
+return n}const FR_STRAVA_TABLE=/(^|\/)activities\.csv$/i,frBareName=e=>e.split("/").at(-1).replace(/\.gz$/i,"").toLowerCase()
+const frStravaKnown=e=>new Map([...frActivityFiles.stravaTable(e)].map(([e,t])=>[frBareName(e),t]))
+async function frLooseTable(e){const t=e.find(e=>FR_STRAVA_TABLE.test(e.name))
+try{return t?frStravaKnown(await t.text()):new Map}catch{return new Map}}async function*frImportEntries(e,t=true){const r=await frLooseTable(e)
+for(const i of e){if(r.size&&FR_STRAVA_TABLE.test(i.name))continue
+if(await frIsZip(i.name,i).catch(()=>false))yield*frZipImports(i)
+else yield{name:i.name,direct:t,...r.get(frBareName(i.name)),raw:async()=>({body:i,packed:false}),blob:async()=>{if(i.size>FR_IMPORT_FILE)throw frActivityFiles.fail("size")
+return i}}}}async function*frZipImports(e,t=false){const r=await frActivityFiles.zipEntries(e),i=r.find(e=>FR_STRAVA_TABLE.test(e.name))
+let n=new Map
+if(i)try{n=frStravaKnown(await(await i.blob(FR_IMPORT_FILE)).text())}catch{}for(const e of r){if(/\.zip$/i.test(e.name)){if(t)continue
+try{yield*frZipImports(await e.blob(FR_IMPORT_ZIP),true)}catch(t){yield{name:e.name,direct:true,blob:async()=>{throw t}}}}else if(!/(^|\/)(__MACOSX\/|\._)/.test(e.name)&&/\.(fit|tcx|gpx|zwo|erg|mrc)(\.gz)?$/i.test(e.name))yield{name:e.name,...n.get(frBareName(e.name)),raw:e.raw,blob:()=>e.blob(FR_IMPORT_FILE)}}}const frImportName=e=>e.split(/[\\/]/).at(-1).replace(/(\.(fit|tcx|gpx|zwo|erg|mrc))?(\.gz)?$/i,"")
+async function frReadImport(e){let t=await e.blob()
+const r=new Uint8Array(await t.slice(0,2).arrayBuffer())
+if(r[0]===31&&r[1]===139)t=await frActivityFiles.unpack(t,"gzip",FR_IMPORT_FILE)
+const i=new Uint8Array(await t.arrayBuffer())
+if(String.fromCharCode(...i.subarray(8,12))===".FIT"){if(![4,undefined,e.direct?6:4].includes(frActivityFiles.fitKind(i)))throw frActivityFiles.fail("activity")
+return{activities:frActivityFiles.readFit(i,{route:e.direct})}}const n=(new TextDecoder).decode(i),o=n.slice(0,4e3)
+if(/<TrainingCenterDatabase/i.test(o))return{activities:frActivityFiles.readTcx(n)}
+if(/<gpx[\s>]/i.test(o)){const t=frActivityFiles.readGpx(n)
+if(!e.direct&&/(^|\/)workout-routes\//.test(e.name))for(const e of t)e.sport="unclear"
+return{activities:t}}if(/<workout_file[\s>]/i.test(o))return{workout:frWorkoutFiles.readZwo(n)}
+if(/\[COURSE HEADER\]/i.test(o))return{workout:frWorkoutFiles.readCourse(n,riderProfile.ftp)}
+throw frActivityFiles.fail("format")}const frImportRide=(e,{name:t,title:r})=>frActivityFiles.toRide(r?{...e,name:r}:e,{way:frRoundOn(),now:Date.now(),fallbackName:/(?:^|\/)\d{4}-\d\d-\d\d \d{4} ([^/]+)\.fit$/.exec(t)?.[1]||(e.place==="outside"?frLang("Fahrt draußen","Outdoor ride"):frLang("Importierte Fahrt","Imported ride"))})
+function frImportRoute(e,{name:t}){try{const{name:r,points:i}=frActivityFiles.toRoute(e)
+return frRouteBuild(i,r||frImportName(t))}catch{return null}}function frImportSport(e,{kind:t}){const r=t?frActivityFiles.sportOf(t):null
+if(r&&(e.unnamed||e.sport==="unclear"||r.other!=="Fitness"))Object.assign(e,{other:undefined,unnamed:false,sure:true},r,e.assisted&&!r.sport?{assisted:true}:{})
+return e}function frImportDoubt(e,{name:t,title:r}){const i=()=>frActivityFiles.lookOf(e)
+if(e.sure||!e.samples.length)return null
+if(!e.unnamed&&e.sport!=="unclear")return i()==="run"?{as:"ride",slow:true}:null
+return{as:frActivityFiles.namedKind(e.name,r,frImportName(t))||i()}}function frImportSports(e,t=[]){const r=dayISO(new Date),i=plusDays(r,-frSports.KEPT_DAYS),n=e.map(e=>({...e,date:dayISO(new Date(e.start))})).filter(e=>e.date<=r),o=n.filter(e=>e.date>=i)
+const{plan:a,added:s,known:f}=frSports.adopt(planExtra,o,r),c=Object.create(null)
+for(const[e,t]of Object.entries(a.days))if(t!==planExtra.days[e])c["plan/day/"+e]=t
+for(const e of t)c["removed/"+e]=r
+return{added:s,known:f,old:n.length-o.length,values:c,wanted:true,turned:t.length,guessed:o.some(e=>!e.measured)}}function frWantSports(e,t){const{sports:r,state:i}=e
+r.wanted=t
+for(const e of Object.keys(r.values))if(t)i.values[e]=r.values[e]
+else delete i.values[e]}function frImportSettle(e,t="found"){const{found:r,here:i,wrong:n,direct:o}=e,a=new Set,s=frActivityFiles.rideIndex(),f=[],c=[],l={...n.skipped},d=[...n.left]
+const u=e.sports?.wanted??true,p=(e,{name:t})=>{d.push({name:t,code:e})
+l[e]=(l[e]||0)+1}
+for(const{entry:e,ride:n,sport:d,doubt:u,id:m}of r){const r=u?t==="found"?u.as:t:n?"ride":d?"run":"walk",w=r==="ride"?n:d,y=r!=="ride"&&i.has(m)
+if(y&&!o){l.twice=(l.twice||0)+1
+continue}if(y&&!w?.code)a.add(m)
+if(r==="walk")p("light",e)
+else if(w.code)p(w.code,e)
+else if(r==="run")c.push(w)
+else if(s.find(w))l.twice=(l.twice||0)+1
+else{f.push(w)
+s.add(w)}}if(e.sports)frWantSports(e,false)
+const m=Object.assign(frImportSports(c,[...a]),{blind:e.blind})
+Object.assign(e,{pick:t,rides:f,sports:m,skipped:l,left:d})
+frWantSports(e,u)}const FR_SLOW_RIDES=5
+function frUnsure({found:e=[]}){const t=e.filter(e=>e.doubt),r=e=>t.filter(t=>t.doubt.as===e).length,i=t.filter(e=>!e.doubt.slow)
+if(!i.some(e=>e.doubt.as!=="ride")&&t.length-i.length<FR_SLOW_RIDES)return null
+return{all:t.length,run:r("run"),walk:r("walk"),ride:r("ride"),slow:t.length-i.length}}async function frOpenImport(e,t=()=>{},r=true){const i=frHeartLimits(),n=[],o=Object.create(null),a={},s=[],f=[],c=[],l=[]
+let d=0,u=performance.now(),p=null
+const m=(e,{name:t})=>{const r=e?.transfer?e.code:"damaged"
+if(e instanceof DOMException)l.push(t)
+else{s.push({name:t,code:r})
+if(["damaged","truncated"].includes(r))c.push(t)}p??=e?.transfer?e:frTransferCore.fail(r)
+a[r]=(a[r]||0)+1}
+for await(const a of frImportEntries(e,r)){if(++d>FR_IMPORT_FILES)throw frTransferCore.fail("size")
+if(performance.now()-u>60){t(d)
 await frBreathe()
-m=performance.now()}if(!frTransferReady())throw frTransferCore.fail("interrupted")
-let t
-try{t=await frReadImport(c)}catch(t){y(t,c)
-continue}if(t.workout){const{open:e,name:r,...i}=t.workout,o="CUSTOM-"+frTransferCore.digest([i.blocks,i.cadence,r])
-try{const t=frCleanWorkout({...i,id:o,name:r||frImportName(c.name).slice(0,100)||"Workout",intensity:0,tss:0})
-s["plan/custom/"+o]=t
-l.push(t.name+" · "+Math.round(t.duration/60)+" min"+(e?" · "+frLang("freie Abschnitte mit 50 % FTP","free sections at 50% FTP"):""))}catch{y(frTransferCore.fail("workout"),c)}continue}for(const[e,r]of t.activities.entries())try{if(t.activities.length===1)frImportSport(r,c)
+u=performance.now()}if(!frTransferReady())throw frTransferCore.fail("interrupted")
+let e
+try{e=await frReadImport(a)}catch(e){m(e,a)
+continue}if(e.workout){const{open:t,name:r,...i}=e.workout,n="CUSTOM-"+frTransferCore.digest([i.blocks,i.cadence,r])
+try{const e=frCleanWorkout({...i,id:n,name:r||frImportName(a.name).slice(0,100)||"Workout",intensity:0,tss:0})
+o["plan/custom/"+n]=e
+f.push(e.name+" · "+Math.round(e.duration/60)+" min"+(t?" · "+frLang("freie Abschnitte mit 50 % FTP","free sections at 50% FTP"):""))}catch{m(frTransferCore.fail("workout"),a)}continue}for(const[t,r]of e.activities.entries())try{if(e.activities.length===1)frImportSport(r,a)
 if(r.sport==="other"){if(!r.samples.length&&!r.seconds)throw frActivityFiles.fail("activity")
-if(!r.other)throw frActivityFiles.fail("light")
-o.push(frActivityFiles.toSport(r,i))
-continue}if(r.sport==="unclear"&&!c.direct&&!r.samples.some(t=>t.power>0))throw frActivityFiles.fail("sport")
-const s=frCleanSession(frImportRide(r,c)),l={id:s.id,created:s.created,seconds:s.rows.at(-1).elapsed,finished:true,demo:false,entry:c,index:e,...frRideFill.mark(s)}
-if(!a.find(l)){n.push(l)
-a.add(l)}else f.twice=(f.twice||0)+1}catch(t){const e=c.direct&&!r.samples.length&&frImportRoute(r,c)
-if(!e){y(t,c)
-continue}s["route/"+frRouteId(e)]=e
-l.push(e.name+" · "+frRouteFacts(e))}}const I=Object.assign(frImportSports(o),{blind:!i.max&&!i.lthr})
-if(I.old&&!I.added.length&&!I.known)w??=frTransferCore.fail("old")
-Object.assign(s,I.values)
-if(!n.length&&!Object.keys(s).length&&!I.known)throw Object.assign(w||frTransferCore.fail("format"),{left:c,broken:d,unread:u})
-return{...frImportSource(),skipped:f,left:c,broken:d,unread:u,notes:l,rides:n,sports:I,state:{clock:{},items:{},values:s,dropped:0}}}const frImportSource=()=>({legacy:true,imported:true,made:null,device:"",name:"",skipped:{},left:[],broken:[],unread:[],notes:[],read:async({entry:t,index:e})=>frImportRide(frImportSport((await frReadImport(t)).activities[e],t),t)})
-async function frOpenFiles(t,e){const r=new Map,i=[]
-for(const e of t){const o=await frFromText(e)
-const n=/\.(freeride|json)$/i.test(o.name)||await o.slice(0,8).text()==="FREERIDE"
-if(!n&&(t.length>1||/\.(fit|tcx|gpx|zwo|erg|mrc|zip|gz)$/i.test(o.name))){i.push(o)
-continue}try{const t=await frOpenTransfer(o),i=t.legacy?o:t.device
-t.linked=frLinked.has(e)
-r.set(i,[...r.get(i)||[],t])}catch(t){if(n||t.code!=="format")throw t
-i.push(o)}}const o=[...r.values()].map(frTransferCore.joinFiles)
-if(i.length)o.push(await frOpenImport(i,e))
-return o}async function frRideTimes(){return(await frArchive.heads()).map(t=>({id:t.id,created:t.created,seconds:t.stats?.duration||t.sampleCount||0}))}function frMergeImport(t,e,r,i=[]){const o={...e,...r}
-for(const t of i)delete o["removed/"+t]
-return{values:o,ledger:frTransferCore.stamp(t,o,Date.now()).ledger,conflicts:[],taken:Object.keys(r).filter(t=>!frSameValue(e[t],r[t]))}}async function frSkipDoubles(t,e){const r=[],i=new Set
-const o=frActivityFiles.rideIndex(t.length&&(t.some(t=>frIsImport(t.id))||[...e].some(frIsImport))?await frRideTimes():[])
-const n=t.filter(t=>{const e=o.find(t,e=>frIsImport(e.id)||frIsImport(t.id))
-if(!e)return true
-r.push(t)
-i.add(e.id)
+n.push({entry:a,sport:r.other?frActivityFiles.toSport(r,i):null,id:frActivityFiles.rideId(r)})
+continue}if(r.sport==="unclear"&&!a.direct&&!r.samples.some(e=>e.power>0))throw frActivityFiles.fail("sport")
+const o=frImportDoubt(r,a),s={entry:a,ride:null,doubt:o,id:frActivityFiles.rideId(r)}
+try{const e=frCleanSession(frImportRide(r,a))
+s.ride={id:e.id,created:e.created,seconds:e.rows.at(-1).elapsed,finished:true,demo:false,entry:a,index:t,...frRideFill.mark(e)}}catch(e){if(!o||o.as==="ride"||!e?.transfer)throw e
+s.ride={code:e.code}}if(o)try{s.sport=frActivityFiles.toSport({...r,sport:"other",other:"Laufen"},i)}catch(e){s.sport={code:e?.transfer?e.code:"damaged"}}n.push(s)}catch(e){const t=a.direct&&!r.samples.length&&frImportRoute(r,a)
+if(!t){m(e,a)
+continue}o["route/"+frRouteId(t)]=t
+f.push(t.name+" · "+frRouteFacts(t))}}const w={...frImportSource(),broken:c,unread:l,notes:f,found:n,wrong:{skipped:a,left:s},direct:r,here:new Set((await frTransferDb.rideIds()).filter(frIsImport)),blind:!i.max&&!i.lthr,state:{clock:{},items:{},values:o,dropped:0}}
+frImportSettle(w)
+const{rides:y,sports:h}=w
+if(h.old&&!h.added.length&&!h.known)p??=frTransferCore.fail("old")
+if(!y.length&&!Object.keys(o).length&&!h.known&&!w.skipped.twice&&!(r&&frUnsure(w)))throw Object.assign(p||frTransferCore.fail(w.left[0]?.code||"format"),{left:w.left,broken:c,unread:l})
+return w}const frImportSource=()=>({legacy:true,imported:true,made:null,device:"",name:"",skipped:{},left:[],broken:[],unread:[],notes:[],read:async({entry:e,index:t})=>{const{activities:r}=await frReadImport(e),i=r[t]
+return frImportRide(r.length===1?frImportSport(i,e):i,e)}})
+async function frOpenFiles(e,t){const r=new Map,i=[]
+for(const t of e){const n=await frFromText(t)
+const o=/\.(freeride|json)$/i.test(n.name)||await n.slice(0,8).text()==="FREERIDE"
+if(!o&&(e.length>1||/\.(fit|tcx|gpx|zwo|erg|mrc|zip|gz)$/i.test(n.name))){i.push(n)
+continue}try{const e=await frOpenTransfer(n),i=e.legacy?n:e.device
+e.linked=frLinked.has(t)
+r.set(i,[...r.get(i)||[],e])}catch(e){if(o||e.code!=="format")throw e
+i.push(n)}}const n=[...r.values()].map(frTransferCore.joinFiles)
+if(i.length)n.push(await frOpenImport(i,t))
+return n}async function frRideTimes(){return(await frArchive.heads()).map(e=>({id:e.id,created:e.created,seconds:e.stats?.duration||e.sampleCount||0}))}function frMergeImport(e,t,r,i=[]){const n={...t,...r}
+for(const e of i)delete n["removed/"+e]
+return{values:n,ledger:frTransferCore.stamp(e,n,Date.now()).ledger,conflicts:[],taken:Object.keys(r).filter(e=>!frSameValue(t[e],r[e]))}}async function frSkipDoubles(e,t){const r=[],i=new Set
+const n=frActivityFiles.rideIndex(e.length&&(e.some(e=>frIsImport(e.id))||[...t].some(frIsImport))?await frRideTimes():[])
+const o=e.filter(e=>{const t=n.find(e,t=>frIsImport(t.id)||frIsImport(e.id))
+if(!t)return true
+r.push(e)
+i.add(t.id)
 return false})
-return{kept:n,doubles:r,covered:i}}function frSaveWorkout(t,e){const r=t.name,i=e==="zwo"?frWorkoutFiles.writeZwo(t,r):frWorkoutFiles.writeCourse(t,r,e,riderProfile.ftp)
-frSaveBlob(new Blob([i],{type:"application/octet-stream"}),frExportName(r)+"."+e)}async function frRouteFromFile(t){if(t.size>FR_IMPORT_FILE)throw frActivityFiles.fail("size")
-const{activities:e}=await frReadImport({name:t.name,direct:true,blob:async()=>t})
+return{kept:o,doubles:r,covered:i}}function frSaveWorkout(e,t){const r=e.name,i=t==="zwo"?frWorkoutFiles.writeZwo(e,r):frWorkoutFiles.writeCourse(e,r,t,riderProfile.ftp)
+frSaveBlob(new Blob([i],{type:"application/octet-stream"}),frExportName(r)+"."+t)}async function frRouteFromFile(e){if(e.size>FR_IMPORT_FILE)throw frActivityFiles.fail("size")
+const{activities:t}=await frReadImport({name:e.name,direct:true,blob:async()=>e})
 let r=null
-for(const i of e||[])try{const{name:e,points:r}=frActivityFiles.toRoute(i)
-return frRouteBuild(r,e||frImportName(t.name))}catch(t){r??=t}throw r||frActivityFiles.fail("format")};
+for(const i of t||[])try{const{name:t,points:r}=frActivityFiles.toRoute(i)
+return frRouteBuild(r,t||frImportName(e.name))}catch(e){r??=e}throw r||frActivityFiles.fail("format")};
 const FR_LINK="#s=",FR_LINK_BYTES=2e5,FR_LINK_VERSION=1,FR_LINK_KEYS=12,FR_LINK_SEEN=60
 const frLinkPossible=()=>!!crypto.subtle&&typeof CompressionStream==="function"
 const frToUrl64=async e=>(await frBase64(new Blob([e]))).replaceAll("+","-").replaceAll("/","_").replace(/=+$/,"")
@@ -17836,12 +17905,12 @@ $("transferPanel")?.focus({preventScroll:true})
 if(!r.pack&&!r.plan)void frPrepareTransfer()}const frFamiliarSource=(e,{peers:r={}})=>!e.imported&&!e.legacy&&(e.linked||Object.hasOwn(r,e.device))&&!r[e.device]?.ask
 const frNeedsNoAsking=()=>!!(frTransferView.plan?.auto||frPlainRides(frTransferView))&&!frTransferView.queue.length
 const FR_PLAIN_RIDES=10
-const frPlainRides=({source:e,plan:r,ask:n})=>!!(e?.imported&&r)&&!n&&(e=>e>0&&e<=FR_PLAIN_RIDES)(r.added.length+r.richer.length)&&!r.merged.conflicts.length&&!e.sports?.added.length&&!e.notes.length&&![frKnownNote(r),frGoneNote(r),...frImportNotes(r),frUnreadNote(r)].some(Boolean)
+const frPlainRides=({source:e,plan:r,ask:n})=>!!(e?.imported&&r)&&!n&&(e=>e>0&&e<=FR_PLAIN_RIDES)(r.added.length+r.richer.length)&&!r.merged.conflicts.length&&!e.sports?.added.length&&!e.notes.length&&!frUnsure(e)&&![frKnownNote(r),frGoneNote(r),...frImportNotes(r),frUnreadNote(r)].some(Boolean)
 async function frNextSource(){const e=frTransferView
 let r=null
 while(e.queue.length){const n=e.queue.shift(),t=await frPreviewTransfer(n,undefined,frFamiliarSource(n,(await frTransferLocal()).record))
 Object.assign(e,{bulk:null,picks:Object.create(null)})
-if(t.same&&!t.merged.conflicts.length){await frNoteSameState(t)
+if(t.same&&!t.merged.conflicts.length&&!(frUnsure(n)&&!n.rides.length&&!n.sports.known)){await frNoteSameState(t)
 r={text:n.imported?frLang("Alles davon ist hier schon vorhanden.","Everything in this selection is already here."):Object.keys(t.open).length?frLang("Abgeglichen.","Synchronised."):frLang("Hier ist schon alles auf diesem Stand.","This device is already up to date."),warn:[frGoneNote(t),...frImportNotes(t),frUnreadNote(t)].filter(Boolean).join(" · "),back:frMissingThere(t)}
 Object.assign(e,{replace:frCanReplace(t)?n:null,onlyHere:t.onlyHere.length})}else{Object.assign(e,{source:n,plan:t,replace:null})
 return}}e.result??=r}const frCanReplace=({source:e,onlyHere:r,exact:n})=>!e.more&&Object.keys(e.state.items).length>0&&(r.length>0||!n)
@@ -17860,14 +17929,14 @@ frPaintTransfer()
 try{const s=await frCommitTransfer(t,{mode:e,choose:frChooser(),auto:r,progress(e,r){n.progress=e/r
 frPaintTransferLine()}})
 frAskPersistence()
-const o=frWanted(t),f=s.taken-(o.length?Object.keys(t.sports.values).length:0)
-const l=[s.added+s.better?frRides(s.added+s.better):"",o.length?frSportCounts(o):"",e==="merge"&&f>0?frCount(f,"Änderung","Änderungen","change","changes"):""].filter(Boolean)
-n.result={text:e==="replace"?frLang("Stand aus der Datei hergestellt.","Data restored from the file."):[l.length?frLang("Übernommen: ","Applied: ")+l.join(frLang(" und "," and "))+".":"",s.filled?frFilled(s.filled)+".":""].filter(Boolean).join(" ")||frLang("Abgeglichen.","Synchronised."),warn:[s.failed?frRides(s.failed)+frLang(" in der Datei nicht lesbar. Alles andere ist übernommen."," in the file could not be read. Everything else was applied."):"",i].filter(Boolean).join(" "),what:a,back:"",ride:s.added+s.filled===1?(s.plan.added[0]||s.plan.richer[0]).id:"",imported:!!t.imported,rides:t.imported?s.added+s.filled:0}
-const d=e==="merge"?await frPreviewTransfer(t,undefined,r):null
-if(d)n.result.back=frMissingThere(d)
+const o=frWanted(t),f=t.sports?.wanted,l=f?t.sports.turned:0,d=s.taken-(f?Object.keys(t.sports.values).length:0)
+const c=[s.added+s.better?frRides(s.added+s.better):"",o.length?frSportCounts(o):"",e==="merge"&&d>0?frCount(d,"Änderung","Änderungen","change","changes"):""].filter(Boolean)
+n.result={text:e==="replace"?frLang("Stand aus der Datei hergestellt.","Data restored from the file."):[c.length?frLang("Übernommen: ","Applied: ")+c.join(frLang(" und "," and "))+".":"",s.filled?frFilled(s.filled)+".":"",l?frCount(l,"falsch eingetragene Radfahrt ist weg.","falsch eingetragene Radfahrten sind weg.","wrongly filed ride is gone.","wrongly filed rides are gone."):""].filter(Boolean).join(" ")||frLang("Abgeglichen.","Synchronised."),warn:[s.failed?frRides(s.failed)+frLang(" in der Datei nicht lesbar. Alles andere ist übernommen."," in the file could not be read. Everything else was applied."):"",i].filter(Boolean).join(" "),what:a,back:"",ride:s.added+s.filled===1?(s.plan.added[0]||s.plan.richer[0]).id:"",imported:!!t.imported,rides:t.imported?s.added+s.filled:0}
+const u=e==="merge"?await frPreviewTransfer(t,undefined,r):null
+if(u)n.result.back=frMissingThere(u)
 if(frProfileUnset()){await frLoadPerformanceProfile().catch(()=>{})
 n.result.next=!!frCachedHistoryStart()
-if(n.result.next&&s.added)frWelcomeRides()}Object.assign(n,{source:null,plan:null,replace:r&&frCanReplace(d)?t:null,onlyHere:d?.onlyHere.length})
+if(n.result.next&&s.added)frWelcomeRides()}Object.assign(n,{source:null,plan:null,replace:r&&frCanReplace(u)?t:null,onlyHere:u?.onlyHere.length})
 await frNextSource()}catch(e){if(e.code==="interrupted"&&await frTransferDb.get("checkpoint",FR_IN_IMPORT)){Object.assign(n,{source:null,plan:null,replace:null,queue:[],result:{text:frLang("Der Import macht Pause und geht nach der Fahrt von selbst weiter.","The import is paused and continues by itself after the ride.")}})
 void frResumeImport().catch(()=>{})}else n.error=frTransferMessage(e)
 if(!r)Object.assign(n,{source:null,plan:null,replace:null,queue:[]})}n.busy=""
@@ -17898,7 +17967,12 @@ return[...r].sort((e,r)=>r[1]-e[1]).map(([e,r])=>r+" × "+localizedText(e)).join
 function frKnownNote({source:e,added:r,better:n,richer:t,gone:a}){const i=e.imported?e.rides.length-r.length-n.length-t.length-a.length+(e.skipped.twice||0):0,s=e.sports?.known||0
 const o=[i?frRides(i):"",s?frCount(s,"Einheit anderer Sport","Einheiten anderer Sport","other activity","other activities"):""].filter(Boolean)
 return o.length?o.join(frLang(" und "," and "))+frLang(" schon vorhanden"," already here"):""}const frGoneNote=({gone:e})=>e.length?frCount(e.length,"gelöschte Fahrt bleibt gelöscht","gelöschte Fahrten bleiben gelöscht","deleted ride stays deleted","deleted rides stay deleted"):""
-function frSportsNote(e){if(!frWanted(e).length)return""
+function frUnsurePanel(e){const r=e.imported?frUnsure(e):null
+if(!r)return null
+const{all:n,run:t,walk:a,ride:i,slow:s}=r,o=[t&&frCount(t,"Lauf","Läufe","run","runs"),i&&frCount(i,"Radfahrt","Radfahrten","ride","rides"),a&&frCount(a,"Spaziergang","Spaziergänge","walk","walks")].filter(Boolean)
+const f=e.pick==="found"&&o.length===1&&!a?t?"run":"ride":e.pick
+const l=(e,r)=>frEl("label",{},frEl("input",{type:"radio",id:"transferKind-"+e,name:"transferKind",value:e,checked:f===e,onchange:()=>void frChooseKind(e)}),r)
+return frEl("fieldset",{className:"transfer-kinds",id:"transferKinds"},frEl("legend",{},s===n?frCount(n,"Radfahrt war so langsam wie ein Lauf. Was war es?","Radfahrten waren so langsam wie ein Lauf. Was war es?","ride was as slow as a run. What was it?","rides were as slow as a run. What were they?"):s?frCount(n,"Aufzeichnung ist unklar. Was war es?","Aufzeichnungen sind unklar. Was war es?","recording is unclear. What was it?","recordings are unclear. What were they?"):frCount(n,"Aufzeichnung nennt keine Sportart. Was war es?","Aufzeichnungen nennen keine Sportart. Was war es?","recording names no sport. What was it?","recordings name no sport. What were they?")),o.length>1||a?l("found",frLang("Wie erkannt: ","As recognised: ")+o.join(", ")):null,l("run",n===1?frLang("Lauf","Run"):frLang("Alles Läufe","All runs")),l("ride",n===1?frLang("Radfahrt","Ride"):frLang("Alles Radfahrten","All rides")))}function frSportsNote(e){if(!frWanted(e).length)return""
 if(e.sports.blind)return frLang("Anderer Sport zählt im Plan mit. Dein Maximalpuls steht noch nicht im Profil, deshalb gilt die Anstrengung meist als „moderat“. Am Tag im Kalender kannst du sie ändern.","Other sports count in the plan. Your maximum heart rate is not in your profile yet, so effort mostly counts as “moderate”. You can change it on the day in the calendar.")
 return frLang("Anderer Sport zählt im Plan mit. Die Anstrengung ist aus dem Puls geschätzt"+(e.sports.guessed?", ohne Puls gilt meist „moderat“":"")+". Am Tag im Kalender kannst du sie ändern.","Other sports count in the plan. Effort is estimated from heart rate"+(e.sports.guessed?", without it mostly “moderate”":"")+". You can change it on the day in the calendar.")}function frImportNotes({source:e}){const r=e.skipped||{},n=(...e)=>e.reduce((e,n)=>e+(r[n]||0),0),t=e.sports?.old
 return[t?frCount(t,"Einheit anderer Sport ausgelassen","Einheiten anderer Sport ausgelassen","other activity skipped","other activities skipped")+frLang(", älter als ein Jahr und ohne Wirkung auf den Plan",", older than a year and without effect on the plan"):"",n("light")?frCount(n("light"),"Spaziergang oder Ähnliches ausgelassen","Spaziergänge und Ähnliches ausgelassen","walk or similar skipped","walks and the like skipped"):"",n("sport")?frCount(n("sport"),"Aufzeichnung ohne klare Sportart ausgelassen","Aufzeichnungen ohne klare Sportart ausgelassen","activity without a clear sport skipped","activities without a clear sport skipped"):"",n("clock")?frCount(n("clock"),"Aufzeichnung mit falschem Datum ausgelassen","Aufzeichnungen mit falschem Datum ausgelassen","activity with a wrong date skipped","activities with a wrong date skipped"):"",n("short","brief")?frCount(n("short","brief"),"zu kurze Aufzeichnung ausgelassen","zu kurze Aufzeichnungen ausgelassen","very short activity skipped","very short activities skipped"):"",n("activity")?frCount(n("activity"),"Datei ohne Aufzeichnung ausgelassen","Dateien ohne Aufzeichnung ausgelassen","file without a recording skipped","files without a recording skipped"):"",n("format","damaged","truncated","size","workout","range")?frCount(n("format","damaged","truncated","size","workout","range"),"Datei nicht lesbar","Dateien nicht lesbar","file could not be read","files could not be read"):""].filter(Boolean)}function frRideSpan(e){const r=e.map(e=>e.created).sort(),n=e=>new Date(e).toLocaleDateString(frLang("de-DE","en-GB"),{day:"numeric",month:"short",year:"numeric"})
@@ -17906,16 +17980,18 @@ return[...new Set([r[0],r.at(-1)].map(n))].join(frLang(" bis "," to "))}function
 return[n?frCount(n,"Angabe kennt erst eine neuere Version von FreeRide. Sie bleibt erhalten und erscheint nach der Aktualisierung.","Angaben kennt erst eine neuere Version von FreeRide. Sie bleiben erhalten und erscheinen nach der Aktualisierung.","entry needs a newer version of FreeRide. It is kept and appears after the update.","entries need a newer version of FreeRide. They are kept and appear after the update."):"",t?frCount(t,"Angabe konnte nicht gelesen werden.","Angaben konnten nicht gelesen werden.","entry could not be read.","entries could not be read."):""].filter(Boolean).join(" ")}const frOlderNote=({source:e,onlyHere:r})=>e.more>r.length?frLang("Ältere Fahrten fehlen hier noch. Sende auf dem anderen Gerät einmal alles oder öffne die Jahresdateien aus demselben Ordner.","Older rides are not included yet. Send everything once on the other device, or open the yearly files from the same folder."):""
 function frPlanChanges({source:e,merged:r,local:n}){const t=new Set(r.conflicts.map(e=>e.key))
 return frSummariseChanges(e.imported?[]:r.taken.filter(e=>!t.has(e)),n,e.state.values)}function frPlanLines(e){const{source:r}=e
-return[...e.added.length?[frRides(e.added.length)+frLang(" neu"," new")+(r.imported?" · "+frRideSpan(e.added):"")]:[],...e.better.length?[frRides(e.better.length)+frLang(" vervollständigt"," completed")]:[],...e.richer.length?[[frFilled(e.richer.length),frFillNames(e.richer)].filter(Boolean).join(" · ")]:[],...r.imported?r.notes:[],...frWanted(r).length?[frSportCounts(frWanted(r))+frLang(" neu"," new")+" · "+frRideSpan(frWanted(r).map(e=>({created:e.start})))]:[],...frPlanChanges(e)]}const frSourceTitle=e=>e.imported?frLang("Import aus Dateien","Import from files"):e.legacy?frLang("Frühere Sicherung","Earlier backup"):frLang("Stand von ","Data from ")+(e.name||frLang("anderem Gerät","another device"))+", "+frWhen(e.made)
+return[...e.added.length?[frRides(e.added.length)+frLang(" neu"," new")+(r.imported?" · "+frRideSpan(e.added):"")]:[],...e.better.length?[frRides(e.better.length)+frLang(" vervollständigt"," completed")]:[],...e.richer.length?[[frFilled(e.richer.length),frFillNames(e.richer)].filter(Boolean).join(" · ")]:[],...r.imported?r.notes:[],...frWanted(r).length?[frSportCounts(frWanted(r))+frLang(" neu"," new")+" · "+frRideSpan(frWanted(r).map(e=>({created:e.start})))]:[],...r.sports?.wanted&&r.sports.turned?[frCount(r.sports.turned,"bisherige Radfahrt wird dadurch ersetzt","bisherige Radfahrten werden dadurch ersetzt","earlier ride is replaced by it","earlier rides are replaced by them")]:[],...frPlanChanges(e)]}const frSourceTitle=e=>e.imported?frLang("Import aus Dateien","Import from files"):e.legacy?frLang("Frühere Sicherung","Earlier backup"):frLang("Stand von ","Data from ")+(e.name||frLang("anderem Gerät","another device"))+", "+frWhen(e.made)
 function frPreviewPanel(){const e=frTransferView,{plan:r,source:n}=e
 if(!r)return null
 const t=e.queue.length?frLang("Danach folgt noch: ","Up next: ")+e.queue.map(e=>e.imported?frLang("Import aus Dateien","Import from files"):e.name||frLang("anderes Gerät","another device")).join(", "):""
-return frEl("div",{id:"transferPanel",tabIndex:-1,className:"transfer-panel",role:"group","aria-labelledby":"transferPreviewTitle"},e.result?frEl("p",{role:"status"},e.result.text):null,frEl("h3",{id:"transferPreviewTitle"},frSourceTitle(n)),frEl("ul",{},frPlanLines(r).map(e=>frEl("li",{},e))),n.sports?.added.length?frEl("label",{className:"transfer-sports"},frEl("input",{type:"checkbox",id:"transferSports",checked:n.sports.wanted,onchange:e=>void frChooseSports(e.target.checked)}),frLang("Anderen Sport mit übernehmen","Include other sports too")):null,...[frSportsNote(n),frKnownNote(r),frGoneNote(r),...frImportNotes(r)].filter(Boolean).map(e=>frEl("p",{className:"muted"},e)),frUnreadNote(r)?frEl("p",{className:"muted"},frUnreadNote(r)):null,frOlderNote(r)?frEl("p",{className:"muted"},frOlderNote(r)):null,frConflictPanel(r),t?frEl("p",{className:"muted"},t):null,[...frFolder.strange.values()].some(({device:e})=>e===n.device)?frEl("p",{className:"muted"},frLang("Übernimm ihn nur, wenn das Gerät dir gehört. Zwei Personen brauchen getrennte Ordner.","Only apply it if the device is yours. Two people need separate folders.")):null,frEl("div",{className:"controls"},frEl("button",{type:"button",className:"primary btn",id:"transferAccept",onclick:()=>void frAcceptTransfer("merge")},frPersonNow()?frLang("Für "+frPersonNow().name+" übernehmen","Apply for "+frPersonNow().name):frLang("Übernehmen","Apply")),frEl("button",{type:"button",className:"btn quiet",onclick:()=>{Object.assign(e,{source:null,plan:null,queue:[]})
+return frEl("div",{id:"transferPanel",tabIndex:-1,className:"transfer-panel",role:"group","aria-labelledby":"transferPreviewTitle"},e.result?frEl("p",{role:"status"},e.result.text):null,frEl("h3",{id:"transferPreviewTitle"},frSourceTitle(n)),frEl("ul",{},frPlanLines(r).map(e=>frEl("li",{},e))),frUnsurePanel(n),n.sports?.added.length?frEl("label",{className:"transfer-sports"},frEl("input",{type:"checkbox",id:"transferSports",checked:n.sports.wanted,onchange:e=>void frChooseSports(e.target.checked)}),frLang("Anderen Sport mit übernehmen","Include other sports too")):null,...[frSportsNote(n),frKnownNote(r),frGoneNote(r),...frImportNotes(r)].filter(Boolean).map(e=>frEl("p",{className:"muted"},e)),frUnreadNote(r)?frEl("p",{className:"muted"},frUnreadNote(r)):null,frOlderNote(r)?frEl("p",{className:"muted"},frOlderNote(r)):null,frConflictPanel(r),t?frEl("p",{className:"muted"},t):null,[...frFolder.strange.values()].some(({device:e})=>e===n.device)?frEl("p",{className:"muted"},frLang("Übernimm ihn nur, wenn das Gerät dir gehört. Zwei Personen brauchen getrennte Ordner.","Only apply it if the device is yours. Two people need separate folders.")):null,frEl("div",{className:"controls"},frEl("button",{type:"button",className:"primary btn",id:"transferAccept",onclick:()=>void frAcceptTransfer("merge")},frPersonNow()?frLang("Für "+frPersonNow().name+" übernehmen","Apply for "+frPersonNow().name):frLang("Übernehmen","Apply")),frEl("button",{type:"button",className:"btn quiet",onclick:()=>{Object.assign(e,{source:null,plan:null,queue:[]})
 frPaintTransfer()
 $("transferReceive").focus()
-if(!e.pack)void frPrepareTransfer()}},frLang("Abbrechen","Cancel"))),frCanReplace(r)?frReplaceOption(r.onlyHere.length):null)}async function frChooseSports(e){const r=frTransferView,{source:n}=r
+if(!e.pack)void frPrepareTransfer()}},frLang("Abbrechen","Cancel"))),frCanReplace(r)?frReplaceOption(r.onlyHere.length):null)}const frChooseSports=e=>frChooseAgain(r=>frWantSports(r,e))
+const frChooseKind=e=>frChooseAgain(r=>frImportSettle(r,e))
+async function frChooseAgain(e){const r=frTransferView,{source:n}=r
 if(!n?.sports||r.busy)return
-frWantSports(n,e)
+e(n)
 try{const e=await frPreviewTransfer(n)
 if(r.source===n)r.plan=e}catch(e){Object.assign(r,{error:frTransferMessage(e),source:null,plan:null})}frPaintTransfer()}function frReplaceOption(e){return frEl("details",{id:"transferExact"},frEl("summary",{},frLang("Genau diesen Stand wiederherstellen","Restore exactly this data")),frEl("p",{className:"muted"},frLang("Statt zusammenzuführen wird alles durch die Datei ersetzt.","Replaces everything with the file instead of merging.")+(e?" "+frLang(frRides(e)+(e===1?", die nur hier ist, wird entfernt.":", die nur hier sind, werden entfernt."),frRides(e)+" stored only here will be removed."):"")),frEl("button",{type:"button",className:"btn",id:"transferReplace",onclick:()=>void frAcceptTransfer("replace")},frLang("Ersetzen","Replace")))}const FR_ALONE=5
 async function frRemindBackup(){const[{there:e,handed:r},n,t]=await Promise.all([frRidesElsewhere(),frTransferDb.rideIds(),frTransferDb.get("checkpoint",FR_SYNC)])
@@ -17986,7 +18062,7 @@ new MutationObserver(()=>{frPaintTransfer()
 void frRemindBackup().catch(()=>{})}).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]})
 for(const e of["dragover","drop"])document.addEventListener(e,r=>{if(!r.dataTransfer?.types?.includes("Files"))return
 r.preventDefault()
-if(e==="drop")frAcceptFiles([...r.dataTransfer.files])})
+if(e==="drop")void frDroppedFiles(r.dataTransfer).then(e=>frAcceptFiles(e)).catch(frShowTransferError)})
 async function frStampChanges(){if(!frTransferReady()||frImportBusy)return
 try{await frTransferLocal()}catch{}}document.addEventListener("visibilitychange",()=>{if(document.hidden)void frStampChanges()})
 const frPausedTransfer=async()=>!!(await frTransferDb.get("checkpoint",FR_UNDO))?.rests||!!await frTransferDb.get("checkpoint",FR_IN_IMPORT)
@@ -20222,7 +20298,7 @@ void frWayAgain(r,e)}const n=frRideFeel(e)??(e.demo?"":frUiEl("section",{},frNot
 d.push(s?n:"",frUiEl("div",{class:"ride-detail"}),s?"":n)
 if(!r.coverage)d.push(frUiEl("p",{class:"muted",text:frLang("Diese Fahrt hat keine Leistungsmessung.","This ride has no power data.")}))
 d.push(frRideMeters(e))
-d.push(frUiEl("div",{class:"links ride-last"},!e.demo&&!!frOthersHere().length&&frUiEl("button",{type:"button",class:"quiet",text:frLang("Das war jemand anderes","Somebody else rode this"),onclick:()=>frGiveOpen(e.id,()=>$("rideDialog").close())}),frUiEl("button",{type:"button",class:"quiet ride-remove",text:frLang("Fahrt löschen","Delete ride"),onclick:async()=>{const r=frRideBeside(e,-1)??frRideBeside(e,1)
+d.push(frUiEl("div",{class:"links ride-last"},!e.demo&&!!frOthersHere().length&&frUiEl("button",{type:"button",class:"quiet",text:frLang("Das war jemand anderes","Somebody else rode this"),onclick:()=>frGiveOpen(e.id,()=>$("rideDialog").close())}),frRunButton(e),frUiEl("button",{type:"button",class:"quiet ride-remove",text:frLang("Fahrt löschen","Delete ride"),onclick:async()=>{const r=frRideBeside(e,-1)??frRideBeside(e,1)
 if(!await frRideRemove(e.id))return
 $("rideDialog").close()
 if(r&&frRideFits())frRideOpen(r)}})))
@@ -21107,6 +21183,7 @@ if(e)frRidesKnown=e.map(e=>({s:e,day:dayISO(new Date(e.created)),tone:frRideTone
 if(document.body.dataset.workspace!=="rides")return e&&r.replaceChildren()
 if(frRidesKnown&&(e||!r.childElementCount))frRidesFind(i)
 void frPaintRemoved().catch(()=>{})
+void frRunsLook()
 frRideDock()
 requestAnimationFrame(frRidesKindSeen)}function frRidesFind(e=0){const r=frRidesKnown.length>FR_RIDES_FEW,i=$("rideSearch"),t=[...new Set(frRidesKnown.map(e=>e.tone))].sort((e,r)=>(e||9)-(r||9))
 i.parentElement.hidden=!r
@@ -21730,15 +21807,15 @@ $("installOpen").hidden=frAsApp()
 $("installOpen").onclick=()=>frHelpOpen("install");
 const FR_FONT_LICENCE=`Copyright 2022 The Instrument Sans Project Authors (https://github.com/Instrument/instrument-sans)\n\nThis Font Software is licensed under the SIL Open Font License, Version 1.1.\nThis license is copied below, and is also available with a FAQ at:\nhttps://scripts.sil.org/OFL\n\n\n-----------------------------------------------------------\nSIL OPEN FONT LICENSE Version 1.1 - 26 February 2007\n-----------------------------------------------------------\n\nPREAMBLE\nThe goals of the Open Font License (OFL) are to stimulate worldwide\ndevelopment of collaborative font projects, to support the font creation\nefforts of academic and linguistic communities, and to provide a free and\nopen framework in which fonts may be shared and improved in partnership\nwith others.\n\nThe OFL allows the licensed fonts to be used, studied, modified and\nredistributed freely as long as they are not sold by themselves. The\nfonts, including any derivative works, can be bundled, embedded, \nredistributed and/or sold with any software provided that any reserved\nnames are not used by derivative works. The fonts and derivatives,\nhowever, cannot be released under any other type of license. The\nrequirement for fonts to remain under this license does not apply\nto any document created using the fonts or their derivatives.\n\nDEFINITIONS\n"Font Software" refers to the set of files released by the Copyright\nHolder(s) under this license and clearly marked as such. This may\ninclude source files, build scripts and documentation.\n\n"Reserved Font Name" refers to any names specified as such after the\ncopyright statement(s).\n\n"Original Version" refers to the collection of Font Software components as\ndistributed by the Copyright Holder(s).\n\n"Modified Version" refers to any derivative made by adding to, deleting,\nor substituting -- in part or in whole -- any of the components of the\nOriginal Version, by changing formats or by porting the Font Software to a\nnew environment.\n\n"Author" refers to any designer, engineer, programmer, technical\nwriter or other person who contributed to the Font Software.\n\nPERMISSION & CONDITIONS\nPermission is hereby granted, free of charge, to any person obtaining\na copy of the Font Software, to use, study, copy, merge, embed, modify,\nredistribute, and sell modified and unmodified copies of the Font\nSoftware, subject to the following conditions:\n\n1) Neither the Font Software nor any of its individual components,\nin Original or Modified Versions, may be sold by itself.\n\n2) Original or Modified Versions of the Font Software may be bundled,\nredistributed and/or sold with any software, provided that each copy\ncontains the above copyright notice and this license. These can be\nincluded either as stand-alone text files, human-readable headers or\nin the appropriate machine-readable metadata fields within text or\nbinary files as long as those fields can be easily viewed by the user.\n\n3) No Modified Version of the Font Software may use the Reserved Font\nName(s) unless explicit written permission is granted by the corresponding\nCopyright Holder. This restriction only applies to the primary font name as\npresented to the users.\n\n4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font\nSoftware shall not be used to promote, endorse or advertise any\nModified Version, except to acknowledge the contribution(s) of the\nCopyright Holder(s) and the Author(s) or with their explicit written\npermission.\n\n5) The Font Software, modified or unmodified, in part or in whole,\nmust be distributed entirely under this license, and must not be\ndistributed under any other license. The requirement for fonts to\nremain under this license does not apply to any document created\nusing the Font Software.\n\nTERMINATION\nThis license becomes null and void if any of the above conditions are\nnot met.\n\nDISCLAIMER\nTHE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,\nEXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF\nMERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT\nOF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE\nCOPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,\nINCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL\nDAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING\nFROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM\nOTHER DEALINGS IN THE FONT SOFTWARE.\n`
 const FR_LEGAL=[{id:"rights",title:["Urheberrecht und Nutzung","Copyright and use"],text:[["© 2026 FreeRide. Alle Rechte vorbehalten. Du darfst FreeRide kostenlos für dein eigenes Training nutzen.","© 2026 FreeRide. All rights reserved. You may use FreeRide free of charge for your own training."],["Programm, Gestaltung, Texte und Zeichen darfst du ohne Erlaubnis nicht kopieren, verändern, unter einer anderen Adresse anbieten oder verkaufen. Was das Gesetz ausdrücklich erlaubt, bleibt erlaubt.","You may not copy, modify, offer at another address or sell the program, design, texts or logo without permission. Whatever the law expressly allows remains allowed."],["Text und Data Mining und das Training von KI-Modellen mit FreeRide sind vorbehalten (§ 44b Abs. 3 UrhG, Art. 4 Abs. 3 der Richtlinie (EU) 2019/790).","Text and data mining and the training of AI models with FreeRide are reserved (section 44b (3) UrhG, Art. 4 (3) of Directive (EU) 2019/790)."],["Deine Fahrten, eigenen Workouts, Strecken und geteilten Bilder gehören dir.","Your rides, your own workouts, routes and shared pictures belong to you."]]},{id:"privacy",title:["Datenschutz","Privacy"],text:[["Fahrten, Notizen, Puls, Gewicht, Strecken und Einstellungen speichert FreeRide nur in diesem Browser. Sie werden nicht an FreeRide gesendet. Es gibt kein Konto, keine Werbung, keine Statistik und keine Cookies.","FreeRide stores rides, notes, heart rate, weight, routes and settings only in this browser. They are not sent to FreeRide. There is no account, no advertising, no analytics and there are no cookies."],["Gespeichert wird nur, was die App zum Funktionieren braucht. Du löschst es, indem du die Websitedaten im Browser löschst.","Only what the app needs to work is stored. You delete it by clearing the website data in your browser."],["Die Seite liegt bei GitHub Pages (GitHub, Inc., USA). Beim Aufruf speichert GitHub deine IP-Adresse aus Sicherheitsgründen. FreeRide bekommt diese Daten nicht.","The page is hosted by GitHub Pages (GitHub, Inc., USA). GitHub logs your IP address for security purposes when you open it. FreeRide does not receive this data."],["Bluetooth-Geräte wählst du selbst aus. Dateien, Bilder und Sicherungen verlassen dein Gerät nur, wenn du sie teilst oder in einem Ordner ablegst, den ein Cloud-Dienst abgleicht. Dann gelten dessen Regeln.","You choose Bluetooth devices yourself. Files, pictures and backups leave your device only when you share them or put them in a folder that a cloud service syncs. Its rules then apply."],["Verbindest du zwei deiner Geräte, gehen die Daten im eigenen WLAN verschlüsselt vom einen zum anderen, ohne Server dazwischen.","When you connect two of your devices, the data goes encrypted from one to the other on your own Wi-Fi, with no server in between."],["Links zu anderen Seiten öffnen sich erst, wenn du sie antippst.","Links to other sites open only when you tap them."]],links:[["Datenschutz bei GitHub","Privacy at GitHub","https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement"]]},{id:"liability",title:["Gesundheit und Haftung","Health and liability"],text:[["FreeRide ist ein Trainingswerkzeug und kein Medizinprodukt. Es erkennt, überwacht und behandelt keine Krankheiten und ersetzt keinen ärztlichen Rat. Kläre mit einer Ärztin oder einem Arzt, ob du hart trainieren darfst, wenn du krank bist, Beschwerden hast oder lange nicht trainiert hast.","FreeRide is a training tool, not a medical device. It does not detect, monitor or treat any illness and does not replace medical advice. Ask a doctor whether you may train hard if you are ill, have symptoms or have not trained for a long time."],["FreeRide ist kostenlos und eine Beta. Es gibt keine Zusage, dass es fehlerfrei, vollständig oder immer erreichbar ist oder mit deinem Trainer funktioniert. Werte und Pläne sind Schätzungen. Sichere deine Fahrten regelmäßig.","FreeRide is free of charge and a beta. There is no promise that it is free of errors, complete, always available or works with your trainer. Values and plans are estimates. Back up your rides regularly."],["Der Anbieter haftet nur für Vorsatz und grobe Fahrlässigkeit. Ansprüche, die das Gesetz nicht beschränken lässt, bleiben unberührt, etwa bei Verletzung von Leben, Körper oder Gesundheit oder nach dem Produkthaftungsgesetz.","The provider is liable only for intent and gross negligence. Claims that the law does not allow to be limited remain unaffected, for example for injury to life, body or health or under the German Product Liability Act."]]},{id:"marks",title:["Namen und Marken","Names and trademarks"],text:[["FreeRide ist unabhängig. Namen wie Apple, Bluefy, Chrome, Coggan, Edge, Garmin, Polar, Strava, Wahoo und Zwift gehören ihren Inhabern und stehen hier nur, um zu sagen, womit FreeRide zusammenarbeitet oder woher eine Methode stammt. TSS ist eine Marke von TrainingPeaks, LLC. Keiner davon hat FreeRide geprüft oder empfohlen.","FreeRide is independent. Names such as Apple, Bluefy, Chrome, Coggan, Edge, Garmin, Polar, Strava, Wahoo and Zwift belong to their owners and appear here only to say what FreeRide works with or where a method comes from. TSS is a trademark of TrainingPeaks, LLC. None of them has reviewed or endorsed FreeRide."]]},{id:"font",title:["Schrift Instrument Sans","Instrument Sans typeface"],text:[["Die Schrift stammt vom Instrument Sans Project und steht unter der SIL Open Font License 1.1. Nur für sie gilt diese Lizenz.","The typeface comes from the Instrument Sans Project and is licensed under the SIL Open Font License 1.1. This licence applies to the typeface only."]],licence:FR_FONT_LICENCE}];
-const FR_NEWS=[{n:13,title:["Alle Fahrten mit demselben Maß","All rides by the same measure"],say:["Belastung und Farbe richten sich nach deiner heutigen FTP und danach, wie stark du damals warst. Eine berichtigte FTP gilt so auch für alte Fahrten.","Load and colour follow the FTP you have set today and how strong you were then. So a corrected FTP counts for old rides too."],place:"Fahrten"},{n:12,title:["Rückblick am Ende eines Plans","A look back at the end of a plan"],say:["Was du gefahren bist, was gewachsen ist und wie es weitergeht. Er steht auf „Heute“, sobald ein Plan zu Ende ist.","What you rode, what has grown and what comes next. It appears on Today once a plan has ended."]},{n:11,title:["Leistungstests mit Ansage","Power tests that guide you"],say:["Du hörst, was kommt, wie es steht und wie es ausging. Deine Ergebnisse stehen unter den Tests.","You hear what comes, how you are doing and how it went. Your results are listed below the tests."],place:"Leistungstests"},{n:10,title:["Heute doch Zeit?","Found time today?"],say:["Passt an einem freien Tag noch eine Einheit in die Woche, steht sie auf „Heute“.","If another session fits into the week on a free day, it appears on Today."]},{n:9,title:["Alles durchsuchen","Search everything"],say:["Ansichten, Schalter, Hilfe, Workouts und Fahrten, oben in den Einstellungen.","Pages, switches, help, workouts and rides, at the top of the settings."],row:"find"},{n:8,title:["Takt für die Kadenz","Beat for the cadence"],say:["Klopft in Kadenzeinheiten leise vor, bis du den Tritt triffst.","Taps softly in cadence sessions until you match it."],row:"rideMetronome"},{n:7,title:["Mehrere Personen","Several people"],say:["Auf einem Gerät, jede mit eigenen Fahrten, eigenem Plan und eigenen Werten.","On one device, each with their own rides, plan and values."],row:"peopleRow"},{n:6,title:["Fahrten von draußen","Rides outdoors"],say:["Mit ihrer Linie, jedem Anstieg und deinen Zeiten am selben Berg.","With their line, every climb and your times on the same hill."],place:"Fahrten"},{n:5,title:["Deine Geräte","Your devices"],say:["Womit du fährst, mit der passenden Anleitung, dazu Abgleich und Sicherung.","What you ride with and the instructions for it, sync and backup."],place:"Geräte"},{n:4,title:["Abgleich ohne Konto","Sync without an account"],say:["Handy, Tablet und Computer einmal verbinden, danach bleiben sie auf einem Stand.","Connect phone, tablet and computer once, then they stay in step."],place:"Abgleich mit anderen Geräten"},{n:3,title:["Am Handy fahren, groß sehen","Ride on the phone, see it big"],say:["Das Handy steuert den Trainer, der Computer oder das Tablet zeigt die Fahrt.","The phone controls the trainer, the computer or tablet shows the ride."],place:"Zweites Gerät als Anzeige"},{n:2,title:["Workouts auf den Radcomputer","Workouts to the bike computer"],say:["Geplante Einheiten draußen fahren.","Ride planned sessions outdoors."],place:"Workouts auf den Radcomputer"}]
+const FR_NEWS=[{n:14,title:["Läufe werden erkannt","Runs are recognised"],say:["Beim Import aus Strava und aus Dateien, auch wenn die Sportart fehlt. Was früher als Radfahrt ankam, trägst du unter „Fahrten“ um.","When importing from Strava and from files, even if the sport is missing. What once arrived as a ride can be corrected under Rides."],place:"Fahrten"},{n:13,title:["Alle Fahrten mit demselben Maß","All rides by the same measure"],say:["Belastung und Farbe richten sich nach deiner heutigen FTP und danach, wie stark du damals warst. Eine berichtigte FTP gilt so auch für alte Fahrten.","Load and colour follow the FTP you have set today and how strong you were then. So a corrected FTP counts for old rides too."],place:"Fahrten"},{n:12,title:["Rückblick am Ende eines Plans","A look back at the end of a plan"],say:["Was du gefahren bist, was gewachsen ist und wie es weitergeht. Er steht auf „Heute“, sobald ein Plan zu Ende ist.","What you rode, what has grown and what comes next. It appears on Today once a plan has ended."]},{n:11,title:["Leistungstests mit Ansage","Power tests that guide you"],say:["Du hörst, was kommt, wie es steht und wie es ausging. Deine Ergebnisse stehen unter den Tests.","You hear what comes, how you are doing and how it went. Your results are listed below the tests."],place:"Leistungstests"},{n:10,title:["Heute doch Zeit?","Found time today?"],say:["Passt an einem freien Tag noch eine Einheit in die Woche, steht sie auf „Heute“.","If another session fits into the week on a free day, it appears on Today."]},{n:9,title:["Alles durchsuchen","Search everything"],say:["Ansichten, Schalter, Hilfe, Workouts und Fahrten, oben in den Einstellungen.","Pages, switches, help, workouts and rides, at the top of the settings."],row:"find"},{n:8,title:["Takt für die Kadenz","Beat for the cadence"],say:["Klopft in Kadenzeinheiten leise vor, bis du den Tritt triffst.","Taps softly in cadence sessions until you match it."],row:"rideMetronome"},{n:7,title:["Mehrere Personen","Several people"],say:["Auf einem Gerät, jede mit eigenen Fahrten, eigenem Plan und eigenen Werten.","On one device, each with their own rides, plan and values."],row:"peopleRow"},{n:6,title:["Fahrten von draußen","Rides outdoors"],say:["Mit ihrer Linie, jedem Anstieg und deinen Zeiten am selben Berg.","With their line, every climb and your times on the same hill."],place:"Fahrten"},{n:5,title:["Deine Geräte","Your devices"],say:["Womit du fährst, mit der passenden Anleitung, dazu Abgleich und Sicherung.","What you ride with and the instructions for it, sync and backup."],place:"Geräte"},{n:4,title:["Abgleich ohne Konto","Sync without an account"],say:["Handy, Tablet und Computer einmal verbinden, danach bleiben sie auf einem Stand.","Connect phone, tablet and computer once, then they stay in step."],place:"Abgleich mit anderen Geräten"},{n:3,title:["Am Handy fahren, groß sehen","Ride on the phone, see it big"],say:["Das Handy steuert den Trainer, der Computer oder das Tablet zeigt die Fahrt.","The phone controls the trainer, the computer or tablet shows the ride."],place:"Zweites Gerät als Anzeige"}]
 function frNewsKept(){try{return JSON.parse(localStorage.getItem(FR_NEWS_KEY))??{}}catch{return{seen:FR_NEWS[0].n}}}function frNewsKeep(e){try{localStorage.setItem(FR_NEWS_KEY,JSON.stringify(e))}catch{}}const frNewsFresh=({seen:e=0}=frNewsKept())=>FR_NEWS.filter(t=>t.n>e)
 function frPaintNews(){const e=FR_NEWS[0].n,t=frUiToday(),n=frInSample()||frFirstVisit()
 let s=frNewsKept()
 if(s.seen==="all")frNewsKeep(s={seen:e})
-const i=n?[]:frNewsFresh(s)
-if(i.length&&s.top!==e)frNewsKeep(s={...s,top:e,since:t})
-const r=i.slice(0,2).map(e=>frLang(...e.title)).join(", ")
-frTodayRow("todayNews",i.length&&t<=plusDays(s.since,7)&&frRepeatLine(null,frLang("Neu in FreeRide","New in FreeRide"),r+(i.length>2?frLang(" und mehr"," and more"):""),"",()=>frHelpOpen("news")," plain leads"))}function frNewsWay({place:e,row:t}){if(t)return()=>{const e=$(t).closest(".list-row")??$(t)
+const r=n?[]:frNewsFresh(s)
+if(r.length&&s.top!==e)frNewsKeep(s={...s,top:e,since:t})
+const a=r.slice(0,2).map(e=>frLang(...e.title)).join(", ")
+frTodayRow("todayNews",r.length&&t<=plusDays(s.since,7)&&frRepeatLine(null,frLang("Neu in FreeRide","New in FreeRide"),a+(r.length>2?frLang(" und mehr"," and more"):""),"",()=>frHelpOpen("news")," plain leads"))}function frNewsWay({place:e,row:t}){if(t)return()=>{const e=$(t).closest(".list-row")??$(t)
 goWorkspace("settings")
 frFindShow(e,"settings",[e.closest("details")].filter(Boolean))}
 const[,,,n,s]=e&&FR_FIND_PLACES.find(([t])=>t[0]===e)||[]
@@ -21980,6 +22057,63 @@ return[FR_DEVICE_LOOKS[a?.device]||"other",!a?"none":n?"full":"part",frLang(...F
 return frUiEl("div",{class:"device-list",id:"deviceList"},p("deviceBike","bike",!b?"none":m?"full":"part",frLang(...FR_RIG_ROLES.bike),b?frRigName("bike",b,e):frLang("Womit fährst du?","What do you ride with?"),R,v("bike",frLang("Gerät","Device")),...o.filter(({open:e})=>["fetch","import","bike","computer"].includes(e)).map(e=>d(e.open==="fetch"&&w?{...e,text:frLang("Kommen von selbst aus dem Ordner „"+w.name+"“.","Arrive by themselves from the folder “"+w.name+"”.")}:e)),...s.filter(({id:e})=>FR_RIG_TIPS[e]==="bike").map(h),o.some(({open:e})=>e==="bike")&&frUiEl("p",{class:"muted",text:frLang("Noch nicht jeder Weg ist auf echten Geräten geprüft.","Not every way has been tried on real devices yet.")})),p("deviceRide",...L("ride")),p("deviceLook",...L("look")),...c.others.map(e=>p("device-"+e.id,FR_DEVICE_LOOKS[e.device]||"other",e.full?"full":"part",frLang("Außerdem","Also"),(FR_PLACES[e.name]?.[0]||e.name||frLang("Anderes Gerät","Other device"))+(e.browser?frLang(" mit "," with ")+e.browser:""),frPeerState(e),...u(e))),frMeterRow(p,r.heads||[]))}const frRigTrainer=()=>demo?"Demo":ready?sourceDevice("trainer")?.name||frLang("Verbunden","Connected"):""
 document.addEventListener("freeride:rig",()=>{frPaintGuide(frDeviceGuide())
 frPaintTransfer()});
+const FR_RUNS="fr:runs:rides",FR_RUNS_SHOWN=2e3
+const frRuns={kinds:new Map,found:[],looking:null}
+const frRunMay=({id:e,stats:r,demo:n})=>frIsImport(e)&&!(r?.power>0)&&!n
+async function frRunKind({id:e,imported:r={},stats:n}){if(frRuns.kinds.has(e))return frRuns.kinds.get(e)
+let a="ride"
+if(n?.duration>=300&&!(r.distance/n.duration*3.6>=15)){const{elapsed:r,speed:n}=await frArchive.series(e,["elapsed","speed"])??{elapsed:[],speed:[]}
+a=frActivityFiles.paceKind(frActivityFiles.paceOf(Array.from(r,(e,a)=>[a?e-r[a-1]:1,n[a]])))}frRuns.kinds.set(e,a)
+return a}async function frRunsFind(){const e=new Set(await frTransferDb.get("checkpoint",FR_RUNS)||[]),r=[]
+for(const n of await frArchive.heads()){if(!frRunMay(n)||e.has(n.id))continue
+if(rideControlsNeeded())return[]
+const a=frRuns.kinds.has(n.id),t=await frRunKind(n)
+if(t!=="ride")r.push({head:n,as:t})
+if(!a)await frBreathe()}return r}function frRunsLook(){return frRuns.looking??=(async()=>{if(document.body.dataset.workspace!=="rides"||rideControlsNeeded()||frInSample())return
+frRuns.found=await frRunsFind()
+frPaintRuns()})().catch(()=>{}).finally(()=>{frRuns.looking=null})}function frPaintRuns(){const e=frRuns.found.length
+$("ridesRuns").hidden=!e
+$("ridesRuns").replaceChildren(...e?[frRepeatLine(null,e===1?frLang("War das ein Lauf?","Was this a run?"):frLang("Waren das Läufe?","Were these runs?"),frCount(e,"importierte Radfahrt war so langsam wie ein Lauf","importierte Radfahrten waren so langsam wie ein Lauf","imported ride was as slow as a run","imported rides were as slow as a run"),"",frRunsOpen," plain leads")]:[])}function frRunsOpen(){const e=frRuns.found.slice(0,FR_RUNS_SHOWN),r=new Set,n=e.filter(({head:e})=>dayISO(new Date(e.created))<plusDays(frUiToday(),-frSports.KEPT_DAYS)).length
+const a=frUiEl("button",{type:"button",class:"primary",id:"runsYes",onclick:()=>void frRunsAnswer(e,r)})
+const t=()=>{const n=e.length-r.size
+frUiText(a,n?frCount(n,"Lauf eintragen","Läufe eintragen","run to file","runs to file"):frLang("Alles Radfahrten","All rides"))}
+const s=({head:e,as:n})=>frUiEl("label",{class:"list-row run-row"},frUiEl("input",{type:"checkbox",checked:true,onchange:n=>{n.target.checked?r.delete(e.id):r.add(e.id)
+t()}}),frUiEl("span",{class:"ride-copy"},frUiEl("strong",{text:frRideShort(e)}),frUiEl("small",{text:[frUiDate(dayISO(new Date(e.created)),{day:"numeric",month:"short",year:"numeric"}),e.imported?.distance>0&&!/\d\s?(km|mi)\b/.test(frRideShort(e))?frUiFar(e.imported.distance):"",frUiDuration(e.stats.duration),n==="walk"?frLang("Spaziergang","Walk"):""].filter(Boolean).join(" · ")})))
+$("runsText").replaceChildren(frLang("Diese importierten Aufzeichnungen haben keine Leistung und waren so langsam wie ein Lauf. Läufe stehen danach als anderer Sport an ihrem Tag und zählen im Plan mit, nicht mehr als Radfahrt. Schalte aus, wo du auf dem Rad warst.","These imported recordings have no power and were as slow as a run. Runs then stand on their day as another sport and count in the plan, no longer as a ride. Switch off those you did on the bike.")+(n?" "+frCount(n,"ist älter als gut ein Jahr und verschwindet nur aus den Fahrten.","sind älter als gut ein Jahr und verschwinden nur aus den Fahrten.","is older than a year and only leaves your rides.","are older than a year and only leave your rides."):""))
+$("runsList").replaceChildren(...e.map(s))
+$("runsFoot").replaceChildren(a,frUiEl("div",{class:"links"},frUiEl("button",{type:"button",id:"runsNo",text:frLang("Alles Radfahrten","All rides"),onclick:()=>void frRunsAnswer(e,new Set(e.map(({head:e})=>e.id)))})))
+t()
+$("runsDialog").showModal()}async function frRunsAnswer(e,r){const n=e.filter(({head:e})=>!r.has(e.id))
+if(r.size)await frTransferDb.put(FR_RUNS,[...new Set([...await frTransferDb.get("checkpoint",FR_RUNS)||[],...r])]).catch(()=>{})
+if(n.length&&!await frRunsFile(n))return
+$("runsDialog").close()
+await frRunsLook()}async function frRunsFile(e){const r=e=>{frUiSay(e)
+return false}
+if(locked()||rideControlsNeeded()||!frCalendarCanWrite())return r(frLang("Das geht gerade nicht. Versuche es nach der Fahrt oder lade FreeRide neu.","Not possible right now. Try again after the ride or reload FreeRide."))
+const n=frHeartLimits(),a=e.map(({head:e})=>e.id),t=[]
+for(const{head:r,as:a}of e)if(a!=="walk"){const e=await frArchive.ride(r.id)
+try{t.push(frActivityFiles.toSport({sport:"other",other:"Laufen",start:Date.parse(r.created),seconds:e.rows.at(-1).elapsed,pauses:[],samples:e.rows.map(({time:e,hr:r})=>({t:Date.parse(e),hr:r}))},n))}catch{}}const s=Object.fromEntries(Object.entries(frImportSports(t).values).map(([e,r])=>[e.slice("plan/day/".length),r]))
+const i=planExtra,o={...i,days:{...i.days,...s}},d=frUiToday()
+const f=e=>{if(!saveExtra(e))return false
+planExtra=e
+renderCalendar()
+document.dispatchEvent(new CustomEvent("freeride:plan"))
+return true}
+const u=e=>{const{...r}=frRemovedRides()
+for(const n of a)if(e)r[n]=e
+else delete r[n]
+try{frRemovedSave(r)
+return true}catch{return false}}
+const l=()=>r(frLang("Nicht gespeichert. Der Browser hat keinen Platz mehr.","Not saved. The browser has no space left."))
+if(rideControlsNeeded()||!f(o))return l()
+if(!u(d)){f(i)
+return l()}frUiSay(t.length||a.length>1?frCount(a.length,"Lauf eingetragen.","Läufe eingetragen.","run filed.","runs filed."):frLang("Aus den Fahrten genommen.","Taken out of your rides."),{label:frLang("Rückgängig","Undo"),run:()=>{if(rideControlsNeeded()||!frCalendarCanWrite())return
+const e={...planExtra.days}
+for(const[r,n]of Object.entries(s))if(frSameValue(e[r],n)){if(i.days[r])e[r]=i.days[r]
+else delete e[r]}if(f({...planExtra,days:e})&&u(null))void frRunsLook()}})
+return true}const frRunButton=e=>frRunMay(e)&&frUiEl("button",{type:"button",class:"quiet",id:"rideWasRun",text:frLang("Das war ein Lauf","This was a run"),onclick:async()=>{if(await frRunsFile([{head:e,as:"run"}]))$("rideDialog").close()}})
+frArchive.listeners.add(()=>void frRunsLook())
+document.addEventListener("freeride:language",frPaintRuns);
 const frInSample=()=>location.protocol==="blob:"
 const frSampleMay=()=>/^http/.test(location.protocol)&&!rideControlsNeeded()&&!locked()
 let frSampleFrame=null
