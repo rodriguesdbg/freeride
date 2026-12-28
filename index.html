@@ -473,6 +473,7 @@ body[data-ride-controls] .app-update{display:none}
 #setupDialog .list{margin-top:var(--s5)}
 .setup-guess{margin-top:var(--s5)}
 .setup-guess p{margin-block:4px var(--s3)}
+.setup-guess .list{margin-bottom:var(--s4)}
 .setup-guess .chips button{gap:var(--s2)}
 .setup-guess .chips small{opacity:.7;font-weight:440}
 #setupGauge{margin-top:var(--s2);scroll-margin-bottom:4.75rem}
@@ -2361,9 +2362,9 @@ input[type=checkbox]:checked::before{background:HighlightText}
 <div class="edit-line"><label for="weekHours" data-t="Stunden pro Woche|Hours per week"></label><div class="edit-set"><button type="button" class="icon" id="weekHoursLess" data-label="Weniger Stunden|Fewer hours"></button><input id="weekHours" inputmode="decimal" autocomplete="off"><button type="button" class="icon" id="weekHoursMore" data-label="Mehr Stunden|More hours"></button></div></div>
 <div id="planEvents" class="plan-events"></div>
 <label id="planKeepLabel" class="edit-line"><span id="planKeepText"></span><input id="planKeep" type="checkbox"></label><p id="planHeld" class="muted" hidden></p>
+<label id="planTestLabel" class="edit-line"><span id="planTestText"></span><input id="planTest" type="checkbox"></label>
 <details id="planFine"><summary data-t="Weitere Einstellungen|More settings"></summary><div>
 <div class="edit-line"><label for="planEnd"><span data-t="Plan bis|Plan until"></span><small id="planEndNote" hidden></small></label><input id="planEnd" type="date" required></div>
-<label id="planTestLabel" class="edit-line"><span id="planTestText"></span><input id="planTest" type="checkbox"></label>
 <div id="recentHoursLine" class="edit-line"><label for="recentHours" data-t="Bisher pro Woche|So far per week"></label><div class="edit-set"><button type="button" class="icon" id="recentHoursLess" data-label="Weniger Stunden|Fewer hours"></button><input id="recentHours" inputmode="decimal" autocomplete="off"><button type="button" class="icon" id="recentHoursMore" data-label="Mehr Stunden|More hours"></button></div></div>
 <div id="recentLongLine" class="edit-line"><label for="recentLong" data-t="Längste Fahrt zuletzt|Longest recent ride"></label><div class="edit-set"><button type="button" class="icon" id="recentLongLess" data-label="Kürzer|Shorter"></button><input id="recentLong" inputmode="decimal" autocomplete="off"><button type="button" class="icon" id="recentLongMore" data-label="Länger|Longer"></button></div></div>
 <div class="edit-line"><label for="hardMax" data-t="Harte Tage pro Woche|Hard days per week"></label><div class="edit-set"><button type="button" class="icon" id="hardMaxLess" data-label="Weniger harte Tage|Fewer hard days"></button><input id="hardMax" inputmode="numeric" autocomplete="off"><button type="button" class="icon" id="hardMaxMore" data-label="Mehr harte Tage|More hard days"></button></div></div>
@@ -2467,6 +2468,7 @@ input[type=checkbox]:checked::before{background:HighlightText}
 </div>
 <div id="setupGuess" class="setup-guess"><h3 id="setupGuessTitle" data-t="FTP unbekannt?|FTP unknown?"></h3>
 <p class="muted" data-t="Trag dein Gewicht ein und wähle, was passt. Das ist nur ein vorsichtiger Startwert.|Enter your weight and pick what fits. It is only a careful starting value."></p>
+<div class="list"><label class="list-row"><strong data-t="Geburtsjahr|Year of birth"></strong><small data-t="Freiwillig, macht den Startwert genauer|Optional, makes the starting value more precise"></small><span class="unit"><input id="setupBorn" type="number" min="1900" max="2020" step="1" inputmode="numeric" placeholder="–"></span></label></div>
 <div id="setupLevel" class="chips" role="group" aria-labelledby="setupGuessTitle"></div>
 <div id="setupGauge" class="links" hidden><button type="button" data-t="Genauer mit der Einstufung|More precise with a fitness check"></button></div></div>
 <div class="dialog-act"><p id="setupStatus" role="status" class="setup-status"></p><button id="setupLater" class="quiet" type="button" data-t="Nur speichern|Just save"></button><button id="setupNext" class="primary" type="submit" data-t="Weiter zum Plan|Continue to the plan"></button></div>
@@ -5040,7 +5042,7 @@ const _=new Set(e.filter(e=>r-e.day<364).map(h)).size,A=c(g)
 const E=new Set(M.map(h)).size>=u*g.length
 let R=_<12||A<3&&!E?"new":A>=8&&_>=40?"advanced":"trained"
 if(R==="advanced"&&r-e.at(-1).day>56)R="trained"
-const b=Math.min(2,Math.max(1,Math.round(w/g.length)))
+const b=Math.min(3,Math.max(1,Math.round(w/g.length)))
 const v=new Map
 for(const e of d)v.set(e.day,(v.get(e.day)??0)+e.hours)
 const k=Array.from({length:7},()=>[])
@@ -5054,7 +5056,7 @@ x[t]=Math.min(10,x[t]+.5)}return{hours:p,recent:o(t.sum(m.slice(0,4))/4),availab
 </script>
 <script>frBoot.hold('frApp',typeof frBestEfforts==='function')</script>
 <script id="frApp">'use strict';frBoot.begun=true;
-const frBuild='b980ab620733';
+const frBuild='3efee846ff86';
 function frDrawOpen(...a){return frLater(()=>frDrawOpen(...a))}
 function frGalleryBack(...a){return frLater(()=>frGalleryBack(...a))}
 function frGalleryPick(...a){return frLater(()=>frGalleryPick(...a))}
@@ -10137,52 +10139,49 @@ const FR_ENGINE_PLATEAU=(()=>{"use strict"
 const e=typeof module!=="undefined"&&module.exports
 const t=e?require("./11-engine-1-base.js"):FR_ENGINE_BASE
 const n=e?require("./11-engine-3-state.js"):FR_ENGINE_STATE
-const s=Object.freeze({from:-3,below:2})
-const r=84
+const r=Object.freeze({from:-3,below:2})
+const s=84
 const a=.97
 const o=Object.freeze({days:2,share:.75,minutes:120})
 const i=8
-const c=1.12
-const l=25
-const d=9
-const u=360
-function h(e,n,i){const c=e?.change
-if(!c?.since||c.clear||!(c.pct>=s.from&&c.pct<s.below))return null
+const c=25
+const l=9
+function d(e,n,i){const c=e?.change
+if(!c?.since||c.clear||!(c.pct>=r.from&&c.pct<r.below))return null
 const l=Object.values(e.tests??{}).filter(e=>e?.seconds>=600).sort(t.by(e=>e.date)).at(-1)
 const d=!l?0:l.seconds===1200?c.to/.95:e.cp?.value?e.cp.value+(e.wPrime?.value??0)/l.seconds:0
 if(l&&l.power<d*a)return null
 const u=t.dayNumber(i),h=d?c.since-(u-t.dayNumber(l.date.slice(0,10))):0
-if(!(Math.max(c.apart,h)>=r))return null
+if(!(Math.max(c.apart,h)>=s))return null
 const m=t.mondayOf(u),f=Array.from({length:Math.floor(c.since/7)},()=>new Set)
 let b=0
 for(const e of n){if(!e||e.demo||!e.date||!(e.seconds>0))continue
-const n=t.dayNumber(e.date),s=f[Math.floor((m-1-n)/7)]
-if(n>=m||!s)continue
-s.add(n)
+const n=t.dayNumber(e.date),r=f[Math.floor((m-1-n)/7)]
+if(n>=m||!r)continue
+r.add(n)
 b+=e.seconds/60}if(f.filter(e=>e.size>=o.days).length<f.length*o.share||b<f.length*o.minutes)return null
-return{value:c.to,months:Math.round(c.since/30.4),pct:c.pct}}const m=e=>e.slice().sort(t.by(e=>e))[Math.floor(e.length/2)]??0
-const f=e=>m(e.weeks.slice(-i).map(e=>e.minutes))
-const b=e=>Math.min(e.weeklyMinutes,t.sum(e.availability.map(e=>Math.min(e,360))))
-const g=e=>e.halted||e.response<0||n.needsRest(e.readiness)
-const w=({still:e,state:t,athlete:n,minutes:s})=>!!e&&!g(t)&&n.experience!=="new"&&n.goal!=="base"&&s>=u&&b(n)<=f(t)*c
-const p=Object.freeze(["taper","race","transition","return","away"])
-function y(e,{state:t,athlete:s,season:r,weeks:a,trial:o}){if(!e||t.quiet||t.readiness.level==="ill"||r.weeks.slice(0,2).some(e=>p.includes(e.kind)))return null
-const c=(t,n={})=>({...e,code:t,...n})
-if(n.needsRest(t.readiness)&&r.weeks[0].kind==="recovery")return c("rest")
-if(g(t)||!a.length)return null
-const u=f(t),h=m(t.weeks.slice(-i).filter(e=>e.minutes>=u/2).map(e=>e.keyDays)),w=u<d*60
-if(b(s)>=u+l&&Math.max(...a.map(e=>e.minutes))>=u+l/2)return c(w?"grow":"calm")
-if(a[0].hard>h)return c("hard",{count:a[0].hard})
+return{value:c.to,months:Math.round(c.since/30.4),pct:c.pct}}const u=e=>e.slice().sort(t.by(e=>e))[Math.floor(e.length/2)]??0
+const h=e=>u(e.weeks.slice(-i).map(e=>e.minutes))
+const m=e=>Math.min(e.weeklyMinutes,t.sum(e.availability.map(e=>Math.min(e,360))))
+const f=e=>e.halted||e.response<0||n.needsRest(e.readiness)
+const b=Object.freeze(["taper","race","transition","return","away"])
+function g(e,{state:t,athlete:r,season:s,weeks:a,trial:o}){if(!e||t.quiet||t.readiness.level==="ill"||s.weeks.slice(0,2).some(e=>b.includes(e.kind)))return null
+const d=(t,n={})=>({...e,code:t,...n})
+if(n.needsRest(t.readiness)&&s.weeks[0].kind==="recovery")return d("rest")
+if(f(t)||!a.length)return null
+const g=h(t),w=u(t.weeks.slice(-i).filter(e=>e.minutes>=g/2).map(e=>e.keyDays)),p=g<l*60
+if(m(r)>=g+c&&Math.max(...a.map(e=>e.minutes))>=g+c/2)return d(p?"grow":"calm")
+if(a[0].hard>w)return d("hard",{count:a[0].hard})
 const y=e=>Math.max(0,...e.weeks.filter(e=>e.kind==="build"&&!e.block).slice(0,2).map(e=>e.keys.length))
-const k=s.experience!=="new"&&s.goal!=="base",T=[w&&b(s)<u+l&&"hours",k&&s.maxHard<2&&y(o({...s,maxHard:s.maxHard+1}))>y(r)&&(s.maxHard?"second":"first"),k&&s.maxHard>1&&!s.blocks&&o({...s,blocks:true}).block?.next&&"bundle"].filter(Boolean)
-return T.length?c("offer",{ways:T}):c("calm")}const k=Object.freeze({3:["drei","three"],4:["vier","four"],5:["fünf","five"],6:["sechs","six"],7:["sieben","seven"],8:["acht","eight"],9:["neun","nine"]})
-const T=Object.freeze({1:["kommt jetzt ein harter Tag","is one hard day"],2:["kommen jetzt zwei harte Tage","is two hard days"],3:["kommen jetzt drei harte Tage","is three hard days"]})
-const j=Object.freeze({rest:["Zuletzt war das Training anstrengend, und Müdigkeit verdeckt Leistung. Erholung geht jetzt vor.","Training has been demanding lately, and fatigue hides performance. Recovery comes first now."],grow:["Der nächste Schritt sind mehr Stunden, und die baut der Plan auf.","The next step is more hours, and the plan builds them up."],calm:["Das ist bei regelmäßigem Training normal.","That is normal with regular training."]})
-const v=Object.freeze({hours:["mehr Stunden","more hours"],first:["ein harter Tag pro Woche","one hard day per week"],second:["ein zweiter harter Tag pro Woche","a second hard day per week"],bundle:["gebündelte harte Einheiten","bundled hard sessions"]})
-function x(e){if(!e)return null
-const n=k[t.clamp(e.months,3,9)],s=T[t.clamp(e.count??1,1,3)],r=t=>e.ways.map(e=>v[e][t]).join([" oder "," or "][t])
-const a=e.code==="offer"?[`Der nächste Schritt ${["hours","bundle"].includes(e.ways[0])?"wären":"wäre"} ${r(0)}.`,`The next step would be ${r(1)}.`]:e.code==="hard"?[`Als nächster Schritt ${s[0]} pro Woche.`,`The next step now ${s[1]} per week.`]:j[e.code]
-return{de:`Deine FTP hält sich seit etwa ${n[0]} Monaten bei ${e.value} W. ${a[0]}`,en:`Your FTP has held at ${e.value} W for about ${n[1]} months. ${a[1]}`}}return Object.freeze({find:h,dense:w,answer:y,say:x})})();
+const k=r.experience!=="new"&&r.goal!=="base",T=[p&&m(r)<g+c&&"hours",k&&r.maxHard<2&&y(o({...r,maxHard:r.maxHard+1}))>y(s)&&(r.maxHard?"second":"first"),k&&r.maxHard>1&&!r.blocks&&o({...r,blocks:true}).block?.next&&"bundle"].filter(Boolean)
+return T.length?d("offer",{ways:T}):d("calm")}const w=Object.freeze({3:["drei","three"],4:["vier","four"],5:["fünf","five"],6:["sechs","six"],7:["sieben","seven"],8:["acht","eight"],9:["neun","nine"]})
+const p=Object.freeze({1:["kommt jetzt ein harter Tag","is one hard day"],2:["kommen jetzt zwei harte Tage","is two hard days"],3:["kommen jetzt drei harte Tage","is three hard days"]})
+const y=Object.freeze({rest:["Zuletzt war das Training anstrengend, und Müdigkeit verdeckt Leistung. Erholung geht jetzt vor.","Training has been demanding lately, and fatigue hides performance. Recovery comes first now."],grow:["Der nächste Schritt sind mehr Stunden, und die baut der Plan auf.","The next step is more hours, and the plan builds them up."],calm:["Das ist bei regelmäßigem Training normal.","That is normal with regular training."]})
+const k=Object.freeze({hours:["mehr Stunden","more hours"],first:["ein harter Tag pro Woche","one hard day per week"],second:["ein zweiter harter Tag pro Woche","a second hard day per week"],bundle:["gebündelte harte Einheiten","bundled hard sessions"]})
+function T(e){if(!e)return null
+const n=w[t.clamp(e.months,3,9)],r=p[t.clamp(e.count??1,1,3)],s=t=>e.ways.map(e=>k[e][t]).join([" oder "," or "][t])
+const a=e.code==="offer"?[`Der nächste Schritt ${["hours","bundle"].includes(e.ways[0])?"wären":"wäre"} ${s(0)}.`,`The next step would be ${s(1)}.`]:e.code==="hard"?[`Als nächster Schritt ${r[0]} pro Woche.`,`The next step now ${r[1]} per week.`]:y[e.code]
+return{de:`Deine FTP hält sich seit etwa ${n[0]} Monaten bei ${e.value} W. ${a[0]}`,en:`Your FTP has held at ${e.value} W for about ${n[1]} months. ${a[1]}`}}return Object.freeze({find:d,answer:g,say:T})})();
 const FR_ENGINE_SEASON=(()=>{"use strict"
 const e=typeof module!=="undefined"&&module.exports
 const t=e?require("./11-engine-1-base.js"):FR_ENGINE_BASE
@@ -10193,335 +10192,340 @@ const i=e?require("./11-engine-5-camp.js"):FR_ENGINE_CAMP
 const o=e?require("./11-engine-5-plateau.js"):FR_ENGINE_PLATEAU
 const r=.62
 const l=.78
-const c=.85
-const d=62
-const m=58
-const u=Object.freeze({new:100,trained:150,advanced:200})
+const c=Object.freeze({minutes:180,weeks:4,used:1.5})
+const d=.85
+const m=62
+const u=58
+const f=Object.freeze({new:100,trained:150,advanced:200})
 const h=Object.freeze({rolling:12,max:40,least:4,afterEvent:2})
-const f=Object.freeze({specific:4,build:6})
-const y=.45
-const p=4
+const y=Object.freeze({specific:4,build:6})
+const p=.45
 const k=4
-const b=Object.freeze({planned:1.05,before:1.12})
-const w=.85
-const M=Object.freeze({week:.72,full:.85})
-const v=3
-const g=8
-const x=.6
-const O=28
-const E=7
-const D=Object.freeze({tt:[50,75],crit:[60,80],climbing:[180,170],endurance:[240,215]})
-const A=2
-const I=120
-const j=Object.freeze({short:Object.freeze({rest:3,weeks:1}),long:Object.freeze({rest:6,weeks:2}),from:240})
-const N=28
-const z=.55
-const S=Object.freeze({early:.8,week:.62,event:.45})
-const T=1.5
+const b=4
+const w=Object.freeze({planned:1.05,before:1.12})
+const M=.85
+const v=Object.freeze({week:.72,full:.85})
+const g=3
+const x=8
+const O=.6
+const E=28
+const D=7
+const A=Object.freeze({tt:[50,75],crit:[60,80],climbing:[180,170],endurance:[240,215]})
+const I=2
+const j=120
+const N=Object.freeze({short:Object.freeze({rest:3,weeks:1}),long:Object.freeze({rest:6,weeks:2}),from:240})
+const z=28
+const S=.55
+const T=Object.freeze({early:.8,week:.62,event:.45})
+const R=1.5
 const L=Object.freeze(["ftp","vo2","tt","crit","sprint","repeat","keep"])
-const R=Object.freeze(["durability","endurance"])
-const _=Object.freeze({least:70,any:240,short:150,most:360,part:.25,enough:.8,share:.6,eventShare:.75,grow:1.25,leap:1.5,third:.35,worth:20,inside:42,whole:.6,back:182})
-const F=Object.freeze({every:4,keys:Object.freeze({trained:4,advanced:5}),least:4,day:45,room:1.2,load:1.1,rest:5,after:.8,counts:1,used:3,within:3,tolerance:.9})
-const W=14,B=10,q=7
-const U=45
-const G=Object.freeze({vo2:["vo2"],crit:["vo2"],balanced:["vo2","sweetspot"],ftp:["sweetspot","vo2"],tt:["sweetspot","vo2"],climbing:["sweetspot","vo2"],endurance:["sweetspot"],durability:["sweetspot"],base:["sweetspot"],sprint:["vo2"],repeat:["vo2"]})
-function C(e){let t=0
+const _=Object.freeze(["durability","endurance"])
+const F=Object.freeze({least:70,any:240,short:150,most:360,part:.25,enough:.8,share:.6,eventShare:.75,grow:1.25,leap:1.5,third:.35,worth:20,inside:42,whole:.6,back:182})
+const W=Object.freeze({every:4,keys:Object.freeze({trained:4,advanced:5}),least:4,day:45,room:1.2,load:1.1,rest:5,after:.8,counts:1,used:3,within:3,tolerance:.9})
+const B=14,q=10,U=7
+const G=45
+const C=Object.freeze({vo2:["vo2"],crit:["vo2"],balanced:["vo2","sweetspot"],ftp:["sweetspot","vo2"],tt:["sweetspot","vo2"],climbing:["sweetspot","vo2"],endurance:["sweetspot"],durability:["sweetspot"],base:["sweetspot"],sprint:["vo2"],repeat:["vo2"]})
+function K(e){let t=0
 for(let n=1;n<128;n++){let s=0,i=0
 for(let t=0;t<7&&s>=0;t++){i=n>>t&1?i+1:0
-s=i>a.HARD_RUN||i&&e[t]<F.day?-1:s+(i?1:0)}t=Math.max(t,s)}return t}const K=Object.freeze({overload:Object.freeze({new:.12,trained:.18,advanced:.18}),overloadEase:Object.freeze({from:210,per:28e-5,least:.06}),overloadGain:1.2,overloadMax:.2,rampLimit:1.5,rampStep:1.25,recoveryFactor:.65,buildWeeks:3,flatWeek:.5,calmWeek:.375})
-const Y=Object.freeze({base:{base:["tempo","sweetspot"],build:["sweetspot","threshold"],specific:["sweetspot","threshold"]},balanced:{base:["sweetspot","vo2"],build:["threshold","vo2","sweetspot"],specific:["threshold","vo2","overunder"]},ftp:{base:["sweetspot","vo2"],build:["threshold","vo2","sweetspot"],specific:["threshold","overunder","vo2"]},vo2:{base:["vo2","sweetspot"],build:["vo2","threshold","vo2"],specific:["vo2","threshold","vo2"]},durability:{base:["tempo","sweetspot"],build:["sweetspot","threshold","vo2"],specific:["sweetspot","threshold","vo2"]},endurance:{base:["tempo","vo2"],build:["threshold","vo2","sweetspot"],specific:["sweetspot","vo2","threshold"]},tt:{base:["sweetspot","vo2"],build:["vo2","threshold","sweetspot"],specific:["threshold","overunder","vo2"]},climbing:{base:["sweetspot","vo2"],build:["vo2","threshold","sweetspot"],specific:["threshold","overunder","vo2"]},crit:{base:["sweetspot","vo2"],build:["vo2","threshold","anaerobic"],specific:["anaerobic","vo2","threshold"]},sprint:{base:["anaerobic","sweetspot"],build:["anaerobic","threshold","vo2"],specific:["anaerobic","vo2","threshold"]},repeat:{base:["sweetspot","vo2"],build:["vo2","anaerobic","threshold"],specific:["anaerobic","vo2","threshold"]},keep:{base:["threshold","vo2"],build:["threshold","vo2"],specific:["threshold","vo2"]}})
-const H=Object.freeze(["climbing","tt","repeat"])
-const P="keep"
-const J=Object.freeze({ftp:"threshold",vo2:"vo2",tt:"threshold",sprint:"anaerobic"})
-const Q=Object.freeze({anaerobic:"vo2",overunder:"threshold"})
-const V=Object.freeze({...Q,vo2:"tempo"})
-const X=Object.freeze({overunder:"threshold"})
-const Z=Object.freeze(["sprint","repeat"])
-const $=Object.freeze(["tempo",...t.KEY_ABILITIES])
-const ee=Object.freeze({vo2:"vo2",threshold:"threshold",anaerobic:"anaerobic",endurance:"sweetspot"})
-function te(e,a,s){const i=a?.[t.isoDay(s)]
+s=i>a.HARD_RUN||i&&e[t]<W.day?-1:s+(i?1:0)}t=Math.max(t,s)}return t}const Y=Object.freeze({overload:Object.freeze({new:.12,trained:.18,advanced:.18}),overloadEase:Object.freeze({from:210,per:28e-5,least:.06}),overloadGain:1.2,overloadMax:.2,rampLimit:1.5,rampStep:1.25,recoveryFactor:.65,buildWeeks:3,flatWeek:.5,calmWeek:.375})
+const H=Object.freeze({base:{base:["tempo","sweetspot"],build:["sweetspot","threshold"],specific:["sweetspot","threshold"]},balanced:{base:["sweetspot","vo2"],build:["threshold","vo2","sweetspot"],specific:["threshold","vo2","overunder"]},ftp:{base:["sweetspot","vo2"],build:["threshold","vo2","sweetspot"],specific:["threshold","overunder","vo2"]},vo2:{base:["vo2","sweetspot"],build:["vo2","threshold","vo2"],specific:["vo2","threshold","vo2"]},durability:{base:["tempo","sweetspot"],build:["sweetspot","threshold","vo2"],specific:["sweetspot","threshold","vo2"]},endurance:{base:["tempo","vo2"],build:["threshold","vo2","sweetspot"],specific:["sweetspot","vo2","threshold"]},tt:{base:["sweetspot","vo2"],build:["vo2","threshold","sweetspot"],specific:["threshold","overunder","vo2"]},climbing:{base:["sweetspot","vo2"],build:["vo2","threshold","sweetspot"],specific:["threshold","overunder","vo2"]},crit:{base:["sweetspot","vo2"],build:["vo2","threshold","anaerobic"],specific:["anaerobic","vo2","threshold"]},sprint:{base:["anaerobic","sweetspot"],build:["anaerobic","threshold","vo2"],specific:["anaerobic","vo2","threshold"]},repeat:{base:["sweetspot","vo2"],build:["vo2","anaerobic","threshold"],specific:["anaerobic","vo2","threshold"]},keep:{base:["threshold","vo2"],build:["threshold","vo2"],specific:["threshold","vo2"]}})
+const P=Object.freeze(["climbing","tt","repeat"])
+const J="keep"
+const Q=Object.freeze({ftp:"threshold",vo2:"vo2",tt:"threshold",sprint:"anaerobic"})
+const V=Object.freeze({anaerobic:"vo2",overunder:"threshold"})
+const X=Object.freeze({...V,vo2:"tempo"})
+const Z=Object.freeze({overunder:"threshold"})
+const $=Object.freeze(["sprint","repeat"])
+const ee=Object.freeze(["tempo",...t.KEY_ABILITIES])
+const te=Object.freeze({vo2:"vo2",threshold:"threshold",anaerobic:"anaerobic",endurance:"sweetspot"})
+function ne(e,a,s){const i=a?.[t.isoDay(s)]
 if(i?.blocked)return 0
 const o=n.sports(i?.other),r=e=>t.sum(o.filter(e).map(e=>e.minutes))
 const l=t.finite(i?.cap,0,1440)?i.cap:(e.availability[t.weekdayOf(s)]??0)-r(e=>!e.ride&&!e.light)
-return t.clamp(Math.floor(Math.max(l,r(e=>e.whole))),0,360)}const ne=e=>t.clamp(1.5-.46*Math.log(e/60),.8,1.5)
-const ae=([e,t=0],n)=>Math.max(45,e===undefined?a.HABIT[n]:Math.min(e,T*Math.max(t,a.HABIT[n])))
-const se=Object.freeze({weeks:12,active:4,days:8,least:20,more:1.3})
-function ie(e,n,a=false){if(a&&e.some(e=>e.outside)){const a=new Set(e.filter(e=>e.outside).map(e=>t.mondayOf(t.dayNumber(e.date)))),s=ie(e,n)
-return ie(e.filter(e=>!a.has(t.mondayOf(t.dayNumber(e.date)))),n)??(s&&{...s,days:Math.min(7,s.days*se.more)})}const s=new Map,i=new Set,o=t.mondayOf(n)
+return t.clamp(Math.floor(Math.max(l,r(e=>e.whole))),0,360)}const ae=e=>t.clamp(1.5-.46*Math.log(e/60),.8,1.5)
+const se=([e,t=0],n)=>Math.max(45,e===undefined?a.HABIT[n]:Math.min(e,R*Math.max(t,a.HABIT[n])))
+const ie=Object.freeze({weeks:12,active:4,days:8,least:20,more:1.3})
+function oe(e,n,a=false){if(a&&e.some(e=>e.outside)){const a=new Set(e.filter(e=>e.outside).map(e=>t.mondayOf(t.dayNumber(e.date)))),s=oe(e,n)
+return oe(e.filter(e=>!a.has(t.mondayOf(t.dayNumber(e.date)))),n)??(s&&{...s,days:Math.min(7,s.days*ie.more)})}const s=new Map,i=new Set,o=t.mondayOf(n)
 for(const n of e){const e=o-1-t.dayNumber(n.date)
-if(e>=0&&e<se.weeks*7)s.set(e,(s.get(e)??0)+n.minutes)}for(const[e,t]of s)if(t<se.least)s.delete(e)
+if(e>=0&&e<ie.weeks*7)s.set(e,(s.get(e)??0)+n.minutes)}for(const[e,t]of s)if(t<ie.least)s.delete(e)
 else i.add(Math.floor(e/7))
-return i.size<se.active||s.size<se.days?null:{days:s.size/i.size,minutes:t.sum([...s.values()])/i.size}}const oe=(e,t)=>e&&t>0?Math.max(1,Math.round(e.days*Math.sqrt(t/e.minutes))):null
-const re=(e,t=0)=>Math.max(75,e*_.grow,Math.min(e*_.leap,t*_.third))
-function le(e,t){const n=t.find(t=>t.day>=e)
-return!n||n.day-e>(n.main?5:3)}function ce({habit:e,room:n,endurance:a,aim:s}){const i={day:n,week:a*s.share+15,time:re(e,s.week),limit:Math.max(s.limit,Math.min(_.any,s.week*_.part)),place:s.inside?Math.min(re(s.inside,s.week),Math.max(s.inside,_.inside*Math.sqrt(s.week/60))):Infinity}
+return i.size<ie.active||s.size<ie.days?null:{days:s.size/i.size,minutes:t.sum([...s.values()])/i.size}}const re=(e,t)=>e&&t>0?Math.max(1,Math.round(e.days*Math.sqrt(t/e.minutes))):null
+const le=(e,t=0)=>Math.max(75,e*F.grow,Math.min(e*F.leap,t*F.third))
+function ce(e,t){const n=t.find(t=>t.day>=e)
+return!n||n.day-e>(n.main?5:3)}function de({habit:e,room:n,endurance:a,aim:s}){const i={day:n,week:a*s.share+15,time:le(e,s.week),limit:Math.max(s.limit,Math.min(F.any,s.week*F.part)),place:s.inside?Math.min(le(s.inside,s.week),Math.max(s.inside,F.inside*Math.sqrt(s.week/60))):Infinity}
 const o=Object.keys(i).reduce((e,t)=>i[t]<i[e]?t:e)
-return{minutes:t.floorTo(i[o],5),by:o}}const de=e=>Math.min(_.most,e*_.enough)
-function me({goal:e,next:t,phase:n,habit:a,own:s,shown:i,last:o,week:r}){if(!t?.known)return{limit:L.includes(e)?Math.max(_.short,Math.min(a,_.any)):Math.max(_.any,Math.min(s,_.most)),share:R.includes(e)?_.eventShare:_.share,lacking:false}
-const l=de(t.minutes),c=["build","specific"].includes(n)&&i<l,d=l>_.any&&o>_.any+15,m=Math.max(_.any,r*_.whole)
-return{limit:Math.max(_.short,Math.min(_.any,t.minutes),d?0:Math.min(l,m),Math.min(s,_.most)),share:c?_.eventShare:_.share,lacking:c&&!d,after:d,tight:m<l}}function ue({events:e,rides:n,commitments:a,athlete:s},i,o){const r=(e??[]).filter(e=>e&&t.isDay(e.date)&&de(t.finite(e.minutes,5,1440)?e.minutes:0)>_.any&&t.dayNumber(e.date)>=o-42)
-if(!r.length)return ae(i.longRides,s.experience)
+return{minutes:t.floorTo(i[o],5),by:o}}const me=e=>Math.min(F.most,e*F.enough)
+function ue({goal:e,next:t,phase:n,habit:a,own:s,shown:i,last:o,week:r}){if(!t?.known)return{limit:L.includes(e)?Math.max(F.short,Math.min(a,F.any)):Math.max(F.any,Math.min(s,F.most)),share:_.includes(e)?F.eventShare:F.share,lacking:false}
+const l=me(t.minutes),c=["build","specific"].includes(n)&&i<l,d=l>F.any&&o>F.any+15,m=Math.max(F.any,r*F.whole)
+return{limit:Math.max(F.short,Math.min(F.any,t.minutes),d?0:Math.min(l,m),Math.min(s,F.most)),share:c?F.eventShare:F.share,lacking:c&&!d,after:d,tight:m<l}}function fe({events:e,rides:n,commitments:a,athlete:s},i,o){const r=(e??[]).filter(e=>e&&t.isDay(e.date)&&me(t.finite(e.minutes,5,1440)?e.minutes:0)>F.any&&t.dayNumber(e.date)>=o-42)
+if(!r.length)return se(i.longRides,s.experience)
 const l=e=>r.some(n=>n.date===e||n.date>e&&a?.[t.isoDay(t.mondayOf(t.dayNumber(e)))])
-return ae((n??[]).filter(e=>t.dayNumber(e.date)>=o-_.back&&e.date<t.isoDay(o)&&!l(e.date)).map(e=>e.minutes).concat(t.finite(s.recentLong,1,360)?[s.recentLong,s.recentLong]:[]).sort((e,t)=>t-e).slice(0,2),s.experience)}function he(e,n,a=null){const s=(e??[]).filter(e=>e&&t.isDay(e.date)&&["A","B"].includes(e.priority)).map(e=>{const n=e.priority==="A",[s,i]=D[e.kind]??D.endurance,o=t.finite(e.minutes,5,1440)
-const r=o?e.minutes:a?Math.min(s,Math.max(60,a*A)):s
-const l=r>=I,c=j[(o?r:s)>=j.from?"long":"short"]
-return{id:e.id??null,date:e.date,day:t.dayNumber(e.date),kind:e.kind,name:e.name??"",main:n,minutes:r,known:o,load:o?r*ne(r):i*r/s,weak:t.KEY_ABILITIES.includes(e.weak)?e.weak:null,long:l,rest:n?c.rest:l?2:1,after:c.weeks}}).filter(e=>t.mondayOf(e.day)>=t.mondayOf(n)-O&&e.day<=n+h.max*7).sort(t.by(e=>e.day,e=>e.main?0:1,e=>e.id??""))
-return s.filter((e,t)=>s[t-1]?.day!==e.day)}const fe=(e,t)=>e.experience==="new"||t<250?10:14
-function ye(e,t){if(e<=f.specific)return"specific"
-return e>f.specific+f.build||t&&e>f.specific+2?"base":"build"}function pe(e,n){const a=Array.from({length:g},()=>({}))
+return se((n??[]).filter(e=>t.dayNumber(e.date)>=o-F.back&&e.date<t.isoDay(o)&&!l(e.date)).map(e=>e.minutes).concat(t.finite(s.recentLong,1,360)?[s.recentLong,s.recentLong]:[]).sort((e,t)=>t-e).slice(0,2),s.experience)}function he(e,n,a=null){const s=(e??[]).filter(e=>e&&t.isDay(e.date)&&["A","B"].includes(e.priority)).map(e=>{const n=e.priority==="A",[s,i]=A[e.kind]??A.endurance,o=t.finite(e.minutes,5,1440)
+const r=o?e.minutes:a?Math.min(s,Math.max(60,a*I)):s
+const l=r>=j,c=N[(o?r:s)>=N.from?"long":"short"]
+return{id:e.id??null,date:e.date,day:t.dayNumber(e.date),kind:e.kind,name:e.name??"",main:n,minutes:r,known:o,load:o?r*ae(r):i*r/s,weak:t.KEY_ABILITIES.includes(e.weak)?e.weak:null,long:l,rest:n?c.rest:l?2:1,after:c.weeks}}).filter(e=>t.mondayOf(e.day)>=t.mondayOf(n)-E&&e.day<=n+h.max*7).sort(t.by(e=>e.day,e=>e.main?0:1,e=>e.id??""))
+return s.filter((e,t)=>s[t-1]?.day!==e.day)}const ye=(e,t)=>e.experience==="new"||t<250?10:14
+function pe(e,t){if(e<=y.specific)return"specific"
+return e>y.specific+y.build||t&&e>y.specific+2?"base":"build"}function ke(e,n){const a=Array.from({length:x},()=>({}))
 for(const s of e){const e=Math.floor((n-1-t.dayNumber(s.date))/7)
-if(e<0||e>=g||!s.ability||s.completion!==null&&s.completion<x)continue
-a[e][s.ability]=(a[e][s.ability]??0)+1}return a}function ke(e,n,a=[],s="usual"){if(n<=0||!e.length)return[]
+if(e<0||e>=x||!s.ability||s.completion!==null&&s.completion<O)continue
+a[e][s.ability]=(a[e][s.ability]??0)+1}return a}function be(e,n,a=[],s="usual"){if(n<=0||!e.length)return[]
 const i=e=>a.findIndex(t=>t[e]>0)+1||Infinity
 const[o,r,l]=e
-if(n===1&&s==="none")return e.slice().sort(t.by(e=>-Math.min(i(e),g+1),t=>e.indexOf(t))).slice(0,1)
+if(n===1&&s==="none")return e.slice().sort(t.by(e=>-Math.min(i(e),x+1),t=>e.indexOf(t))).slice(0,1)
 if(n===1)return[r&&i(r)>(s==="chosen"?3:2)&&[0,1,2].slice(0,s==="chosen"?3:1).every(e=>a[e]?.[o]>0)?r:o]
 if(n>2||!l)return e.slice(0,n)
 if(l===o)return[o,i(r)===1&&a[0][o]<2?o:r]
-return[o,i(l)>i(r)?l:r]}function be({kind:e,phase:t,athlete:n,minutes:a,openDays:s,tolerance:i,dense:o}){const r=Math.min(n.maxHard,n.experience==="new"?2:3)
-let l=Math.min(r,Math.ceil(s/2),n.experience==="new"&&t==="base"?1:3)
-if((n.experience!=="advanced"||a<420)&&!o||i<.95)l=Math.min(l,2)
-if(a<120)l=Math.min(l,1)
-if(e==="recovery")return Math.min(l,1)
+return[o,i(l)>i(r)?l:r]}function we(e){const t=t=>e[t%7]>=s.RIDE
+return Math.max(...e.map((e,n)=>{if(!t(n))return 0
+let a=1
+for(let e=n+2;e<n+6;e++)if(t(e))a++,e++
+return a}))}function Me({kind:e,phase:n,athlete:a,minutes:i,load:o,caps:r,tolerance:l,lately:d}){const u=Math.min(a.maxHard,a.experience==="new"?2:3)
+let f=Math.min(u,r.filter(e=>e>=s.RIDE).length<3?1:we(r),a.experience==="new"&&n==="base"?1:3)
+if(i<c.minutes||o<3*m||l<.95||d.length>=c.weeks&&t.mean(d)<c.used)f=Math.min(f,2)
+if(i<120)f=Math.min(f,1)
+if(e==="recovery")return Math.min(f,1)
 if(e==="transition")return 0
-if(e==="return")return Math.min(l,1)
+if(e==="return")return Math.min(f,1)
 if(e==="away")return 0
-if(e==="race")return Math.min(l,1)
-return l}function we(e){const{athlete:n,state:f}=e
-const x={...K,...e.options??{}}
-const D=t.dayNumber(e.today),A=t.mondayOf(D)
-const I=n.experience,j=f.tolerance.value
-const T=Math.min(n.weeklyMinutes,t.sum(n.availability.map(e=>Math.min(e,360))))
-const L=i.spans(e.days),ne=e=>i.week(L,t.dayNumber(e))
-const se=t=>ne(t.start)?i.COUNTS:e.commitments?.[t.start]?.block&&t.keyDays>1?F.counts:null
-const ie=f.weeks.findIndex(e=>se(e)!==null)
+if(e==="race")return Math.min(f,1)
+return f}function ve(e){const{athlete:n,state:o}=e
+const y={...Y,...e.options??{}}
+const O=t.dayNumber(e.today),A=t.mondayOf(O)
+const I=n.experience,j=o.tolerance.value
+const N=Math.min(n.weeklyMinutes,t.sum(n.availability.map(e=>Math.min(e,360))))
+const R=i.spans(e.days),L=e=>i.week(R,t.dayNumber(e))
+const ae=t=>L(t.start)?i.COUNTS:e.commitments?.[t.start]?.block&&t.keyDays>1?W.counts:null
+const ie=o.weeks.findIndex(e=>ae(e)!==null)
 const oe=a.eventWeeks(e.commitments)
 let re=[]
-for(const Lt of f.weeks){if(se(Lt)===null)re=a.remember(re,Lt.load,oe.has(Lt.start))
-else if(re.length)re=a.remember(re,Math.min(Lt.load,a.usualOf(re)*se(Lt)))}const pe=a.usualOf(re),we=ie<0||!pe?f.plain:Math.min(f.plain,pe),Me=f.growing?f.usual:we
-re=[...Array(a.USUAL.weeks-re.length).fill(we),...re.map(e=>e*we/pe)]
-const xe=he(e.events,D,f.longest)
-const Oe=xe.filter(e=>e.main).map(e=>({...e,week:(t.mondayOf(e.day)-A)/7}))
-Oe.forEach((e,a)=>{const s=Oe[a-1]
-e.taper=s&&e.day-s.day<=O?E:fe(n,Me)
+for(const Rt of o.weeks){if(ae(Rt)===null)re=a.remember(re,Rt.load,oe.has(Rt.start))
+else if(re.length)re=a.remember(re,Math.min(Rt.load,a.usualOf(re)*ae(Rt)))}const le=a.usualOf(re),ke=ie<0||!le?o.plain:Math.min(o.plain,le),we=o.growing?o.usual:ke
+re=[...Array(a.USUAL.weeks-re.length).fill(ke),...re.map(e=>e*ke/le)]
+const ve=he(e.events,O,o.longest)
+const ge=ve.filter(e=>e.main).map(e=>({...e,week:(t.mondayOf(e.day)-A)/7}))
+ge.forEach((e,a)=>{const s=ge[a-1]
+e.taper=s&&e.day-s.day<=E?D:ye(n,we)
 const i=n=>t.clamp(Math.min(e.day,A+n*7+6)-Math.max(e.day-e.taper,A+n*7)+1,0,7)
 e.taperWeek=Math.min(e.week,Math.max(0,s?s.week+1:0))
 while(e.taperWeek<e.week&&i(e.taperWeek)<4)e.taperWeek++})
-const Ee=Oe.filter(e=>e.day>=D),De=Ee[0]??null
+const Ee=ge.filter(e=>e.day>=O),De=Ee[0]??null
 const Ae=Math.min(h.max,Math.max(e.weeks??0,De?Math.max(h.least,Ee.at(-1).week+1+h.afterEvent):h.rolling))
 const Ie=new Set((e.rides??[]).map(e=>e.date))
-const je=s.spans({cap:t=>te(n,e.days,t),info:e.days,availability:n.availability,ridden:e=>Ie.has(t.isoDay(e))},A-119,A+Ae*7+13)
-const Ne=e=>e.end+a.backDays(e.days),ze=e=>je.find(t=>t.days>=a.BREAK.days&&t.end>=D&&t.end<=e+6&&Ne(t)>=e)
-const Se=e=>!!f.quiet&&f.quiet.cause!=="start"&&t.isoDay(e)<=f.quiet.until||!!ze(e)
+const je=s.spans({cap:t=>ne(n,e.days,t),info:e.days,availability:n.availability,ridden:e=>Ie.has(t.isoDay(e))},A-119,A+Ae*7+13)
+const Ne=e=>e.end+a.backDays(e.days),ze=e=>je.find(t=>t.days>=a.BREAK.days&&t.end>=O&&t.end<=e+6&&Ne(t)>=e)
+const Se=e=>!!o.quiet&&o.quiet.cause!=="start"&&t.isoDay(e)<=o.quiet.until||!!ze(e)
 const Te=e=>Ee.find(t=>t.week>=e)??null
-const Le=e=>Oe.filter(t=>t.day<D?t.week<=e:t.week<e)
-const Re=e=>{const t=Le(e).at(-1)
+const Re=e=>ge.filter(t=>t.day<O?t.week<=e:t.week<e)
+const Le=e=>{const t=Re(e).at(-1)
 return t?e-t.week:null}
-const _e=e=>Math.max(-1,...Le(e).map(t=>t.after-e+t.week))
-const Fe=t.mean(f.weeks.slice(-8).map(e=>e.minutes).sort((e,t)=>t-e).slice(0,6))
-const We=T*r+2*(d-m*r)
+const _e=e=>Math.max(-1,...Re(e).map(t=>t.after-e+t.week))
+const Fe=t.mean(o.weeks.slice(-8).map(e=>e.minutes).sort((e,t)=>t-e).slice(0,6))
+const We=N*r+2*(m-u*r)
 const Be=(e,t,a)=>{if(a&&e>=a.taperWeek)return"taper"
 if(_e(e)>=0)return"transition"
-const s=t<We*y||n.experience==="new"&&st.filter(e=>$.some(t=>e[t])).length<p
-if(a)return ye(a.taperWeek-e,s)
+const s=t<We*p||n.experience==="new"&&st.filter(e=>ee.some(t=>e[t])).length<k
+if(a)return pe(a.taperWeek-e,s)
 return n.goal==="base"||s?"base":"build"}
-const qe=f.weekForm>-.1&&f.response>-.2
-const Ue=(e,n,a,s=b.planned)=>{const i=a<2&&qe?x.calmWeek:x.flatWeek
+const qe=o.weekForm>-.1&&o.response>-.2
+const Ue=(e,n,a,s=w.planned)=>{const i=a<2&&qe?y.calmWeek:y.flatWeek
 return i+(1-i)*t.clamp((e/Math.max(1,n)-1)/(s-1),0,1)}
-const Ge=(e,n)=>t.clamp((e/Math.max(1,n)-M.week)/(M.full-M.week),0,1)
-const Ce=t.clamp(Math.round(x.buildWeeks+(j>1.12||f.response>.35?1:j<.88||f.response<-.3?-1:0)),1,5)
+const Ge=(e,n)=>t.clamp((e/Math.max(1,n)-v.week)/(v.full-v.week),0,1)
+const Ce=t.clamp(Math.round(y.buildWeeks+(j>1.12||o.response>.35?1:j<.88||o.response<-.3?-1:0)),1,5)
 let Ke=0,Ye=0,He=-Infinity
 let Pe=null
-const Je=Math.max(Me,Math.min(f.wanted,Me+f.step))
-for(const Rt of f.begun?.from<=v&&e.commitments?.[f.begun.start]?[f.begun,...f.weeks]:f.weeks){const _t=e.commitments?.[Rt.start]
-if(_t)Pe=Math.min(Pe??Rt.before,Rt.before)
-const Ft=Ue(Rt.load,_t?Pe:Rt.before,Rt.keyDays,_t?b.planned:b.before)
-const Wt=s.since(je,t.dayNumber(Rt.start),Rt.load,Rt.before),Bt=Math.max(Rt.before,Rt.reached??0)
-if(Rt.load<(_t?.kind==="recovery"?Math.max(Rt.before,_t.load??0)*1.15:Bt*M.week)){Ke=Ye=0
+const Je=Math.max(we,Math.min(o.wanted,we+o.step))
+for(const Lt of o.begun?.from<=g&&e.commitments?.[o.begun.start]?[o.begun,...o.weeks]:o.weeks){const _t=e.commitments?.[Lt.start]
+if(_t)Pe=Math.min(Pe??Lt.before,Lt.before)
+const Ft=Ue(Lt.load,_t?Pe:Lt.before,Lt.keyDays,_t?w.planned:w.before)
+const Wt=s.since(je,t.dayNumber(Lt.start),Lt.load,Lt.before),Bt=Math.max(Lt.before,Lt.reached??0)
+if(Lt.load<(_t?.kind==="recovery"?Math.max(Lt.before,_t.load??0)*1.15:Bt*v.week)){Ke=Ye=0
 Pe=null
-if(_t&&_t.kind!=="recovery"&&Rt.load<Math.min(_t.load,_t.planned??Infinity)*M.week)He=t.dayNumber(Rt.start)+6}else if(Wt!==null)[Ke,Ye]=[Wt,0]
-else{const qt=Ge(Rt.load,Bt)
+if(_t&&_t.kind!=="recovery"&&Lt.load<Math.min(_t.load,_t.planned??Infinity)*v.week)He=t.dayNumber(Lt.start)+6}else if(Wt!==null)[Ke,Ye]=[Wt,0]
+else{const qt=Ge(Lt.load,Bt)
 if(qt<1)[Ke,Ye]=[Math.min(Ke,Ce)*qt,Ye*qt]
-if(!_t&&(Ft<1||Rt.load<Je*w))Ye=Math.min(Ce/2,Ye+(Rt.load<Je*w?0:Ft))
+if(!_t&&(Ft<1||Lt.load<Je*M))Ye=Math.min(Ce/2,Ye+(Lt.load<Je*M?0:Ft))
 else Ke+=Ft}}Ke+=Ye
-const Qe=e=>t.clamp(Math.max(x.overloadEase.least,x.overload[I]-Math.max(0,e-x.overloadEase.from)*x.overloadEase.per)*(1+x.overloadGain*f.response)-(f.response<-.25?.1:0),-.15,x.overloadMax)
+const Qe=e=>t.clamp(Math.max(y.overloadEase.least,y.overload[I]-Math.max(0,e-y.overloadEase.from)*y.overloadEase.per)*(1+y.overloadGain*o.response)-(o.response<-.25?.1:0),-.15,y.overloadMax)
 const Ve=e.evidence??{},Xe=[Ve.limiter??[]].flat()
-const Ze=[],$e=f.weeks.slice(-2).map(e=>e.load)
-const et=f.weekForm>.02&&f.response>.2
-const tt=f.week.load>Me*(e.commitments?.[t.isoDay(A)]?x.recoveryFactor*.5:M.week)
+const Ze=[],$e=o.weeks.slice(-2).map(e=>e.load)
+const et=o.weekForm>.02&&o.response>.2
+const tt=o.week.load>we*(e.commitments?.[t.isoDay(A)]?y.recoveryFactor*.5:v.week)
 const nt=(e,t=14)=>je.some(n=>n.days>=s.LEAST&&n.start<=e+6&&n.end>=e-t)
-const at=f.gapDays>=7
+const at=o.gapDays>=7
 const st=(e.log??[]).slice()
-const it=n.goal===P&&!De,ot=it?Math.min(f.wanted,Math.max(Me,f.held)):f.wanted,rt=f.halted?0:t.clamp(1+f.response/2,.75,1.25)
-const lt=[...f.eased&&!f.eased.brief?[t.dayNumber(f.eased.until)]:[],...je.filter(e=>e.days>a.SHORT.break&&e.end>=D).map(Ne)]
+const it=n.goal===J&&!De,ot=it?Math.min(o.wanted,Math.max(we,o.held)):o.wanted,rt=o.halted?0:t.clamp(1+o.response/2,.75,1.25)
+const lt=[...o.eased&&!o.eased.brief?[t.dayNumber(o.eased.until)]:[],...je.filter(e=>e.days>a.SHORT.break&&e.end>=O).map(Ne)]
 const ct=e=>{const t=Math.min(...lt.filter(t=>t<e+7).map(t=>e-t))
-return t<7?0:a.stepOf(t<N?{...f,known:0}:f,mt)}
-let dt=f.fitness,mt=Me,ut=Me,ht=0
-const ft=({start:n,end:a,days:s})=>t.sum((e.rides??[]).filter(e=>e.date>=t.isoDay(n)&&e.date<=t.isoDay(a)).map(e=>e.load))>=Me/7*s*i.dose(s)*i.RIDDEN
-const yt=L.filter(e=>e.end>=D||ft(e))
+return t<7?0:a.stepOf(t<z?{...o,known:0}:o,mt)}
+let dt=o.fitness,mt=we,ut=we,ft=0
+const ht=({start:n,end:a,days:s})=>t.sum((e.rides??[]).filter(e=>e.date>=t.isoDay(n)&&e.date<=t.isoDay(a)).map(e=>e.load))>=we/7*s*i.dose(s)*i.RIDDEN
+const yt=R.filter(e=>e.end>=O||ht(e))
 const pt=n.blocks&&I!=="new"&&n.maxHard>1&&!it,kt=n=>e.commitments?.[t.isoDay(A+n*7)]
-const bt=e=>kt(-e)?.block&&f.weeks.find(n=>n.start===t.isoDay(A-e*7))?.keyDays>=Math.min(2,kt(-e).keys?.length||2)?kt(-e).block:pt&&t.KEY_ABILITIES.find(t=>st[e-1]?.[t]>=F.least)
+const bt=e=>kt(-e)?.block&&o.weeks.find(n=>n.start===t.isoDay(A-e*7))?.keyDays>=Math.min(2,kt(-e).keys?.length||2)?kt(-e).block:pt&&t.KEY_ABILITIES.find(t=>st[e-1]?.[t]>=W.least)
 let wt=[1,2,3,4,5,6,7,8].find(bt)??Infinity,Mt=wt<Infinity?bt(wt):null
 const vt={next:null,keys:0,ability:null,why:null}
-const gt=[...f.longDays??[]],xt=e=>ae(a.longTwo(gt,e),I),Ot=e=>Math.max(xt(e),...a.longTwo(gt,e))
+const gt=[...o.longDays??[]],xt=e=>se(a.longTwo(gt,e),I),Ot=e=>Math.max(xt(e),...a.longTwo(gt,e))
 let Et,Dt=Ot(A),At="late",It=0,jt=false
-const Nt=ue(e,f,D)
+const Nt=fe(e,o,O)
 let zt=Math.max(0,...(e.rides??[]).filter(e=>e.date>=t.isoDay(A-7)&&e.date<t.isoDay(A)).map(e=>e.minutes))
-const St=De?.known?{need:de(De.minutes),have:f.longest,still:Ot(A+De.week*7)>=de(De.minutes),reach:Dt,room:0,by:null,race:false}:null
-const Tt=!De&&R.includes(n.goal)?{reach:0,by:null}:null
+const St=De?.known?{need:me(De.minutes),have:o.longest,still:Ot(A+De.week*7)>=me(De.minutes),reach:Dt,room:0,by:null,race:false}:null
+const Tt=!De&&_.includes(n.goal)?{reach:0,by:null}:null
 for(let Ut=0;Ut<Ae;Ut++){const Gt=A+Ut*7,Ct=rt*ct(Gt)
 Et=xt(Gt)
 Dt=Ot(Gt)
-const Kt=Array.from({length:7},(t,a)=>te(n,e.days,Gt+a))
-const Yt=Array.from({length:7},(e,t)=>i.on(L,Gt+t)&&{day:Gt+t,...i.dayOf(i.on(L,Gt+t),Gt+t,I)}).filter(Boolean),Ht=Yt.length>1
+const Kt=Array.from({length:7},(t,a)=>ne(n,e.days,Gt+a))
+const Yt=Array.from({length:7},(e,t)=>i.on(R,Gt+t)&&{day:Gt+t,...i.dayOf(i.on(R,Gt+t),Gt+t,I)}).filter(Boolean),Ht=Yt.length>1
 const Pt=Array.from({length:7},(e,t)=>Gt+t).filter(e=>i.after(yt,e)).length>=i.REST.week
 const Jt=Kt.filter(e=>e>=s.RIDE).length
 const Qt=Kt.map((a,s)=>e.days?.[t.isoDay(Gt+s)]?.held?Math.max(a,n.availability[s]):a),Vt=e=>e.filter(e=>e>=s.RIDE).length
-const Xt=xe.filter(e=>e.day>=Gt&&e.day<Gt+7),Zt=Xt.filter(e=>!e.main)
+const Xt=ve.filter(e=>e.day>=Gt&&e.day<Gt+7),Zt=Xt.filter(e=>!e.main)
 const $t=t.sum(Kt),en=t.sum(Xt.map(e=>Math.min(e.minutes,Kt[e.day-Gt])))
-const tn=Math.max(0,(Ht?Math.min($t,Math.max(T*2,600)):Math.min($t,n.weeklyMinutes))-en)
+const tn=Math.max(0,(Ht?Math.min($t,Math.max(N*2,600)):Math.min($t,n.weeklyMinutes))-en)
 const nn=Te(Ut),an=!!nn&&nn.taperWeek-Ut<=1
 const sn=nn?nn.kind:n.goal,on=Be(Ut,mt,nn)
-const rn=!!nn&&n.lead&&n.goal!==P&&["base","build"].includes(on),ln=!nn||rn
-const cn=rn?n.goal:sn,dn=Y[cn]??Y.balanced
-const mn=[],un=a.justTired(f,Gt)
-let hn,fn=false
-if(Ut===nn?.week)hn="race"
-else if(on==="taper")hn="taper"
-else if(on==="transition")hn=_e(Ut)>0?"transition":"return"
-else if($t<Math.max(45,T*.3)&&!($t>=45&&Kt[0]+Kt[1]>=45&&s.within(je,Gt).some(e=>e.days>=s.LEAST&&e.start>Gt)))hn="away"
-else if(Se(Gt))hn="return"
-else if(Ht)hn="camp"
-else if(Pt||wt===1)hn="recovery"
-else if(Ut===0&&a.needsRest(f.readiness))hn="recovery"
-else if(Ut===0&&f.readiness.level==="strained"&&!f.readiness.passing&&Ke>=2&&D-Gt<=1&&!an)hn="recovery"
-else if((kt(Ut)?.kind==="recovery"&&!(Ut===0&&et)&&!nt(Gt,21)?Ke>1:Ke>=(Ut===0&&et?Ce+2:Ce+(kt(Ut)?.kind==="build"&&kt(Ut+1)?.kind==="recovery"?1:0)))&&!an&&!(Ut===0&&(at||D>Gt&&tt))){fn=s.replaces(je,Gt,Ke<Ce+1&&!a.needsRest(f.readiness)&&f.response>-.2)
-hn=fn?"build":"recovery"}else hn="build"
-const yn=Math.max(dt*7*x.rampLimit,Math.max(...$e)*x.rampStep,u[I],($e.length?Math.max(...$e):mt)+Ct)
-const pn=Ut===0&&hn==="build"?kt(0)?.block??null:null,kn=!!pn&&(!pt||a.blockOver(f,Gt))
-const bn=kn&&f.week.keyDays>=(pt?1:2),wn=kn&&!bn
-const Mn=bn?{keys:f.week.keyDays,ability:pn}:hn==="build"&&pt&&!wn?ta():null
-if(hn==="away")mn.push(t.reason("weekAway"))
-else if(hn==="build"&&(fn||Ke+1>=Ce)&&s.within(je,Gt).some(e=>e.days>=s.LEAST))mn.push(t.reason("awayRests"))
-if(hn==="recovery")mn.push(t.reason(Pt?"recoveryAfterCamp":wt===1?"recoveryAfterBlock":Ke<Ce?"recoveryPulledForward":"recoveryRhythm"))
-if(hn==="transition")mn.push(t.reason("afterEvent"))
-if(hn==="return")mn.push(t.reason(on==="transition"?"returnAfterEvent":f.quiet?.cause==="illness"&&!ze(Gt)?"returnAfterIllness":"returnAfterBreak"))
+const rn=!!nn&&n.lead&&n.goal!==J&&["base","build"].includes(on),ln=!nn||rn
+const cn=rn?n.goal:sn,dn=H[cn]??H.balanced
+const mn=[],un=a.justTired(o,Gt)
+let fn,hn=false
+if(Ut===nn?.week)fn="race"
+else if(on==="taper")fn="taper"
+else if(on==="transition")fn=_e(Ut)>0?"transition":"return"
+else if($t<Math.max(45,N*.3)&&!($t>=45&&Kt[0]+Kt[1]>=45&&s.within(je,Gt).some(e=>e.days>=s.LEAST&&e.start>Gt)))fn="away"
+else if(Se(Gt))fn="return"
+else if(Ht)fn="camp"
+else if(Pt||wt===1)fn="recovery"
+else if(Ut===0&&a.needsRest(o.readiness))fn="recovery"
+else if(Ut===0&&o.readiness.level==="strained"&&!o.readiness.passing&&Ke>=2&&O-Gt<=1&&!an)fn="recovery"
+else if((kt(Ut)?.kind==="recovery"&&!(Ut===0&&et)&&!nt(Gt,21)?Ke>1:Ke>=(Ut===0&&et?Ce+2:Ce+(kt(Ut)?.kind==="build"&&kt(Ut+1)?.kind==="recovery"?1:0)))&&!an&&!(Ut===0&&(at||O>Gt&&tt))){hn=s.replaces(je,Gt,Ke<Ce+1&&!a.needsRest(o.readiness)&&o.response>-.2)
+fn=hn?"build":"recovery"}else fn="build"
+const yn=Math.max(dt*7*y.rampLimit,Math.max(...$e)*y.rampStep,f[I],($e.length?Math.max(...$e):mt)+Ct)
+const pn=Ut===0&&fn==="build"?kt(0)?.block??null:null,kn=!!pn&&(!pt||a.blockOver(o,Gt))
+const bn=kn&&o.week.keyDays>=(pt?1:2),wn=kn&&!bn
+const Mn=bn?{keys:o.week.keyDays,ability:pn}:fn==="build"&&pt&&!wn?ta():null
+if(fn==="away")mn.push(t.reason("weekAway"))
+else if(fn==="build"&&(hn||Ke+1>=Ce)&&s.within(je,Gt).some(e=>e.days>=s.LEAST))mn.push(t.reason("awayRests"))
+if(fn==="recovery")mn.push(t.reason(Pt?"recoveryAfterCamp":wt===1?"recoveryAfterBlock":Ke<Ce?"recoveryPulledForward":"recoveryRhythm"))
+if(fn==="transition")mn.push(t.reason("afterEvent"))
+if(fn==="return")mn.push(t.reason(on==="transition"?"returnAfterEvent":o.quiet?.cause==="illness"&&!ze(Gt)?"returnAfterIllness":"returnAfterBreak"))
 let vn
-if(Mn)vn=F.load
-else if(hn==="build")vn=Zt.length||sn===P?1:1+Qe(mt)
-else if(hn==="recovery")vn=wt===1&&!Pt?Math.max(F.after,x.recoveryFactor):x.recoveryFactor
-else if(hn==="camp")vn=Math.min((t.sum(Yt.map(e=>e.load))+(7-Yt.length)*i.BESIDE)/7,wt===1?1:Infinity)
-else if(hn==="taper")vn=nn.week-Ut>1?S.early:S.week
-else if(hn==="race")vn=S.event
-else if(hn==="transition")vn=.5
-else if(hn==="return")vn=on==="transition"?.9:ze(Gt)?a.backShare("break",ze(Gt).days):f.eased?.share??.9
+if(Mn)vn=W.load
+else if(fn==="build")vn=Zt.length||sn===J?1:1+Qe(mt)
+else if(fn==="recovery")vn=wt===1&&!Pt?Math.max(W.after,y.recoveryFactor):y.recoveryFactor
+else if(fn==="camp")vn=Math.min((t.sum(Yt.map(e=>e.load))+(7-Yt.length)*i.BESIDE)/7,wt===1?1:Infinity)
+else if(fn==="taper")vn=nn.week-Ut>1?T.early:T.week
+else if(fn==="race")vn=T.event
+else if(fn==="transition")vn=.5
+else if(fn==="return")vn=on==="transition"?.9:ze(Gt)?a.backShare("break",ze(Gt).days):o.eased?.share??.9
 else vn=1
-const gn=Ht&&t.isoDay(t.mondayOf(i.on(L,Yt[0].day).start)),xn=Ht&&gn<t.isoDay(Gt)?Ze.find(e=>e.start===gn)?.usual??f.weeks.find(e=>e.start===gn)?.before??mt:mt
-let On=Math.max(xn*vn,Mn?Mn.keys*d:0,hn==="build"?u[I]:0)
-if((hn==="build"&&!Mn&&!Zt.length||hn==="camp"&&wt!==1)&&Ct&&ot>mt){const na=!!f.waits&&t.isoDay(Gt)>=f.waits.from&&t.isoDay(Gt)<=f.waits.until
-On=na?Math.min(On,Math.max(mt,u[I])):Math.max(On,Math.min(ot,mt+Ct))
-if(un)On=Math.min(On,Math.max(mt,u[I],(Ut?Ze[Ut-1].load:kt(-1)?.load??f.weeks.at(-1)?.load)||0))}if(hn==="build")On=Math.min(On,yn)
-const En=["build","recovery","return","away","taper","transition"].includes(hn)&&!Mn?s.share(je,Gt,Qt,n.availability):1
+const gn=Ht&&t.isoDay(t.mondayOf(i.on(R,Yt[0].day).start)),xn=Ht&&gn<t.isoDay(Gt)?Ze.find(e=>e.start===gn)?.usual??o.weeks.find(e=>e.start===gn)?.before??mt:mt
+let On=Math.max(xn*vn,Mn?Mn.keys*m:0,fn==="build"?f[I]:0)
+if((fn==="build"&&!Mn&&!Zt.length||fn==="camp"&&wt!==1)&&Ct&&ot>mt){const na=!!o.waits&&t.isoDay(Gt)>=o.waits.from&&t.isoDay(Gt)<=o.waits.until
+On=na?Math.min(On,Math.max(mt,f[I])):Math.max(On,Math.min(ot,mt+Ct))
+if(un)On=Math.min(On,Math.max(mt,f[I],(Ut?Ze[Ut-1].load:kt(-1)?.load??o.weeks.at(-1)?.load)||0))}if(fn==="build")On=Math.min(On,yn)
+const En=["build","recovery","return","away","taper","transition"].includes(fn)&&!Mn?s.share(je,Gt,Qt,n.availability):1
 On*=En
 const Dn=t.sum(Zt.map(e=>e.load))
-if(Zt.length){On=Math.max(On,Dn+mt*Math.min(vn,z))
-mn.push(t.reason("raceWeek"))}let An=Math.max(0,(hn==="camp"?wt===1||xn*t.mean(Yt.map(e=>e.load))/7<U?0:Math.min(2,n.maxHard,Yt.filter(e=>e.key).length):["taper","race"].includes(hn)&&Re(Ut)===1&&_e(Ut)>0?0:be({kind:hn,phase:on,athlete:n,minutes:Math.min(tn,On/r),openDays:Jt,tolerance:j,dense:on==="build"&&o.dense({still:Ve.still,state:f,athlete:n,minutes:Math.min(tn,On/r)})}))-Zt.length)
-const In=hn==="build"&&Jt?Math.ceil(An*Vt(Qt)/Vt(n.availability)):An
+if(Zt.length){On=Math.max(On,Dn+mt*Math.min(vn,S))
+mn.push(t.reason("raceWeek"))}let An=Math.max(0,(fn==="camp"?wt===1||xn*t.mean(Yt.map(e=>e.load))/7<G?0:Math.min(2,n.maxHard,Yt.filter(e=>e.key).length):["taper","race"].includes(fn)&&Le(Ut)===1&&_e(Ut)>0?0:Me({kind:fn,phase:on,athlete:n,minutes:Math.min(tn,On/r),load:On,caps:Kt,tolerance:o.halted?0:j,lately:[...o.weeks.map(e=>e.keyDays),...Ze.map(e=>e.keys.length)].slice(-c.weeks)}))-Zt.length)
+const In=fn==="build"&&Jt?Math.ceil(An*Vt(Qt)/Vt(n.availability)):An
 An=Math.min(An,In)
 if(Mn)An=Mn.keys
-else if(pt&&hn==="build"&&wt<F.every&&An>1){An--
-mn.push(t.reason("blockBetween"))}const jn=Math.min(tn,On/r),Nn={...me({goal:sn,next:nn,phase:on,habit:Et,own:Nt,shown:Dt,last:zt,week:jn}),week:jn,...f.inside&&!nn?.known&&!nn?.long&&!R.includes(sn)&&{inside:ae(a.longTwo(gt,Gt,true),I)}},zn=Dt
+else if(pt&&fn==="build"&&wt<W.every&&An>1){An--
+mn.push(t.reason("blockBetween"))}const jn=Math.min(tn,On/r),Nn={...ue({goal:sn,next:nn,phase:on,habit:Et,own:Nt,shown:Dt,last:zt,week:jn}),week:jn,...o.inside&&!nn?.known&&!nn?.long&&!_.includes(sn)&&{inside:se(a.longTwo(gt,Gt,true),I)}},zn=Dt
 zt=Math.max(0,...Xt.filter(e=>e.known).map(e=>e.minutes))
-const Sn=Xt.some(e=>e.long)?0:Math.max(0,...Kt.filter((e,t)=>Gt+t>=D&&le(Gt+t,xe)))
-const Tn=e=>e*m+Math.max(0,On-Dn-e*d)/r
-const Ln=e=>ce({habit:Et,room:Sn,endurance:Math.min(Tn(e),tn)-e*m,aim:Nn})
-if(!Mn&&Nn.lacking&&on==="specific"&&hn==="build"&&An>1&&(nn.taperWeek-Ut)%2===1&&Ln(An-1).minutes>=Math.max(_.least,Ln(An).minutes+_.worth)){An--
-mn.push(t.reason("longFirst"))}const Rn=An
-const _n=Math.floor(Gt/7/k),Fn=ln&&on==="build"&&H.includes(cn)&&_n%2
+const Sn=Xt.some(e=>e.long)?0:Math.max(0,...Kt.filter((e,t)=>Gt+t>=O&&ce(Gt+t,ve)))
+const Tn=e=>e*u+Math.max(0,On-Dn-e*m)/r
+const Rn=e=>de({habit:Et,room:Sn,endurance:Math.min(Tn(e),tn)-e*u,aim:Nn})
+if(!Mn&&Nn.lacking&&on==="specific"&&fn==="build"&&An>1&&(nn.taperWeek-Ut)%2===1&&Rn(An-1).minutes>=Math.max(F.least,Rn(An).minutes+F.worth)){An--
+mn.push(t.reason("longFirst"))}const Ln=An
+const _n=Math.floor(Gt/7/b),Fn=ln&&on==="build"&&P.includes(cn)&&_n%2
 let Wn=dn[on==="taper"||Fn?"specific":on==="transition"?"base":on]??dn.build
-const Bn=!ln||I==="new"&&on==="base"?null:J[n.goal]
-if(I==="new")Wn=[...new Set(Wn.map(e=>(on==="base"?V:Z.includes(n.goal)?X:Q)[e]??e))].sort(t.by(e=>on==="base"&&e==="tempo"&&n.goal==="vo2"?1:0))
-if(I==="new"&&hn==="recovery")Wn=["tempo"]
-const qn=Xe.map(e=>ee[e]).find(e=>Wn.includes(e)),Un=!Mn&&ln&&!!qn&&on==="build"&&sn!==P
+const Bn=!ln||I==="new"&&on==="base"?null:Q[n.goal]
+if(I==="new")Wn=[...new Set(Wn.map(e=>(on==="base"?X:$.includes(n.goal)?Z:V)[e]??e))].sort(t.by(e=>on==="base"&&e==="tempo"&&n.goal==="vo2"?1:0))
+if(I==="new"&&fn==="recovery")Wn=["tempo"]
+const qn=Xe.map(e=>te[e]).find(e=>Wn.includes(e)),Un=!Mn&&ln&&!!qn&&on==="build"&&sn!==J
 if(Un){if(!Bn)Wn=[qn,...Wn.filter(e=>e!==qn)]
 else if(qn!==Bn)Wn=[Bn,qn,...An>2?Wn.filter((e,t)=>![Bn,qn].includes(e)||Wn.indexOf(e)<t):[]]}let Gn=null
 if(!Mn&&on==="specific"&&nn.weak&&I!=="new"){Wn=[nn.weak,...Wn.filter(e=>e!==nn.weak)]
 Gn=nn.weak}if(on==="build"&&ln&&!Un&&!Bn&&!Fn&&Wn.length>1&&_n%2)Wn=[Wn[1],Wn[0],...Wn.slice(2)]
-const Cn=Mn?Array(An).fill(Mn.ability):ke(Wn,An,st,Bn?"chosen":ln&&!Un&&["balanced",P].includes(n.goal)?"none":"usual")
-if(sn===P&&hn==="build")mn.push(t.reason("keeping"))
+const Cn=Mn?Array(An).fill(Mn.ability):be(Wn,An,st,Bn?"chosen":ln&&!Un&&["balanced",J].includes(n.goal)?"none":"usual")
+if(sn===J&&fn==="build")mn.push(t.reason("keeping"))
 if(Un&&Cn.includes(qn))mn.push(t.reason(Bn&&qn!==Bn?"limiterToo":"focusLimiter",{ability:qn}))
-const Kn=Cn.length*m
+const Kn=Cn.length*u
 const Yn=Tn(Cn.length)
 const Hn=Math.min(Yn,tn)
-const Pn=(e,n,a,s,o)=>e!=="build"||n||!f.density||i.week(L,Gt+7)?r:t.clamp((Math.min(a,f.density*Math.min(o,Fe)+r*Math.max(0,o-Fe))-Dn-s*d)/Math.max(1,o-s*m),r,l)
-const Jn=Pn(hn,Mn,On,Cn.length,tn)
-const Qn=Dn+Cn.length*d+Math.max(0,Hn-Kn)*Jn
+const Pn=(e,n,a,s,c)=>e!=="build"||n||!o.density||i.week(R,Gt+7)?r:t.clamp((Math.min(a,o.density*Math.min(c,Fe)+r*Math.max(0,c-Fe))-Dn-s*m)/Math.max(1,c-s*u),r,l)
+const Jn=Pn(fn,Mn,On,Cn.length,tn)
+const Qn=Dn+Cn.length*m+Math.max(0,Hn-Kn)*Jn
 const Vn=Yn>tn*1.05
-const Xn=hn!=="build"||Mn||Yn<tn*.95?0:Math.max(On*a.SPARE,On-Qn)
+const Xn=fn!=="build"||Mn||Yn<tn*.95?0:Math.max(On*a.SPARE,On-Qn)
 if(Vn)On=Math.min(On,Qn)
-if(Vn&&hn==="build"&&Cn.length&&tn<Fe*c)mn.push(t.reason("timeLimited"))
-if(hn==="taper"||hn==="race")mn.push(t.reason("taper",{date:nn.date}))
+if(Vn&&fn==="build"&&Cn.length&&tn<Fe*d)mn.push(t.reason("timeLimited"))
+if(fn==="taper"||fn==="race")mn.push(t.reason("taper",{date:nn.date}))
 const Zn=Ut===0&&!wn?e.commitments?.[t.isoDay(Gt)]:null
-const $n={start:t.isoDay(Gt),kind:hn,phase:on,load:On,minutes:Math.max(0,t.roundTo(Hn,5)),keys:Cn,rate:Jn,openDays:Jt,minutesCap:tn,timeLimited:Vn,spare:Xn,fitness:dt,reasons:mn,aim:sn,topic:cn,raceLoad:Dn,races:Zt.length,long:Nn,usual:xn,block:Mn?.ability??null,quiet:hn==="return"&&ze(Gt)?{cause:"break",start:t.isoDay(ze(Gt).end+1),until:t.isoDay(Ne(ze(Gt)))}:null,rested:He>=Gt-14||!Ut&&at||nt(Gt),off:Qt.filter((e,t)=>e<s.RIDE&&n.availability[t]>=s.RIDE).length,rest:wt===1?F.rest:0,camp:i.traceOf(L,Gt,I)}
-if(Zn&&Re(Ut)!==0&&ve(Zn,$n,f,D-Gt)){$n.kind=Zn.kind
+const $n={start:t.isoDay(Gt),kind:fn,phase:on,load:On,minutes:Math.max(0,t.roundTo(Hn,5)),keys:Cn,rate:Jn,openDays:Jt,minutesCap:tn,timeLimited:Vn,spare:Xn,fitness:dt,reasons:mn,aim:sn,topic:cn,raceLoad:Dn,races:Zt.length,long:Nn,usual:xn,block:Mn?.ability??null,quiet:fn==="return"&&ze(Gt)?{cause:"break",start:t.isoDay(ze(Gt).end+1),until:t.isoDay(Ne(ze(Gt)))}:null,rested:He>=Gt-14||!Ut&&at||nt(Gt),off:Qt.filter((e,t)=>e<s.RIDE&&n.availability[t]>=s.RIDE).length,rest:wt===1?W.rest:0,camp:i.traceOf(R,Gt,I)}
+if(Zn&&Le(Ut)!==0&&xe(Zn,$n,o,O-Gt)){$n.kind=Zn.kind
 $n.phase=Zn.phase??$n.phase
-$n.keys=Zn.keys.slice(0,En<1&&!Zn.block?Math.max(In,f.week.keyDays):Infinity)
-$n.load=Math.min(Zn.load,En<1&&!Zn.block&&f.week.load<On?On:Infinity,Dn+$n.keys.length*d+Math.max(0,tn-$n.keys.length*m)*Pn($n.kind,Zn.block,Math.max(Zn.load,On),$n.keys.length,tn)+40)
+$n.keys=Zn.keys.slice(0,En<1&&!Zn.block?Math.max(In,o.week.keyDays):Infinity)
+$n.load=Math.min(Zn.load,En<1&&!Zn.block&&o.week.load<On?On:Infinity,Dn+$n.keys.length*m+Math.max(0,tn-$n.keys.length*u)*Pn($n.kind,Zn.block,Math.max(Zn.load,On),$n.keys.length,tn)+40)
 $n.minutes=Math.min(Zn.minutes,tn)
 $n.rate=Pn($n.kind,Zn.block,$n.load,$n.keys.length,$n.minutes)
 $n.committed=true
 $n.whole=Zn.load
 $n.block=Zn.block??null
-if($n.keys.length>Rn)$n.reasons=mn.filter(e=>e.code!=="longFirst")}if($n.block){$n.over=bn&&(f.week.keyDays<$n.keys.length||!pt||kt(0).keys?.length!==f.week.keyDays||$n.keys.length<F.least)
-if(bn)$n.keys=Array(f.week.keyDays).fill(pn)
+if($n.keys.length>Ln)$n.reasons=mn.filter(e=>e.code!=="longFirst")}if($n.block){$n.over=bn&&(o.week.keyDays<$n.keys.length||!pt||kt(0).keys?.length!==o.week.keyDays||$n.keys.length<W.least)
+if(bn)$n.keys=Array(o.week.keyDays).fill(pn)
 $n.reasons.push(t.reason($n.over?"blockOver":"blockWeek",{count:$n.keys.length}))
 if(!vt.next&&!$n.over)Object.assign(vt,{next:$n.start,keys:$n.keys.length,ability:$n.block,why:null})}if(Gn&&$n.keys[0]===Gn)$n.reasons.splice($n.reasons.findIndex(e=>e.code==="longFirst")+1,0,t.reason("focusEvent",{ability:Gn}))
 $n.recoveryLike=["recovery","away","transition","return"].includes($n.kind)
 Ze.push($n)
-if(["build","camp"].includes($n.kind)&&!$n.block){const aa=ce({habit:Et,room:Sn,endurance:$n.minutes-$n.keys.length*m,aim:Nn})
-if(aa.minutes>=_.least)gt.push({day:Gt+6,minutes:aa.minutes})
+if(["build","camp"].includes($n.kind)&&!$n.block){const aa=de({habit:Et,room:Sn,endurance:$n.minutes-$n.keys.length*u,aim:Nn})
+if(aa.minutes>=F.least)gt.push({day:Gt+6,minutes:aa.minutes})
 Dt=Ot(Gt)
 zt=Math.max(zt,aa.minutes)
-if(Gt>=D)It=Math.max(It,...Kt)
-if(Gt>=D&&!Nn.after){At=aa.by==="limit"&&Nn.tight?"week":aa.by==="week"&&!$n.timeLimited||!Sn?"time":aa.by
-if(Tt&&aa.minutes>Tt.reach)Object.assign(Tt,{reach:aa.minutes,by:At})}}for(const sa of Zt)if(sa.known&&sa.day>=D&&sa.minutes>Dt){Dt=Math.min(sa.minutes,_.most)
+if(Gt>=O)It=Math.max(It,...Kt)
+if(Gt>=O&&!Nn.after){At=aa.by==="limit"&&Nn.tight?"week":aa.by==="week"&&!$n.timeLimited||!Sn?"time":aa.by
+if(Tt&&aa.minutes>Tt.reach)Object.assign(Tt,{reach:aa.minutes,by:At})}}for(const sa of Zt)if(sa.known&&sa.day>=O&&sa.minutes>Dt){Dt=Math.min(sa.minutes,F.most)
 gt.push({day:sa.day,minutes:Dt})
 jt=zn<(St?.need??0)}if(St&&Ut<=De.week){const ia=Dt>=St.need?null:At==="day"&&It>=St.need?"time":At
 Object.assign(St,{reach:Dt,room:It,by:ia,race:!ia&&jt})}dt+=($n.load/7-dt)*(1-Math.exp(-7/42))
 $e.push($n.load)
 if($e.length>2)$e.shift()
 st.unshift(Object.fromEntries($n.keys.map(e=>[e,$n.keys.filter(t=>t===e).length])))
-st.length=Math.min(st.length,g)
+st.length=Math.min(st.length,x)
 const ea=s.since(je,Gt,$n.load,mt)
 Pe=Math.min(Pe??Infinity,a.usualOf(re))
-Ke=$n.recoveryLike||$n.kind==="race"||$n.load<a.usualOf(re)*M.week?0:ea!==null?ea:Ke*Ge($n.load,a.usualOf(re))+(Ut||f.week.from<=v?Ue($n.load,Pe,$n.keys.length):0)
+Ke=$n.recoveryLike||$n.kind==="race"||$n.load<a.usualOf(re)*v.week?0:ea!==null?ea:Ke*Ge($n.load,a.usualOf(re))+(Ut||o.week.from<=g?Ue($n.load,Pe,$n.keys.length):0)
 if(!Ke)Pe=null
-re=a.remember(re,$n.kind==="camp"?Math.min($n.load,xn*i.COUNTS):$n.block?Math.min($n.load,mt*F.counts):$n.load,on==="taper"||on==="transition"||$n.kind==="race")
-if(ot>a.usualOf(re)&&["build","recovery","away","return"].includes($n.kind)&&!$n.block){const oa=Ut?$n.load:Math.min($n.load,f.week.counted+$n.load*a.shareOf(n.availability,D-Gt))
-const ra=a.lighter(oa,ut,ht,$n)
-ut=a.climb(ut,oa,{usual:a.usualOf(re),wanted:ot,step:f.step,known:f.known,light:ht,plan:$n})
-ht=ra}mt=Math.max(a.usualOf(re),Math.min(ut,ot))
+re=a.remember(re,$n.kind==="camp"?Math.min($n.load,xn*i.COUNTS):$n.block?Math.min($n.load,mt*W.counts):$n.load,on==="taper"||on==="transition"||$n.kind==="race")
+if(ot>a.usualOf(re)&&["build","recovery","away","return"].includes($n.kind)&&!$n.block){const oa=Ut?$n.load:Math.min($n.load,o.week.counted+$n.load*a.shareOf(n.availability,O-Gt))
+const ra=a.lighter(oa,ut,ft,$n)
+ut=a.climb(ut,oa,{usual:a.usualOf(re),wanted:ot,step:o.step,known:o.known,light:ft,plan:$n})
+ft=ra}mt=Math.max(a.usualOf(re),Math.min(ut,ot))
 wt=$n.block?1:wt+1
 Mt=$n.block??Mt
-function ta(){const e=kt(Ut),n=G[cn]??G.balanced,a=Ut===0&&e?.block,s=!e?.block&&!!f.weary&&Gt-t.dayNumber(f.weary)<q
-const i=Math.min(F.keys[I],C(Kt),Math.floor(Math.min(mt*F.room,yn)/d),Math.floor(tn/m+.2))
-const o=wt>=F.every&&(wt<Infinity||t.sum(st.slice(0,F.within).map(e=>t.sum(t.KEY_ABILITIES.map(t=>e[t]??0))))>=F.used)
-const r=Ut>0||D===Gt&&["fresh","ready"].includes(f.readiness.level)
-const l=a&&f.week.keyDays?null:yt.some(e=>e.start<Gt+14&&e.end>=Gt-W)?"camp":a?null:f.easedUntil&&Gt-t.dayNumber(f.easedUntil)<B?"unwell":s?"weary":nn&&Ut+1>=nn.taperWeek?"event":xe.some(e=>e.day>=Gt&&e.day<Gt+14)?"race":j<F.tolerance?"tolerance":C(Kt)<F.least?"days":i<F.least?"load":null
-if(l)vt.why??=l
-if(l||!a&&!(e?e.block:o&&r&&!(Re(Ut)<=h.afterEvent&&Re(Ut)!==null)))return null
-return{keys:Math.max(F.least,i),ability:e?.block||n[(n.indexOf(Mt)+1)%n.length]}}}return{event:De?{id:De.id,date:De.date,kind:De.kind,priority:"A",name:De.name,daysTo:De.day-D,taperDays:De.taper,minutes:De.known?De.minutes:null,long:St}:null,farthest:Tt,block:pt?vt:null,races:xe,camps:yt,away:je.filter(e=>e.days>=s.LEAST&&e.end>=D).map(e=>({start:t.isoDay(e.start),end:t.isoDay(e.end)})),weeks:Ze,phases:ge(Ze),buildWeeks:Ce,typicalMinutes:T}}const Me=2
-function ve(e,n,s,o){if(!e||!Array.isArray(e.keys)||!t.finite(e.load,0,3e3)||!t.finite(e.minutes,0,6e3))return false
+function ta(){const e=kt(Ut),n=C[cn]??C.balanced,a=Ut===0&&e?.block,s=!e?.block&&!!o.weary&&Gt-t.dayNumber(o.weary)<U
+const i=Math.min(W.keys[I],K(Kt),Math.floor(Math.min(mt*W.room,yn)/m),Math.floor(tn/u+.2))
+const r=wt>=W.every&&(wt<Infinity||t.sum(st.slice(0,W.within).map(e=>t.sum(t.KEY_ABILITIES.map(t=>e[t]??0))))>=W.used)
+const l=Ut>0||O===Gt&&["fresh","ready"].includes(o.readiness.level)
+const c=a&&o.week.keyDays?null:yt.some(e=>e.start<Gt+14&&e.end>=Gt-B)?"camp":a?null:o.easedUntil&&Gt-t.dayNumber(o.easedUntil)<q?"unwell":s?"weary":nn&&Ut+1>=nn.taperWeek?"event":ve.some(e=>e.day>=Gt&&e.day<Gt+14)?"race":j<W.tolerance?"tolerance":K(Kt)<W.least?"days":i<W.least?"load":null
+if(c)vt.why??=c
+if(c||!a&&!(e?e.block:r&&l&&!(Le(Ut)<=h.afterEvent&&Le(Ut)!==null)))return null
+return{keys:Math.max(W.least,i),ability:e?.block||n[(n.indexOf(Mt)+1)%n.length]}}}return{event:De?{id:De.id,date:De.date,kind:De.kind,priority:"A",name:De.name,daysTo:De.day-O,taperDays:De.taper,minutes:De.known?De.minutes:null,long:St}:null,farthest:Tt,block:pt?vt:null,races:ve,camps:yt,away:je.filter(e=>e.days>=s.LEAST&&e.end>=O).map(e=>({start:t.isoDay(e.start),end:t.isoDay(e.end)})),weeks:Ze,phases:Oe(Ze),buildWeeks:Ce,typicalMinutes:N}}const ge=2
+function xe(e,n,s,o){if(!e||!Array.isArray(e.keys)||!t.finite(e.load,0,3e3)||!t.finite(e.minutes,0,6e3))return false
 if(["race","taper","transition","away"].includes(n.kind)!==["race","taper","transition","away"].includes(e.kind))return false
 if(n.kind==="camp"!==(e.kind==="camp")||!i.sameTrace(e.camp,n.camp,o))return false
 if((e.races??0)>n.races||n.races>(e.races??0)&&e.keys.length>n.keys.length)return false
-if(e.kind==="recovery"&&n.kind==="build"&&n.rested&&(o<=Me||s.gapDays>=7))return false
+if(e.kind==="recovery"&&n.kind==="build"&&n.rested&&(o<=ge||s.gapDays>=7))return false
 if(n.kind==="return"||e.kind==="return"||a.needsRest(s.readiness))return e.kind===n.kind
-return true}function ge(e){const n=[]
+return true}function Oe(e){const n=[]
 for(const a of e){const e=a.kind==="race"?"taper":a.phase
 const s=n.at(-1)
 if(s&&s.kind===e){s.end=t.addDays(a.start,6)
-s.weeks++}else n.push({kind:e,start:a.start,end:t.addDays(a.start,6),weeks:1})}return n}return Object.freeze({KEEP:P,DEFAULTS:K,FOCUS:Y,EASY_RATE:r,KEY_LOAD:d,KEY_MINUTES:m,COUNTS_FROM:x,dayCap:te,phaseBefore:ye,focusLog:pe,keysFor:ke,longRide:ce,longDay:le,habitOf:ae,rhythmOf:ie,rideDays:oe,stretch:re,LONG:_,plan:we})})();
+s.weeks++}else n.push({kind:e,start:a.start,end:t.addDays(a.start,6),weeks:1})}return n}return Object.freeze({KEEP:J,DEFAULTS:Y,FOCUS:H,EASY_RATE:r,KEY_LOAD:m,KEY_MINUTES:u,COUNTS_FROM:O,dayCap:ne,phaseBefore:pe,focusLog:ke,keysFor:be,longRide:de,longDay:ce,habitOf:se,rhythmOf:oe,rideDays:re,stretch:le,LONG:F,plan:ve})})();
 const FR_ENGINE_WEEK=(()=>{"use strict"
 const e=typeof module!=="undefined"&&module.exports
 const t=e?require("./11-engine-1-base.js"):FR_ENGINE_BASE
@@ -11078,10 +11082,11 @@ const fe=Math.min(f,j.weeks.length)
 const me=e.test?.saved??null,pe=fe?t.addDays(j.weeks[fe-1].start,6):""
 const he=e.test&&k.maxHard>0&&t.finite(e.test.minutes,1,360)&&!(me>pe)?e.test:null
 const be=j.weeks.slice(0,fe).findIndex(e=>e.kind==="recovery")
-const ke=me?j.weeks.findIndex(e=>t.addDays(e.start,6)>=me):Math.max(0,be)
+const ke=me?j.weeks.findIndex(e=>t.addDays(e.start,6)>=me):he?.after===undefined?Math.max(0,be):0
+let ve=he?.after??0
 for(let i=0;i<fe;i++){const o=t.dayNumber(j.weeks[i].start)
 const d=Array.from({length:7},(e,t)=>$(o+t))
-if(he&&!ue&&i>=ke&&["recovery","build"].includes(j.weeks[i].kind)&&!j.weeks[i].block){const e=x(he,j.weeks[i],d,{today:t.dayNumber(le),readiness:de.readiness.level,races:j.races,lastKey:de.lastKeyAge===null||de.lastKeyAge===undefined?null:t.dayNumber(le)-de.lastKeyAge,easedUntil:I.easedUntil?t.dayNumber(I.easedUntil):-Infinity})
+if(he&&!ue&&i>=ke&&ve<=0&&["recovery","build"].includes(j.weeks[i].kind)&&!j.weeks[i].block){const e=x(he,j.weeks[i],d,{today:t.dayNumber(le),readiness:de.readiness.level,races:j.races,lastKey:de.lastKeyAge===null||de.lastKeyAge===undefined?null:t.dayNumber(le)-de.lastKeyAge,easedUntil:I.easedUntil?t.dayNumber(I.easedUntil):-Infinity})
 if(e){ue={id:he.id,date:e.date}
 e.fixed=[{minutes:he.minutes,load:a.estimatedLoad(he.minutes,"hard"),key:true,ability:null,id:he.id,test:true}]}}const r=$(o+7),c=r.fixed.some(e=>e.key)||r.other.before
 const m=de.even&&n.evenly(de.even,j.weeks[i].load/7,o+7-t.dayNumber(le))
@@ -11092,6 +11097,7 @@ if(!i)ye=_(p,{input:e,rows:w,calendar:q,athlete:k,options:y})
 const h=u.planWeek({...p,still:i?null:ye})
 if(ue)for(const e of h.days)if(e.date===ue.date&&e.status==="fixed")Object.assign(e,{status:"planned",role:"test",workoutId:ue.id,reasons:[t.reason("testPlanned")]})
 ee.push(h)
+ve-=h.days.filter(e=>e.status==="planned"||e.status==="fixed").length
 de=F({...de,even:m},h,le,I,j)
 const b=o+7,g=b-t.dayNumber(le)
 for(const[e,t]of X)X.set(e,t+g)
@@ -11101,11 +11107,11 @@ if(u.isSlow(i,K))de.slowDay=Math.max(de.slowDay,t.dayNumber(e.date))
 X.set(s.baseId(n),b-t.dayNumber(e.date))
 if(i.fast)J.push({day:t.dayNumber(e.date),seconds:i.fast})
 re.push(a.activity({date:e.date,minutes:i.minutes,load:i.load,workout:i.workout,completion:1}))}le=t.isoDay(b)
-if(i+1<f)ce=A(le,re,de.latest)}const ve=(e.fixed??[]).filter(s=>s?.test&&s.key&&t.isDay(s.date)&&s.date>=e.today&&B(s.date,I)).map(e=>e.date)
-const we=!e.evidence?.still?null:c.answer(e.evidence.still,{state:I,athlete:k,season:j,trial:R,weeks:ee.filter((t,s)=>t.kind==="build"&&!j.weeks[s].block&&t.start>=e.today).map(e=>({minutes:e.totals.plannedMinutes,hard:e.days.filter(e=>e.workoutId&&l.byId.has(e.workoutId)?T(l.byId.get(e.workoutId).profile):e.key).length}))})
-const ge={schema:t.SCHEMA,date:e.today,athlete:k,state:I,levels:D,slowDay:U,season:j,weeks:ee,still:we,fell:!!ye,test:ue,earlyTests:ve}
-ge.today=Y(ge,{review:P,index:l,levels:D,cap:$(v).cap,input:e})
-return ge}const O=10
+if(i+1<f)ce=A(le,re,de.latest)}const we=(e.fixed??[]).filter(s=>s?.test&&s.key&&t.isDay(s.date)&&s.date>=e.today&&B(s.date,I)).map(e=>e.date)
+const ge=!e.evidence?.still?null:c.answer(e.evidence.still,{state:I,athlete:k,season:j,trial:R,weeks:ee.filter((t,s)=>t.kind==="build"&&!j.weeks[s].block&&t.start>=e.today).map(e=>({minutes:e.totals.plannedMinutes,hard:e.days.filter(e=>e.workoutId&&l.byId.has(e.workoutId)?T(l.byId.get(e.workoutId).profile):e.key).length}))})
+const Ie={schema:t.SCHEMA,date:e.today,athlete:k,state:I,levels:D,slowDay:U,season:j,weeks:ee,still:ge,fell:!!ye,test:ue,earlyTests:we}
+Ie.today=Y(Ie,{review:P,index:l,levels:D,cap:$(v).cap,input:e})
+return Ie}const O=10
 function _(e,{input:s,rows:a,calendar:n,athlete:i,options:o}){const{days:d,week:l,index:c,behind:y}=e,f=t.dayNumber(e.today),m=s.since?t.dayNumber(s.since):-Infinity
 if(s.since===null||l.block||l.kind==="camp")return null
 const p=d.filter(e=>(e.day<f||e.done)&&e.day>=m),h=d.filter(e=>e.day>=f&&!e.done),b=h.filter(e=>!e.fixed.length)
@@ -11481,14 +11487,14 @@ const l=e.today?.status!=="done",d=new Set(F({calendar:n,weeks:r,today:s,now:l})
 for(const e of[...n,...i].filter(e=>e.date>s||l&&e.date===s).sort(t.by(e=>e.date))){const t=o(e.key)
 if(t&&!u.has(t.ability))u.set(t.ability,d.has(e)?t:null)}const c=[...u.values()].filter(Boolean),f=c.filter(t=>a.tooHigh(t,e.levels))
 if(f.length)return f.every(t=>e.levels[t.ability].outcome==="eased")?"eased":"level"
-return c.some(t=>a.jumps(t,e.levels))?"power":null}function L({result:e,calendar:n,today:a,weeks:s,entryOf:r,held:o}){const i=l.slowKinds(e.state.recovery)
+return c.some(t=>a.jumps(t,e.levels))?"power":null}function C({result:e,calendar:n,today:a,weeks:s,entryOf:r,held:o}){const i=l.slowKinds(e.state.recovery)
 if(!i.size)return false
 const d=new Set(F({calendar:n,weeks:s,today:a,now:e.today.status!=="done"}).filter(e=>!s[p(e.date)].block)),u=new Set([e.slowDay,...[...n,...o].filter(e=>l.isSlow(r(e.key),i)).map(e=>t.dayNumber(e.date))])
-return[...d].some(e=>t.KEY_ABILITIES.includes(r(e.key)?.ability)&&[1,2].some(n=>u.has(t.dayNumber(e.date)-n)))}const C=.85
+return[...d].some(e=>t.KEY_ABILITIES.includes(r(e.key)?.ability)&&[1,2].some(n=>u.has(t.dayNumber(e.date)-n)))}const L=.85
 const H=({waits:e},t)=>!!e&&t>=e.from&&t<=e.until
-const U=({result:{state:e,season:t},weeks:n})=>t.weeks.slice(0,2).some(({start:t,kind:a,load:s})=>n[t]?.kind==="build"&&a==="build"&&(e.halted||H(e,t)&&t>e.weary)&&s<n[t].load*C)
+const U=({result:{state:e,season:t},weeks:n})=>t.weeks.slice(0,2).some(({start:t,kind:a,load:s})=>n[t]?.kind==="build"&&a==="build"&&(e.halted||H(e,t)&&t>e.weary)&&s<n[t].load*L)
 const J=({result:{state:e,season:t},weeks:n})=>{const a=t.weeks[1],s=n[a?.start]
-return!H(e,a?.start)&&e.wanted>e.usual&&s?.kind==="build"&&a.kind==="build"&&!s.block&&!a.block&&!a.races&&s.load<a.load*C&&s.minutes<a.minutes*C}
+return!H(e,a?.start)&&e.wanted>e.usual&&s?.kind==="build"&&a.kind==="build"&&!s.block&&!a.block&&!a.races&&s.load<a.load*L&&s.minutes<a.minutes*L}
 function Q({calendar:e,today:n,monday:a,minutes:s,ridden:r,seen:o}){const i=(t,n)=>e.some(e=>e.date>=t&&e.date<n&&s(e.key)!==null&&!r(e.date))
 const l=Array.from({length:7},(e,n)=>t.addDays(o,n)).some(e=>e<n&&r(e))
 return i(o,n)&&(l||!i(a,o))}function X({result:e,calendar:t,today:n,ridden:s,minutes:r,fits:o,inTime:i=()=>false,away:l,isKey:d,weeks:u={},entryOf:c=()=>null,held:f=[],regained:h=()=>true}){if(e.state.readiness.level==="ill"&&!Object.values(u).some(e=>e.before?.reason==="ill"&&e.before.on===n))return"ill"
@@ -11506,7 +11512,7 @@ if(W({result:e,calendar:t,weeks:u,today:n,away:l}))return e.season.away.length||
 if(Q({calendar:t,today:n,monday:m,minutes:r,ridden:s,seen:u[m]?.seen??m})&&h())return"missed"
 const w=G({result:e,calendar:t,today:n,weeks:u,entryOf:c,held:f})
 if(w)return w
-if(L({result:e,calendar:t,today:n,weeks:u,entryOf:c,held:f}))return"slower"
+if(C({result:e,calendar:t,today:n,weeks:u,entryOf:c,held:f}))return"slower"
 if(U({result:e,weeks:u}))return"calmer"
 if(J({result:e,weeks:u}))return"sooner"
 if(F({calendar:t,weeks:u,today:n}).map(e=>c(e.key)).some(t=>a.refit({byId:{get:c}},t,e.levels)!==t))return"fit"
@@ -11542,7 +11548,7 @@ if(!n)return{de:"Eine intensive Woche, danach drei mit weniger harten Tagen.",en
 if(!n.next)return n.why?{de:fe[n.why][0],en:fe[n.why][1]}:{de:"Beginnt nach den ersten Wochen mit Intervallen.",en:"Starts after the first weeks with intervals."}
 const a=n.next<=e.date
 return{de:(a?"Diese Woche: ":"Ab "+t(n.next)+": ")+n.keys+" harte Einheiten, dann drei ruhigere Wochen.",en:(a?"This week: ":"From "+t(n.next)+": ")+n.keys+" hard sessions, then three calmer weeks."}}function ye(e,t,a){const s=e.days.filter(e=>e.key&&e.status!=="race").map(e=>a(e.workoutId??d(t,e.date)?.key)).filter(Boolean)
-return n.weekFocus(e,s.length?s:e.target.keys)}const me=Object.freeze({better:["Du fühlst dich wieder besser. Deine Einheiten von vorher können zurück in die Woche.","You feel better again. Your sessions from before can return to the week."],room:["Deine Einheiten von vorher passen wieder in die Woche.","Your sessions from before fit into the week again."],ill:["Solange du krank bist, sollte die Woche leichter werden.","While you are ill the week should become lighter."],event:["Deine Events haben sich geändert. Die Woche ist noch nicht darauf abgestimmt.","Your events have changed. The week does not take them into account yet."],over:["Du brauchst Erholung. Die intensive Woche kann hier enden.","You need some recovery. The intense week can end here."],camp:["Dein Trainingslager hat sich geändert. Der Plan ist noch nicht darauf abgestimmt.","Your training camp has changed. The plan does not take it into account yet."],away:["Dein Plan kann sich nach deinen freien Tagen richten.","Your plan can take your days off into account."],free:["Du hast wieder mehr Tage Zeit. Dein Plan kann sie nutzen.","You have more days available again. Your plan can use them."],rested:["Zuletzt ist viel ausgefallen. Statt der leichten Woche kannst du normal weitertrainieren.","A lot was left out lately. Instead of the easier week you can go on training as usual."],today:["Der Rest der Woche lässt sich daran anpassen.","The rest of the week can be adapted to this."],row:["Nach mehreren müden Tagen wartet die nächste harte Einheit noch etwas.","After several tired days the next hard session waits a little longer."],first:["Die ersten Tage sind locker. Eine geplante harte Einheit kommt dafür noch zu früh.","The first days are easy. A planned hard session comes too early for that."],early:["Nach Krankheit oder Pause kommt eine geplante harte Einheit noch zu früh.","After illness or a break a planned hard session comes too early."],time:["Eine geplante Einheit passt nicht mehr in deine Zeit.","A planned session no longer fits your time."],sport:["Dein anderer Sport und eine geplante Einheit kommen sich in die Quere.","Your other sport and a planned session are too close together."],missed:["Diese Woche ist eine Einheit ausgefallen. Eine harte passt noch hinein.","You missed a session this week. A hard one still fits in."],overloaded:["Zuletzt kam viel zusammen. Die nächsten Tage können leichter werden.","You have done a lot lately. The next days can get lighter."],calmer:["Zuletzt war es anstrengend. Deine Stunden können noch eine Woche gleich bleiben.","It has been demanding lately. Your hours can stay the same for another week."],eased:["Zuletzt hast du die Intervalle leichter gemacht oder gekürzt. Die nächsten können sich daran anpassen.","You made the last intervals easier or shorter. The next ones can adapt to that."],level:["Zuletzt war es sehr schwer. Die nächsten Einheiten dieser Art sind zu hoch angesetzt.","It was very hard lately. The next sessions of this kind are set too high."],far:["Deine letzten Fahrten waren kürzer als geplant. Die nächste lange Fahrt ist dafür zu lang.","Your last rides were shorter than planned. The next long ride is too long for that."],slower:["Nach manchen Einheiten bist du länger müde. Dein Plan kann dort einen lockeren Tag mehr lassen.","After some sessions you stay tired for longer. Your plan can leave one more easy day there."],power:["Deine FTP ist neu, damit steigen die Watt. Die nächsten Intervalle können dafür eine Stufe tiefer beginnen.","Your FTP is new, and the watts go up with it. The next intervals can start one level lower to make up for it."],fit:["Deine Leistung hat sich verändert, die Watt der Intervalle ziehen nach.","Your power has changed, and the interval watts change with it."],sooner:["Dein Plan ist vorsichtiger als nötig. Deine Stunden können schneller wachsen.","Your plan is more careful than it needs to be. Your hours can grow faster."],outgrown:["Du bist weiter, als der Plan angenommen hat.","You are further along than the plan assumed."]})
+return n.weekFocus(e,s.length?s:e.target.keys)}const me=Object.freeze({better:["Du fühlst dich wieder besser. Deine Einheiten von vorher können zurück in die Woche.","You feel better again. Your sessions from before can return to the week."],room:["Deine Einheiten von vorher passen wieder in die Woche.","Your sessions from before fit into the week again."],ill:["Solange du krank bist, sollte die Woche leichter werden.","While you are ill the week should become lighter."],event:["Deine Events haben sich geändert. Die Woche ist noch nicht darauf abgestimmt.","Your events have changed. The week does not take them into account yet."],over:["Du brauchst Erholung. Die intensive Woche kann hier enden.","You need some recovery. The intense week can end here."],camp:["Dein Trainingslager hat sich geändert. Der Plan ist noch nicht darauf abgestimmt.","Your training camp has changed. The plan does not take it into account yet."],away:["Dein Plan kann sich nach deinen freien Tagen richten.","Your plan can take your days off into account."],free:["Du hast wieder mehr Tage Zeit. Dein Plan kann sie nutzen.","You have more days available again. Your plan can use them."],rested:["Zuletzt ist viel ausgefallen. Statt der leichten Woche kannst du normal weitertrainieren.","A lot was left out lately. Instead of the easier week you can go on training as usual."],today:["Der Rest der Woche lässt sich daran anpassen.","The rest of the week can be adapted to this."],row:["Nach mehreren müden Tagen wartet die nächste harte Einheit noch etwas.","After several tired days the next hard session waits a little longer."],first:["Die ersten Tage sind locker. Eine geplante harte Einheit kommt dafür noch zu früh.","The first days are easy. A planned hard session comes too early for that."],early:["Nach Krankheit oder Pause kommt eine geplante harte Einheit noch zu früh.","After illness or a break a planned hard session comes too early."],time:["Eine geplante Einheit passt nicht mehr in deine Zeit.","A planned session no longer fits your time."],sport:["Dein anderer Sport und eine geplante Einheit kommen sich in die Quere.","Your other sport and a planned session are too close together."],missed:["Diese Woche ist eine Einheit ausgefallen. Eine harte passt noch hinein.","You missed a session this week. A hard one still fits in."],overloaded:["Zuletzt kam viel zusammen. Die nächsten Tage können leichter werden.","You have done a lot lately. The next days can get lighter."],calmer:["Zuletzt war es anstrengend. Deine Stunden können noch eine Woche gleich bleiben.","It has been demanding lately. Your hours can stay the same for another week."],eased:["Zuletzt hast du die Intervalle leichter gemacht oder gekürzt. Die nächsten können sich daran anpassen.","You made the last intervals easier or shorter. The next ones can adapt to that."],level:["Zuletzt war es sehr schwer. Die nächsten Einheiten dieser Art sind zu hoch angesetzt.","It was very hard lately. The next sessions of this kind are set too high."],far:["Deine letzten Fahrten waren kürzer als geplant. Die nächste lange Fahrt ist dafür zu lang.","Your last rides were shorter than planned. The next long ride is too long for that."],slower:["Nach manchen Einheiten bist du länger müde. Dein Plan kann dort einen lockeren Tag mehr lassen.","After some sessions you stay tired for longer. Your plan can leave one more easy day there."],power:["Deine FTP ist neu, damit steigen die Watt. Die nächsten Intervalle können dafür eine Stufe tiefer beginnen.","Your FTP is new, and the watts go up with it. The next intervals can start one level lower to make up for it."],fit:["Deine Werte haben sich geändert, die Watt der Intervalle ziehen nach.","Your values have changed, and the interval watts change with them."],sooner:["Dein Plan ist vorsichtiger als nötig. Deine Stunden können schneller wachsen.","Your plan is more careful than it needs to be. Your hours can grow faster."],outgrown:["Du bist weiter, als der Plan angenommen hat.","You are further along than the plan assumed."]})
 const ke=e=>me[e]?{de:me[e][0],en:me[e][1]}:null
 function we({notes:e,list:t,today:n,planned:a,why:s=null,fresh:r=false}){if(r)return Object.fromEntries(Object.keys(e).map(e=>["change:"+e,null]))
 return Object.fromEntries(t.filter(e=>e.before!==e.after&&a(e.date)).map(({date:t,before:a,after:r})=>{const o=e[t]?.to===(a??null)?e[t]:null
@@ -11588,11 +11594,11 @@ if(!n)return null
 const a=s.asked(e.adapted),o=n.felt&&a.map(([e,...t])=>[e,...t.map(e=>d.unfit(n,e))])
 return{...n,blocks:a,felt:o,cadence:undefined,core:undefined}}const k=300
 const y=e=>!!e&&!e.demo&&!!e.date&&e.seconds>=k
-const b=.95
-function h(e,{entries:t,blocksOf:n,events:a,ftp:d}){const o=new Set(e.map(e=>e.date+" "+e.workoutId))
+const h=.95
+function b(e,{entries:t,blocksOf:n,events:a,ftp:d}){const o=new Set(e.map(e=>e.date+" "+e.workoutId))
 return e.map(e=>{const r=s.unasked(e.workoutId)&&!e.test?t.get(e.date):undefined,u=r&&!o.has(e.date+" "+r)&&!a.some(t=>t.date===e.date)?n(r):null
 const l=u&&i.frRidePlannedMatch(u,{seconds:e.seconds,power:e.np??0,efforts:e.efforts??[]},e.ftp||d)
-if(!l||(l.of?l.count<l.of||l.held<b:i.frPlannedEfforts(u).length))return e
+if(!l||(l.of?l.count<l.of||l.held<h:i.frPlannedEfforts(u).length))return e
 o.add(e.date+" "+r)
 return{...e,workoutId:r,efforts:undefined}})}function w(e,{feedback:t,custom:n,events:a,ftp:d,workout:o=()=>null}){const r=Math.max(e.ftp??0,d??0)
 const i=e.seconds/60,u=m(e,e=>n[e]??o(e))??n[e.workoutId]
@@ -11601,50 +11607,52 @@ const c=e.by==="usual"
 return{id:String(e.id),date:e.date,minutes:i,load:c?null:e.load??null,usual:c?e.load:undefined,intensity:e.intensity??undefined,byHeart:e.by==="heart",outside:e.place==="outside"||undefined,steady:e.power>0&&e.np>0?e.power/e.np:undefined,zoneSeconds:e.zones??undefined,workoutId:s.unasked(e.workoutId)?undefined:e.workoutId,workout:u??undefined,adherence:e.adherence??undefined,test:!!e.test,race:a.some(t=>t.date===e.date)&&i>=20,feedback:t?.[e.id]?.value??(l?"hard":undefined),outcome:e.outcome??undefined,ftp:e.ftp??undefined,efforts:s.unasked(e.workoutId)&&r>0&&e.efforts?e.efforts.map(([e,t,n])=>[t,n/r,e]):undefined}}function g({minutes:e,route:n,...d},s,{own:o=null,ftp:r=null}={}){const i=s?Math.max(5,t.roundTo(s.minutes,5)):e
 const u=s?.gaps.find(e=>e.unit==="W"&&e.sure&&["vo2","threshold"].includes(e.ability)&&!(a.can(o,e.minutes*60)*r>=e.need))?.ability
 return{...d,...i?{minutes:i}:{},...u?{weak:u}:{}}}const v="TEST-FTP20",N=1200
-const O=Object.freeze([-400,300])
-function I(e,{replan:a=false,fresh:d=false,keep:r=()=>false,placed:i=()=>false,test:f="keep",ride:p=false}={}){const{today:m,plan:k,calendar:b=[],custom:N={},rides:I=[],events:E=[],checkins:j={},weeks:x={},tests:M=new Map,maximal:D=()=>false,workout:P=()=>null,cadence:S=true,ftp:R=null,demands:_=()=>null,evidence:q=null,accepted:z=x,locks:F=new Set}=e
-const T={},A=I.reduce((e,t)=>t&&!t.demo&&t.date&&!(e<=t.date)?t.date:e,null)
-for(const[e,n]of Object.entries(o.days(k,...O.map(e=>t.addDays(m,e)),j,A))){if(!n)continue
+const O=Object.freeze({usual:5,new:8}),I=8
+const j=Object.freeze([-400,300])
+function E(e,{replan:a=false,fresh:d=false,keep:r=()=>false,placed:i=()=>false,test:f="keep",ride:p=false}={}){const{today:m,plan:k,calendar:h=[],custom:N={},rides:E=[],events:x=[],checkins:M={},weeks:D={},tests:P=new Map,maximal:S=()=>false,workout:R=()=>null,cadence:_=true,ftp:q=null,demands:z=()=>null,evidence:F=null,accepted:T=D,locks:A=new Set}=e
+const L={},W=E.reduce((e,t)=>t&&!t.demo&&t.date&&!(e<=t.date)?t.date:e,null)
+for(const[e,n]of Object.entries(o.days(k,...j.map(e=>t.addDays(m,e)),M,W))){if(!n)continue
 const t={}
 if(u.includes(n.kind))t.blocked=true
 if(n.kind==="camp")t.camp=true
 if(Number.isFinite(n.cap))t.cap=n.cap
 if(n.other?.length)t.other=n.other.map(e=>({sport:o.kind(e.sport),minutes:e.minutes,effort:e.effort}))
-if(Object.keys(t).length)T[e]=t}const W=a?null:b.find(e=>e?.date===m&&e.key!==x[t.isoDay(t.mondayOf(t.dayNumber(m)))]?.ids?.[t.weekdayOf(t.dayNumber(m))])
-const B=(P(W?.key)?.duration??0)/60
-if(B>(Number(k.availability?.[t.weekdayOf(t.dayNumber(m))])||0)*60&&!T[m]?.blocked&&T[m]?.cap===undefined)T[m]={...T[m],cap:Math.ceil(B)}
-for(const e of F)if((a?e>=m:e>m)&&!b.some(t=>t?.date===e))T[e]={...T[e],cap:0,...T[e]?.blocked||T[e]?.cap<30?{}:{held:true}}
-const C=[],G=[]
-const H=(e,t,n)=>G.push({date:e.date,id:e.key,minutes:t/60,load:n?.load,key:l.includes(n?.demandClass)})
-let L=null,U=false
-for(const e of b){if(!e||e.date<m)continue
-const t=M.get(e.key),d=N[e.key],s=P(e.key)
-if(t&&a&&!L&&i(e)&&!F.has(e.date))L={id:e.key,minutes:t.duration/60,saved:e.date}
-else if(t){G.push({date:e.date,id:e.key,minutes:t.duration/60,key:D(e.key),test:true})
-U||=D(e.key)}else if(d)H(e,d.duration,n.profileBlocks(d.blocks))
-else if(!s)G.push({date:e.date,id:e.key,key:false})
-else if(a&&(F.has(e.date)||r(e)))H(e,s.duration,n.profileWorkout(s))
-else C.push({date:e.date,id:e.key})}const X=b.filter(e=>e&&e.date<m&&P(e.key)&&z[t.isoDay(t.mondayOf(t.dayNumber(e.date)))]?.ids?.[t.weekdayOf(t.dayNumber(e.date))]===e.key)
-const Y=X.filter(e=>e.date>=(k.recentOn??"")).map(e=>e.date),J=t.isoDay(t.mondayOf(t.dayNumber(m)))
-const K=[...X.filter(e=>e.date>=J).map(e=>({date:e.date,id:e.key})),...(z[J]?.ids??[]).map((e,n)=>({date:t.addDays(J,n),id:e})).filter(({date:e,id:t})=>e>=m&&P(t)&&b.some(n=>n?.date===e&&n.key!==t))]
-const Q=e=>{const t=N[e]??P(e)
+if(Object.keys(t).length)L[e]=t}const B=a?null:h.find(e=>e?.date===m&&e.key!==D[t.isoDay(t.mondayOf(t.dayNumber(m)))]?.ids?.[t.weekdayOf(t.dayNumber(m))])
+const C=(R(B?.key)?.duration??0)/60
+if(C>(Number(k.availability?.[t.weekdayOf(t.dayNumber(m))])||0)*60&&!L[m]?.blocked&&L[m]?.cap===undefined)L[m]={...L[m],cap:Math.ceil(C)}
+for(const e of A)if((a?e>=m:e>m)&&!h.some(t=>t?.date===e))L[e]={...L[e],cap:0,...L[e]?.blocked||L[e]?.cap<30?{}:{held:true}}
+const G=[],H=[]
+const U=(e,t,n)=>H.push({date:e.date,id:e.key,minutes:t/60,load:n?.load,key:l.includes(n?.demandClass)})
+let X=null,Y=false
+for(const e of h){if(!e||e.date<m)continue
+const t=P.get(e.key),d=N[e.key],s=R(e.key)
+if(t&&a&&!X&&i(e)&&!A.has(e.date))X={id:e.key,minutes:t.duration/60,saved:e.date}
+else if(t){H.push({date:e.date,id:e.key,minutes:t.duration/60,key:S(e.key),test:true})
+Y||=S(e.key)}else if(d)U(e,d.duration,n.profileBlocks(d.blocks))
+else if(!s)H.push({date:e.date,id:e.key,key:false})
+else if(a&&(A.has(e.date)||r(e)))U(e,s.duration,n.profileWorkout(s))
+else G.push({date:e.date,id:e.key})}const J=h.filter(e=>e&&e.date<m&&R(e.key)&&T[t.isoDay(t.mondayOf(t.dayNumber(e.date)))]?.ids?.[t.weekdayOf(t.dayNumber(e.date))]===e.key)
+const K=J.filter(e=>e.date>=(k.recentOn??"")).map(e=>e.date),Q=t.isoDay(t.mondayOf(t.dayNumber(m)))
+const V=[...J.filter(e=>e.date>=Q).map(e=>({date:e.date,id:e.key})),...(T[Q]?.ids??[]).map((e,n)=>({date:t.addDays(Q,n),id:e})).filter(({date:e,id:t})=>e>=m&&R(t)&&h.some(n=>n?.date===e&&n.key!==t))]
+const Z=e=>{const t=N[e]??R(e)
 return t?.blocks&&!t.type&&!t.route&&!t.check&&!s.unasked(e)?t.blocks:null}
-const V={...x}
-for(const e of[7,14].map(e=>t.addDays(J,-e)))if(x[e]?.ids)V[e]={...x[e],planned:t.sum(x[e].ids.map(e=>P(e)).filter(Boolean).map(e=>n.profileWorkout(e).load))}
-const Z=a&&f==="new"&&!U&&q?.testDue&&M.has(v)
-return{today:m,athlete:{...c(k),cadence:S,ftp:R},days:T,checkins:j,events:E.map(e=>g(e,_(e),{own:q?.own,ftp:R})),calendar:C,fixed:G,commitments:V,keepCalendar:!a,ride:p,evidence:q,skipped:Y,behind:K,since:d?null:k.recentOn??"",test:f!=="none"&&L||(Z?{id:v,minutes:M.get(v).duration/60,saved:null}:null),activities:h(I.filter(y),{entries:new Map(b.filter(e=>e&&e.date<=m&&!M.has(e.key)).map(e=>[e.date,e.key])),blocksOf:Q,events:E,ftp:R}).map(e=>w(e,{feedback:k.feedback,custom:N,events:E,ftp:R,workout:P}))}}function E(e){const{scores:t={}}=e.phenotype??{}
+const $={...D}
+for(const e of[7,14].map(e=>t.addDays(Q,-e)))if(D[e]?.ids)$[e]={...D[e],planned:t.sum(D[e].ids.map(e=>R(e)).filter(Boolean).map(e=>n.profileWorkout(e)?.load??n.estimatedLoad(e.duration/60,"hard")))}
+const ee=E.filter(e=>y(e)&&e.date<=m&&e.date>=t.addDays(m,-41)).length,te=ee<I&&(F?.testOpen??true)
+const ne=a&&f==="new"&&!Y&&(F?.testDue||te)&&P.has(v)
+return{today:m,athlete:{...c(k),cadence:_,ftp:q},days:L,checkins:M,events:x.map(e=>g(e,z(e),{own:F?.own,ftp:q})),calendar:G,fixed:H,commitments:$,keepCalendar:!a,ride:p,evidence:F,skipped:K,behind:V,since:d?null:k.recentOn??"",test:f!=="none"&&X||(ne?{id:v,minutes:P.get(v).duration/60,saved:null,...te?{after:Math.max(0,(O[k.experience]??O.usual)-ee)}:{}}:null),activities:b(E.filter(y),{entries:new Map(h.filter(e=>e&&e.date<=m&&!P.has(e.key)).map(e=>[e.date,e.key])),blocksOf:Z,events:x,ftp:q}).map(e=>w(e,{feedback:k.feedback,custom:N,events:x,ftp:q,workout:R}))}}function x(e){const{scores:t={}}=e.phenotype??{}
 const n=["vo2","anaerobic"].filter(e=>t[e]<=-1).sort((e,n)=>t[e]-t[n])
-return[...n,...t.vo2>=1?["threshold"]:[]]}function j(e,d,s,o=()=>null,i=e?.inputs?.ftp){if(!e?.asOf)return null
+return[...n,...t.vo2>=1?["threshold"]:[]]}function M(e,d,s,o=()=>null,i=e?.inputs?.ftp){if(!e?.asOf)return null
 const u=t.dayNumber(s),l=e=>u-t.dayNumber(String(e).slice(0,10))
 if(l(e.asOf)>14)return null
 const c=d.filter(e=>e&&!e.demo&&e.date&&l(e.date)>=0&&l(e.date)<56)
 const f=e.efforts??e.curve??[],p=f.filter(e=>e.maximal&&e.seconds>=180&&l(e.date)>=0)
 const k=[...p,...Object.values(e.tests??{})].some(e=>e.seconds>=600&&l(e.date)>=0&&l(e.date)<56)
 const y=e.cp?.value&&e.cp.grade!=="low"&&e.wPrime?.value!=null?{cp:e.cp.value,wPrime:e.wPrime.value}:null
-const{test:b}=e.ability??{},h=new Map(d.filter(e=>e?.workoutId&&!e.test).map(e=>[String(e.id),e]))
-const w=e=>{const t=h.get(String(e))
+const{test:h}=e.ability??{},b=!k&&(!e.ability||!!h?.helps.includes(N)),w=new Map(d.filter(e=>e?.workoutId&&!e.test).map(e=>[String(e.id),e]))
+const g=e=>{const t=w.get(String(e))
 return!!t&&(n.profileWorkout(m(t,o)??o(t.workoutId))?.longestEffort??0)}
-return{limiter:E(e),own:a.of(e.ability,i,y,w),still:k?r.find(e,d,s):null,testDue:c.filter(e=>l(e.date)<42).length>=8&&!k&&(!e.ability||!!b?.helps.includes(N))}}return Object.freeze({athlete:c,build:I,evidence:j,counts:y,unsaid:p})})();
+return{limiter:x(e),own:a.of(e.ability,i,y,g),still:k?r.find(e,d,s):null,testOpen:b,testDue:b&&c.filter(e=>l(e.date)<42).length>=I}}return Object.freeze({athlete:c,build:E,evidence:M,counts:y,unsaid:p})})();
 const frCoachRhythm=(()=>{"use strict"
 const e=typeof module!=="undefined"&&module.exports?require("./11-engine-1-base.js"):FR_ENGINE_BASE
 const t=4
@@ -14443,7 +14451,7 @@ frPaintDeviceHint()
 new MutationObserver(()=>frPaintDeviceHint()).observe(document.body,{attributes:true,attributeFilter:["data-workspace"]})},FR_DEVICE_HINT_WAIT);
 const FR_WELCOME_KEY="freeride-welcome",FR_NEWS_KEY="freeride-news"
 const FR_SETUP_LEVELS=[[1.8,"Neu dabei","New to it"],[2.4,"Ich fahre regelmäßig","I ride regularly"],[3,"Ich trainiere gezielt","I train with a plan"]]
-const frSetupGuess=(e,t)=>Math.round(Math.min(330,Math.max(80,e*t))/5)*5
+const frSetupGuess=(e,t,r=null)=>Math.round(Math.min(330,Math.max(80,t*Math.min(e,75*(e/75)**.37)*Math.exp(-.006*Math.max(0,(r??35)-35))))/5)*5
 const FR_WELCOME_SLOPE={blocks:Array.from({length:24},(e,t)=>{const r=e=>.2+.8*e*e*(3-2*e)
 return[1,r(t/24),r((t+1)/24)]})}
 function frFirstVisit(){let e
@@ -14492,6 +14500,7 @@ e=frSetupStart=e&&{...e,climbs:t}
 $("setupFTP").value=frFtpOpen()?e?.ftp?.value??"":riderProfile.ftp
 $("setupWeight").value=frUiTyped("mass",riderProfile.weight)
 $("setupMaxHR").value=riderProfile.maxHR??e?.heartMax??""
+$("setupBorn").value=riderProfile.born??""
 $("setupOrigin").hidden=!e?.ftp&&!t
 $("setupMeaning").hidden=$("setupGuess").hidden=!!e?.ftp?.value
 $("setupHeartOrigin").hidden=!!riderProfile.maxHR||!(e?.heartMax||e?.heartPeak)
@@ -14501,16 +14510,19 @@ frUiText($("setupStatus"),"")
 $("setupLater").hidden=frPlanAny()
 frUiText($("setupNext"),frPlanAny()?frLang("Speichern","Save"):frLang("Weiter zum Plan","Continue to the plan"))
 frPaintSetup()
-$("setupDialog").showModal()}function frPaintSetup(){const e=num(frUiTypedRead("mass",$("setupWeight"),riderProfile.weight),25,250),t=Number($("setupFTP").value)
-$("setupLevel").replaceChildren(...FR_SETUP_LEVELS.map(([r,i,n])=>{const a=e?frSetupGuess(e,r):null
-return frUiEl("button",{type:"button","aria-pressed":String(a!==null&&a===t),onclick:()=>{if(!a){frUiText($("setupStatus"),frLang("Dafür fehlt noch dein Gewicht.","This still needs your weight."))
+$("setupDialog").showModal()}let frSetupPicked=null
+function frPaintSetup(e){const t=num(frUiTypedRead("mass",$("setupWeight"),riderProfile.weight),25,250),r=num(Number($("setupBorn").value),1900,2020),i=$("setupFTP")
+const n=FR_SETUP_LEVELS.map(([e])=>t?frSetupGuess(t,e,r&&(new Date).getFullYear()-r):null)
+if(!e||e.target===i)frSetupPicked=null
+if(frSetupPicked!==null&&n[frSetupPicked])i.value=n[frSetupPicked]
+$("setupLevel").replaceChildren(...FR_SETUP_LEVELS.map(([,e,t],r)=>frUiEl("button",{type:"button","aria-pressed":String(n[r]!==null&&n[r]===Number(i.value)),onclick:e=>{if(!n[r]){frUiText($("setupStatus"),frLang("Dafür fehlt noch dein Gewicht.","This still needs your weight."))
 $("setupWeight").focus()
-return}$("setupFTP").value=a
+return}frSetupPicked=r
 frUiText($("setupStatus"),"")
-frPaintSetup()
-$("setupGauge").scrollIntoView({block:"nearest"})}},frLang(i,n),a&&frUiEl("small",{class:"num",text:a+" W"}))}))
-$("setupGauge").hidden=!FR_SETUP_LEVELS.some(([r])=>e&&frSetupGuess(e,r)===t)}function frSetupSave(){const e=e=>$(e).value===""?null:Number($(e).value)
-const t={...copyData(riderProfile),ftp:e("setupFTP"),weight:frUiTypedRead("mass",$("setupWeight"),riderProfile.weight),maxHR:e("setupMaxHR"),open:false}
+frPaintSetup(e)
+$("setupGauge").scrollIntoView({block:"nearest"})}},frLang(e,t),n[r]&&frUiEl("small",{class:"num",text:n[r]+" W"}))))
+$("setupGauge").hidden=!n.includes(Number(i.value)||0)}function frSetupSave(){const e=e=>$(e).value===""?null:Number($(e).value)
+const t={...copyData(riderProfile),ftp:e("setupFTP"),weight:frUiTypedRead("mass",$("setupWeight"),riderProfile.weight),maxHR:e("setupMaxHR"),born:e("setupBorn"),open:false}
 const r=t.ftp===null?frLang("Trag deine FTP ein oder wähle unten, was zu dir passt.","Enter your FTP or pick below what fits you."):frProfileProblem(t)
 if(r){frUiText($("setupStatus"),r)
 return false}profileDraft=t
@@ -14524,7 +14536,7 @@ if(frSetupStart)void frLoadPerformanceProfile().then(frPaintInsights).catch(()=>
 $("setupGauge").firstElementChild.onclick=()=>{if(!frSetupSave())return
 frWorkoutOpen(byId.get("TEST-STEP"))}
 $("setupLater").onclick=()=>{if(frSetupSave())goWorkspace("today")}
-for(const e of["setupWeight","setupFTP"])$(e).addEventListener("input",frPaintSetup)
+for(const e of["setupWeight","setupFTP","setupBorn"])$(e).addEventListener("input",frPaintSetup)
 for(const e of["setupWeight","setupMaxHR"])$(e).addEventListener("change",()=>void frSetupClimbs());
 function frUiThemeColor(){const e=document.body.dataset.workspace,t=e==="today"||e==="live"
 const r=getComputedStyle(t?$(e==="today"?"todayField":$("rideView").hidden?"rideResultField":"rideView"):document.body)
@@ -18400,22 +18412,23 @@ const FR_WHY_HARD=["high","threshold"]
 const frWhyDemands=e=>!!e&&!e.type&&e.category!=="Durability"&&!!FR_WAY_ABILITY[e.category]&&!!frUiEfforts(e).length||FR_WHY_HARD.includes(frCoachIndex?.byId.get(e?.id)?.profile.demandClass)
 function frWhyBeside(e){if(!frCoachIndex)return{}
 const r=frUiToday(),t=frCoachInput.build(frCoachSource(r)).activities.map(e=>FR_ENGINE_LOAD.activity({...e,workout:e.workout??frCoachIndex.byId.get(e.workoutId)?.workout??null}))
-const a=[...t.filter(e=>e&&(FR_WHY_HARD.includes(e.demandClass)||e.completion>=.5&&frWhyDemands(byId.get(e.workoutId)))).map(e=>e.date),...DATA.days.filter(e=>e.date>=r&&frWhyDemands(byId.get(e.key))).map(e=>e.date),...frCoachEvents().filter(e=>e.date>=r).map(e=>e.date)].sort()
-return{before:a.findLast(r=>r<e&&r>=plusDays(e,-FR_WHY_NEAR)),after:a.find(r=>r>e&&r<=plusDays(e,FR_WHY_NEAR))}}const FR_WHY_CHANGED=Object.freeze({better:["Du hast dich wieder besser gefühlt.","You felt better again."],room:["Deine Zeit reichte wieder dafür.","You had the time for it again."],ill:["Du warst krank.","You were ill."],event:["Deine Events hatten sich geändert.","Your events had changed."],over:["Du hast Erholung gebraucht.","You needed some recovery."],camp:["Dein Trainingslager hatte sich geändert.","Your training camp had changed."],away:["Der Plan richtet sich nach deinen freien Tagen.","The plan takes your days off into account."],today:["Der Rest der Woche richtet sich nach dem Tag damals.","The rest of the week follows how that day went."],row:["Du warst mehrere Tage müde.","You were tired on several days."],first:["In den ersten Tagen war es noch zu früh für eine harte Einheit.","In the first days it was too early for a hard session."],early:["Nach Krankheit oder Pause war es noch zu früh für eine harte Einheit.","After illness or a break it was too early for a hard session."],time:["Deine Zeit hatte sich geändert.","Your available time had changed."],sport:["Dein anderer Sport lag zu nah daran.","Your other sport was too close to it."],missed:["Eine Einheit war ausgefallen.","A session had been missed."],overloaded:["Zuletzt kam viel zusammen.","You had done a lot lately."],calmer:["Es war zuletzt anstrengend.","The days before had been demanding."],eased:["Du hattest die Intervalle davor leichter gemacht oder gekürzt.","You had made the earlier intervals easier or shorter."],level:["Die Einheiten davor waren sehr schwer.","The sessions before were very hard."],far:["Deine Fahrten waren kürzer als geplant.","Your rides were shorter than planned."],fit:["Deine Leistung hatte sich verändert.","Your power had changed."],slower:["Nach manchen Einheiten brauchst du einen lockeren Tag mehr.","After some sessions you need one more easy day."],power:["Deine FTP war neu.","Your FTP was new."],sooner:["Deine Stunden konnten schneller wachsen.","Your hours could grow faster."],outgrown:["Du warst weiter, als der Plan angenommen hatte.","You were further along than the plan had assumed."],free:["Du hattest wieder mehr Tage Zeit.","You had more days available again."],rested:["Davor war viel ausgefallen, da war keine leichte Woche nötig.","A lot had been missed before, so no lighter week was needed."],own:["Die Woche richtet sich nach deiner eigenen Änderung.","The week follows a change you made."]})
+const a=t.filter(e=>e&&(FR_WHY_HARD.includes(e.demandClass)||e.completion>=.5&&frWhyDemands(byId.get(e.workoutId)))).map(e=>e.date)
+const n=[...a,...DATA.days.filter(e=>e.date>=r&&frWhyDemands(byId.get(e.key))).map(e=>e.date),...frCoachEvents().filter(e=>e.date>=r).map(e=>e.date)].sort()
+return{hard:a.includes(e),before:n.findLast(r=>r<e&&r>=plusDays(e,-FR_WHY_NEAR)),after:n.find(r=>r>e&&r<=plusDays(e,FR_WHY_NEAR))}}const FR_WHY_CHANGED=Object.freeze({better:["Du hast dich wieder besser gefühlt.","You felt better again."],room:["Deine Zeit reichte wieder dafür.","You had the time for it again."],ill:["Du warst krank.","You were ill."],event:["Deine Events hatten sich geändert.","Your events had changed."],over:["Du hast Erholung gebraucht.","You needed some recovery."],camp:["Dein Trainingslager hatte sich geändert.","Your training camp had changed."],away:["Der Plan richtet sich nach deinen freien Tagen.","The plan takes your days off into account."],today:["Der Rest der Woche richtet sich nach dem Tag damals.","The rest of the week follows how that day went."],row:["Du warst mehrere Tage müde.","You were tired on several days."],first:["In den ersten Tagen war es noch zu früh für eine harte Einheit.","In the first days it was too early for a hard session."],early:["Nach Krankheit oder Pause war es noch zu früh für eine harte Einheit.","After illness or a break it was too early for a hard session."],time:["Deine Zeit hatte sich geändert.","Your available time had changed."],sport:["Dein anderer Sport lag zu nah daran.","Your other sport was too close to it."],missed:["Eine Einheit war ausgefallen.","A session had been missed."],overloaded:["Zuletzt kam viel zusammen.","You had done a lot lately."],calmer:["Es war zuletzt anstrengend.","The days before had been demanding."],eased:["Du hattest die Intervalle davor leichter gemacht oder gekürzt.","You had made the earlier intervals easier or shorter."],level:["Die Einheiten davor waren sehr schwer.","The sessions before were very hard."],far:["Deine Fahrten waren kürzer als geplant.","Your rides were shorter than planned."],fit:["Deine Leistung hatte sich verändert.","Your power had changed."],slower:["Nach manchen Einheiten brauchst du einen lockeren Tag mehr.","After some sessions you need one more easy day."],power:["Deine FTP war neu.","Your FTP was new."],sooner:["Deine Stunden konnten schneller wachsen.","Your hours could grow faster."],outgrown:["Du warst weiter, als der Plan angenommen hatte.","You were further along than the plan had assumed."],free:["Du hattest wieder mehr Tage Zeit.","You had more days available again."],rested:["Davor war viel ausgefallen, da war keine leichte Woche nötig.","A lot had been missed before, so no lighter week was needed."],own:["Die Woche richtet sich nach deiner eigenen Änderung.","The week follows a change you made."]})
 const frWhyName=e=>frUiTitle(e)+(frUiShape(e)?" "+frUiShape(e):"")+", "+frUiMinutes(e)
 const frWhyWatts=(e,r=frStatedProfile()?.ftp??0)=>Math.round((frUiEfforts(e)[0]?.share??e.blocks.reduce((e,[r,t,a])=>e+r*((t??0)+(a??0))/2,0)/e.duration)*r)
 function frWhyChanged(e){const r=frCoachStore.changes()[e],t=frUiToday(),a=byId.get(r?.was)
 if(!r||r.to!==(frPlanEntry(e)?.key??null)||r.was&&!a)return""
 const n=frTodayDays(r.on,t),o=frUiDate(r.on,n<7?{weekday:"long"}:{day:"numeric",month:"long"})
 const s=n?frLang("Am "+o+" angepasst, vorher ","Adjusted on "+o+", previously "):frLang("Heute angepasst, vorher ","Adjusted today, previously ")
-return[s+(a?(r.to&&frWhyName(a)===frWhyName(byId.get(r.to))?frWhyWatts(a)+" W":frWhyName(a)).replace(/ (?=(min|h|W)\b)/g," "):frLang("frei","free"))+".",FR_WHY_CHANGED[r.why]&&frLang(...FR_WHY_CHANGED[r.why])].filter(Boolean).join(" ")}function frWhyPlace(e,r,t){const{before:a,after:n}=frWhyBeside(e),o=e=>frLang("am ","on ")+frUiDate(e,{weekday:"long"}),s=[],i=n&&!!frEventOn(n)
-if(r&&(frWhyDemands(r)||r.type||frUiWorkoutTone(r)>2||r.category==="Durability")){if(a&&n)s.push(frLang("Der harte Tag davor war "+o(a)+", "+(i?"dein Event":"der nächste")+" ist "+o(n)+".","The hard day before it was "+o(a)+", "+(i?"your event":"the next one")+" is "+o(n)+"."))
-else if(a||n)s.push(a?frLang("Der harte Tag davor war ","The hard day before it was ")+o(a)+".":(i?frLang("Dein Event ist ","Your event is "):frLang("Der nächste harte Tag ist ","The next hard day is "))+o(n)+".")}else if(a||n){const t=r?frLang("Ruhig","Easy"):frLang("Pause","Rest"),d=a&&n&&frTodayDays(a,n)<=4,f=!n||a&&frTodayDays(a,e)<frTodayDays(e,n)
-s.push(t+(i?frLang(" vor deinem Event "," before your event ")+o(n):d?frLang(" zwischen den harten Tagen "," between the hard days ")+o(a)+frLang(" und "," and ")+o(n):f?frLang(" nach dem harten Tag "," after the hard day ")+o(a):frLang(" vor dem harten Tag "," before the hard day ")+o(n))+".")}const d=t?.codes??[],f=Array.from({length:7},(r,t)=>plusDays(monday(e),t))
-if(r&&!r.type&&r.duration>=FR_WHY_LONG&&!d.includes("longRide")&&!f.some(r=>r!==e&&dayLimit(r)>=dayLimit(e)))s.push(frLang("An diesem Tag hast du die meiste Zeit.","This is the day with the most time."))
-const h=frCoachPlan()?.weeks.find(r=>r.start===monday(e))?.kind
-if(h==="recovery"&&!d.some(e=>FR_TODAY_WEEK.has(e)))s.push(frLang("Diese Woche ist bewusst leichter.","This week is lighter on purpose."))
-return s}function frWhyFacts(e,r,t,a,n){const o=frUiToday(),s=[],i=(e,r,t)=>s.push({name:e,value:r,note:t}),d=e=>frUiDate(e,{day:"numeric",month:"short"})
+return[s+(a?(r.to&&frWhyName(a)===frWhyName(byId.get(r.to))?frWhyWatts(a)+" W":frWhyName(a)).replace(/ (?=(min|h|W)\b)/g," "):frLang("frei","free"))+".",FR_WHY_CHANGED[r.why]&&frLang(...FR_WHY_CHANGED[r.why])].filter(Boolean).join(" ")}function frWhyPlace(e,r,t){const{hard:a,before:n,after:o}=frWhyBeside(e),s=e=>frLang("am ","on ")+frUiDate(e,{weekday:"long"}),i=[],d=o&&!!frEventOn(o)
+if(r&&(frWhyDemands(r)||r.type||frUiWorkoutTone(r)>2||r.category==="Durability")){if(n&&o)i.push(frLang("Der harte Tag davor war "+s(n)+", "+(d?"dein Event":"der nächste")+" ist "+s(o)+".","The hard day before it was "+s(n)+", "+(d?"your event":"the next one")+" is "+s(o)+"."))
+else if(n||o)i.push(n?frLang("Der harte Tag davor war ","The hard day before it was ")+s(n)+".":(d?frLang("Dein Event ist ","Your event is "):frLang("Der nächste harte Tag ist ","The next hard day is "))+s(o)+".")}else if(!a&&(n||o)){const t=r?frLang("Ruhig","Easy"):frLang("Pause","Rest"),a=n&&o&&frTodayDays(n,o)<=4,f=!o||n&&frTodayDays(n,e)<frTodayDays(e,o)
+i.push(t+(d?frLang(" vor deinem Event "," before your event ")+s(o):a?frLang(" zwischen den harten Tagen "," between the hard days ")+s(n)+frLang(" und "," and ")+s(o):f?frLang(" nach dem harten Tag "," after the hard day ")+s(n):frLang(" vor dem harten Tag "," before the hard day ")+s(o))+".")}const f=t?.codes??[],h=Array.from({length:7},(r,t)=>plusDays(monday(e),t))
+if(r&&!r.type&&r.duration>=FR_WHY_LONG&&!f.includes("longRide")&&!h.some(r=>r!==e&&dayLimit(r)>=dayLimit(e)))i.push(frLang("An diesem Tag hast du die meiste Zeit.","This is the day with the most time."))
+const l=frCoachPlan()?.weeks.find(r=>r.start===monday(e))?.kind
+if(l==="recovery"&&!f.some(e=>FR_TODAY_WEEK.has(e)))i.push(frLang("Diese Woche ist bewusst leichter.","This week is lighter on purpose."))
+return i}function frWhyFacts(e,r,t,a,n){const o=frUiToday(),s=[],i=(e,r,t)=>s.push({name:e,value:r,note:t}),d=e=>frUiDate(e,{day:"numeric",month:"short"})
 const f=frCachedRideDigests().filter(e=>!e.demo&&e.date<o).sort((e,r)=>e.created<r.created?-1:1),h=r&&!r.type?frUiEfforts(r):[]
 if(h.length&&FR_WAY_ABILITY[r.category]){const e=f.findLast(e=>byId.get(e.workoutId)?.category===r.category&&frTodayDays(e.date,o)<=FR_TODAY_STEP_DAYS)
 const t=e?.ftp&&Math.round((frUiEfforts(byId.get(e.workoutId))[0]?.share??0)*e.ftp)
@@ -18709,7 +18722,7 @@ $("planHeld").hidden=!i
 frUiText($("planHeld"),i===1?frLang("Ein festgehaltener Tag bleibt, wie er ist.","One locked day stays as it is."):i+frLang(" festgehaltene Tage bleiben, wie sie sind."," locked days stay as they are."))
 frUiText($("planKeepText"),a===1?frLang("Deine selbst geplante Einheit behalten","Keep the session you planned yourself"):frLang("Deine "+a+" selbst geplanten Einheiten behalten","Keep the "+a+" sessions you planned yourself"))
 if(n.test||$("planTest").checked)$("planTestLabel").hidden=!n.test
-frUiText($("planTestText"),n.test?frLang("FTP-Test am "+frUiDate(n.test.date,{weekday:"long",day:"numeric",month:"long"})+". Er zeigt, ob deine Vorgaben noch stimmen.","FTP test on "+frUiDate(n.test.date,{weekday:"long",day:"numeric",month:"long"})+". It shows whether your targets are still right."):frLang("FTP-Test einplanen","Schedule an FTP test"))
+frUiText($("planTestText"),n.test?frLang("FTP-Test am "+frUiDate(n.test.date,{weekday:"long",day:"numeric",month:"long"})+". Er zeigt, ob deine Vorgaben stimmen.","FTP test on "+frUiDate(n.test.date,{weekday:"long",day:"numeric",month:"long"})+". It shows whether your targets are right."):frLang("FTP-Test einplanen","Schedule an FTP test"))
 frPlannerTrain(e)
 const f=frCoachDraft.season(n),s=frSeasonWeeks({...f,weeks:f.weeks.map(e=>{const n=t.find(n=>n.start===e.start)
 return n?{...e,minutes:n.totals.plannedMinutes+n.totals.doneMinutes,focus:frPlannerFocus(n)}:e})})
