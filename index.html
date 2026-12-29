@@ -682,6 +682,7 @@ button.plan-goal:hover:not(:disabled){background:none}
 .coach-days.changes small{display:block;color:var(--ink-2);margin-top:2px}
 .coach-feel{display:flex;margin-top:var(--s2)}
 .coach-feel button{flex:1;padding-inline:4px}
+.coach-feel+p:not(:empty){margin-top:var(--s2)}
 :is(#frWeekStatus,#plannerStatus):not(:empty){margin-bottom:var(--s3);font-size:var(--f2)}
 #eventDialog :is(.wide,label:has(+[hidden])){grid-column:1/-1}
 .pick[type=checkbox]{width:24px;height:24px;margin:0;border-radius:50%;background:none;border:1.6px solid var(--ink-3);display:grid;place-items:center}
@@ -2415,7 +2416,7 @@ input[type=checkbox]:checked::before{background:HighlightText}
 <p id="weekResult" class="plan-goal"></p><p id="weekRead" class="sheet-read" role="status"></p><div id="weekShape" class="sheet-hill"></div></div>
 <div class="sheet-scroll"><div id="weekTimes" class="sheet-top" role="group" data-label="Zeit je Tag, nur diese Woche|Time per day, this week only"></div>
 <div><p id="frFeelTitle" data-t="Wie fühlst du dich heute?|How do you feel today?"></p>
-<div id="frFeel" class="seg coach-feel" role="group" aria-labelledby="frFeelTitle"></div></div>
+<div id="frFeel" class="seg coach-feel" role="group" aria-labelledby="frFeelTitle"></div><p id="frFeltEffect" class="muted" role="status"></p></div>
 <div id="frAdaptiveResult" class="coach-preview sheet-main" aria-live="polite"></div>
 <label id="weekHoldRow" class="list-row"><strong data-t="Woche festhalten|Lock this week"></strong><input id="weekHold" type="checkbox"><small data-t="Dann ändert der Plan nichts daran.|Then the plan leaves it as it is."></small></label></div>
 <div class="sheet-foot"><p id="frWeekStatus" class="muted" role="status"></p><button id="frApplyWeek" class="primary" type="button" disabled data-t="Übernehmen|Apply"></button></div></dialog>
@@ -4943,7 +4944,7 @@ I[t]=Math.min(10,I[t]+.5)}return{hours:y,recent:o(t.sum(m.slice(0,4))/4),availab
 </script>
 <script>frBoot.hold('frApp',typeof frBestEfforts==='function')</script>
 <script id="frApp">'use strict';frBoot.begun=true;
-const frBuild='0ad123932053';
+const frBuild='fa615083fac9';
 function frDrawOpen(...a){return frLater(()=>frDrawOpen(...a))}
 function frGalleryBack(...a){return frLater(()=>frGalleryBack(...a))}
 function frGalleryPick(...a){return frLater(()=>frGalleryPick(...a))}
@@ -10755,7 +10756,7 @@ for(const e of F.sort(t.by(e=>Ze(e)?1:0,e=>Math.min(e.cap,f),e=>e.day))){const n
 let s=Math.min(e.cap,f,n*Math.min(e.cap,f)/Math.max(1,J))
 J-=Math.min(e.cap,f)
 const i=s
-if(Ze(e))s=Xt?Math.min(s,oe):Math.max(s,Math.min(e.cap,je))
+if(Ze(e))s=Xt?Math.min(e.cap,oe):Math.max(s,Math.min(e.cap,je))
 if(Ut(e))s=Math.max(s,Math.min(e.cap,v))
 if(x)s=Math.min(s,b)
 if(a)s=Math.min(s,oe)
@@ -10779,7 +10780,7 @@ Z.push({d:r,entry:d})
 const e=d.usual??d.load,n=t.clamp(e-d.minutes*Ne,0,w)
 w-=n
 p+=Math.max(0,l.load-e+n)
-k+=l.minutes-d.minutes}}if(Me==="build"&&G&&!He){for(const e of Z.sort(t.by(e=>e.entry.minutes-e.d.cap,e=>e.d.day))){const n=Math.min(e.d.cap-e.entry.minutes,h-e.entry.minutes,Math.max(O(),Ze(e.d)?je-e.entry.minutes:0),xe?S.after:c.LIMIT.max)*G
+k+=l.minutes-d.minutes}}if(Me==="build"&&G&&!He){for(const e of Z.sort(t.by(e=>e.entry.minutes-e.d.cap,e=>e.d.day))){const n=Math.min(Math.min(e.d.cap,h,et.longest)-e.entry.minutes,Math.max(O(),Ze(e.d)?je-e.entry.minutes:0),xe?S.after:c.LIMIT.max)*G
 const a=m.get(e.d.day),s=t=>m.get(e.d.day+1)?.role!=="long"||Dn(m,e.d.day+1,t*r.EASY_RATE)>=In
 let i=t.floorTo(n,c.LIMIT.step)
 while(i>=c.LIMIT.min&&!s(i))i-=c.LIMIT.step
@@ -11053,8 +11054,10 @@ const p=d.filter(e=>(e.day<f||e.done)&&e.day>=m),h=d.filter(e=>e.day>=f&&!e.done
 const k=e=>i.availability[t.weekdayOf(e.day)]??0,v=t.sum(b.map(e=>s.ride&&e.day===f?e.cap:Math.max(0,e.cap-k(e))))
 const g=e=>t.sum((e??[]).map(e=>u.byId.get(e)?.minutes??0))
 const w=e=>g(y.get(e.date)),I=e=>e.done?.minutes??0
-const N=(e,s)=>({minutes:Math.max(0,t.sum(e.map(e=>Math.min(e.cap,s(e))-I(e))))+v,longest:Math.max(0,...e.map(e=>Math.min(e.cap,s(e))))+v})
-if(y.size||h.some(e=>n.has(e.date))){const e=e=>g(n.get(e.date))
+const N=(e,s,a=v)=>({minutes:Math.max(0,t.sum(e.map(e=>Math.min(e.cap,s(e))-I(e))))+a,longest:Math.max(0,...e.map(e=>Math.min(e.cap,s(e))))+a})
+if(y.size||h.some(e=>n.has(e.date))){const e=e=>g(n.get(e.date)),t=s.checkins?.[s.today]
+if(t==="ill")return N(b.filter(e=>e.day>f+1),e,0)
+if(t==="tired")return N(b,e)
 return p.some(e=>w(e)-I(e)>=_)||b.some(t=>e(t)-t.cap>=_)?N(b,e):null}const x=e=>a.some(t=>t.date===e.date&&t.completion!==null&&(t.completion<r.COUNTS_FROM||(u.byId.get(t.workoutId)?.minutes??0)-t.minutes>=_))
 const E=e=>e.cap>0&&k(e)-(s.days?.[e.date]?.cap??Infinity)>=_
 const M=[...p,...b.filter(e=>e.day===f)].findLast(e=>E(e)||(e.done?x(e):e.day<f&&e.cap>=c.MIN_EASY&&!e.other.trains))
@@ -11907,8 +11910,10 @@ const l=t=>f.get(t)??f.set(t,frSportsOf(frSports.on(e,t,a),c.get(t))).get(t)
 const d=(e,a)=>!l(e).some(e=>e.whole)&&!(n(a)&&FR_ENGINE.besideSport(a=>l(plusDays(e,a)),0,!!t[frCoachDraft.mondayOf(e)]?.block))
 return{entryOf:e=>frCoachIndex.byId.get(e)??null,isKey:o,minutes:frCoachMinutes,away:a=>frCoachAway(a,e),inTime:(e,a,t)=>s(e,a,t,r),fits:(a,t,r)=>s(a,t,r,e)&&(r||d(a,t))}}function frCoachRidden(){const e=new Set(frCachedRideDigests().filter(frCoachInput.counts).map(e=>e.date)),a=dayISO(new Date),t=frCoachStore.checkins()
 return r=>e.has(r)||r<a&&frSportsOf(frSports.on(planExtra,r,t)).some(e=>e.whole)}function frCoachCause(e,a){return{today:e,felt:frCoachCheckedIn(e),fits:frCoachDays(a).fits}}const frCoachMovable=(e,a=frCoachStore.locks())=>({calendar:e.filter(e=>!a.has(e.date)),held:e.filter(e=>a.has(e.date))})
-function frCoachAsks({result:e,date:a,extra:t,weeks:r,calendar:o,draft:n}){const s={result:e,...frCoachMovable(o),weeks:r,today:a,...frCoachDays(t)},c=frCoachDraft.trigger({...s,ridden:frCoachRidden(),regained:()=>frCoachDraft.regained({list:n(),...s})})
-return c??(frCoachDraft.ahead(s)&&frCoachDraft.outgrown({list:n(),...s})?"outgrown":null)}function frCoachAdjust(e,a,{target:t=null,timed:r=[],ride:o=false}={}){const n=frCoachStore.weeks(),s=frCoachStore.locks(),c=frCoachDraft.mondayOf(e),f=plusDays(c,6),l=plusDays(f,7)
+function frCoachAsks({result:e,date:a,extra:t,weeks:r,calendar:o,draft:n}){const s={result:e,...frCoachMovable(o),weeks:r,today:a,...frCoachDays(t)},c=frCoachCheckedIn(a)==="tired"
+const f=frCoachDraft.trigger({...s,ridden:frCoachRidden(),regained:()=>!c&&frCoachDraft.regained({list:n(),...s})})
+if(c)return["free","sooner"].includes(f)?null:f
+return f??(frCoachDraft.ahead(s)&&frCoachDraft.outgrown({list:n(),...s})?"outgrown":null)}function frCoachAdjust(e,a,{target:t=null,timed:r=[],ride:o=false}={}){const n=frCoachStore.weeks(),s=frCoachStore.locks(),c=frCoachDraft.mondayOf(e),f=plusDays(c,6),l=plusDays(f,7)
 const d=frCoachDraft.back({weeks:n,calendar:DATA.days,ridden:frCoachRidden(),held:e=>s.has(e),...frCoachCause(e,a)})
 const i=d?.weeks??n,h=d?.calendar??DATA.days,u={...t&&!n[c]?{[c]:t}:{},...i}
 for(const e of d?.fresh??[])delete u[e]
@@ -11920,21 +11925,25 @@ const m=w(k(h)||k(DATA.days)||weekday(e)>4?l:f)
 const g=e=>e<=l?m:w(plusDays(frCoachDraft.mondayOf(e),6))
 let E=g(frCoachDraft.planEnd({calendar:h,weeks:i,today:e}))
 let D=null
-const S=a=>FR_ENGINE.plan(frCoachInput.build(C,{replan:true,ride:o,placed:e=>frCoachDraft.isCoachEntry(e,i),keep:a}),{...p,detailWeeks:Math.max(2,frCoachWeeks(e,E))})
+const S=(a,t=[])=>FR_ENGINE.plan(frCoachInput.build({...C,locks:new Set([...C.locks,...t])},{replan:true,ride:o,placed:e=>frCoachDraft.isCoachEntry(e,i),keep:a}),{...p,detailWeeks:Math.max(2,frCoachWeeks(e,E))})
 const A=()=>D??=S(frCoachDraft.keepOwn({result:y,weeks:i,today:e,...frCoachDays(a)}))
 const R=(a=m)=>frCoachDraft.changes({result:A(),calendar:h,today:e,until:a})
 const b=frCoachAsks({result:y,date:e,extra:a,weeks:i,calendar:h,draft:()=>R()})
-if(o&&!b&&!d&&r.every(a=>a===e)){const a=a=>a.filter(a=>a.date>=e&&a.date<=f).map(e=>frCoachMinutes(e.key)??0),t=e=>e.reduce((e,a)=>e+a,0)
+const O=a=>!i[a]&&!h.some(t=>t.date>=e&&frCoachDraft.mondayOf(t.date)===a)
+const _=!d&&frCoachCheckedIn(e)==="tired"&&(b==="today"||o&&!b)&&!frCoachAsks({result:y,date:e,extra:a,weeks:i,calendar:h.filter(a=>a.date!==e),draft:()=>R()})
+if(_){const{isKey:t}=frCoachDays(a),r=e=>!!e&&(t(e)||frIsPlannedMaximalTest(e)),o=a=>frCoachDraft.changes({result:a,calendar:h,today:e,until:m}).reduce((e,a)=>e+r(a.after)-r(a.before),0)
+const n=Array.from({length:13},(a,t)=>plusDays(e,t+1)).filter(e=>!O(frCoachDraft.mondayOf(e))),s=e=>S(a=>!e.includes(a.date),n.filter(a=>!e.includes(a)))
+const c=s([e]),f=r(h.find(a=>a.date===e)?.key)?R().filter(e=>r(e.before)!==r(e.after)).map(e=>e.date):[],l=f.length>1?s([e,...f]):null
+D=l&&o(l)>o(c)?l:c}if(o&&!b&&!d&&!_&&r.every(a=>a===e)){const a=a=>a.filter(a=>a.date>=e&&a.date<=f).map(e=>frCoachMinutes(e.key)??0),t=e=>e.reduce((e,a)=>e+a,0)
 const r=a(h),o=a(frCoachDraft.nextCalendar(h,R())),n=a=>a.weeks[0].days.find(a=>a.date===e)
 const s=n(A())?.key&&t(o)>=t(r)&&Math.max(...o)>=Math.max(...r)-10?null:S(()=>true)
 if(s&&n(s)?.workoutId)D=s}if(b==="camp")E=g(Object.keys(i).reduce((e,a)=>a>e?a:e,c))
-const O=a=>!i[a]&&!h.some(t=>t.date>=e&&frCoachDraft.mondayOf(t.date)===a)
-const _=b||o||r.some(e=>!d?.room.includes(e)&&R().some(a=>a.date===e))
-const I=[c,plusDays(c,7)].filter(e=>e<=m&&(_||d?.fresh.includes(e)||O(e)))
-if(frCoachDraft.reachesFar(b,{result:y,...frCoachMovable(h),weeks:i,today:e,...frCoachDays(a)},()=>R().length))for(let e=plusDays(c,14);e<=E;e=plusDays(e,7))I.push(e)
-const x=I.at(-1)>l?E:m,N=I.length?R(x).filter(e=>I.includes(frCoachDraft.mondayOf(e.date))):[]
-const T=I.length?{...A(),weeks:A().weeks.map(e=>I.includes(e.start)?e:y.weeks.find(a=>a.start===e.start)).filter(Boolean)}:y
-return{saved:y,wish:()=>FR_ENGINE.plan(frCoachInput.build(C,{ride:true}),p),result:T,back:d,code:d?.code??b,until:x,weeks:i,calendar:h,open:I,...frCoachMerge({result:T,back:d,list:N,calendar:h,until:x,date:e,weeks:i,open:I,extra:a})}}function frCoachMerge({result:e,back:a,list:t,calendar:r,until:o,date:n,weeks:s,open:c,extra:f,cause:l=frCoachCause(n,f)}){const d=frCoachDraft.weekEntries({result:e,list:t,calendar:r,weeks:s,until:o,cause:l}),i={}
+const I=b||o||r.some(e=>!d?.room.includes(e)&&R().some(a=>a.date===e))
+const x=[c,plusDays(c,7)].filter(e=>e<=m&&(I||d?.fresh.includes(e)||O(e)))
+if(frCoachDraft.reachesFar(b,{result:y,...frCoachMovable(h),weeks:i,today:e,...frCoachDays(a)},()=>R().length))for(let e=plusDays(c,14);e<=E;e=plusDays(e,7))x.push(e)
+const T=x.at(-1)>l?E:m,N=x.length?R(T).filter(e=>x.includes(frCoachDraft.mondayOf(e.date))):[]
+const v=x.length?{...A(),weeks:A().weeks.map(e=>x.includes(e.start)?e:y.weeks.find(a=>a.start===e.start)).filter(Boolean)}:y
+return{saved:y,wish:()=>FR_ENGINE.plan(frCoachInput.build(C,{ride:true}),p),result:v,back:d,code:d?.code??b,until:T,weeks:i,calendar:h,open:x,...frCoachMerge({result:v,back:d,list:N,calendar:h,until:T,date:e,weeks:i,open:x,extra:a})}}function frCoachMerge({result:e,back:a,list:t,calendar:r,until:o,date:n,weeks:s,open:c,extra:f,cause:l=frCoachCause(n,f)}){const d=frCoachDraft.weekEntries({result:e,list:t,calendar:r,weeks:s,until:o,cause:l}),i={}
 for(const[e,a]of Object.entries(d))if(c.includes(e))i["week:"+e]=a
 if(!a)return{list:t,changes:i}
 for(const e of a.starts)i["week:"+e]??=s[e]??null
@@ -18635,23 +18644,23 @@ function frPlannerInstead(e,n){const a=frPlannerLabel(e)
 if(a!==frPlannerLabel(n))return frLang("statt ","instead of ")+a
 const[r,t]=[e,n].map(e=>frWhyWatts(byId.get(e)))
 return r===t?frLang("mit anderer Abfolge","in another order"):frLang(t+" statt "+r+" W",t+" instead of "+r+" W")}const frPlannerText=e=>e?frLang(e.de,e.en):""
-function frPlannerLive(e,n,a,r){let t=0,l=null,i=null,s=false
-const f={get preview(){return i},stop(){t++
+function frPlannerLive(e,n,a,r){let t=0,l=null,s=null,i=false
+const f={get preview(){return s},stop(){t++
 clearTimeout(l)
-i=null
-s=false},soon(){t++
-i=null
-s=false
+s=null
+i=false},soon(){t++
+s=null
+i=false
 r(null)
 clearTimeout(l)
-l=setTimeout(f.now,220)},flow(){if(s){clearTimeout(l)
+l=setTimeout(f.now,220)},flow(){if(i){clearTimeout(l)
 l=setTimeout(()=>f.now(true),60)}t++
-i=null
-s=false},rest(){if(!i){clearTimeout(l)
+s=null
+i=false},rest(){if(!s){clearTimeout(l)
 l=setTimeout(f.now,60)}},async now(f=false){clearTimeout(l)
 const o=++t
-i=null
-s=false
+s=null
+i=false
 if(frCalendarReloadRequired){r(null)
 frUiText(n,frCalendarReloadMessage())
 return}const d=a()
@@ -18660,12 +18669,12 @@ return}let h
 try{h=await frCoachPreview({...d,quick:f})}catch(e){console.warn("Plan preview failed",e)
 if(o===t)frUiText(n,frLang("Die Vorschau konnte nicht berechnet werden.","The preview could not be calculated."))
 return}if(o!==t||!e.open)return
-s=true
-if(!h.quick)i=h
-r(h)},apply(a){if(!i)return void f.now().then(()=>{if(i)f.apply(a)})
-const r=frCoachApply(i,a)
+i=true
+if(!h.quick)s=h
+r(h)},apply(a){if(!s)return void f.now().then(()=>{if(s)f.apply(a)})
+const r=frCoachApply(s,a)
 if(!r)return e.close()
-if(!frCoachPreviewCurrent(i)&&!frCalendarReloadRequired)void f.now().then(()=>frUiText(n,frPlannerText(r)))
+if(!frCoachPreviewCurrent(s)&&!frCalendarReloadRequired)void f.now().then(()=>frUiText(n,frPlannerText(r)))
 else frUiText(n,frPlannerText(r))}}
 e.addEventListener("close",()=>{if(!e.open)f.stop()})
 return f}let frPlan=null,frPlanSeasonView=null
@@ -18687,9 +18696,9 @@ frUiLong($("planGoal"),$("planGoalText").textContent)
 $("planGoalChange").replaceChildren(!e?frLang("Ziel ändern","Change goal"):frPlan.lead?frLang("Schwerpunkt: ","Focus: ")+frGoalName(frPlan.goal):frLang("Schwerpunkt wählen","Choose a focus"),frUiIcon("chevron"))
 $("planEvents").replaceChildren(...frEventRows())}const frPlannerHabits=()=>!DATA.days.length&&frPlannerUntouched()?frCachedHistoryStart()?.habits??null:null
 function frPlannerRhythm({day:e,to:n}){const[a,r]=[e,n].map(e=>e===null?"":frUiDate(plusDays("2024-01-01",e),{weekday:"long"}))
-return r?frLang(a+"s bist du viermal nacheinander nicht gefahren, dafür oft "+r.toLowerCase()+"s. Die Tage sind hier schon getauscht.","You have not ridden on the last four "+a+"s, but often on "+r+"s. The days are already swapped here."):frLang(a+"s bist du viermal nacheinander nicht gefahren. Der Tag ist hier schon frei.","You have not ridden on the last four "+a+"s. The day is already free here.")}function frPlannerSize({hours:e,planned:n,ridden:a,availability:r}){const[t,l,i]=[e,n,a].map(e=>frWeekHoursText(Math.round(e*2)/2))
-const s=r.some((e,n)=>e!==planExtra.availability[n])
-return frLang("Zuletzt bist du im Schnitt "+i+" pro Woche gefahren, geplant waren "+l+". Hier sind schon "+t+" eingetragen"+(s?", mit der Zeit an den Tagen, an denen du sonst fährst.":"."),"Lately you rode "+i+" a week on average, "+l+" were planned. "+t+" are already entered here"+(s?", with the time on the days you usually ride.":"."))}function frPlannerOpen(e=null){if(rideControlsNeeded()||locked()||frImportHolds())return
+return r?frLang(a+"s bist du viermal nacheinander nicht gefahren, dafür oft "+r.toLowerCase()+"s. Die Tage sind hier schon getauscht.","You have not ridden on the last four "+a+"s, but often on "+r+"s. The days are already swapped here."):frLang(a+"s bist du viermal nacheinander nicht gefahren. Der Tag ist hier schon frei.","You have not ridden on the last four "+a+"s. The day is already free here.")}function frPlannerSize({hours:e,planned:n,ridden:a,availability:r}){const[t,l,s]=[e,n,a].map(e=>frWeekHoursText(Math.round(e*2)/2))
+const i=r.some((e,n)=>e!==planExtra.availability[n])
+return frLang("Zuletzt bist du im Schnitt "+s+" pro Woche gefahren, geplant waren "+l+". Hier sind schon "+t+" eingetragen"+(i?", mit der Zeit an den Tagen, an denen du sonst fährst.":"."),"Lately you rode "+s+" a week on average, "+l+" were planned. "+t+" are already entered here"+(i?", with the time on the days you usually ride.":"."))}function frPlannerOpen(e=null){if(rideControlsNeeded()||locked()||frImportHolds())return
 const n=frPlannerHabits(),a=e||n||planExtra,r=!e&&frAskDue()
 frPlan={lead:planExtra.lead===true,goal:planExtra.goal==="next"?"balanced":planExtra.goal,hours:+a.hours,recent:+a.recent,longest:planExtra.longest??null,known:planExtra.known??0,experience:a.experience,hard:+a.hard,blocks:planExtra.blocks===true,until:planExtra.until>frUiToday()?planExtra.until:null,next:false,days:e?.away?e.days:null,recentOn:Object.keys(frCoachStore.weeks()).length?planExtra.recentOn??null:frUiToday()}
 const t=FR_ENGINE.stated({dates:frCachedRideDigests().filter(e=>!e.demo&&e.date).map(e=>e.date),checkins:frCoachStore.checkins(),today:frUiToday(),availability:planExtra.availability})<.5
@@ -18716,8 +18725,8 @@ $("plannerDialog").showModal()
 $("plannerDialog").querySelector(".sheet-scroll").scrollTop=0
 if(r)frAskStart(n,t)
 else frAskEnd()
-const i=r?frAsk.week:a.availability
-frPlanShape.show({hours:Array.from({length:7},(e,n)=>i[n]??0),at:weekday(frUiToday()),dates:Array.from({length:7},(e,n)=>plusDays("2024-01-01",n))})
+const s=r?frAsk.week:a.availability
+frPlanShape.show({hours:Array.from({length:7},(e,n)=>s[n]??0),at:weekday(frUiToday()),dates:Array.from({length:7},(e,n)=>plusDays("2024-01-01",n))})
 frPlanPaint()
 frPlan.kept=e||n||r?"":JSON.stringify(frPlannerRead())
 frPlanKeeps()
@@ -18750,15 +18759,15 @@ const t=e.days.filter(e=>e.minutes||e.status==="race").map(e=>{const n=frUiDurat
 const t=e.status==="race"?frPlannerRace(e.date):a?localizedText("Outdoor Rad")+", "+n:e.status==="done"?frLang("Gefahren, ","Ridden, ")+n:r?frUiLabel(r):n
 return frUiEl("li",{},frUiEl("strong",{text:frPlannerDay(e.date)}),frUiEl("i",{data:{tone:e.status==="race"?7:r?frUiWorkoutTone(r):2},"aria-hidden":"true"}),frUiEl("span",{text:t}))})
 return frUiEl("details",{class:"coach-week"},frUiEl("summary",{},frUiEl("span",{class:"coach-week-text"},frUiEl("strong",{text:frPlannerText(frPlannerFocus(e))}),frUiEl("small",{class:"num",text:r+(a?" · "+frPlanHours(a):"")})),frPlannerBars(e,n)),frUiEl("ul",{class:"coach-days"},...t,...frCoachDraft.notable(e.reasons).slice(0,1).map(e=>frUiEl("li",{class:"coach-note",text:frPlannerText(e)}))))}function frPlannerLong({date:e,minutes:n,long:a}){if(!a||a.need<75)return""
-const r=e=>frUiDuration(Math.round(e)*60),t=r(a.need),l=r(a.reach),i=r(a.room),s=frEventRoute(frEventOn(e))?frLang("Die Strecke dauert mit voller Kraft etwa "+r(n)+". ","All-out the route takes about "+r(n)+". "):""
+const r=e=>frUiDuration(Math.round(e)*60),t=r(a.need),l=r(a.reach),s=r(a.room),i=frEventRoute(frEventOn(e))?frLang("Die Strecke dauert mit voller Kraft etwa "+r(n)+". ","All-out the route takes about "+r(n)+". "):""
 const f=a.have>=a.need
-if(f&&a.still)return s+frLang("So lange Fahrten bist du zuletzt schon gefahren.","You have ridden that long recently.")
-if(a.by==="late")return s.trim()
-if(a.race)return s+frLang("Ein Rennen auf dem Weg dorthin ist dafür lang genug.","A race before then is long enough for that.")
-if(!a.by&&f)return s+frLang("So lange bist du zuletzt schon gefahren. In den Wochen vor dem Event kommt noch einmal eine Fahrt von etwa "+l+".","You have ridden that long recently. In the weeks before the event there is another ride of about "+l+".")
-if(!a.by)return s+frLang("Deine lange Fahrt wächst bis dahin auf etwa "+l+".","Your long ride grows to about "+l+" by then.")
+if(f&&a.still)return i+frLang("So lange Fahrten bist du zuletzt schon gefahren.","You have ridden that long recently.")
+if(a.by==="late")return i.trim()
+if(a.race)return i+frLang("Ein Rennen auf dem Weg dorthin ist dafür lang genug.","A race before then is long enough for that.")
+if(!a.by&&f)return i+frLang("So lange bist du zuletzt schon gefahren. In den Wochen vor dem Event kommt noch einmal eine Fahrt von etwa "+l+".","You have ridden that long recently. In the weeks before the event there is another ride of about "+l+".")
+if(!a.by)return i+frLang("Deine lange Fahrt wächst bis dahin auf etwa "+l+".","Your long ride grows to about "+l+" by then.")
 const o=frLang(" Gut wäre vorher einmal eine Fahrt von etwa "+t+"."," One ride of about "+t+" before it would be good.")
-return s+(a.by==="day"?frLang("An keinem deiner Tage sind mehr als "+i+" frei.","None of your days has more than "+i+" free."):a.by==="week"?frLang("Mit deinen Stunden pro Woche kommt die lange Fahrt nur auf etwa "+l+".","With your hours per week the long ride only gets to about "+l+"."):frLang("Bis dahin kommt deine lange Fahrt nur noch auf etwa "+l+".","By then your long ride only gets to about "+l+"."))+o}function frPlannerFarthest(e){if(!e||e.reach<75)return""
+return i+(a.by==="day"?frLang("An keinem deiner Tage sind mehr als "+s+" frei.","None of your days has more than "+s+" free."):a.by==="week"?frLang("Mit deinen Stunden pro Woche kommt die lange Fahrt nur auf etwa "+l+".","With your hours per week the long ride only gets to about "+l+"."):frLang("Bis dahin kommt deine lange Fahrt nur noch auf etwa "+l+".","By then your long ride only gets to about "+l+"."))+o}function frPlannerFarthest(e){if(!e||e.reach<75)return""
 return frLang("Deine lange Fahrt kommt auf etwa ","Your long ride gets to about ")+frUiDuration(e.reach*60)+"."+(e.by==="day"?frLang(" Länger wird sie, wenn ein Tag mehr freie Zeit hat."," It gets longer if one day has more free time."):e.by==="week"?frLang(" Länger wird sie mit mehr Stunden pro Woche."," It gets longer with more hours per week."):"")}function frPlannerTest(e,n){const a=({date:e},n,a)=>frLang(n+" am ",a+" on ")+frUiDate(e,{weekday:"long",day:"numeric",month:"long"}),r=e?.id==="TEST-LTHR30"
 return[n&&a(n,"Einstufung ohne Ausbelasten","Fitness check without an all-out effort"),e&&(r?a(e,"Schwellenpuls-Test","Threshold heart rate test"):a(e,"FTP-Test","FTP test"))].filter(Boolean).join(", ")+". "+(r?frLang("Er zeigt, welcher Puls zu welcher Anstrengung gehört.","It shows which heart rate belongs to which effort."):frFtpOpen()?frLang("So findest du deine FTP. Du brauchst dafür einen Smarttrainer oder Wattmesser.","That is how you find your FTP. It takes a smart trainer or a power meter."):frLang("Er zeigt, ob deine Vorgaben stimmen.","It shows whether your targets are right."))}function frPlannerTrain({result:{season:{event:e},weeks:n}}){frPlan.next=weekday(frUiToday())>0&&n.length>1
 frPlanShape.train(frWeekTraining(n[frPlan.next?1:0]),e?.long?.by==="day"?e.long.need/60:0)}function frPlannerShow(e){if(e?.quick)return frPlan&&frPlannerTrain(e)
@@ -18767,13 +18776,13 @@ $("planPreview").classList.toggle("waiting",!e)
 if(!e||!frPlan)return
 const{result:n,ownCount:a}=e,{event:r}=n.season,t=n.weeks,l=Math.max(90,...t.flatMap(e=>e.days.map(e=>e.minutes)))
 $("planKeepLabel").hidden=!a
-const i=[...frHeld()].filter(n=>frHoldable(n)&&n<=e.until).length
-$("planHeld").hidden=!i
-frUiText($("planHeld"),i===1?frLang("Ein festgehaltener Tag bleibt, wie er ist.","One locked day stays as it is."):i+frLang(" festgehaltene Tage bleiben, wie sie sind."," locked days stay as they are."))
+const s=[...frHeld()].filter(n=>frHoldable(n)&&n<=e.until).length
+$("planHeld").hidden=!s
+frUiText($("planHeld"),s===1?frLang("Ein festgehaltener Tag bleibt, wie er ist.","One locked day stays as it is."):s+frLang(" festgehaltene Tage bleiben, wie sie sind."," locked days stay as they are."))
 frUiText($("planKeepText"),a===1?frLang("Deine selbst geplante Einheit behalten","Keep the session you planned yourself"):frLang("Deine "+a+" selbst geplanten Einheiten behalten","Keep the "+a+" sessions you planned yourself"))
-const{test:s,gauge:f}=n
-if(s||f||$("planTest").checked)$("planTestLabel").hidden=!(s||f)
-if(s||f)frUiText($("planTestText"),frPlannerTest(s,f))
+const{test:i,gauge:f}=n
+if(i||f||$("planTest").checked)$("planTestLabel").hidden=!(i||f)
+if(i||f)frUiText($("planTestText"),frPlannerTest(i,f))
 else if(!$("planTest").checked)frUiText($("planTestText"),frFtpOpen()?frLang("Test einplanen","Schedule a test"):frLang("FTP-Test einplanen","Schedule an FTP test"))
 frPlannerTrain(e)
 const o=frCoachDraft.season(n),d=frSeasonWeeks({...o,weeks:o.weeks.map(e=>{const n=t.find(n=>n.start===e.start)
@@ -18784,25 +18793,25 @@ if(n){n.open=true
 n.scrollIntoView({block:"nearest",behavior:"smooth"})}},rest:(e,n)=>e?[frEventLeft(e.date),frUiDate(e.date,{day:"numeric",month:"long"})]:[frLang("Danach","After that"),frLang("bis ","until ")+frUiDate(n,{day:"numeric",month:"long"})]})).show(d)
 frUiText($("planLong"),r?frPlannerLong(r):frPlannerFarthest(n.season.farthest))
 frUiText($("planBlocksNote"),frPlannerText(frCoachDraft.bundling(n,e=>frUiDate(e,{day:"numeric",month:"long"}))))
-const h=frCoachDraft.volume(n,e=>frUiDate(e,{day:"numeric",month:"long"})),c=frCoachDraft.asksKnown(n)
+const h=frCoachDraft.volume(n,e=>frUiDate(e,{day:"numeric",month:"long"})),u=frCoachDraft.asksKnown(n)
 if(h?.recent){$("recentHoursLine").hidden=false
-$("planFine").open=true}if(c!==frPlan.asks){frPlan.asks=c
+$("planFine").open=true}if(u!==frPlan.asks){frPlan.asks=u
 frPlan.typing=true
 frPlanPaint()
 frPlan.typing=false}$("planWhy").hidden=!h
 $("planSource").hidden=!!h&&!frPlan.says||!frPlan.hint
 frUiText($("planWhy"),frPlannerText(h))
-const u=frCoachDraft.still(n)
-$("planStill").hidden=!u
-frUiText($("planStill"),frPlannerText(u))
-const p=new Set([...$("planPreview").querySelectorAll("[open]")].map(e=>e.dataset.week))
+const c=frCoachDraft.still(n)
+$("planStill").hidden=!c
+frUiText($("planStill"),frPlannerText(c))
+const g=new Set([...$("planPreview").querySelectorAll("[open]")].map(e=>e.dataset.week))
 $("planPreview").replaceChildren(frUiEl("h3",{text:t.length===4?frLang("Die nächsten vier Wochen","The next four weeks"):frLang("Woche für Woche","Week by week")}),frUiEl("div",{class:"coach-weeks"},...t.map(e=>{const n=frPlannerWeekRow(e,l)
 n.dataset.week=e.start
-n.open=p.has(e.start)
+n.open=g.has(e.start)
 return n})))
-const{settings:g}=frPlannerRead(),k=g.availability.reduce((e,n)=>e+n,0),y=[]
+const{settings:p}=frPlannerRead(),k=p.availability.reduce((e,n)=>e+n,0),y=[]
 if(!k)y.push(frLang("Trage mindestens einen Tag mit Trainingszeit ein.","Enter at least one day with time to train."))
-else if(k<g.hours)y.push(frLang("An deinen Tagen sind zusammen "+frWeekHoursText(k)+" Zeit. Mehr plant FreeRide nicht ein.","Your days add up to "+frWeekHoursText(k)+". FreeRide does not plan more than that."))
+else if(k<p.hours)y.push(frLang("An deinen Tagen sind zusammen "+frWeekHoursText(k)+" Zeit. Mehr plant FreeRide nicht ein.","Your days add up to "+frWeekHoursText(k)+". FreeRide does not plan more than that."))
 if(frPlannerMain()&&!r)y.push(frLang("Das Event ist noch weit entfernt. Bis dahin baut der Plan deine Form auf.","The event is still far away. Until then the plan builds your fitness."))
 if(!e.list.length&&k)y.push(e.extraChanged?frLang("Im Kalender ändert sich nichts.","Nothing changes in the calendar."):frLang("Es gibt nichts zu ändern.","Nothing needs to change."))
 frUiText($("plannerStatus"),y.join(" "))
@@ -18867,7 +18876,16 @@ function frWeekFeel(){const e=frCoachCheckedIn()
 $("frFeel").replaceChildren(...FR_FEEL.map(([n,a,r])=>frUiEl("button",{type:"button",text:frLang(a,r),data:{feel:n},"aria-pressed":String(e===n),onclick:()=>{if(!frCoachCheckIn(e===n?null:n))return frUiText($("frWeekStatus"),frLang("Nicht gespeichert.","Not saved."))
 frWeekFeel()
 $("frFeel").querySelector("[data-feel="+n+"]").focus()
-void frWeekPlanner.now()}})))}const frWeekBegin=()=>frWeekUsual.map((e,n)=>frWeekRide&&frWeekDates[n]===frUiToday()?e||1:e)
+void frWeekPlanner.now()}})))}function frFeltEffect({result:e,list:n,date:a,back:r},t){const l=frCoachCheckedIn(),{wait:s,readiness:i}=e.state,{isKey:f}=frCoachDays(),o=n.filter(e=>e.date>a),d=n.find(e=>e.date===a)?.before,h=e=>frUiDate(e,{weekday:"long"})
+if(!l||!t||r)return""
+const u=t.status==="done",c=t.status==="rest"
+if(l==="ill")return(e.weeks.flatMap(e=>e.days).find(e=>e.date===plusDays(a,1))?.status==="rest"?frLang("Auch morgen ist Pause. ","Tomorrow is a day of rest as well. "):"")+frLang("Was ausfällt, holst du nicht nach.","You do not make up for what you miss.")
+if(l==="good")return i.drivers.includes("reportedGoodDespiteLoad")?frLang("Du bist zuletzt mehr gefahren als sonst. Weil du dich gut fühlst, bleibt es beim Plan.","You have ridden more than usual lately. As you feel good, the plan stays."):frLang("Mehr als geplant wird es dadurch nicht, damit du die nächste harte Einheit erholt fährst. Es zählt nach viel Training: Dann bleibt eine harte Einheit stehen, die FreeRide sonst streicht.","This adds nothing to the plan, so that you ride the next hard session recovered. It counts after a lot of training: then a hard session stays that FreeRide would otherwise drop.")
+if(l==="normal")return n.length?frLang("Deine Antwort ändert daran nichts.","Your answer changes nothing about it."):frLang("Es bleibt beim Plan.","The plan stays as it is.")
+if(s&&s.until>a)return frLang("Du warst mehrere Tage müde. Bis "+h(s.until)+" gibt es keine harte Einheit.","You have been tired for several days. There is no hard session until "+h(s.until)+".")
+if(u)return o.length?"":frLang("Die nächsten Tage bleiben, wie sie sind.","The next days stay as they are.")
+const g=!!d&&frIsPlannedMaximalTest(d),p=g?o.find(e=>e.after===d):f(d)&&o.find(e=>f(e.after)&&!f(e.before))
+return(c?d?frLang("Heute Pause.","Rest today."):frLang("Heute ist frei, das passt.","Today is a day off, which suits you."):n.some(e=>e.date===a)?frLang("Heute nur locker.","Only easy riding today."):frLang("Heute ist es ohnehin locker.","Today is easy anyway."))+(p?g?frLang(" Der Test kommt am "+h(p.date)+"."," The test follows on "+h(p.date)+"."):frLang(" Die harte Einheit kommt am "+h(p.date)+"."," The hard session follows on "+h(p.date)+"."):o.length?"":frLang(" Die anderen Tage bleiben, wie sie sind."," The other days stay as they are."))}const frWeekBegin=()=>frWeekUsual.map((e,n)=>frWeekRide&&frWeekDates[n]===frUiToday()?e||1:e)
 function frWeekOpen(e=frUiToday(),n=null,a=false){if(rideControlsNeeded()||locked()||frImportHolds())return
 const r=frUiToday(),t=monday(e>r?e:r),l=frWeekWithin(t)?t:monday(r)
 frWeekStart=l>r?l:null
@@ -18879,6 +18897,7 @@ frUiText($("frAdaptiveTitle"),a?frLang("Heute doch fahren","Riding today after a
 $("frFeelTitle").parentNode.hidden=!!frWeekStart||!!n
 $("frAdaptiveResult").replaceChildren()
 frUiText($("frWeekStatus"),"")
+frUiText($("frFeltEffect"),"")
 frUiText($("weekResult"),"")
 frWeekFeel()
 $("frAdaptiveDialog").showModal()
@@ -18894,26 +18913,28 @@ const frWeekReady=()=>{const e=frWeekPlanner.preview,n=!!e&&(e.list.length>0||e.
 $("frApplyWeek").disabled=!e||frPlanNonsense($("frAdaptiveDialog"))
 frUiText($("frApplyWeek"),!e||n?frLang("Übernehmen","Apply"):frLang("Fertig","Done"))
 return n}
-const frPlannerSwap=({at:e,today:n,before:a,after:r,race:t=false,why:l=""})=>{const i=byId.get(r)
-return frUiEl("li",{},frUiEl("strong",{text:e===n?frLang("Heute","Today"):frPlannerDay(e)}),frUiEl("i",{data:{tone:i?frUiWorkoutTone(i):0},"aria-hidden":"true"}),frUiEl("span",{},frUiEl("b",{text:t?frPlannerRace(e):frPlannerLabel(r)}),a!==r&&a?frUiEl("small",{text:frPlannerInstead(a,r)}):null,l?frUiEl("small",{text:l}):null))}
+const frPlannerSwap=({at:e,today:n,before:a,after:r,race:t=false,why:l=""})=>{const s=byId.get(r)
+return frUiEl("li",{},frUiEl("strong",{text:e===n?frLang("Heute","Today"):frPlannerDay(e)}),frUiEl("i",{data:{tone:s?frUiWorkoutTone(s):0},"aria-hidden":"true"}),frUiEl("span",{},frUiEl("b",{text:t?frPlannerRace(e):frPlannerLabel(r)}),a!==r&&a?frUiEl("small",{text:frPlannerInstead(a,r)}):null,l?frUiEl("small",{text:l}):null))}
 function frWeekShow(e){frWeekReady()
 $("frAdaptiveResult").classList.toggle("waiting",!e)
 if(!e)return
-const{result:n,list:a,date:r}=e,t=frWeekStart??frCoachDraft.mondayOf(r),l=plusDays(t,6),i=n.weeks.find(e=>e.start===t)??n.weeks[0]
-const s=frWeekStays?[frUiTitle(frPlanWorkout(frWeekStays))+frLang(" am "," on ")+frUiDate(frWeekStays,{weekday:"long"})+frLang(" bleibt, der Rest richtet sich danach."," stays, the rest follows it.")]:frWeekRide&&a.length>1&&a.some(e=>e.date===r&&e.after)?[frLang("Der Rest der Woche richtet sich danach.","The rest of the week follows it.")]:e.back?[frPlannerText(frCoachDraft.triggerText(e.back))]:frCoachDraft.notable(i.reasons).slice(0,2).map(frPlannerText)
-frWeekShape.train(frWeekTraining(i,a))
+const{result:n,list:a,date:r}=e,t=frWeekStart??frCoachDraft.mondayOf(r),l=plusDays(t,6),s=n.weeks.find(e=>e.start===t)??n.weeks[0]
+const i=frWeekStays?[frUiTitle(frPlanWorkout(frWeekStays))+frLang(" am "," on ")+frUiDate(frWeekStays,{weekday:"long"})+frLang(" bleibt, der Rest richtet sich danach."," stays, the rest follows it.")]:frWeekRide&&a.length>1&&a.some(e=>e.date===r&&e.after)?[frLang("Der Rest der Woche richtet sich danach.","The rest of the week follows it.")]:e.back?[frPlannerText(frCoachDraft.triggerText(e.back))]:frCoachDraft.notable(s.reasons).slice(0,2).map(frPlannerText)
+frWeekShape.train(frWeekTraining(s,a))
 const f=a.filter(e=>e.date>l&&e.date<=plusDays(l,7)),o=a.filter(e=>e.date>plusDays(l,7)),d=a.length-o.length,h=!frPlanAny()
-const c=frWeekRide&&byId.get(a.find(e=>e.date===r)?.after)
-frUiText($("weekResult"),c?frUiTitle(c)+", "+frUiMinutes(c):frWeekRide&&n.today.status==="rest"?frLang("Heute Pause","Rest today"):!a.length?frLang("Deine Woche passt","Your week fits"):!d?frLang("Spätere Wochen ändern sich","Later weeks change"):d===1?h?frLang("Eine Einheit","One session"):frLang("Eine Änderung","One change"):d+(h?frLang(" Einheiten"," sessions"):frLang(" Änderungen"," changes")))
-const u=!frWeekStart&&i.days.find(e=>e.date===r),p=a.some(e=>e.date===r)
-const g=({date:e,before:n,after:a,day:t},l=true)=>frPlannerSwap({at:e,today:r,before:n,after:a,race:t.status==="race",why:l?frPlannerText(frCoachDraft.notable(t.reasons)[0]):""})
-const k=s.length?[frUiEl("p",{class:"coach-lead",text:s.join(" ")})]:[]
-const y=[...!u||p||!["planned","rest"].includes(u.status)?[]:[{date:r,before:u.workoutId,after:u.workoutId,day:u}],...a.filter(e=>e.date<=l)]
-if(y.length)k.push(frUiEl("ul",{class:"coach-days changes"},...y.map(e=>g(e))))
-if(f.length)k.push(frUiEl("h3",{text:frLang("Nächste Woche","Next week")}),frUiEl("ul",{class:"coach-days changes"},...f.map(e=>g(e,false))))
+const u=frWeekRide&&byId.get(a.find(e=>e.date===r)?.after)
+frUiText($("weekResult"),u?frUiTitle(u)+", "+frUiMinutes(u):frWeekRide&&n.today.status==="rest"?frLang("Heute Pause","Rest today"):!a.length?frLang("Deine Woche passt","Your week fits"):!d?frLang("Spätere Wochen ändern sich","Later weeks change"):d===1?h?frLang("Eine Einheit","One session"):frLang("Eine Änderung","One change"):d+(h?frLang(" Einheiten"," sessions"):frLang(" Änderungen"," changes")))
+const c=!frWeekStart&&s.days.find(e=>e.date===r),g=a.some(e=>e.date===r)
+const p=({date:e,before:n,after:a,day:t},l=true)=>frPlannerSwap({at:e,today:r,before:n,after:a,race:t.status==="race",why:l?frPlannerText(frCoachDraft.notable(t.reasons)[0]):""})
+frUiText($("frFeltEffect"),frWeekStart||frWeekStays?"":frFeltEffect(e,c))
+if(frWeekRide)frUiText($("frAdaptiveTitle"),c?.status==="rest"?frLang("Woche anpassen","Adjust the week"):frLang("Heute doch fahren","Riding today after all"))
+const k=i.length?[frUiEl("p",{class:"coach-lead",text:i.join(" ")})]:[]
+const y=[...!c||g||!["planned","rest"].includes(c.status)?[]:[{date:r,before:c.workoutId,after:c.workoutId,day:c}],...a.filter(e=>e.date<=l)]
+if(y.length)k.push(frUiEl("ul",{class:"coach-days changes"},...y.map(e=>p(e))))
+if(f.length)k.push(frUiEl("h3",{text:frLang("Nächste Woche","Next week")}),frUiEl("ul",{class:"coach-days changes"},...f.map(e=>p(e,false))))
 if(o.length){const e=frUiDate(o.at(-1).date,{day:"numeric",month:"long"})
 k.push(frUiEl("p",{class:"week-beyond muted",text:frLang("Auch die Wochen danach passen sich an, bis "+e+".","The weeks after that adapt as well, until "+e+".")}))}$("frAdaptiveResult").replaceChildren(...k)
-frUiText($("frWeekStatus"),a.length?"":frHoldsWeek(t)?frLang("Diese Woche ist festgehalten.","This week is locked."):e.extraChanged?frLang("Dein Training passt auch so.","Your training still fits."):!u?frLang("Es gibt nichts zu ändern.","Nothing needs to change."):frWeekRide&&u.status==="rest"&&!frCoachCheckedIn()?frLang("Ein freier Tag gehört in jede Woche, und heute ist er dran.","Every week needs a day off, and today is the one."):u.status==="done"?frLang("Heute bist du schon gefahren. Der Rest der Woche passt.","You already rode today. The rest of the week fits."):frCoachCheckedIn()?frLang("Gespeichert. An deiner Woche ändert sich nichts.","Saved. Nothing changes in your week."):frLang("Es gibt nichts zu ändern.","Nothing needs to change."))}$("frAdaptive").onclick=()=>frWeekOpen(chosenDate)
+frUiText($("frWeekStatus"),a.length?"":frHoldsWeek(t)?frLang("Diese Woche ist festgehalten.","This week is locked."):e.extraChanged?frLang("Dein Training passt auch so.","Your training still fits."):!c?frLang("Es gibt nichts zu ändern.","Nothing needs to change."):frWeekRide&&c.status==="rest"&&!frCoachCheckedIn()?frLang("Ein freier Tag gehört in jede Woche, und heute ist er dran.","Every week needs a day off, and today is the one."):c.status==="done"?frLang("Heute bist du schon gefahren. Der Rest der Woche passt.","You already rode today. The rest of the week fits."):frCoachCheckedIn()?frLang("Gespeichert.","Saved."):frLang("Es gibt nichts zu ändern.","Nothing needs to change."))}$("frAdaptive").onclick=()=>frWeekOpen(chosenDate)
 frPullToClose($("frAdaptiveDialog"),$("weekField"))
 $("frApplyWeek").onclick=()=>frWeekReady()?frWeekPlanner.apply(frLang("Woche angepasst.","Week adjusted.")):$("frAdaptiveDialog").close()
 document.addEventListener("freeride:plan",()=>{if(!$("plannerDialog").open)return
@@ -19789,13 +19810,13 @@ if(e.length)$("rideDevices").setAttribute("aria-description",frLang("Auch zu seh
 else $("rideDevices").removeAttribute("aria-description")}function frFarBeat(e=false){try{const r=performance.now(),{phase:a}=frRideNotified
 if(!e&&a===frFarOut.phase&&r-frFarOut.at<450)return
 Object.assign(frFarOut,{at:r,phase:a})
-frFarSend()}catch(e){console.warn("Second device failed",e)}}function frFarDo(e,r){render()
+frFarSend()}catch(e){console.warn("Second device failed",e)}}function frFarSkip(e=workout,r=at(elapsed).i,a=15){if(active&&workout===e&&at(elapsed).i===r&&!frAdaptDo("skip",{tries:0})&&a)setTimeout(()=>frFarSkip(e,r,a-1),100)}function frFarDo(e,r){render()
 if(!frFarOwn())return
 const a=frFarLink(e),{shift:t,...i}=frFarNow()
 if(frFarCounts(r,{...i,sent:frFarOut.sent,last:a.last},performance.now())){a.last=r.id
 if(r.do==="pause")frRideTap($("pause"))
 else if(r.do==="resume")frRideTap($("start"))
-else if(r.do==="skip")frAdaptDo("skip",{tries:0})
+else if(r.do==="skip")frFarSkip()
 else{const e=r.do==="harder"?1:-1
 if(t)frShiftBy(e)
 else frRideTap($(e>0?"livePlus":"liveMinus"))}}frFarBeat(true)}frEverySecond(()=>frFarBeat())
