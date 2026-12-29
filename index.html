@@ -2689,12 +2689,12 @@ const n=(t,n)=>(e?require("./04-climb-watts.js").frClimbedRide:$ni)(t,n)
 const s=(t,n)=>(e?require("./04-heart-peak.js").frHeartPeakOf:$ul)(t,n)
 const r=864e5,a=Object.freeze([1,5,10,15,30,60,120,180,300,480,720,1200,1800,2700,3600,5400,7200,10800,14400]),o=a.length
 const l=a.map(Math.log),i=[1,15,60,300,1200,3600,14400].map(Math.log),c=[300,1200,3600].map(Math.log),m=4,u=6
-const h=a.indexOf(60),d=a.indexOf(1200),f=a.indexOf(3600)
+const h=a.indexOf(60),f=a.indexOf(1200),d=a.indexOf(3600)
 const p=Object.freeze([1.267,1.168,1.065,.961,.73,.536,.344,.287,.211,.144,.103,.061,.004,-.048,-.101,-.166,-.225,-.308,-.392])
 const g=Object.freeze({mean:[1.346,1.248,1.145,1.038,.801,.605,.417,.358,.289,.221,.175,.135,.077,.025,-.031,-.102,-.159,-.246,-.325],top:[-.039,-.059,-.069,-.083,-.084,-.086,-.123],rare:[-.052,-.046,-.056,-.061,-.058,-.062,-.08],age:[-.109,-.124,-.129,-.129,-.121,-.125,-.143],ages:[-.103,-.123,-.101,-.106,-.094,-.094,-.122],factors:[[-.016,.006,.001,-.033,-.058,-.043,-.008,.011,.017,.011,.001,-.003,-.001,-.028,-.029,-.017,-.003,.005,.018],[.044,.05,.047,.023,-.017,-.023,-.038,-.028,-.003,.004,.017,.017,.023,.037,.043,.04,.036,.035,.029],[.037,.077,.087,.063,.059,.067,.059,.064,.055,.06,.066,.074,.062,.064,.075,.101,.131,.169,.184],[.125,.165,.175,.15,.125,.089,.044,.023,.011,.006,.006,.008,-.003,-.001,-.005,-.006,.006,-.005,-.009]],alone:[.151,.094,.079,.106,.089,.09,.041,.005,.017,0,0,0,0,0,.03,.041,.047,.027,.051],shift:[[.094,.093,.221,.15,.104,.128,.154],[-.267,-.226,-.242,-.146,-.13,-.155,-.177],[-.379,-.38,-.382,-.301,-.189,-.238,-.415],[-.162,-.163,-.164,-.114,-.014,-.086,-.179]],few:[[.158,.043,-.056,-.202,-.192,-.014,-.003],[1.58,1.557,1.446,1.242,1.045,.79,.439],[-.765,-.765,-.766,-.754,-.764,-.757,-.812],[.945,.946,.946,.88,.799,.793,.719]],fewer:[[-.318,-.329,-.327,-.31,-.246,-.176,-.12],[-.523,-.517,-.512,-.506,-.495,-.502,-.486],[.81,.811,.813,.813,.815,.812,.81],[-.608,-.607,-.605,-.61,-.617,-.626,-.633]],low:[-.061,-.022,.18,.32,.415,.498,.719],lower:[-.035,.014,.112,.15,.193,.161,.189],fewLow:[.13,.142,.161,.185,.204,.206,.197],mute:[[-.036,-.045,-.036,-.012,.031,-.006,.003],[.018,-.018,-.009,.007,-.075,.026,.015],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0]],only:[[-.021,-.03,.032,.016,-.026,.008,-.003],[.023,.028,-.03,-.034,.01,0,-.002],[.008,.016,.041,.003,-.006,.041,-.01],[.025,.05,.124,.013,-.059,.046,.025]],guess:[.036,-.058,.051,-.07,-.06,-.001,.027],guessLow:[-.425,.973,.927,.01,1.994,.074,-.204],calm:[.017,.011,.053,.03,-.032,-.017,-.029],calmOnly:[-.046,-.054,-.055,-.056,-.023,.015,-.024],aging:[[.345,.407,.454,.476,.464,.527,.436],[-.071,-.098,-.059,-.124,-.005,-.137,-.136],[.009,.018,.043,.03,.011,.033,.052],[-.005,-.01,-.025,-.008,.008,.039,.017]],credit:[.14,.136,.134,.133,.132,.13,.129,.129,.128,.126,.125,.123,.123,.122,.122,.122,.122,.122,.123],loss:[.087,.089,.075,.053,.05,.047,.041],breaks:14,error:[[-2.141,-1.813,-1.616,-1.834,-1.704,-1.945,-2.134],[-1.793,-1.594,-1.512,-1.572,-1.561,-1.61,-1.919],[-.468,-.468,-.47,-.554,-.512,-.533,-.77],[-1.268,-1.267,-1.269,-1.373,-1.232,-1.198,-1.227]],errorLow:[1.749,2.038,2.54,2.947,3.112,3.143,3.085],errorLower:[-.607,-.41,-.1,.105,.142,.111,.058],errorMute:.185,errorOnly:[-.073,.053,.294,.25,.161,.118,.022],errorGuess:[-.055,.357,-.119,-.462,.043,-.011,.202],errorGuessLow:[-1.348,.467,2.232,3.656,-2.747,-.655,.077],errorCalm:[.051,.052,.064,.019,.054,-.044,-.13],errorAge:.099,errorRides:-.105,errorGap:2.156,errorFew:[1.276,1.352,1.229,.991,.995,.78,.757],errorFewer:[-.859,-.885,-.926,-.892,-.792,-.655,-.516],errorLoss:[.127,.124,.089,.065,.06,.069,.071],beside:[[.17,1.45,1.8],[.14,1.27,2.17],[.12,1.16,2.14],[.12,1.21,1.56],[.12,.82,2.05],[.1,.64,2.09],[.08,.42,2.09]],pulse:[[[.232,.257,.33],[.109,.113,.098],[.207,.216,.184],[-.164,-.192,-.172],[.105,.113,.102],[.005,.011,.012],[.008,.008,.004],[.004,.003,.004]],[[-.014,-.046,-.096],[-.027,-.038,-.025],[-.004,-.018,.008],[.012,.002,-.017],[.066,.067,.049],[-.02,-.011,-.007],[.019,.022,.027],[.002,.001,.003]]],errorPulse:[[[-.959,-.99,-1.053],[-.055,-.06,-.057],[-.1,-.107,-.094],[.12,.152,.148],[.099,.075,.047],[.026,.024,.018],[.005,.006,.008],[-.001,0,0]],[[-1.105,-1.108,-1.108],[.019,.024,.029],[.058,.065,.063],[-.009,-.016,-.013],[.146,.158,.138],[.021,.028,.029],[-.003,-.002,-.006],[-.001,-.001,0]]],line:[[.289,-.11,.392,-.019,-.016,.127,-.081,-.014],[.305,-.351,.446,-.015,.152,-.057,-.028,-.142]],errorLine:[[-1.834,.158,-.159,-.024,-.411,.218,-.114,.183],[-1.368,-.031,.181,-.207,-.168,.19,-.091,.115]],untried:[[-.088,-.104,-.078,-.023,.053,.075,.076],[-.086,-.093,-.023,.023,-.021,-.019,.054]],errorUntried:[[.67,.709,.68,.603,.5,.411,.363],[.226,.254,.32,.323,.322,.35,.452],[.351,.351,.318,.267,.217,.179,.16],[-.198,-.205,-.129,-.076,-.082,-.066,.04]],spans:[[1,.037,-.07,.184,-.017,.335,-.022,.176],[.037,1,-.067,.214,.334,.457,.353,.371],[-.07,-.067,1,.022,.1,-.127,-.166,-.158],[.184,.214,.022,1,.145,.059,-.216,-.015],[-.017,.334,.1,.145,1,.568,.223,.247],[.335,.457,-.127,.059,.568,1,.37,.266],[-.022,.353,-.166,-.216,.223,.37,1,.193],[.176,.371,-.158,-.015,.247,.266,.193,1]],common:.128,reach:.065,day:[0,0,0,0,0,0,0]})
 const M=Object.freeze({own:[[13.2,15.5,44977,13.4],[13.6,16.3,43034,13.9],[13.9,16.8,40600,14.2],[13.8,17.3,38765,14.4],[12.8,16.8,38884,13.5],[10.7,14.6,20594,11.1],[7.7,9.6,11017,8],[6.9,8.9,8201,7.2],[6.1,7.3,7092,6.4],[5.9,6.7,4914,6.3],[5.9,6.6,3296,6.3],[5.6,7,3393,5.8],[5.9,7.1,1831,6],[6.3,8.4,2823,6.7],[7.1,9.1,14592,7.4],[7.3,11.2,8413,7.7],[7.8,9.6,8800,8.1],[8.6,10.4,4453,8.9],[9.3,11,2560,9.7]],near:[[13.2,15.5,44977,13.4],[13.6,16.3,43034,13.9],[13.9,16.8,40600,14.2],[13.8,17.3,38765,14.4],[12.8,16.8,38884,13.5],[11,16.7,54625,11.8],[8.2,13.9,38168,9.1],[7.2,13.7,21998,8.2],[6.8,12.9,23732,7.7],[6.4,11.6,17537,7.4],[6.5,11.5,11787,7.2],[6.5,13,14010,7.5],[6.6,11.1,7014,7.4],[6.9,11.5,7656,7.5],[7.4,12.1,40134,8.2],[7.7,15.1,23396,8.4],[8.5,14,29089,9.1],[9.3,14.3,14344,9.9],[9.5,14.2,11150,10.1]],few:[[17.9,30.8,18296,18.3],[18.2,33,17348,18.8],[18,33.6,16277,18.7],[17.4,32.8,15783,18.1],[15.6,29.6,16067,16.3],[13.4,30.6,16555,14.5],[10.2,24,13813,11.3],[9.3,23.7,8326,10.4],[8.7,21.6,9188,9.7],[8.4,20.8,6634,9.5],[8.4,20,4587,9.5],[8.2,22.1,5935,9.3],[8.5,19.5,2874,9.6],[8.4,20.8,2651,9.5],[9,21.6,13722,10.2],[8.7,22.7,5634,9.9],[9.6,21.2,7305,10.7],[10.1,18.9,2520,11],[11,17.6,1303,11.6]],old:[[16,21.8,15601,15.9],[16.7,22.7,14857,16.6],[17.1,22.9,14062,17],[16.6,22.5,13435,16.6],[15.6,21.2,13619,15.7],[12.9,17.9,19610,12.9],[10.2,14.4,13396,10.1],[9.1,13.1,8119,9.1],[8.3,12.2,8367,8.3],[8.1,11.5,6159,8.1],[7.8,11.3,4089,7.8],[8.5,12.5,4686,8.4],[8.6,11.9,2440,8.5],[8.4,11.9,2652,8.3],[9,12.7,14232,9.1],[9.2,13.7,7607,9],[9.8,13,9094,9.7],[10.2,13,4395,10.2],[11,13.9,3137,11]]})
 const w=Object.freeze({120:[8.5,12.9,321,8.5],180:[8,13.3,408,8.4],300:[8.1,13,425,8.3],480:[8.1,12.8,429,8.2],720:[8.4,12.6,420,8.4],1200:[8.5,12.5,418,8.4],1800:[8.3,12.4,416,8.4],2700:[8.4,12.4,388,8.6],3600:[8.5,12.4,354,8.8],5400:[8.6,12.2,304,8.9],7200:[8.3,10.9,201,9]})
-const b=Object.freeze({spans:Object.freeze([90,365]),proven:Object.freeze([90,1095]),lately:56,level:.25,open:.4,middle:42,class:25,read:.8,turning:50,free:5,wide:1.6,wider:1.36,entered:.97,hearts:8,confirmed:4,few:10,climbs:3,metered:3,common:250,weaker:1.5,reliable:.22,rough:.45,looser:Object.freeze([.26,.3]),spike:.15,near:.97,beats:180,odd:.15,calm:14,gaps:20,usual:14,back:800,pause:42,untried:1.4,lucky:.1,full:.95,deepest:.35,heard:Object.freeze([.6,1.03]),told:.9,own:1.02,again:56,close:14,test:.03,drift:.04,other:.02,ramp:-.277,ramped:.1,ftp:-.051,relation:.05,even:Object.freeze([.75,.6]),repeated:.95,longer:.97})
+const b=Object.freeze({spans:Object.freeze([90,365]),proven:Object.freeze([90,1095]),lately:56,level:.4,middle:42,class:25,read:.8,turning:50,free:5,wide:1.6,wider:1.36,entered:.97,hearts:8,confirmed:4,few:10,climbs:3,metered:3,common:250,weaker:1.5,reliable:.24,rough:.45,looser:Object.freeze([.28,.3]),spike:.15,near:.97,beats:180,odd:.15,calm:14,gaps:20,usual:14,back:800,pause:42,untried:1.4,lucky:.1,full:.95,deepest:.35,heard:Object.freeze([.6,1.03]),told:.9,own:1.02,again:56,close:14,test:.03,drift:.04,other:.02,ramp:-.277,ramped:.1,ftp:-.051,relation:.05,even:Object.freeze([.75,.6]),repeated:.95,longer:.97})
 const x=Object.freeze({60:.88,120:.9,180:.92,300:.92,480:.92,720:.92,1200:.92,1800:.92,2700:.9,3600:.86,5400:.84,7200:.83,10800:.82,14400:.8})
 const O=Object.keys(x).map(Number),y=e=>e<60?Infinity:k(O,O.map(e=>x[e]),e)
 const k=(e,t,n)=>{if(n<=e[0])return t[0]
@@ -2722,10 +2722,10 @@ const r=a.map((r,a)=>{const o=t.get(r),l=n.get(r),i=l?.[1]>(o?.[1]??0)
 if(!o&&!l)return null
 const c=r>=3600,m=c?L(e.beats,r):null
 const u=i?{watts:l[1],hr:c?m:l[4],still:l[3]}:{watts:o[1],hr:c?m:o[3],still:0}
-const h=x[r],d=c?u:o&&{watts:o[1],hr:o[3]},f=P[a]?s(P[a]):0
-const p=d?.watts>0&&(c?(i?l[2]:o[5])!==0&&!(f>=b.longer*d.watts):q(o,f))
-const g=S.includes(r)&&d?.watts>0&&o?.[4]>=b.even[r>1200?1:0]
-return{...u,least:h&&p?h:null,own:d?.watts,ownHr:d?.hr,even:g}})
+const h=x[r],f=c?u:o&&{watts:o[1],hr:o[3]},d=P[a]?s(P[a]):0
+const p=f?.watts>0&&(c?(i?l[2]:o[5])!==0&&!(d>=b.longer*f.watts):q(o,d))
+const g=S.includes(r)&&f?.watts>0&&o?.[4]>=b.even[r>1200?1:0]
+return{...u,least:h&&p?h:null,own:f?.watts,ownHr:f?.hr,even:g}})
 R.set(e,r)
 return r}function _(e,t,n=1){return I(e).map(e=>e&&{watts:e.watts*n,seen:e.watts,still:e.still,hr:t&&e.hr/t||null,proven:e.least&&t&&e.ownHr>=e.least*t?e.own*n:null,even:e.even&&t?{watts:e.own*n,hr:e.ownHr/t}:null})}const P=a.map(E)
 function U(e,t=e=>e.watts,n=()=>true){return a.map((s,r)=>{let a=null,o=0
@@ -2745,74 +2745,74 @@ const X=e=>{const t=e.slice().sort((e,t)=>e-t),n=t.length>>1
 return t.length%2?t[n]:(t[n-1]+t[n])/2}
 function Y(e,t){if(!e?.proven||C(e.digest)===null)return false
 const n=D(t.filter(t=>t.digest!==e.digest).map(e=>C(e.digest)).filter(e=>e!==null))
-return n!==null&&C(e.digest)-n<=b.odd}function W(e,t,n,{many:s,now:a,stated:o,calm:l,guessed:i},{longer:c,shorter:m}={longer:0,shorter:0}){const{watts:u,hr:h,time:d}=n,f=s[t%2][e],p=Math.max(1,f),g=Math.max(0,a-d)/r,M=h?Math.max(0,T[e]-h):0,w=1/Math.sqrt(p),b=Math.max(0,w-.5),x=G(n),O=h&&!o?1:0,y=h&&i?1:0
+return n!==null&&C(e.digest)-n<=b.odd}function W(e,t,n,{many:s,now:a,stated:o,calm:l,guessed:i},{longer:c,shorter:m}={longer:0,shorter:0}){const{watts:u,hr:h,time:f}=n,d=s[t%2][e],p=Math.max(1,d),g=Math.max(0,a-f)/r,M=h?Math.max(0,T[e]-h):0,w=1/Math.sqrt(p),b=Math.max(0,w-.5),x=G(n),O=h&&!o?1:0,y=h&&i?1:0
 const k=j.shift[t][e]+j.low[e]*M+j.lower[e]*M*M+j.fewLow[e]*b*M+(h?0:j.mute[t][e])-j.aging[t][e]*g/365-x+H(e,x)+j.few[t][e]*w+j.fewer[t][e]*b+O*j.only[t][e]+y*(j.guess[e]+j.guessLow[e]*M)+(l?j.calm[e]+(o?0:j.calmOnly[e]):0)+j.untried[0][e]*c+j.untried[1][e]*m
-const v=j.error[t][e]+j.errorLow[e]*M+j.errorLower[e]*M*M+(h?0:j.errorMute)+j.errorAge*Math.log1p(g/60)+j.errorRides*Math.log1p(f)+j.errorGap*Math.min(.8,x)+j.errorFew[e]*w+j.errorFewer[e]*b+O*j.errorOnly[e]+y*(j.errorGuess[e]+j.errorGuessLow[e]*M)+(l?j.errorCalm[e]:0)
+const v=j.error[t][e]+j.errorLow[e]*M+j.errorLower[e]*M*M+(h?0:j.errorMute)+j.errorAge*Math.log1p(g/60)+j.errorRides*Math.log1p(d)+j.errorGap*Math.min(.8,x)+j.errorFew[e]*w+j.errorFewer[e]*b+O*j.errorOnly[e]+y*(j.errorGuess[e]+j.errorGuessLow[e]*M)+(l?j.errorCalm[e]:0)
 const z=j.errorUntried[0][e]*c+j.errorUntried[1][e]*m+j.errorUntried[2][e]*c**2+j.errorUntried[3][e]*m**2
-return{k:e,span:t,value:Math.log(u)+k,error:Math.exp(Math.min(2,Math.max(-5,v+z)))}}function J(e,t,{stated:n,guessed:s}){return S.map((r,o)=>{const i=a.indexOf(r),[u,h,d]=g.beside[o]
-const f=t.map(e=>e.efforts[i]?.even).filter(e=>e&&e.hr>=b.heard[0]&&e.hr<=b.heard[1])
-if(f.length<2)return null
-const p=e=>b.full-e,M=Math.min(b.deepest,Math.max(0,p(Math.max(...f.map(e=>e.hr))))),w=n?0:1,x=s?1:0
-const O=[1,M,M*M,1/Math.sqrt(f.length),w,x,w*M,x*M],y=t=>t[e].reduce((e,t,n)=>e+O[n]*k(c,t,l[i]),0)
-const v=X(f.map(({watts:e,hr:t})=>Math.log(e)+u+h*p(t)+d*p(t)**2))+y(g.pulse)
+return{k:e,span:t,value:Math.log(u)+k,error:Math.exp(Math.min(2,Math.max(-5,v+z)))}}function J(e,t,{stated:n,guessed:s}){return S.map((r,o)=>{const i=a.indexOf(r),[u,h,f]=g.beside[o]
+const d=t.map(e=>e.efforts[i]?.even).filter(e=>e&&e.hr>=b.heard[0]&&e.hr<=b.heard[1])
+if(d.length<2)return null
+const p=e=>b.full-e,M=Math.min(b.deepest,Math.max(0,p(Math.max(...d.map(e=>e.hr))))),w=n?0:1,x=s?1:0
+const O=[1,M,M*M,1/Math.sqrt(d.length),w,x,w*M,x*M],y=t=>t[e].reduce((e,t,n)=>e+O[n]*k(c,t,l[i]),0)
+const v=X(d.map(({watts:e,hr:t})=>Math.log(e)+u+h*p(t)+f*p(t)**2))+y(g.pulse)
 return{k:i,span:m+e,value:v,error:Math.exp(Math.min(1,Math.max(-3.5,y(g.errorPulse))))}}).filter(Boolean)}function K(e,t,{top:n,stated:s,guessed:r}){const a=new Map
 for(const{digest:e,by:n}of t){const[t,...s]=e.pulse??[]
 for(let e=0;e<s.length;e+=2){const r=(t+e/2+.5)*b.class*n,o=a.get(r)??{watts:r,seconds:0,beats:0}
 a.set(r,{watts:r,seconds:o.seconds+s[e],beats:o.beats+s[e]*s[e+1]})}}const o=[...a.values()].filter(e=>e.seconds>=b.beats&&e.watts>=b.turning).map(e=>({...e,hr:e.beats/e.seconds/n}))
 if(o.length<3)return[]
 const l=o.reduce((e,t)=>e+t.seconds,0),i=e=>o.reduce((t,n)=>t+n.seconds*e(n),0)/l,c=i(e=>e.watts),m=i(e=>e.hr)
-const h=i(e=>(e.watts-c)*(e.hr-m))/i(e=>(e.watts-c)**2),f=c+(b.read-m)/h
-if(!(h>1e-5)||!(f>40&&f<800))return[]
+const h=i(e=>(e.watts-c)*(e.hr-m))/i(e=>(e.watts-c)**2),d=c+(b.read-m)/h
+if(!(h>1e-5)||!(d>40&&d<800))return[]
 const p=(e,t,n)=>Math.min(n,Math.max(t,e)),g=p(b.full-Math.max(...o.map(e=>e.hr)),0,.4)
-const M=[1,g,p(b.read-m,-.1,.4),p(Math.log(l/60),2,10)-6,p(Math.log(h*f/b.read),-1,2),s?0:1,r?1:0,3*g*g],w=e=>M.reduce((t,n,s)=>t+n*e[s],0)
-return[{k:d,span:u+e,value:Math.log(f)+w(j.line[e]),error:Math.exp(p(w(j.errorLine[e]),-3.5,1))}]}const Q=(e,t)=>e.span===null||t.span===null?0:j.spans[e.span][t.span]*(j.common+(1-j.common)*Math.exp(-Math.abs(l[e.k]-l[t.k])/j.reach))
+const M=[1,g,p(b.read-m,-.1,.4),p(Math.log(l/60),2,10)-6,p(Math.log(h*d/b.read),-1,2),s?0:1,r?1:0,3*g*g],w=e=>M.reduce((t,n,s)=>t+n*e[s],0)
+return[{k:f,span:u+e,value:Math.log(d)+w(j.line[e]),error:Math.exp(p(w(j.errorLine[e]),-3.5,1))}]}const Q=(e,t)=>e.span===null||t.span===null?0:j.spans[e.span][t.span]*(j.common+(1-j.common)*Math.exp(-Math.abs(l[e.k]-l[t.k])/j.reach))
 function V(e,t,n=-Infinity){const s=e.filter(e=>e<=t),a=[...s.filter(e=>e>s.at(-1)-b.back*r),t].map(e=>e/r),o=a.slice(1).map((e,t)=>e-a[t])
 return Math.max(0,...o.map((e,t)=>{if(e<=b.calm||n/r>=a[t+1])return 0
 const s=o.slice(Math.max(0,t-b.gaps),t),l=s.length?X(s):b.usual
 return e-b.calm-2*l-(a.at(-1)-a[t+1])}))}const Z=({top:e,many:t,age:n})=>{const s=Math.max(0,...t),r=e?(Math.min(215,Math.max(120,e))-187)/10:0,a=s?Math.log(s)-3:0,o=n?Math.min(30,Math.max(-25,n-b.middle))/10:0
 return j.mean.map((e,t)=>e+Math.log(230)+j.top[t]*r+j.rare[t]*a+j.age[t]*o+j.ages[t]*o*Math.abs(o)/2)}
-function $(e){const{list:t}=e,n=t.length,s=[],r=Z(e),o=e.named?b.open**2-b.level**2:0,l=z.map(e=>e.map(e=>e+o))
-if(!n)return{mean:r,cov:l}
+function $(e){const{list:t}=e,n=t.length,s=[],r=Z(e)
+if(!n)return{mean:r,cov:z}
 for(let e=0;e<n;e++){s.push(new Float64Array(n))
 for(let n=0;n<=e;n++){const r=t[e],a=t[n]
-let l=z[r.k][a.k]+o+(e===n?r.error**2+1e-5:Q(r,a)*r.error*a.error)
-for(let t=0;t<n;t++)l-=s[e][t]*s[n][t]
-s[e][n]=e===n?Math.sqrt(Math.max(1e-9,l)):l/s[n][n]}}const i=e=>{const t=new Float64Array(n)
+let o=z[r.k][a.k]+(e===n?r.error**2+1e-5:Q(r,a)*r.error*a.error)
+for(let t=0;t<n;t++)o-=s[e][t]*s[n][t]
+s[e][n]=e===n?Math.sqrt(Math.max(1e-9,o)):o/s[n][n]}}const o=e=>{const t=new Float64Array(n)
 for(let r=0;r<n;r++){let n=e(r)
 for(let e=0;e<r;e++)n-=s[r][e]*t[e]
 t[r]=n/s[r][r]}return t}
-const c=i(e=>t[e].value-r[t[e].k]),m=a.map((e,n)=>i(e=>z[t[e].k][n]+o))
-const u=(e,t)=>{let s=0
+const l=o(e=>t[e].value-r[t[e].k]),i=a.map((e,n)=>o(e=>z[t[e].k][n]))
+const c=(e,t)=>{let s=0
 for(let r=0;r<n;r++)s+=e[r]*t[r]
 return s}
-return{mean:r.map((e,t)=>e+u(m[t],c)),cov:l.map((e,t)=>e.map((e,n)=>e-u(m[t],m[n])))}}const ee=e=>l.reduce((t,n,s)=>Math.abs(n-Math.log(e))<Math.abs(l[t]-Math.log(e))?s:t,0)
+return{mean:r.map((e,t)=>e+c(i[t],l)),cov:z.map((e,t)=>e.map((e,n)=>e-c(i[t],i[n])))}}const ee=e=>l.reduce((t,n,s)=>Math.abs(n-Math.log(e))<Math.abs(l[t]-Math.log(e))?s:t,0)
 function te(e,t,s){const a=s>0?e.filter(({digest:e})=>e.climbs&&!e.demo):[]
 if(a.filter(({time:t})=>t>e.at(-1).time-b.spans[1]*r).length<b.climbs||t.filter(({time:e})=>e>Math.max(a.at(-1).time,t.at(-1)?.time??0)-b.spans[0]*r).length>=b.metered)return t
-return[...t,...a.map(({digest:e,time:t})=>({digest:n(e,s),time:t}))].sort((e,t)=>e.time-t.time)}function ne({rides:t,now:n,heartMax:o,born:i=null,stated:c=null,named:m=c?.watts>0,checks:u=[],scale:f=null,mass:p=null}){const{FR_MAXIMAL_TESTS:g,frFinishedTestEntry:M}=e?require("./04-performance-profile.js"):{FR_MAXIMAL_TESTS:$eB,frFinishedTestEntry:$r4}
-const w=t.filter(({time:e})=>e<=n),x=te(w,w.filter(({digest:e})=>e.quality?.grade!=="poor"&&e.mmp?.some(e=>e[1]>0)),p)
-const O=x.at(-1)?.time??n,{top:y,guessed:v}=F(s(t,O),o)
-const T=x.filter(({time:e})=>e>O-b.proven[1]*r).map(({digest:e,time:t})=>{const n=e.climbed?1:f?.(e)??1
-return{digest:e,time:t,by:n,efforts:_(e,y,n)}})
-const[z,L]=b.spans.map(e=>T.filter(t=>t.time>O-e*r)),E=U(z),q=U(L)
-const[A,R]=b.proven.map(e=>U(T.filter(t=>t.time>O-e*r),e=>e.proven))
-const S=[z,L].map(e=>a.map((t,n)=>e.filter(e=>e.efforts[n]).length)),[I]=S,P=[],G={top:y,many:S,now:O,stated:o>0,guessed:v,calm:!!y&&!R.some(Boolean)};[E,q,A,R].forEach((e,t)=>{const n=t<2?N(e):[]
-e.forEach((e,s)=>{if(e)P.push(W(s,t,e,G,n[s]))})})
-if(y)[z,L].forEach((e,t)=>P.push(...J(t,e,G),...K(t,e,G)))
-const H=a.map(()=>null),B=[]
-for(const{digest:e,time:t}of L)for(const n of g[e.test]??[]){const s=ee(n),o=M(e,n),i=o&&o[1]*(f?.(e)??1)*Math.exp(j.mean[s]-k(l,j.mean,Math.log(n)))
-if(o)B.push({k:a.findIndex(e=>e>=n),seconds:n,watts:o[1]*(f?.(e)??1),time:t,digest:e})
-if(o)H[s]={k:s,span:null,watts:i,value:Math.log(i),error:Math.hypot(b.test,a[s]===n?0:b.other,b.drift*Math.sqrt((O-t)/r/60)),time:t}}P.push(...H.filter(Boolean))
-const C=a.map((e,t)=>{const n=B.findLast(e=>e.k===t&&O-e.time<=b.again*r)
-return!n?Infinity:Math.max(n.watts,...z.filter(e=>e.time>=n.time-b.close*r).flatMap(e=>e.efforts.slice(t).map(e=>e?.watts??0)))})
-const D=(e,t,n)=>B.some(s=>s.k<=t&&s.time>n+b.close*r&&s.time>O-b.spans[0]*r&&e>s.watts)
-const X=L.filter(e=>e.digest.climbed).length,Y=X?e=>e.filter(e=>!e.digest.climbed):e=>e
-const Q=X||B.length?U(Y(z),undefined,(...e)=>!D(...e)):E,Z=X?U(Y(L)):q
-const $=L.findLast(e=>e.digest.test==="TEST-RAMP"&&e.digest.result>0),ne=$?.efforts[h]
-if(ne)P.push({k:d,span:null,value:Math.log(ne.watts)+b.ramp,error:Math.hypot(b.ramped,b.drift*Math.sqrt((O-$.time)/r/60))})
-const se=(e,...t)=>P.push({k:d,span:null,value:Math.log(e)-b.ftp,error:Math.hypot(b.relation,...t)})
-if(c?.watts>0)se(c.watts,c.error*(1+I[d]/3))
-for(const{time:e,watts:t,error:s}of u)if(e<=n&&e>n-b.spans[1]*r)se(t,s,b.drift*Math.sqrt(Math.max(0,O-e)/r/60))
-return{list:P,seen:Q,seenYear:Z,climbed:X,uphill:X>0&&z.every(e=>e.digest.climbed),fresh:A,proven:R,tested:H,finite:B,many:I,most:C,recent:z,year:L,used:T,top:y,age:i>0?1970+O/r/365.25-i-.5:null,last:O,now:n,named:m,missed:V(x.map(e=>e.time),n,B.at(-1)?.time)}}function se(e,{proven:t,tested:n,recent:s,list:a,last:o,now:i,uphill:c}){if(!a.some(e=>e.span!==null))return"ftp"
+return[...t,...a.map(({digest:e,time:t})=>({digest:n(e,s),time:t}))].sort((e,t)=>e.time-t.time)}function ne({rides:t,now:n,heartMax:o,born:i=null,stated:c=null,checks:m=[],scale:u=null,mass:d=null}){const{FR_MAXIMAL_TESTS:p,frFinishedTestEntry:g}=e?require("./04-performance-profile.js"):{FR_MAXIMAL_TESTS:$eB,frFinishedTestEntry:$r4}
+const M=t.filter(({time:e})=>e<=n),w=te(M,M.filter(({digest:e})=>e.quality?.grade!=="poor"&&e.mmp?.some(e=>e[1]>0)),d)
+const x=w.at(-1)?.time??n,{top:O,guessed:y}=F(s(t,x),o)
+const v=w.filter(({time:e})=>e>x-b.proven[1]*r).map(({digest:e,time:t})=>{const n=e.climbed?1:u?.(e)??1
+return{digest:e,time:t,by:n,efforts:_(e,O,n)}})
+const[T,z]=b.spans.map(e=>v.filter(t=>t.time>x-e*r)),L=U(T),E=U(z)
+const[q,A]=b.proven.map(e=>U(v.filter(t=>t.time>x-e*r),e=>e.proven))
+const R=[T,z].map(e=>a.map((t,n)=>e.filter(e=>e.efforts[n]).length)),[S]=R,I=[],P={top:O,many:R,now:x,stated:o>0,guessed:y,calm:!!O&&!A.some(Boolean)};[L,E,q,A].forEach((e,t)=>{const n=t<2?N(e):[]
+e.forEach((e,s)=>{if(e)I.push(W(s,t,e,P,n[s]))})})
+if(O)[T,z].forEach((e,t)=>I.push(...J(t,e,P),...K(t,e,P)))
+const G=a.map(()=>null),H=[]
+for(const{digest:e,time:t}of z)for(const n of p[e.test]??[]){const s=ee(n),o=g(e,n),i=o&&o[1]*(u?.(e)??1)*Math.exp(j.mean[s]-k(l,j.mean,Math.log(n)))
+if(o)H.push({k:a.findIndex(e=>e>=n),seconds:n,watts:o[1]*(u?.(e)??1),time:t,digest:e})
+if(o)G[s]={k:s,span:null,watts:i,value:Math.log(i),error:Math.hypot(b.test,a[s]===n?0:b.other,b.drift*Math.sqrt((x-t)/r/60)),time:t}}I.push(...G.filter(Boolean))
+const B=a.map((e,t)=>{const n=H.findLast(e=>e.k===t&&x-e.time<=b.again*r)
+return!n?Infinity:Math.max(n.watts,...T.filter(e=>e.time>=n.time-b.close*r).flatMap(e=>e.efforts.slice(t).map(e=>e?.watts??0)))})
+const C=(e,t,n)=>H.some(s=>s.k<=t&&s.time>n+b.close*r&&s.time>x-b.spans[0]*r&&e>s.watts)
+const D=z.filter(e=>e.digest.climbed).length,X=D?e=>e.filter(e=>!e.digest.climbed):e=>e
+const Y=D||H.length?U(X(T),undefined,(...e)=>!C(...e)):L,Q=D?U(X(z)):E
+const Z=z.findLast(e=>e.digest.test==="TEST-RAMP"&&e.digest.result>0),$=Z?.efforts[h]
+if($)I.push({k:f,span:null,value:Math.log($.watts)+b.ramp,error:Math.hypot(b.ramped,b.drift*Math.sqrt((x-Z.time)/r/60))})
+const ne=(e,...t)=>I.push({k:f,span:null,value:Math.log(e)-b.ftp,error:Math.hypot(b.relation,...t)})
+if(c?.watts>0)ne(c.watts,c.error*(1+S[f]/3))
+for(const{time:e,watts:t,error:s}of m)if(e<=n&&e>n-b.spans[1]*r)ne(t,s,b.drift*Math.sqrt(Math.max(0,x-e)/r/60))
+return{list:I,seen:Y,seenYear:Q,climbed:D,uphill:D>0&&T.every(e=>e.digest.climbed),fresh:q,proven:A,tested:G,finite:H,many:S,most:B,recent:T,year:z,used:v,top:O,age:i>0?1970+x/r/365.25-i-.5:null,last:x,now:n,missed:V(w.map(e=>e.time),n,H.at(-1)?.time)}}function se(e,{proven:t,tested:n,recent:s,list:a,last:o,now:i,uphill:c}){if(!a.some(e=>e.span!==null))return"ftp"
 if(i-o>b.pause*r)return"old"
 if(c)return"climbs"
 const m=(t,n)=>t&&!t.digest?.climbed&&t.time>i-b.spans[0]*r&&Math.abs(l[n]-l[e])<=Math.log(1.7)
@@ -2821,37 +2821,37 @@ const i=a.map((e,t)=>Math.hypot(Math.sqrt(Math.max(1e-6,n[t][t])),j.day[t],j.err
 const c=[],{seen:m,most:u}=e
 const h=m.map((t,n)=>!!t&&(!t.second||a[n]>=b.beats&&t.second<b.near*t.watts&&Y(t,e.year)))
 for(let e=o-1;e>=0;e--){const t=m[e],n=t?b.near*Math.exp(-r[e])*(h[e]?t.watts:t.second):0
-c[e]=Math.max(c[e+1]??0,Math.min(Math.max(Math.exp(l[e]),n),...u.slice(0,e+1)))}const f=!e.list.some(e=>e.span!==null)?1:1+b.weaker*Math.min(.5,Math.max(0,Math.log(b.common/c[d])))
-const p=i.map(e=>e*f),g=m.map((e,t)=>!!e&&!h[t]&&G(e)>b.spike&&Math.log(e.watts)>l[t]+b.wide*p[t])
+c[e]=Math.max(c[e+1]??0,Math.min(Math.max(Math.exp(l[e]),n),...u.slice(0,e+1)))}const d=!e.list.some(e=>e.span!==null)?1:1+b.weaker*Math.min(.5,Math.max(0,Math.log(b.common/c[f])))
+const p=i.map(e=>e*d),g=m.map((e,t)=>!!e&&!h[t]&&G(e)>b.spike&&Math.log(e.watts)>l[t]+b.wide*p[t])
 return{mean:l,cov:n,error:p,watts:c,doubted:g}}const ae=Object.freeze({kj:Object.freeze([500,1e3,1500,2e3]),seconds:Object.freeze([60,300,1200]),loss:Object.freeze([.004,.007,.007]),differ:Object.freeze([.06,.04,.04]),most:12,own:.02})
 const oe=(e,t,n)=>1-ae.loss[Math.max(0,ae.seconds.findLastIndex(t=>t<=e))]*Math.min(ae.most,t/n)
 function le({season:e,watts:t,points:n},s,o){const{kj:l,seconds:i,differ:c,own:m}=ae,u=(e,t)=>{let n=null
 for(const{digest:a,time:l}of s)if(l>o-b.spans[1]*r&&l<=o&&a.quality?.grade!=="poor")for(const[s,r,o]of a.late??[])if(s>=e&&r===t&&!(n?.watts>=o))n={watts:Math.round(o),date:a.date??a.created?.slice(0,10)}
 return n}
-return l.flatMap(e=>i.map((s,r)=>{const o=a.indexOf(s),l=oe(s,e,t[d]),i=u(e,s),h=i?Math.min(1,i.watts/t[o]):0
-const f=Math.max(l,h),p=1.28*c[r],g=e=>Math.round(1e3*e)/1e3
-return n[o].reliable?{kj:e,seconds:s,share:g(f),low:g(Math.max(l-p,h)),high:g(Math.min(1,Math.max(l+p,f))),own:h>l+m,best:i}:null})).filter(Boolean)}const ie=Object.freeze({seconds:Object.freeze([30,60,180,300,480]),usual:Object.freeze([.67,.77,.87,.89,.9]),differ:Object.freeze([.14,.11,.07,.07,.06]),strained:Object.freeze([.86,.88,.92,.92,.92]),alike:.15,weight:2.5,enough:3,window:91})
+return l.flatMap(e=>i.map((s,r)=>{const o=a.indexOf(s),l=oe(s,e,t[f]),i=u(e,s),h=i?Math.min(1,i.watts/t[o]):0
+const d=Math.max(l,h),p=1.28*c[r],g=e=>Math.round(1e3*e)/1e3
+return n[o].reliable?{kj:e,seconds:s,share:g(d),low:g(Math.max(l-p,h)),high:g(Math.min(1,Math.max(l+p,d))),own:h>l+m,best:i}:null})).filter(Boolean)}const ie=Object.freeze({seconds:Object.freeze([30,60,180,300,480]),usual:Object.freeze([.67,.77,.87,.89,.9]),differ:Object.freeze([.14,.11,.07,.07,.06]),strained:Object.freeze([.86,.88,.92,.92,.92]),alike:.15,weight:2.5,enough:3,window:91})
 function ce(e,t,n){const{seconds:s,usual:o,differ:l,strained:i,alike:c,weight:m,enough:u,window:h}=ie
-return s.map((s,d)=>{const f=a.indexOf(s),p=[]
+return s.map((s,f)=>{const d=a.indexOf(s),p=[]
 for(const{digest:a,time:o}of e){if(o<=n-b.spans[1]*r||!t)continue
 const l=(a.efforts??[]).filter(([,e,t])=>Math.abs(e/s-1)<=c&&t>0),m=Math.max(...l.map(e=>e[2]))
 const u=l.filter(e=>e[2]>=(1-c)*m),g=u.at(-1)?.[3]
-if(u.length<3||u.length>6||!(g>=i[d]*t))continue
+if(u.length<3||u.length>6||!(g>=i[f]*t))continue
 if(u.slice(1).some(([e],t)=>e-u[t][0]-u[t][1]<.8*s))continue
-const M=Math.max(0,...e.filter(e=>Math.abs(e.time-o)<=h*r).map(e=>e.efforts[f]?.watts??0))
-if(M>0)p.push(u.reduce((e,t)=>e+t[2],0)/u.length/M)}const g=p.length,M=g>=u,w=M?o[d]+(p.reduce((e,t)=>e+t,0)/g-o[d])*g/(g+m):o[d],x=1.28*l[d]*(M?Math.sqrt(m/(g+m)):1),O=e=>Math.round(1e3*Math.min(1,e))/1e3
+const M=Math.max(0,...e.filter(e=>Math.abs(e.time-o)<=h*r).map(e=>e.efforts[d]?.watts??0))
+if(M>0)p.push(u.reduce((e,t)=>e+t[2],0)/u.length/M)}const g=p.length,M=g>=u,w=M?o[f]+(p.reduce((e,t)=>e+t,0)/g-o[f])*g/(g+m):o[f],x=1.28*l[f]*(M?Math.sqrt(m/(g+m)):1),O=e=>Math.round(1e3*Math.min(1,e))/1e3
 return{seconds:s,rest:Math.round(.8*s),share:O(w),low:O(w-x),high:O(w+x),own:M}})}const me=Object.freeze([["TEST-FTP20",1200],["TEST-P5",300],["TEST-SPRINT",5]]),ue=.12
 function he(e,{tested:t,now:n}){const s=(e,t)=>Math.hypot(Math.sqrt(Math.max(1e-6,e)),j.day[t])
 const[l]=me.filter(([,e])=>{const s=t[a.indexOf(e)]
 return!s||n-s.time>b.again*r}).map(([t,n])=>{const r=a.indexOf(n),l=a.map((t,n)=>1-s(e[n][n]-e[n][r]**2/(e[r][r]+b.test**2),n)/s(e[n][n],n))
 return{id:t,seconds:n,maximal:true,gain:l.reduce((e,t)=>e+t,0)/o,helps:a.filter((e,t)=>l[t]>=ue)}}).sort((e,t)=>t.gain-e.gain)
-return l?.helps.length?{id:l.id,seconds:l.seconds,maximal:true,helps:l.helps,gain:Math.round(100*l.gain)/100}:null}function de(e,t){const n=a.map(()=>null),s=new Map(a.map((e,t)=>[e,t]))
+return l?.helps.length?{id:l.id,seconds:l.seconds,maximal:true,helps:l.helps,gain:Math.round(100*l.gain)/100}:null}function fe(e,t){const n=a.map(()=>null),s=new Map(a.map((e,t)=>[e,t]))
 for(const{digest:r,time:a}of e){if(a>t||r.quality?.grade==="poor")continue
 for(const e of[r.mmp,r.long??[]])for(const t of e){const a=s.get(t[0])
-if(a!==undefined&&!(n[a]?.watts>=t[1]))n[a]={watts:t[1],id:r.id,date:r.date??r.created?.slice(0,10),still:e===r.mmp?0:t[3]}}}return n}function fe(e,t){const n=a.indexOf(180),s=d,r=a[n],o=a[s],l=e[n],i=e[s]
+if(a!==undefined&&!(n[a]?.watts>=t[1]))n[a]={watts:t[1],id:r.id,date:r.date??r.created?.slice(0,10),still:e===r.mmp?0:t[3]}}}return n}function de(e,t){const n=a.indexOf(180),s=f,r=a[n],o=a[s],l=e[n],i=e[s]
 const c=(e,r)=>({value:e*l+r*i,error:Math.sqrt(Math.max(0,(e*l)**2*t[n][n]+(r*i)**2*t[s][s]+2*e*r*l*i*t[n][s]))})
-return{cp:c(-r/(o-r),o/(o-r)),wPrime:c(r*o/(o-r),-r*o/(o-r))}}function pe(e,t,n){const s=e=>Math.sqrt(Math.max(0,e[n][n]+e[d][d]-2*e[n][d])),r=e[d]*Math.exp(j.mean[n]-j.mean[d]),a=s(z)
-return{usual:Math.round(r),leans:e=>n===d?0:Math.round(100*Math.log(e/r)/a)/100,known:n===d||s(t)<b.told*a}}function ge(e){const t=ne({...e,stated:null,now:e.now-b.spans[1]*r})
+return{cp:c(-r/(o-r),o/(o-r)),wPrime:c(r*o/(o-r),-r*o/(o-r))}}function pe(e,t,n){const s=e=>Math.sqrt(Math.max(0,e[n][n]+e[f][f]-2*e[n][f])),r=e[f]*Math.exp(j.mean[n]-j.mean[f]),a=s(z)
+return{usual:Math.round(r),leans:e=>n===f?0:Math.round(100*Math.log(e/r)/a)/100,known:n===f||s(t)<b.told*a}}function ge(e){const t=ne({...e,stated:null,now:e.now-b.spans[1]*r})
 if(t.recent.length<b.few)return null
 const{error:n,watts:s}=re(t)
 return s.map((e,t)=>{const s=b.wide*n[t]
@@ -2860,25 +2860,25 @@ function we(e,t,n="months"){const s=Math.log(t.watts/e.watts),r=({low:e,high:t})
 return{by:s,clear:Math.abs(s)>=Math.max(Me.least,Me[n]*Math.hypot(r(e),r(t)))}}function be(e,t,n){const s=e==="climbs"?w[a[t]]:M[e][t]
 return s?{error:n?s[0]:s[3],simple:s[1],cases:s[2]}:null}function xe(e){const{now:t}=e,n=ne(e)
 if(!n.list.length)return null
-const{mean:s,cov:o,error:l,watts:i,doubted:c}=re(n),{many:m}=n,u=de(e.rides,t)
-const[h,d]=[n.seen,n.seenYear].map((e,n)=>e.map(e=>e?.time>t-b.spans[n]*r?e:null))
-const f=e=>e&&{watts:Math.round(e.seen??e.watts),date:e.date,id:e.id,...e.still>0&&{still:e.still}},p=(e,t)=>{const n=a[t]<=60?5:1
+const{mean:s,cov:o,error:l,watts:i,doubted:c}=re(n),{many:m}=n,u=fe(e.rides,t)
+const[h,f]=[n.seen,n.seenYear].map((e,n)=>e.map(e=>e?.time>t-b.spans[n]*r?e:null))
+const d=e=>e&&{watts:Math.round(e.seen??e.watts),date:e.date,id:e.id,...e.still>0&&{still:e.still}},p=(e,t)=>{const n=a[t]<=60?5:1
 return n*Math.round(e/n)}
 const g=a.map((t,r)=>{const a=b.wide*l[r],g=se(r,n),M=g==="ftp"?null:be(n.uphill?"climbs":g,r,e.heartMax),w=a<=b.reliable&&!(g==="few"&&t<60)&&(g==="ftp"||M?.error<=M?.simple),x=pe(i,o,r)
 const O=h[r]&&!c[r]?h[r].watts:0,y=O*b.own>=i[r],k=p(Math.min(i[r],Math.exp(s[r]-a)),r),v=p(Math.max(i[r],O,Math.exp(s[r]+a)),r)
-return{seconds:t,watts:w?p(i[r],r):null,low:w?k:null,high:w?v:null,from:y?"measured":"estimated",reliable:w,rough:!w&&a<=b.rough?{low:k,high:v,lean:[k,v].map(e=>x.leans(e))}:null,best:f(h[r]),doubted:c[r],season:f(d[r]),ever:f(u[r]),rides:m[r],basis:g,tested:M,usual:x.usual,lean:x.leans(y?O:i[r]),known:x.known}})
-const M=le({season:d,watts:i,points:g},e.rides,t),w=ce(n.used,n.top,t)
-return{points:g,before:ge(e),tired:M,repeat:w,test:he(o,n),critical:fe(i,o)}}const Oe=(e,t)=>t*Math.exp(b.ftp+p[d]-k(l,p,Math.log(e)))
+return{seconds:t,watts:w?p(i[r],r):null,low:w?k:null,high:w?v:null,from:y?"measured":"estimated",reliable:w,rough:!w&&a<=b.rough?{low:k,high:v,lean:[k,v].map(e=>x.leans(e))}:null,best:d(h[r]),doubted:c[r],season:d(f[r]),ever:d(u[r]),rides:m[r],basis:g,tested:M,usual:x.usual,lean:x.leans(y?O:i[r]),known:x.known}})
+const M=le({season:f,watts:i,points:g},e.rides,t),w=ce(n.used,n.top,t)
+return{points:g,before:ge(e),tired:M,repeat:w,test:he(o,n),critical:de(i,o)}}const Oe=(e,t)=>t*Math.exp(b.ftp+p[f]-k(l,p,Math.log(e)))
 const ye=Object.freeze({from:600,to:1800,near:.95})
 function ke({finite:e,fresh:t,proven:n,now:s},o){const l=s-b.spans[0]*r,i=({seconds:e})=>e>=ye.from&&e<=ye.to,c=({seconds:e,watts:t})=>Oe(e,t)
 const m=e=>e.map((e,t)=>e&&!e.digest.climbed&&{seconds:a[t],watts:e.watts,time:e.time,digest:e.digest,...e.again,test:false}).filter(e=>e&&i(e))
 const u=e.filter(e=>i(e)&&e.time>l).map(({seconds:e,watts:t,time:n,digest:s})=>({seconds:e,watts:t,time:n,digest:s,test:true})),h=m(t).filter(e=>e.time>l&&c(e)>=ye.near*o&&!u.some(({digest:t})=>t===e.digest))
-const d=[...u,...h].sort((e,t)=>t.time-e.time),f=d.length?[]:m(n).sort((e,t)=>c(t)-c(e))
-return{proofs:d,earlier:f[0]??null}}function ve(e){const t=ne(e),n=t.year.filter(e=>(e.efforts[d]||e.digest.climbed)&&e.digest.test!=="TEST-STEP")
+const f=[...u,...h].sort((e,t)=>t.time-e.time),d=f.length?[]:m(n).sort((e,t)=>c(t)-c(e))
+return{proofs:f,earlier:d[0]??null}}function ve(e){const t=ne(e),n=t.year.filter(e=>(e.efforts[f]||e.digest.climbed)&&e.digest.test!=="TEST-STEP")
 if(!n.length)return null
-const{mean:s,error:a,watts:o,doubted:l}=re(t),i=b.wide*a[d],c=Math.exp(b.ftp)
-const m=e=>t.seen[e]&&!l[e]?t.seen[e].watts:0,u=m(d)*b.own>=o[d]?m(d):o[d]
-const h=e=>5*Math.round(c*Math.exp(s[d]+e*i)/5),p=Math.round(Math.max(c*u,m(f)))
+const{mean:s,error:a,watts:o,doubted:l}=re(t),i=b.wide*a[f],c=Math.exp(b.ftp)
+const m=e=>t.seen[e]&&!l[e]?t.seen[e].watts:0,u=m(f)*b.own>=o[f]?m(f):o[f]
+const h=e=>5*Math.round(c*Math.exp(s[f]+e*i)/5),p=Math.round(Math.max(c*u,m(d)))
 const{proofs:g,earlier:M}=ke(t,p)
 if(i>b.looser[g.length?1:0])return null
 return{value:p,proofs:g,earlier:M,low:Math.min(p,h(-1)),high:Math.max(p,h(1)),limits:[Math.min(p,h(-b.wider)),Math.max(p,h(b.wider))],rides:n.length,recent:n.filter(({time:t})=>t>e.now-b.spans[0]*r).length,lately:n.filter(({time:t})=>t>e.now-b.lately*r).length,climbs:t.climbed}}function je(e,t){const n=(e??[]).filter(e=>e.reliable||e.rough).map(e=>{const{low:t,high:n}=e.reliable?e:e.rough
@@ -3241,7 +3241,7 @@ const F=[...n.filter(({digest:e})=>e.test==="TEST-STEP").map(({digest:e,time:t})
 const _=F.map(({time:e,scale:t,guess:s})=>({time:e,scale:t,watts:s.value,error:Math.log(s.high/s.low)/2.56}))
 const{home:R,away:p}=$Gf(n,{now:r,maximum:d}),g=e=>1/(p.find(t=>t.clear&&t.scales.includes($Ge(e)))?.watts??1)
 const w=(e,t)=>n.findLast(({time:s,digest:l})=>s<=e&&t(l))?.time??null
-const b=e=>{const t=FR_ABILITY.threshold({rides:n,now:e,heartMax:s.value,born:l?.born,named:$JG(l)!==null,checks:_,scale:g,mass:u})
+const b=e=>{const t=FR_ABILITY.threshold({rides:n,now:e,heartMax:s.value,born:l?.born,checks:_,scale:g,mass:u})
 if(t){const l=t.proofs.map(({digest:e,time:t,...s})=>({...s,time:t,date:e.created,id:e.id,source:e.sources?.power??null,scale:$Ge(e)})),{earlier:a}=t
 const r=l.some(e=>e.test&&FR_ABILITY.like(e.seconds,e.watts)>=$c7.same*t.value)?"test":l.length?"hard":t.climbs===t.rides?"climbs":!s.rides?"power":s.value!==null?"max":"seen"
 const n=r==="test"&&l.some(e=>e.test&&e.seconds===1200&&Math.abs($c6[1200]*e.watts-t.value)<1)
@@ -3523,7 +3523,7 @@ if(P>=v.length)v={length:P,end:e}})
 if(v.length>=8){const e=v.end>=M(n)-1,t=new Date(((v.end+1)*7-4)*864e5).toISOString().slice(0,10)
 g(50,"streak","measured",[v.length+" Wochen in Folge gefahren",e?"Deine längste Serie, und sie läuft noch.":"Deine längste Serie, bis "+w(t,"de")+"."],[v.length+" weeks in a row",e?"Your longest streak, and it is still going.":"Your longest streak, until "+w(t,"en")+"."])}p.sort((e,t)=>t.priority-e.priority)
 return{years:c,top:m,facts:h,history:l,streak:v.length,findings:p}};
-const $fx=31
+const $fx=32
 const $fu=8
 const $ft=864e5
 const $cb=.02
@@ -3653,7 +3653,7 @@ const m=i.length?Math.max(1,Math.min(s,1+Math.floor((t-i[0].time)/(28*$ft)))):1,
 const{states:w,home:p,away:F,scale:R,checks:P,mass:b,needs:T}=$sY(i,g,a,n,{windowDays:r}),_=w.at(-1),E=$sW(_)?null:T(t)
 const y=!i.length?[]:w.map(({told:e,low:t,high:n,bound:r,by:s,grade:i},o)=>({date:new Date(g[o]).toISOString().slice(0,10),ftp:e,low:t,high:n,bound:r,by:s,grade:i}))
 const M=$Dg(i,t,o),S=$Df(M)
-const A=_.proofs.length?null:o,D=FR_ABILITY.of({rides:i,now:t,heartMax:l,born:n?.born,stated:A&&{watts:A,error:.1},named:o!==null,checks:P,scale:R,mass:b})
+const A=_.proofs.length?null:o,D=FR_ABILITY.of({rides:i,now:t,heartMax:l,born:n?.born,stated:A&&{watts:A,error:.1},checks:P,scale:R,mass:b})
 const O=l??a.guess?.value??null,v=_.proofs.length>0||O!==null&&$sV(i,t,r,O,l===null)
 const k=D?.points.find(e=>e.seconds===1200),I=D?.before?.[FR_ABILITY.SECONDS.indexOf(1200)]??null,L=g.map(e=>$xb(i,e,r)).reverse()
 const x=$sR({states:w.toReversed(),main:L,windowDays:r,now:t,hard:v,same:(e,t)=>$I6(e,t,p,F),year:I&&k?.reliable&&$I6(L[0],$xb(i,t-365*$ft,r),p,F)?{then:I,now:k}:null})
@@ -5042,7 +5042,7 @@ I[t]=Math.min(10,I[t]+.5)}return{hours:y,recent:o(t.sum(m.slice(0,4))/4),availab
 </script>
 <script>frBoot.hold('frApp',typeof frBestEfforts==='function')</script>
 <script id="frApp">'use strict';frBoot.begun=true;
-const frBuild='137e2340f916';
+const frBuild='8a8ce2084e8a';
 function frCoachAhead(...a){return frLater(()=>frCoachAhead(...a),true)}
 function frCoachTold(...a){return frLater(()=>frCoachTold(...a))}
 function frDrawOpen(...a){return frLater(()=>frDrawOpen(...a))}
