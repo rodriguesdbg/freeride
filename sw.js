@@ -1,7 +1,7 @@
 // © 2026 FreeRide (github.com/rodriguesdbg). Alle Rechte vorbehalten. All rights reserved.
 // CACHE und Prüfsumme setzt build.py aus dem Inhalt des Pakets.
-const CACHE='freeride-11.0-48d0186af1d4'; const ASSETS=['./','./index.html','./manifest.webmanifest','./logo-180.png','./logo-192.png','./logo-512.png','./logo.svg'];
-const SHELL_SHA256 = '710ab18d8322b84f079d380e72aef62eb443fae44cb608a3a5aeceee06cbb54f';
+const CACHE='freeride-11.0-9cf4203f5cdb'; const ASSETS=['./','./index.html','./manifest.webmanifest','./logo-180.png','./logo-192.png','./logo-512.png','./logo.svg'];
+const SHELL_SHA256 = '20d1098a4d582af3d50c4336aa1c8eb6c335f9c6ff8ef9adee0a9ca67f3d7316';
 async function installRelease(){
  // Verify the complete download before touching CacheStorage. A failed
  // installation never deletes a cache or writes to an existing one.
