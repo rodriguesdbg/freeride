@@ -893,6 +893,7 @@ label.meter-row{grid-template-columns:1fr minmax(0,1fr);align-items:center}
 #sharePicture{aspect-ratio:4/5;width:clamp(150px,(min(94dvh,860px) - 390px)*.8,100%);margin:0 auto var(--s4);border-radius:var(--r-s);background:var(--surface);overflow:hidden}
 #sharePicture img{display:block;width:100%;height:100%}
 .share-sheet>.sheet-foot{display:grid;gap:var(--s2)}
+#stravaSteps .ic{box-sizing:content-box;padding:10px;border-radius:50%;background:var(--tap);color:var(--ink)}#stravaSteps [aria-current] .ic{background:var(--ink);color:var(--raised)}#stravaSteps [data-done] .ic{background:none;color:var(--ink-2)}
 .post{display:grid;gap:var(--s3)}
 :is(#publishTitle,#publishText){display:block;width:100%;resize:none;field-sizing:content;line-height:1.45}
 #publishTitle{font-weight:560}#publishText{min-height:6.6em}
@@ -2521,12 +2522,11 @@ input[type=checkbox]:checked::before{background:HighlightText}
 <div class="sheet-foot"><button id="shareStrava" class="primary" type="button">Strava</button><button id="shareSave" type="button"></button></div></dialog>
 <dialog id="stravaDialog" class="sheet" aria-labelledby="stravaTitle">
 <div class="dialogHead"><h2 autofocus tabindex="-1" id="stravaTitle" data-t="So geht es zu Strava|On to Strava"></h2><button type="button" data-close="stravaDialog" data-label="Schließen|Close">×</button></div>
-<div class="sheet-scroll"><p class="muted" data-t="Die App von Strava nimmt keine Dateien an. Hochladen geht nur im Browser.|Strava’s app does not accept files. Uploading only works in the browser."></p><div id="stravaSteps" class="list"></div>
+<div class="sheet-scroll"><p class="muted" data-t="Tippe die Schritte der Reihe nach an. Hochladen geht nur im Browser, die App von Strava nimmt keine Dateien an.|Tap the steps one after the other. Uploading only works in the browser, Strava’s app does not accept files."></p><div id="stravaSteps" class="list"></div>
 <details><summary><span data-t="Titel und Text|Title and text"></span></summary><div class="post"><p class="muted" data-t="Ein Vorschlag, du kannst beides ändern.|A suggestion, you can change both."></p><label><span data-t="Titel|Title"></span><textarea id="publishTitle" rows="1"></textarea></label>
 <label><span data-t="Text|Text"></span><textarea id="publishText" rows="4"></textarea></label><div class="links"><button id="publishCopy" type="button" data-t="Text kopieren|Copy text"></button></div></div></details>
 <details id="shareWahoo"><summary><span data-t="Danach auch bei Wahoo|Then on Wahoo as well"></span></summary><div></div></details>
-<details><summary><span data-t="Falls es hakt|If it gets stuck"></span></summary><div><p id="stravaHelp" class="muted"></p></div></details></div>
-<div class="sheet-foot"><button id="stravaNext" class="primary" type="button"></button></div></dialog>
+<details><summary><span data-t="Falls es hakt|If it gets stuck"></span></summary><div><p id="stravaHelp" class="muted"></p></div></details></div></dialog>
 <dialog id="removedDialog" class="sheet" aria-labelledby="removedTitle">
 <div class="dialogHead"><h2 autofocus tabindex="-1" id="removedTitle" data-t="Gelöschte Fahrten|Deleted rides"></h2><button type="button" data-close="removedDialog" data-label="Schließen|Close">×</button></div>
 <div class="sheet-scroll"><p class="muted" data-t="Sie zählen nirgends mehr mit. Nach 30 Tagen löscht FreeRide sie endgültig.|They no longer count anywhere. After 30 days FreeRide deletes them for good."></p><div id="removedList" class="rides"></div>
@@ -5029,7 +5029,7 @@ I[t]=Math.min(10,I[t]+.5)}return{hours:y,recent:o(t.sum(m.slice(0,4))/4),availab
 </script>
 <script>frBoot.hold('frApp',typeof frBestEfforts==='function')</script>
 <script id="frApp">'use strict';frBoot.begun=true;
-const frBuild='1be86e86ca98';
+const frBuild='4d7a74816de0';
 function frCoachAhead(...a){return frLater(()=>frCoachAhead(...a),true)}
 function frCoachTold(...a){return frLater(()=>frCoachTold(...a))}
 function frDrawOpen(...a){return frLater(()=>frDrawOpen(...a))}
@@ -22608,11 +22608,12 @@ const n=frLang("Wähle dort die Datei aus und füge den Titel ein, er ist schon 
 return[{step:"picture",icon:"save",name:e?frLang("Bild in „Fotos“ sichern","Save the picture to Photos"):frLang("Bild sichern","Save picture"),note:e?frLang("Wähle im Menü „Bild sichern“.","Choose Save Image in the menu."):frLang("Es liegt in deinen Downloads.","It is in your downloads."),run:()=>void $Ky("picture",frShare.picture,e)},...e?[{step:"file",icon:"save",name:frLang("Fahrt in „Dateien“ sichern","Save the ride to Files"),note:frLang("Wähle „In Dateien sichern“. Strava liest die Fahrt aus dieser Datei.","Choose Save to Files. Strava reads the ride from this file."),run:()=>void $Ky("file",frShare.file)}]:[],{step:"open",icon:"chevron",href:(t?"x-safari-":"")+$ht,run:r,name:t?frLang("Strava in Safari öffnen","Open Strava in Safari"):frLang("Strava in neuem Tab öffnen","Open Strava in a new tab"),note:(e?"":frLang("Sichert dabei die Fahrt als Datei. ","Saves the ride as a file on the way. "))+n}]}function $Mh(){let e=false
 document.addEventListener("visibilitychange",()=>{e=true},{once:true})
 setTimeout(()=>{if(!e){$("stravaHelp").closest("details").open=true
-$("stravaHelp").scrollIntoView({block:"center"})}},2500)}function $Me(){const e=["picture","file","open"].find(e=>!frShare.done.has(e)&&$("stravaSteps").querySelector("[data-step="+e+"]"))??"open"
-$("stravaNext").textContent={picture:frLang("Bild sichern","Save picture"),file:frLang("Datei sichern","Save file"),open:frLang("Strava öffnen","Open Strava")}[e]
-$("stravaNext").onclick=()=>$("stravaSteps").querySelector("[data-step="+e+"]").click()}function $Ks(e){document.querySelector(":is(#shareSteps,#stravaSteps) [data-step="+e+"] .ic")?.replaceWith($OO("check"))
+$("stravaHelp").scrollIntoView({block:"center"})}},2500)}function $Ks(e){document.querySelector(":is(#shareSteps,#stravaSteps) [data-step="+e+"] .ic")?.replaceWith($OO("check"))
 frShare.done.add(e)
-$Me()}function frPaintStrava(){const e=DeviceManager.appleMobile(),a=$Mg(),t="[strava.com/upload/select]("+$ht+")"
+$Me()}function $Me(){const e=[...$("stravaSteps").children],a=e.find(e=>!frShare.done.has(e.dataset.step))
+for(const t of e){t.toggleAttribute("data-done",frShare.done.has(t.dataset.step))
+if(t===a)t.setAttribute("aria-current","step")
+else t.removeAttribute("aria-current")}}function frPaintStrava(){const e=DeviceManager.appleMobile(),a=$Mg(),t="[strava.com/upload/select]("+$ht+")"
 $("stravaSteps").replaceChildren(...a.map(e=>$Kw(frShare.done.has(e.step)?{...e,icon:"check"}:e)))
 $("stravaHelp").replaceChildren(...$ud(frLang("Strava öffnet sich nicht? Die Adresse ist "+t+".","Strava does not open? The address is "+t+".")+(e?frLang(" Fehlt dort die Auswahl der Datei, wähle in Safari im Menü neben der Adresse „Desktop-Website anfordern“."," If it shows no way to choose a file, pick Request Desktop Website in Safari’s menu next to the address."):"")))
 $Kz()
