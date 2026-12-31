@@ -1326,7 +1326,7 @@ body[data-ride-controls] .recovery{display:none}
 .ride:not([data-phase=running],[data-phase=paused],[data-phase=stopping]) #rideFloat{display:none}
 @media(max-width:599px){#rideFloat{display:none}}
 .float{height:100dvh;min-height:0;overflow:hidden;display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:var(--t);color:var(--i);user-select:none;-webkit-user-select:none;transition:background-color .8s}
-.float-now{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1.25fr) minmax(0,1fr);align-items:end;gap:0 4vw;padding:min(12px,4vh) 14px 0}
+.float-now{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(max-content,1.25fr) minmax(0,1fr);align-items:end;gap:0 4vw;padding:min(12px,4vh) 14px 0}
 .float-now dt{font-size:clamp(.6875rem,3.6vw,1rem);font-weight:500;opacity:max(.8,var(--soft));white-space:nowrap;min-height:1.3em;line-height:1.3;font-feature-settings:'tnum'}
 .float-now dd{font-size:min(10vw,17vh);font-weight:520;line-height:1;letter-spacing:-.045em;white-space:nowrap;font-feature-settings:'tnum'}
 .float-power dd{font-size:min(18vw,30vh);font-weight:560;letter-spacing:-.065em;line-height:.9;margin-left:-.04em}
@@ -1398,7 +1398,8 @@ body[data-ride-mini]{--mini:72px}
 dialog>.ride-mini{position:sticky;z-index:4;inset:auto 0 0;flex:none;animation:none;--pad:var(--safe-b);padding-bottom:var(--pad);--gutter:var(--s5)}
 dialog:not(.sheet)>.ride-mini{margin:var(--s5) calc(-1*var(--s5)) calc(-1*(var(--s5) + var(--safe-b)))}
 @media(max-width:760px){.ride-mini{--under:var(--safe-b)}}
-@media(max-width:359px){.ride-mini .primary{min-width:92px;padding-inline:14px}.ride-mini dl{column-gap:16px}.mini-row{gap:var(--s2)}}
+@media(max-width:430px){.ride-mini .primary{padding-inline:12px}.ride-mini dl{column-gap:12px}.mini-row{gap:var(--s2)}}
+@media(max-width:374px){.ride-mini .primary{min-width:80px}.ride-mini[data-phase=paused] dl>:first-child{display:none}}
 @media(min-width:761px){body>.ride-mini{--pad:var(--safe-b);padding-bottom:var(--pad)}}
 body[data-ride-mini=""] :is(#todayView .field-act,#todayLinks,#todaySpare,#todayPlan,#todayYear,#todayNews,.plan-day>:is(.primary,.links),.plan-day .list:has(select),.plan-links,#workoutGallery>.links,#workoutKinds :is([data-kind=free],[data-kind=new]),#testsOpen,#devicesOpen,#workoutSheetFoot,#routeSheetFoot,#rideSheetFoot){display:none!important}
 #rideOffer{font-weight:560;max-width:38em;text-wrap:balance}
@@ -5337,7 +5338,7 @@ I[t]=Math.min(10,I[t]+.5)}return{hours:y,recent:o(t.sum(m.slice(0,4))/4),availab
 </script>
 <script>frBoot.hold('frApp',typeof frBestEfforts==='function')</script>
 <script id="frApp">'use strict';frBoot.begun=true;
-const frBuild='5982239b640f';
+const frBuild='2a934a38e8db';
 function frCoachAhead(...a){return frLater(()=>frCoachAhead(...a),true)}
 function frCoachTold(...a){return frLater(()=>frCoachTold(...a))}
 function frDrawOpen(...a){return frLater(()=>frDrawOpen(...a))}
@@ -14453,7 +14454,7 @@ if(e.phase!=="stopping"||e.target!==null){const[r,t]=$qu(e)
 Aa($("rideTargetLabel"),r)
 Aa($("rideTarget"),t)}Aa($("rideLeft"),CW(t?e.elapsed:Math.ceil(r.left)))
 const o=workout.type||t?[]:UB(workout),a=o.findIndex(r=>e.elapsed>=r.start&&e.elapsed<r.start+r.seconds)
-Aa($("rideLeftLabel"),t?frLang("Zeit","Time"):frLang("Noch","Left")+(a<0||o.length<2?"":" · "+(a+1)+frLang(" von "," of ")+o.length))
+Aa($("rideLeftLabel"),t?frLang("Zeit","Time"):a<0||o.length<2?frLang("Noch","Left"):frLang("Intervall ","Interval ")+(a+1)+frLang(" von "," of ")+o.length)
 Aa($("rideNextLabel"),frLang("Danach","Next")+(i?" · "+(i[0]<3600?CW:frUiDuration)(i[0]):""))
 Aa($("rideHr"),e.hr===null?"–":String(Math.round(e.hr)))
 Aa($("rideCadence"),e.cadence===null?"–":String(Math.round(e.cadence)))
